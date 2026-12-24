@@ -1,5 +1,8 @@
 # Android E2E
 
+This covers the React Native app. DodoStream Next does not use Maestro; its test
+levels are in [native/AGENTS.md](native/AGENTS.md#verification-ladder).
+
 Two supported routes share one contract: the release APK built from the E2E
 profile, the seeded fixture add-on (`/manifest.json`), and Maestro. Metro is
 never part of an E2E run.
