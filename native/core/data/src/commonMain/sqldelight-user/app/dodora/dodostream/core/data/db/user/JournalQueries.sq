@@ -1,0 +1,266 @@
+-- What was watched, what comes next, My List. The rules on top are in core/model rules/.
+
+-- Everything Continue Watching needs, one row per title to resume or go on with. A finished title has a row only after a special:
+-- there JournalStore still looks for the next regular episode. `last` is the starting point for the next episode:
+-- the latest play or, with :regularOnly, the latest one that is no special.
+-- Joining `last` through a subquery in FROM instead would scan the whole journal. The + in `show` keeps SQLite from
+-- choosing episode_ref_place, with which it would read the references of all titles for every single one.
+continueFacts:
+SELECT t.id, t.kind, t.type, t.content_id, t.default_video_id, t.name, t.year,
+  t.poster, t.poster_shape, t.background, t.logo,
+  last.season AS last_season, last.played_at AS last_at, last.time_kind AS last_time_kind,
+  pos.episode_key AS pos_key, pos.position_ms, pos.duration_ms, pos.updated_at,
+  pe.season AS pos_season, pe.number AS pos_number, pe.video_id AS pos_video_id, pe.name AS pos_name,
+  pe.image AS pos_image, pe.released_at AS pos_released_at, pe.runtime_ms AS pos_runtime_ms,
+  n.episode_key AS next_key, n.season AS next_season, n.number AS next_number, n.video_id AS next_video_id,
+  n.name AS next_name, n.image AS next_image, n.released_at AS next_released_at, n.runtime_ms AS next_runtime_ms,
+  np.position_ms AS next_position_ms, np.duration_ms AS next_duration_ms, np.updated_at AS next_updated_at,
+  h.hidden_at,
+  EXISTS(SELECT 1 FROM episode f WHERE f.title_id=h.title_id AND f.ordinal IS NOT NULL
+    AND f.released_at>h.hidden_at AND f.released_at<=:now AND (f.season IS NULL OR f.season<>0)) AS has_new_episode,
+  (SELECT s.series FROM episode_ref s WHERE s.title_id=t.id AND +s.source='imdb' AND +s.series IS NOT NULL LIMIT 1) AS show
+FROM title t
+LEFT JOIN play last ON last.id=(SELECT p.id FROM play p
+  WHERE p.title_id=t.id AND p.removed_at IS NULL AND (:regularOnly=0 OR p.season IS NULL OR p.season<>0)
+  ORDER BY p.played_at DESC,p.season DESC,p.number DESC,p.id DESC LIMIT 1)
+LEFT JOIN episode le ON le.title_id=last.title_id AND le.episode_key=last.episode_key
+LEFT JOIN episode n ON n.title_id=t.id AND n.ordinal=(SELECT e.ordinal FROM episode e
+  WHERE e.title_id=t.id AND e.ordinal>le.ordinal
+    AND (e.released_at IS NULL OR e.released_at<=:now)
+    AND (e.season IS NULL OR e.season<>0 OR last.season=0)
+    AND (EXISTS(SELECT 1 FROM play r WHERE r.title_id=last.title_id AND r.episode_key=last.episode_key
+                AND r.removed_at IS NULL AND r.id<>last.id)          -- a repeat: simply the following one
+      OR NOT EXISTS(SELECT 1 FROM play w WHERE w.title_id=e.title_id
+                AND w.episode_key=e.episode_key AND w.removed_at IS NULL))
+  ORDER BY e.ordinal LIMIT 1)
+-- A position is outdated once its episode was watched to the end, for example on another device.
+LEFT JOIN position pos ON pos.title_id=t.id AND pos.episode_key=(SELECT q.episode_key FROM position q
+  WHERE q.title_id=t.id AND NOT EXISTS(SELECT 1 FROM play o WHERE o.title_id=q.title_id
+    AND o.episode_key=q.episode_key AND o.removed_at IS NULL AND o.played_at>=q.updated_at)
+  ORDER BY q.updated_at DESC,q.episode_key DESC LIMIT 1)
+LEFT JOIN episode pe ON pe.title_id=pos.title_id AND pe.episode_key=pos.episode_key
+LEFT JOIN position np ON np.title_id=n.title_id AND np.episode_key=n.episode_key
+  AND NOT EXISTS(SELECT 1 FROM play o WHERE o.title_id=np.title_id
+    AND o.episode_key=np.episode_key AND o.removed_at IS NULL AND o.played_at>=np.updated_at)
+LEFT JOIN cw_hidden h ON h.title_id=t.id
+WHERE t.profile_id=:profile AND t.kind<>'channel' AND (:title IS NULL OR t.id=:title)
+  AND (pos.title_id IS NOT NULL OR n.title_id IS NOT NULL OR last.season=0);
+
+-- The first condition on the time lets a later page start at its place in the index.
+history:
+SELECT p.id AS play_id, p.played_at, p.episode_key, p.season, p.number,
+  t.id, t.kind, t.type, t.content_id, t.default_video_id, t.name, t.year,
+  t.poster, t.poster_shape, t.background, t.logo,
+  e.video_id, e.name AS episode_name, e.image, e.released_at, e.runtime_ms
+FROM play p JOIN title t ON t.id=p.title_id
+LEFT JOIN episode e ON e.title_id=p.title_id AND e.episode_key=p.episode_key
+WHERE p.profile_id=:profile AND p.removed_at IS NULL AND p.time_kind='exact'
+  AND p.played_at<=:beforeAt AND (p.played_at<:beforeAt OR p.id<:beforeId)
+  AND p.played_at>=:from
+  AND (:kind IS NULL OR t.kind=:kind)
+  AND (:name IS NULL OR instr(t.search_name,:name)>0)
+ORDER BY p.played_at DESC,p.id DESC LIMIT :size;
+
+historyStart:
+SELECT p.played_at FROM play p
+WHERE p.profile_id=? AND p.removed_at IS NULL AND p.time_kind='exact' ORDER BY p.played_at LIMIT 1;
+
+historyKinds:
+SELECT DISTINCT t.kind FROM title t WHERE t.profile_id=? AND EXISTS(SELECT 1 FROM play p
+  WHERE p.title_id=t.id AND p.removed_at IS NULL AND p.time_kind='exact');
+
+season:
+SELECT e.*,
+  (SELECT count(*) FROM play p WHERE p.title_id=e.title_id
+    AND p.episode_key=e.episode_key AND p.removed_at IS NULL) AS times_watched,
+  q.position_ms, q.duration_ms, q.updated_at
+FROM episode e
+LEFT JOIN position q ON q.title_id=e.title_id AND q.episode_key=e.episode_key
+  AND NOT EXISTS(SELECT 1 FROM play o WHERE o.title_id=q.title_id
+    AND o.episode_key=q.episode_key AND o.removed_at IS NULL AND o.played_at>=q.updated_at)
+WHERE e.title_id=:title AND e.season IS :season AND e.ordinal IS NOT NULL
+ORDER BY e.ordinal;
+
+-- The same episode watched through another title of the profile: same place in a show database, or same ID there.
+watchedElsewhere:
+SELECT mine.episode_key
+FROM episode_ref mine
+JOIN title own ON own.id=mine.title_id
+JOIN episode_ref other ON other.source=mine.source AND other.series=mine.series
+  AND other.season=mine.season AND other.number=mine.number AND other.title_id<>mine.title_id
+JOIN title t ON t.id=other.title_id AND t.profile_id=own.profile_id
+JOIN play p ON p.title_id=other.title_id AND p.episode_key=other.episode_key AND p.removed_at IS NULL
+WHERE mine.title_id=:title
+UNION
+SELECT mine.episode_key
+FROM episode_ref mine
+JOIN title own ON own.id=mine.title_id
+JOIN episode_ref other ON other.source=mine.source AND other.external_id=mine.external_id
+  AND other.title_id<>mine.title_id
+JOIN title t ON t.id=other.title_id AND t.profile_id=own.profile_id
+JOIN play p ON p.title_id=other.title_id AND p.episode_key=other.episode_key AND p.removed_at IS NULL
+WHERE mine.title_id=:title;
+
+-- Marking. All rows of one action share a stamp that no other action of the title has.
+
+titleKind:
+SELECT kind FROM title WHERE id=?;
+
+-- With the profile, because the only index that also holds removed plays starts with it.
+latestStamp:
+SELECT max(max(p.created_at),ifnull(max(p.removed_at),0)) AS stamp
+FROM title t JOIN play p ON p.profile_id=t.profile_id AND p.title_id=t.id WHERE t.id=?;
+
+listedEpisodes:
+SELECT * FROM episode WHERE title_id=? AND ordinal IS NOT NULL ORDER BY ordinal;
+
+watchedEpisodes:
+SELECT DISTINCT p.episode_key, ifnull(e.season,p.season) AS season
+FROM play p LEFT JOIN episode e ON e.title_id=p.title_id AND e.episode_key=p.episode_key
+WHERE p.title_id=? AND p.removed_at IS NULL;
+
+startedEpisodes:
+SELECT q.*, e.season
+FROM position q LEFT JOIN episode e ON e.title_id=q.title_id AND e.episode_key=q.episode_key
+WHERE q.title_id=?;
+
+insertMark:
+INSERT INTO play(profile_id,title_id,episode_key,season,number,played_at,time_kind,origin,created_at)
+SELECT profile_id,id,:episodeKey,:season,:number,:playedAt,'unknown','manual',:stamp FROM title WHERE id=:title;
+
+removeMarks:
+UPDATE play SET removed_at=:removedAt
+WHERE title_id=:title AND created_at=:stamp AND origin='manual' AND removed_at IS NULL;
+
+removeEpisodePlays:
+UPDATE play SET removed_at=:stamp WHERE title_id=:title AND episode_key=:episodeKey AND removed_at IS NULL;
+
+removePlay:
+UPDATE play SET removed_at=:stamp WHERE id=:id AND removed_at IS NULL;
+
+-- Only what the timeline shows. Marks without a known time stay.
+removeHistory:
+UPDATE play SET removed_at=:stamp
+WHERE profile_id=:profile AND removed_at IS NULL AND time_kind='exact' AND played_at>=:from;
+
+latestStampOfProfile:
+SELECT max(max(created_at),ifnull(max(removed_at),0)) AS stamp FROM play WHERE profile_id=?;
+
+titlesWithStamp:
+SELECT DISTINCT title_id FROM play WHERE profile_id=:profile AND removed_at=:stamp;
+
+titleOfPlay:
+SELECT title_id FROM play WHERE id=?;
+
+restorePlays:
+UPDATE play SET removed_at=NULL WHERE title_id=:title AND removed_at=:stamp;
+
+deletePosition:
+DELETE FROM position WHERE title_id=? AND episode_key=?;
+
+restorePosition:
+INSERT OR IGNORE INTO position(title_id,episode_key,position_ms,duration_ms,updated_at)
+SELECT id,:episodeKey,:positionMs,:durationMs,:updatedAt FROM title WHERE id=:title;
+
+hiddenAt:
+SELECT hidden_at FROM cw_hidden WHERE title_id=?;
+
+hide:
+INSERT OR REPLACE INTO cw_hidden(title_id,hidden_at) SELECT id,:hiddenAt FROM title WHERE id=:title;
+
+unhide:
+DELETE FROM cw_hidden WHERE title_id=:title AND hidden_at=:hiddenAt;
+
+showAgain:
+DELETE FROM cw_hidden WHERE title_id=:title;
+
+-- What the services have to hear. Without a connected one, sync_state is empty and nothing is written. Opposite
+-- intentions cancel out, except an unclear one: it may have arrived, so it turns around and is looked up first.
+
+reportMarks:
+INSERT INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+SELECT p.profile_id,s.service,'play',p.title_id,p.id,'present',p.created_at
+FROM play p JOIN sync_state s ON s.profile_id=p.profile_id
+WHERE p.title_id=:title AND p.created_at=:stamp AND p.origin='manual' AND p.removed_at IS NULL;
+
+withdrawPlays {
+  DELETE FROM outbox WHERE wanted='present' AND state<>'unclear'
+    AND play_id IN(SELECT id FROM play WHERE title_id=:title AND removed_at=:stamp);
+  UPDATE outbox SET wanted='absent',next_at=0 WHERE wanted='present'
+    AND play_id IN(SELECT id FROM play WHERE title_id=:title AND removed_at=:stamp);
+  INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+  SELECT p.profile_id,s.service,'play',p.title_id,p.id,'absent',:stamp
+  FROM play p JOIN sync_state s ON s.profile_id=p.profile_id
+  WHERE p.title_id=:title AND p.removed_at=:stamp
+    AND EXISTS(SELECT 1 FROM remote_item r WHERE r.play_id=p.id AND r.service=s.service);
+}
+
+-- Before the plays are restored, while the stamp still finds them.
+reportRestoredPlays {
+  DELETE FROM outbox WHERE wanted='absent' AND state<>'unclear'
+    AND play_id IN(SELECT id FROM play WHERE title_id=:title AND removed_at=:stamp);
+  UPDATE outbox SET wanted='present',next_at=0 WHERE wanted='absent'
+    AND play_id IN(SELECT id FROM play WHERE title_id=:title AND removed_at=:stamp);
+  INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+  SELECT p.profile_id,s.service,'play',p.title_id,p.id,'present',:now
+  FROM play p JOIN sync_state s ON s.profile_id=p.profile_id
+  WHERE p.title_id=:title AND p.removed_at=:stamp
+    AND NOT EXISTS(SELECT 1 FROM remote_item r WHERE r.play_id=p.id AND r.service=s.service);
+}
+
+-- My List
+
+myList:
+SELECT t.id, t.kind, t.type, t.content_id, t.default_video_id, t.name, t.year,
+  t.poster, t.poster_shape, t.background, t.logo, i.added_at,
+  EXISTS(SELECT 1 FROM play p WHERE p.title_id=t.id AND p.removed_at IS NULL) AS started
+FROM user_list l JOIN user_list_item i ON i.list_id=l.id JOIN title t ON t.id=i.title_id
+WHERE l.profile_id=:profile AND l.kind='my_list' ORDER BY i.added_at DESC,t.id DESC;
+
+-- The titles of My List with nothing left to watch now. Only a movie or a series that ended is finished for good.
+caughtUp:
+SELECT t.id, (t.kind='movie' OR ifnull(t.ended,0)=1) AS finished
+FROM user_list l JOIN user_list_item i ON i.list_id=l.id JOIN title t ON t.id=i.title_id
+WHERE l.profile_id=:profile AND l.kind='my_list'
+  AND EXISTS(SELECT 1 FROM play p WHERE p.title_id=t.id AND p.removed_at IS NULL)
+  AND (t.kind='movie' OR EXISTS(SELECT 1 FROM episode k WHERE k.title_id=t.id AND k.ordinal IS NOT NULL))
+  AND NOT EXISTS(SELECT 1 FROM episode e WHERE e.title_id=t.id AND e.ordinal IS NOT NULL
+    AND (e.season IS NULL OR e.season<>0) AND (e.released_at IS NULL OR e.released_at<=:now)
+    AND NOT EXISTS(SELECT 1 FROM play w WHERE w.title_id=e.title_id
+      AND w.episode_key=e.episode_key AND w.removed_at IS NULL));
+
+addedAt:
+SELECT i.added_at FROM title t
+JOIN user_list l ON l.profile_id=t.profile_id AND l.kind='my_list'
+JOIN user_list_item i ON i.list_id=l.id AND i.title_id=t.id
+WHERE t.id=:title;
+
+addToMyList {
+  INSERT INTO user_list(profile_id,kind)
+  SELECT t.profile_id,'my_list' FROM title t WHERE t.id=:title
+    AND NOT EXISTS(SELECT 1 FROM user_list l WHERE l.profile_id=t.profile_id AND l.kind='my_list');
+  INSERT INTO user_list_item(profile_id,list_id,title_id,added_at)
+  SELECT t.profile_id,l.id,t.id,:addedAt
+  FROM title t JOIN user_list l ON l.profile_id=t.profile_id AND l.kind='my_list' WHERE t.id=:title;
+  DELETE FROM outbox WHERE title_id=:title AND area='my_list' AND wanted='absent' AND state<>'unclear';
+  UPDATE outbox SET wanted='present',next_at=0 WHERE title_id=:title AND area='my_list' AND wanted='absent';
+  -- Channels stay on the device.
+  INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,wanted,created_at)
+  SELECT t.profile_id,s.service,'my_list',t.id,'present',:now
+  FROM title t JOIN sync_state s ON s.profile_id=t.profile_id
+  WHERE t.id=:title AND t.kind<>'channel' AND NOT EXISTS(SELECT 1 FROM remote_item r
+    WHERE r.profile_id=t.profile_id AND r.title_id=t.id AND r.service=s.service AND r.area='my_list');
+}
+
+removeFromMyList {
+  DELETE FROM user_list_item WHERE title_id=:title
+    AND list_id IN(SELECT l.id FROM user_list l JOIN title t ON t.profile_id=l.profile_id
+                   WHERE t.id=:title AND l.kind='my_list');
+  DELETE FROM outbox WHERE title_id=:title AND area='my_list' AND wanted='present' AND state<>'unclear';
+  UPDATE outbox SET wanted='absent',next_at=0 WHERE title_id=:title AND area='my_list' AND wanted='present';
+  INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,wanted,created_at)
+  SELECT t.profile_id,s.service,'my_list',t.id,'absent',:now
+  FROM title t JOIN sync_state s ON s.profile_id=t.profile_id
+  WHERE t.id=:title AND EXISTS(SELECT 1 FROM remote_item r
+    WHERE r.profile_id=t.profile_id AND r.title_id=t.id AND r.service=s.service AND r.area='my_list');
+}

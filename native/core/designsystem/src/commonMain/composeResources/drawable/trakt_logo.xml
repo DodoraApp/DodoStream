@@ -1,0 +1,28 @@
+<!-- Trakt's "Logo Mark" as given at https://app.trakt.tv/branding. It must not be changed. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#6438D0"
+        android:pathData="M10.8,0H37.2A10.8,10.8 0 0 1 48,10.8V37.2A10.8,10.8 0 0 1 37.2,48H10.8A10.8,10.8 0 0 1 0,37.2V10.8A10.8,10.8 0 0 1 10.8,0Z" />
+    <group
+        android:scaleX="0.47213"
+        android:scaleY="0.47213"
+        android:translateX="9.6"
+        android:translateY="9.6">
+        <path
+            android:pathData="M56.00,38.95A27.5,27.5 0 1 1 36.19,3.20"
+            android:strokeWidth="6"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M16.93,27.11L35.82,42.96M29.92,34.75L53.89,6.17M56.69,18.31L42.49,35.24M26.88,22.41L23.36,19.45"
+            android:strokeWidth="6"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

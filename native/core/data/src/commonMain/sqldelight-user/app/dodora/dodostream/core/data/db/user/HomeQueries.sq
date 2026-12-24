@@ -1,0 +1,19 @@
+-- Queries of HomeLayoutStore. The table is in Lists.sq.
+
+homeRows:
+SELECT row_key,addon_id,sort_order,name,visibility FROM home_row WHERE profile_id=:profile;
+
+-- Nothing happens when the profile or the add-on is gone by now.
+insertHomeRow:
+INSERT OR IGNORE INTO home_row(profile_id,row_key,addon_id)
+SELECT id,:key,:addon FROM profile WHERE id=:profile AND (:addon IS NULL OR EXISTS(SELECT 1 FROM addon WHERE id=:addon));
+
+changeHomeRow:
+UPDATE home_row SET sort_order=:place,name=:name,visibility=:visibility WHERE profile_id=:profile AND row_key=:key;
+
+-- Only rows the user changed are stored.
+deleteUnchangedHomeRows:
+DELETE FROM home_row WHERE profile_id=:profile AND sort_order IS NULL AND name IS NULL AND visibility IS NULL;
+
+deleteHomeRows:
+DELETE FROM home_row WHERE profile_id=:profile;

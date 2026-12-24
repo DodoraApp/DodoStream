@@ -1,0 +1,14 @@
+CREATE TABLE download(
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  title_id INTEGER NOT NULL REFERENCES title(id) ON DELETE CASCADE,
+  episode_key TEXT NOT NULL,
+  addon_id INTEGER REFERENCES addon(id) ON DELETE SET NULL,
+  stream_key TEXT, binge_group TEXT, url TEXT, headers TEXT,
+  file_name TEXT UNIQUE,                 -- relative, never an absolute path
+  state TEXT NOT NULL CHECK(state IN('needs_stream','queued','running','paused','failed','done')),
+  failure TEXT, bytes_done INTEGER NOT NULL DEFAULT 0, bytes_total INTEGER,
+  created_at INTEGER NOT NULL, finished_at INTEGER,
+  UNIQUE(title_id,episode_key),
+  CHECK(state<>'done' OR file_name IS NOT NULL)
+);
+CREATE INDEX download_queue ON download(state,created_at);

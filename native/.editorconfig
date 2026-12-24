@@ -1,0 +1,16 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_size = 4
+indent_style = space
+ktlint_code_style = ktlint_official
+# Composable functions are PascalCase.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# Version catalog accessors (`libs.plugins.dodo.kmp.library.get()`) are long chains; wrap only at max line length.
+ktlint_chain_method_rule_force_multiline_when_chain_operator_count_greater_or_equal_than = unset

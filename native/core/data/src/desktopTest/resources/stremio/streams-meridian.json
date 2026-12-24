@@ -1,0 +1,45 @@
+{
+  "streams": [
+    {
+      "name": "DodoStream Fixture",
+      "title": "1080p MP4 (Direct)",
+      "description": "Local direct MP4 — playable target for the UI journey.",
+      "url": "http://10.0.2.2:8765/assets/sample.mp4",
+      "behaviorHints": {
+        "notWebReady": false,
+        "group": "com.dodostream.e2e-fixture",
+        "countryWhitelist": ["usa", "can", "gbr"],
+        "headers": { "User-Agent": "DodoStream-E2E/1.0" },
+        "filename": "sample.mp4",
+        "videoHash": "e2ehash:e2e:movie:the-meridian-archive",
+        "videoSize": 148700
+      }
+    },
+    {
+      "name": "DodoStream Fixture",
+      "title": "720p HLS",
+      "description": "HLS stream (notWebReady) — not playable by the app.",
+      "url": "http://10.0.2.2:8765/assets/streams/meridian/index.m3u8",
+      "behaviorHints": {
+        "notWebReady": true,
+        "group": "com.dodostream.e2e-fixture",
+        "countryWhitelist": ["usa"],
+        "filename": "index.m3u8"
+      }
+    },
+    {
+      "name": "DodoStream Fixture",
+      "title": "YouTube",
+      "description": "YouTube stream — opens outside the app.",
+      "ytId": "dQw4w9WgXcQ",
+      "behaviorHints": { "group": "com.dodostream.e2e-fixture", "countryWhitelist": ["usa"] }
+    },
+    {
+      "name": "DodoStream Fixture",
+      "title": "External URL",
+      "description": "External page — opens outside the app.",
+      "externalUrl": "https://example.com/watch/the-meridian-archive",
+      "behaviorHints": { "group": "com.dodostream.e2e-fixture" }
+    }
+  ]
+}

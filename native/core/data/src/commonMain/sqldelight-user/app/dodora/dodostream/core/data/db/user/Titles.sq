@@ -1,0 +1,57 @@
+CREATE TABLE title(
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  profile_id INTEGER NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN('movie','series','channel')),
+  type TEXT NOT NULL,                    -- unchanged add-on type, for requests
+  content_id TEXT NOT NULL,              -- unchanged add-on ID, for requests
+  default_video_id TEXT,
+  name TEXT NOT NULL,
+  search_name TEXT NOT NULL,             -- lower case, without accents
+  year INTEGER, released_at INTEGER,
+  runtime_ms INTEGER CHECK(runtime_ms>0),
+  ended INTEGER CHECK(ended IN(0,1)),    -- NULL = unknown
+  poster TEXT, poster_shape TEXT, background TEXT, logo TEXT,
+  episode_addon_id INTEGER REFERENCES addon(id) ON DELETE SET NULL,
+  refresh_at INTEGER NOT NULL,           -- due; 0 = at once
+  tried_at INTEGER,
+  failures INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  UNIQUE(profile_id,id)                  -- target of the composite foreign keys
+);
+CREATE INDEX title_refresh ON title(profile_id,refresh_at);
+
+CREATE TABLE title_alias(
+  profile_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,                    -- TMDB movie 1 and TMDB series 1 are different titles
+  source TEXT NOT NULL,                  -- addon, imdb, tmdb, tvdb, trakt, simkl, kitsu, mal, anilist, anidb
+  value TEXT NOT NULL,
+  title_id INTEGER NOT NULL,
+  PRIMARY KEY(profile_id,kind,source,value),
+  FOREIGN KEY(profile_id,title_id) REFERENCES title(profile_id,id) ON DELETE CASCADE
+) WITHOUT ROWID;
+CREATE INDEX title_alias_title ON title_alias(profile_id,title_id);
+
+CREATE TABLE episode(
+  title_id INTEGER NOT NULL REFERENCES title(id) ON DELETE CASCADE,
+  episode_key TEXT NOT NULL CHECK(episode_key<>''),
+  video_id TEXT NOT NULL,
+  season INTEGER, number INTEGER,
+  ordinal INTEGER,                       -- order in the source, specials last; NULL = no longer listed
+  name TEXT, released_at INTEGER, image TEXT, runtime_ms INTEGER,
+  PRIMARY KEY(title_id,episode_key)
+);
+CREATE UNIQUE INDEX episode_order ON episode(title_id,ordinal);
+
+-- The same episode in the numbering of a show database. Differs from episode_key mainly for anime.
+CREATE TABLE episode_ref(
+  title_id INTEGER NOT NULL REFERENCES title(id) ON DELETE CASCADE,
+  episode_key TEXT NOT NULL,
+  source TEXT NOT NULL CHECK(source IN('imdb','tmdb','tvdb')),
+  series TEXT, season INTEGER, number INTEGER,
+  external_id TEXT,                      -- the database's own ID of the episode
+  PRIMARY KEY(title_id,episode_key,source),
+  CHECK((series IS NULL)=(season IS NULL) AND (series IS NULL)=(number IS NULL)),
+  CHECK(series IS NOT NULL OR external_id IS NOT NULL)
+) WITHOUT ROWID;
+CREATE INDEX episode_ref_place ON episode_ref(source,series,season,number);
+CREATE INDEX episode_ref_id ON episode_ref(source,external_id) WHERE external_id IS NOT NULL;

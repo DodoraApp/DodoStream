@@ -1,0 +1,23 @@
+CREATE TABLE stream_choice(
+  title_id INTEGER NOT NULL REFERENCES title(id) ON DELETE CASCADE,
+  episode_key TEXT NOT NULL,
+  addon_id INTEGER NOT NULL REFERENCES addon(id) ON DELETE CASCADE,
+  stream_key TEXT NOT NULL,              -- finds the same stream in a fresh list
+  binge_group TEXT, label TEXT,
+  url TEXT, headers TEXT,                -- cleared after valid_until
+  filename TEXT, video_hash TEXT, video_size INTEGER,
+  valid_until INTEGER NOT NULL,
+  chosen_at INTEGER NOT NULL,
+  PRIMARY KEY(title_id,episode_key)
+);
+CREATE INDEX stream_choice_latest ON stream_choice(title_id,chosen_at);
+CREATE INDEX stream_choice_addon ON stream_choice(addon_id);
+
+CREATE TABLE series_choice(
+  title_id INTEGER NOT NULL PRIMARY KEY REFERENCES title(id) ON DELETE CASCADE,
+  audio_language TEXT,
+  subtitle_language TEXT,                -- NULL = never chosen, 'none' = off
+  subtitle_delay_ms INTEGER, picture_fit TEXT,
+  filter_addon_id INTEGER REFERENCES addon(id) ON DELETE SET NULL,
+  filter_resolution INTEGER, filter_max_bytes INTEGER
+);
