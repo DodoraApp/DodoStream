@@ -1,0 +1,26 @@
+{
+  "name": "@dodostream/test-addons",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A cast of local Stremio add-ons with an invented streaming catalogue, for testing DodoStream Next.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "media": "tsx scripts/generate-media.ts",
+    "artwork": "tsx scripts/render-artwork.ts",
+    "contact-sheets": "tsx scripts/contact-sheets.ts",
+    "test": "TEST_ADDONS_FFMPEG=3 tsx --test --test-concurrency=3 test/*.test.ts",
+    "test:agent": "TEST_ADDONS_FFMPEG=3 tsx --test --test-concurrency=3 --test-reporter=dot test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "sharp": "^0.35.4",
+    "stremio-addon-sdk": "1.6.10"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.9",
+    "@types/stremio-addon-sdk": "^1.6.12",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.2"
+  }
+}
