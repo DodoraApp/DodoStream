@@ -8,10 +8,9 @@ Why is this change needed?
 
 ## Testing
 
-- [ ] `pnpm lint`
-- [ ] `pnpm test`
-- [ ] Tested on: Android TV / Android / tvOS (specify)
+- [ ] `pnpm verify`
+- [ ] Tested on: Android TV / phone / tablet (specify device and Android version)
 
-## Screenshots / Video (if UI)
+## Screenshots / Video (if it can be seen)
 
-Attach if relevant.
+Please use the [test add-ons](https://github.com/DodoraApp/DodoStream/tree/main/packages/test-addons), no real titles or posters.

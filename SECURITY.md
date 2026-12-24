@@ -2,23 +2,17 @@
 
 ## Supported versions
 
-This project is under active development. Only the `main` branch is currently supported.
+Only the latest release and the `main` branch are supported. The app offers new releases by itself.
 
 ## Reporting a vulnerability
 
 Please do **not** open a public issue with exploit details.
 
-Preferred:
-
-- Use GitHub's **Private vulnerability reporting** / **Security advisories** for this repository (if enabled).
-
-If that is not available:
-
-- Open an issue with a minimal description (no sensitive details) and ask maintainers for a private channel.
+Report it through GitHub: **Security** → **Report a vulnerability**. If that is not offered, open an issue without details and ask for a private channel.
 
 ## What to include
 
-- Affected platform(s) and version/commit
+- Version and commit (Settings → About), device and Android version
 - Clear reproduction steps
 - Impact assessment (what an attacker gains)
 - Any suggested fix or mitigation

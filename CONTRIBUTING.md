@@ -4,97 +4,103 @@ Thanks for taking the time to contribute.
 
 ## Ways to help
 
-- Report bugs (include reproduction steps + device/platform)
-- Request features (explain the user problem and expected UX)
-- Improve docs (README, setup notes, screenshots)
-- Submit PRs (small, focused changes are easiest to review)
+- Report bugs, with steps, device and version
+- Request features: explain the problem and how it should feel
+- Translate the app or correct a translation
+- Improve the documentation
+- Submit pull requests; small, focused ones are the easiest to review
+
+DodoStream is opinionated: it should just work, without many settings. Please read the [product principles](docs/product-principles.md) before you plan a larger feature, and talk to us in an issue first.
 
 ## Development setup
 
-### Prerequisites
+You need:
 
-- Node.js (LTS recommended)
-- `pnpm`
-- Expo tooling (Android Studio / Xcode depending on target)
-
-### Install
+- JDK 21
+- The Android SDK. Android Studio brings it; otherwise set `ANDROID_HOME`, or `sdk.dir` in `local.properties`
+- Node.js 22 and [pnpm](https://pnpm.io) for the commit hooks, the test add-ons and the checks
+- `ffmpeg`, only to play the clips of the test add-ons
 
 ```bash
 pnpm install
 ```
 
-### Run
-
 ```bash
-pnpm start
+./gradlew :androidApp:assembleDebug
 ```
 
-### Quality checks
+The APK is `androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk`. It has an app ID of its own, so it stands beside an installed release. Or open the folder in Android Studio and run `androidApp`.
 
-Run the narrowest checks that cover the change while iterating, then run the final applicable gate before opening a PR:
+**Content to test with:** `pnpm test-addons normal` starts local add-ons with an invented catalog, invented artwork and clips made by code, and prints their install links. See [packages/test-addons](packages/test-addons/README.md). Please use them for screenshots as well, never real titles or posters.
 
-```bash
-pnpm typecheck
-pnpm exec eslint <changed-file>...
-pnpm test -- <path/to/file.test.ts>
-pnpm test
-pnpm verify:ci
+**Trakt and Simkl** need client IDs of your own. Without them a build does not offer the services. Put them into `~/.gradle/gradle.properties`:
+
+```properties
+dodo.traktClientId=…
+dodo.simklClientId=…
 ```
 
-Use `pnpm test:e2e:sync*` only when the required real-service credentials and authorization are available. Use the Android E2E commands in [E2E.md](E2E.md) only with an explicitly authorized device session.
+## Where things are
 
-## Noteworthy feature release notes
+| Folder              | Contents                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `androidApp`        | Android entry point, player, downloads, notifications                                                                    |
+| `shared`            | Pages, navigation and the app itself                                                                                     |
+| `core/designsystem` | Theme, components, strings, fonts                                                                                        |
+| `core/data`         | Add-ons, database, sync                                                                                                  |
+| `core/model`        | Types and rules without a platform                                                                                       |
+| `packages`          | Test add-ons and the page for the remote control (TypeScript)                                                            |
+| `docs`              | [Blueprint](docs/architecture/blueprint.md), [data architecture](docs/architecture/data-architecture.md), roadmap, plans |
 
-Create a What's New entry for a noteworthy user-facing feature: a major new setting, a new integration or option, or a substantial improvement to an existing flow. Skip minor bug fixes, internal refactors, and cosmetic changes.
+## Rules
 
-Scaffold the entry instead of creating it by hand:
+[AGENTS.md](AGENTS.md#rules) has all of them; they count for people too. The most important ones:
+
+- Shared code goes into `commonMain`. Android-only code stays in `androidApp`.
+- Pages use the components, colors and sizes of the design system. `pnpm verify --only conventions` finds literals.
+- Everything must work with a remote: every page has a clear focus.
+- No text in code, see below.
+- Compiler and lint warnings are errors.
+- Keep changes small and leave out unrelated refactoring.
+
+## Checks
 
 ```bash
-pnpm new-whats-new "vX.Y.Z" "Feature Name"
+./gradlew :core:data:desktopTest --tests '*LegacyTakeoverTest*'
 ```
 
-Then:
+```bash
+pnpm verify
+```
 
-1. Replace the template with a short markdown description covering what changed, how to use it, and relevant limitations.
-2. For a noteworthy feature, ask the user for a suitable screenshot or illustration and save it beside the entry as `.png`, `.webp`, or `.jpg` using the generated filename.
-3. Run `pnpm generate-whats-new` so `src/constants/whats-new/_registry.ts` stays synchronized.
+The first runs one test class, the second everything that needs no device. `./gradlew spotlessApply` formats Kotlin; a commit hook does it too.
 
-## Project conventions
+Some tests compare screenshots. After an intended change record them again, look at every changed image, and commit them:
 
-- Keep changes minimal and focused; avoid drive-by refactors.
-- Prefer TypeScript strict correctness.
-- Use the existing theme tokens and shared components.
-- For TV-interactive UI, use the existing focus primitives/components (for example, `Focusable`).
-- For data fetching, prefer the existing React Query hooks.
-- Do not hardcode UI strings in components. Use `useTranslation` and add strings to the appropriate namespace in `src/i18n/translations/en/`.
+```bash
+./gradlew :shared:desktopTest --tests '*AppScreenshotTest*' -Pdodo.recordScreenshots=true
+```
 
 ## Translating the app
 
-We welcome translations for any language! To add a new language:
+The texts are in `core/designsystem/src/commonMain/composeResources/`: English in `values/strings.xml`, German in `values-de`, Portuguese in `values-pt`.
 
-1. Create a new folder `src/i18n/translations/<your-language-code>/`.
-2. Copy all JSON files from `src/i18n/translations/en/` to your new folder.
-3. Translate the values in the new JSON files. Keep the keys exactly the same.
+To correct a text, change it there and open a pull request. To add a language, please open an issue first, so that nobody does it twice, and then:
 
-We use a namespaced JSON structure where each file represents a namespace (for example, `common`, `settings`, `profiles`).
+1. Copy `values/strings.xml` to `values-<code>/strings.xml`, for example `values-es`.
+2. Translate the texts, not the names. Keep placeholders such as `%1$s`.
+3. Give every `<plurals>` the forms your language has, for example `one`, `few`, `many` and `other` in Polish.
+4. Leave product names as they are: DodoStream, Trakt, Simkl. "My List" and "Continue Watching" are translated.
+5. Keep it short: buttons and menus have little room, above all on a phone.
+6. Run `./gradlew :core:designsystem:desktopTest --tests '*StringResourcesTest*'`.
+
+Languages with an alphabet the fonts lack (such as Greek, Cyrillic or Japanese) or written from right to left need some preparation in the app; we do that together with you. See the [plan](docs/plan/feature-languages.md).
 
 ## Submitting changes
 
-1. Fork the repo
-2. Create a branch
-3. Make a focused change (include tests when the behavior is covered by an existing test layer)
-4. Run the applicable focused checks and `pnpm verify:ci` before opening a PR
-5. Open a PR with:
-   - what changed
-   - why
-   - how you tested it
+1. Fork the repository and create a branch.
+2. Make a focused change, with a test where a test can observe it.
+3. Run `pnpm verify`.
+4. Open a pull request that says what changed, why, and how you tested it. Add a screenshot if it can be seen.
 
-## Reporting bugs
-
-Please include:
-
-- Platform (Android TV / Android / tvOS), OS version
-- Device model (if relevant)
-- Steps to reproduce
-- Expected vs actual behavior
-- Logs if available
+The title follows [Conventional Commits](https://www.conventionalcommits.org), such as `feat: remember the subtitle size` or `fix: keep the focus after deleting an entry`. It becomes a line in the release notes.
