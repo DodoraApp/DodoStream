@@ -265,7 +265,7 @@ class SearchTest : AppTest() {
             isMoodyDown = false
             val before = requests.size
             click("Try again")
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("search-silent")).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("search-silent")).fetchSemanticsNodes().isEmpty() }
             onNodeWithTag("search-results").performScrollToNode(hasTestTag("search-result-carto"))
             waitForTag("search-result-late")
             assertEquals(listOf("https://moody.test/catalog/movie/find/search=the.json"), requests.drop(before))

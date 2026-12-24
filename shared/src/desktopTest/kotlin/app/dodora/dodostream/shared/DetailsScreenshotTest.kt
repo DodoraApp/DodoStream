@@ -1,0 +1,127 @@
+package app.dodora.dodostream.shared
+
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasRequestFocusAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipeLeft
+import app.dodora.dodostream.core.data.addons.AddonStore
+import app.dodora.dodostream.core.data.db.UserStore
+import app.dodora.dodostream.core.data.home.HomeLayoutStore
+import app.dodora.dodostream.core.data.library.JournalRepository
+import app.dodora.dodostream.core.data.platform.AppChannel
+import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.data.settings.SettingsStore
+import app.dodora.dodostream.core.data.testing.LineUps
+import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.model.AddonId
+import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.attempts.StreamFailure
+import app.dodora.dodostream.core.model.chapters.ChapterMark
+import app.dodora.dodostream.core.model.rules.HomeRowId
+import app.dodora.dodostream.core.model.settings.AppLanguage
+import app.dodora.dodostream.core.model.settings.PlaybackSettings
+import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.SubtitleOption
+import app.dodora.dodostream.shared.feature.player.SimulatedStream
+import app.dodora.dodostream.shared.language.DeviceLocale
+import kotlinx.coroutines.flow.first
+import org.koin.core.context.GlobalContext
+import org.koin.core.context.stopKoin
+import java.awt.image.BufferedImage
+import java.util.Locale
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+/** How the page of a title and its streams look. */
+@OptIn(ExperimentalTestApi::class)
+class DetailsScreenshotTest : WindowScreenshotTest() {
+    @Test
+    fun `the page of a series`() {
+        withCinema = true
+        onEveryWindow("details-series") {
+            openDetails(it)
+            waitForTag("details-episode-s2e4")
+        }
+    }
+
+    @Test
+    fun `the page of a series, further down`() {
+        withCinema = true
+        onEveryWindow("details-episodes") { window ->
+            openDetails(window)
+            waitForTag("details-episode-s2e4")
+            if (window.touch) {
+                onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-trailers"))
+            } else {
+                pressKeys(Key.DirectionDown, times = 2)
+            }
+        }
+    }
+
+    @Test
+    fun `people and trailers of a movie`() {
+        withCinema = true
+        onEveryWindow("details-people") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            if (!window.touch) pressKeys(Key.DirectionDown)
+        }
+    }
+
+    @Test
+    fun `the page of a title the add-on knows little about`() {
+        withCinema = true
+        onEveryWindow("details-poor-data") { openDetails(it, "home-${Cinema.SERIES}-account") }
+    }
+
+    @Test
+    fun `the streams of an episode`() {
+        withCinema = true
+        withStreams = true
+        onEveryWindow("streams") { window ->
+            openDetails(window)
+            waitForText("Resume S2 E4 · 18 min left")
+            press("details-action")
+            waitForText("Lantern\n4K HDR")
+        }
+    }
+
+    /** Without a [card] the title of the hero. */
+    private fun SkikoComposeUiTest.openDetails(
+        window: Window,
+        card: String? = null,
+    ) {
+        waitForTag("hero-action")
+        if (window.touch) useTouch() else useRemote()
+        when {
+            card == null -> openCard(if (window.touch) "hero-action-1" else "hero-details")
+            card.startsWith("home-continue") -> openPage(card)
+            else -> openCard(card)
+        }
+        waitForTag("details-action")
+        if (!window.touch) waitUntilFocused("details-action")
+    }
+}

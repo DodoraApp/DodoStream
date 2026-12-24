@@ -37,7 +37,7 @@ class LiveTest : AppTest() {
             waitForTag("player-skip")
             assertTrue(clock.behindMs in 9_000..11_000, "${clock.behindMs}")
             press("player-skip")
-            waitUntil(timeoutMillis = 5_000) { clock.behindMs == 0L }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { clock.behindMs == 0L }
             waitUntilFocused("player-play")
             waitForNo("player-skip")
             assertNothingSaved()
@@ -50,11 +50,11 @@ class LiveTest : AppTest() {
         onChannel {
             pauseWithRemote()
             mainClock.advanceTimeBy(30_000)
-            waitUntil(timeoutMillis = 5_000) { clock.behindMs >= 20_000 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { clock.behindMs >= 20_000 }
             // OK still goes on instead of jumping.
             waitUntilFocused("player-play")
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { engine.state.value.isMoving }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.state.value.isMoving }
             assertTrue(clock.behindMs >= 20_000)
             assertEquals(1, engine.opened.size)
         }
@@ -72,12 +72,12 @@ class LiveTest : AppTest() {
         videos[LiveAddon.FIRST] = SimulatedStream.Plays(isLive = true)
         onChannel {
             pauseWithRemote()
-            waitUntil(timeoutMillis = 5_000) { !engine.state.value.wantsToPlay }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { !engine.state.value.wantsToPlay }
             waitForTag("player-live")
             waitForNo("player-bar")
             waitForNo("player-skip")
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 && engine.state.value.isMoving }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 && engine.state.value.isMoving }
             assertEquals(listOf(LiveAddon.FIRST, LiveAddon.FIRST), engine.opened.map { it.url })
             assertNothingSaved()
         }
@@ -90,11 +90,11 @@ class LiveTest : AppTest() {
         onChannel {
             engine.seekTo(100_000)
             engine.fail(StreamFailure.Unreachable)
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 && engine.state.value.isMoving }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 && engine.state.value.isMoving }
             assertEquals(0L, clock.behindMs)
             videos[LiveAddon.FIRST] = SimulatedStream.Fails(StreamFailure.Unreachable)
             engine.fail(StreamFailure.Unreachable)
-            waitUntil(timeoutMillis = 30_000) { engine.opened.last().url == LiveAddon.SECOND && engine.state.value.isMoving }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.last().url == LiveAddon.SECOND && engine.state.value.isMoving }
             assertTrue(engine.opened.all { it.positionMs == null })
             assertNothingSaved()
         }
@@ -120,7 +120,7 @@ class LiveTest : AppTest() {
             waitForNo("player-live")
             pressBack()
             pressBack()
-            waitUntil(timeoutMillis = 5_000) { engine.isReleased }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.isReleased }
             assertNothingSaved(visits = 0)
         }
     }
@@ -162,7 +162,7 @@ class LiveTest : AppTest() {
             waitForTag("player-skip")
             assertTrue(clock.behindMs > WINDOW / 3)
             onNodeWithTag("player-skip").performTouchInput { click() }
-            waitUntil(timeoutMillis = 5_000) { clock.behindMs == 0L }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { clock.behindMs == 0L }
             waitForNo("player-skip")
         }
     }
@@ -206,11 +206,11 @@ class LiveTest : AppTest() {
     private val clock get() = engine.clock.value
 
     private fun SkikoComposeUiTest.waitForNo(tag: String) =
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty() }
 
     /** Only the visit of the channel and the choice of its stream. */
     private fun SkikoComposeUiTest.assertNothingSaved(visits: Int = 1) {
-        waitUntil(timeoutMillis = 5_000) { rows("stream_choice") == 1 }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { rows("stream_choice") == 1 }
         assertEquals(listOf(0, 0, visits), listOf("position", "play", "channel_visit").map(::rows))
     }
 
@@ -231,7 +231,7 @@ class LiveTest : AppTest() {
         press("details-action")
         waitForText("Main line")
         click("Main line")
-        waitUntil(timeoutMillis = 30_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             engines
                 .lastOrNull()
                 ?.state

@@ -78,7 +78,7 @@ The first runs one test class, the second everything that needs no device. `./gr
 Some tests compare screenshots. After an intended change record them again, look at every changed image, and commit them:
 
 ```bash
-./gradlew :shared:desktopTest --tests '*AppScreenshotTest*' -Pdodo.recordScreenshots=true
+./gradlew :shared:desktopTest --tests '*ScreenshotTest' -Pdodo.recordScreenshots=true
 ```
 
 This works only on macOS, because other systems draw letters a little differently. Without a Mac, leave the images as they are and say so in the pull request; we record them for you.
