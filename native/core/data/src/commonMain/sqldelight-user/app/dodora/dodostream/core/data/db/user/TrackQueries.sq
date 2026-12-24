@@ -1,0 +1,24 @@
+-- Sound, subtitles and picture fit that somebody chose for a title. The other columns of the row belong to the stream list.
+
+trackChoice:
+SELECT audio_language,subtitle_language,subtitle_delay_ms,picture_fit FROM series_choice WHERE title_id=:title;
+
+setAudioLanguage {
+  INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
+  UPDATE series_choice SET audio_language=:language WHERE title_id=:title;
+}
+
+setSubtitleLanguage {
+  INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
+  UPDATE series_choice SET subtitle_language=:language WHERE title_id=:title;
+}
+
+setSubtitleDelay {
+  INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
+  UPDATE series_choice SET subtitle_delay_ms=:delayMs WHERE title_id=:title;
+}
+
+setPictureFit {
+  INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
+  UPDATE series_choice SET picture_fit=:fit WHERE title_id=:title;
+}

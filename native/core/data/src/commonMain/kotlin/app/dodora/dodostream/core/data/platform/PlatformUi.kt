@@ -1,0 +1,15 @@
+package app.dodora.dodostream.core.data.platform
+
+/** What only the window of the platform can do. */
+interface PlatformUi {
+    fun setKeepScreenOn(enabled: Boolean)
+
+    /** The whole screen for a film: no system bars, and turned to its wide side on a phone. */
+    fun setImmersive(enabled: Boolean)
+
+    /** Asks the user for the home network, where the system wants that. True if the app may use it. */
+    suspend fun allowHomeNetwork(): Boolean
+
+    /** Asks whether the app may show notifications, where the system wants that. */
+    suspend fun askForNotifications()
+}

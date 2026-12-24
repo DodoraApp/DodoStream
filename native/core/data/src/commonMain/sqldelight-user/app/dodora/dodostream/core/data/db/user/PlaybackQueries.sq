@@ -1,0 +1,35 @@
+-- What the playback recorder writes. Only on-demand playback of a movie or an episode reaches position and play.
+
+playedTitleKind:
+SELECT kind FROM title WHERE id=?;
+
+-- Nothing is written when the add-on was removed while its stream was playing.
+rememberStream:
+INSERT OR REPLACE INTO stream_choice(title_id,episode_key,addon_id,stream_key,binge_group,label,url,headers,
+  filename,video_hash,video_size,valid_until,chosen_at)
+SELECT t.id,:episodeKey,a.id,:streamKey,:bingeGroup,:label,:url,:headers,:filename,:videoHash,:videoSize,:validUntil,:chosenAt
+FROM title t JOIN addon a ON a.id=:addon WHERE t.id=:title;
+
+visitChannel:
+INSERT OR REPLACE INTO channel_visit(title_id,visited_at) SELECT id,:visitedAt FROM title WHERE id=:title;
+
+savePosition {
+  INSERT OR REPLACE INTO position(title_id,episode_key,position_ms,duration_ms,updated_at)
+  SELECT id,:episodeKey,:positionMs,:durationMs,:updatedAt FROM title WHERE id=:title;
+  DELETE FROM cw_hidden WHERE title_id=:title;
+}
+
+-- One entry per session and episode, however often the mark is crossed.
+recordViewing {
+  INSERT INTO play(profile_id,title_id,episode_key,season,number,played_at,time_kind,origin,session_id,created_at)
+  SELECT t.profile_id,t.id,:episodeKey,ifnull(:season,e.season),ifnull(:number,e.number),:playedAt,'exact','played',:session,:playedAt
+  FROM title t LEFT JOIN episode e ON e.title_id=t.id AND e.episode_key=:episodeKey
+  WHERE t.id=:title AND NOT EXISTS(SELECT 1 FROM play p
+    WHERE p.session_id=:session AND p.title_id=t.id AND p.episode_key=:episodeKey);
+  DELETE FROM position WHERE title_id=:title AND episode_key=:episodeKey;
+  DELETE FROM cw_hidden WHERE title_id=:title;
+  INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+  SELECT p.profile_id,s.service,'play',p.title_id,p.id,'present',p.created_at
+  FROM play p JOIN sync_state s ON s.profile_id=p.profile_id
+  WHERE p.session_id=:session AND p.title_id=:title AND p.episode_key=:episodeKey AND p.removed_at IS NULL;
+}

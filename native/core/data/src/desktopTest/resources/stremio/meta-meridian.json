@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "id": "e2e:movie:the-meridian-archive",
+    "type": "movie",
+    "name": "The Meridian Archive",
+    "poster": "http://10.0.2.2:8765/assets/poster-the-meridian-archive.png",
+    "posterShape": "regular",
+    "background": "http://10.0.2.2:8765/assets/background-the-meridian-archive.png",
+    "logo": "http://10.0.2.2:8765/assets/logo-the-meridian-archive.png",
+    "description": "A cartographer unearths a sealed archive that maps every moment the sea has ever taken, and finds her own name written in its margins.",
+    "genres": ["Drama", "Mystery"],
+    "releaseInfo": "2024",
+    "director": ["Elias Brandt"],
+    "cast": ["Mara Voss", "Jonas Reed", "Priya Anand"],
+    "imdbRating": "8.4",
+    "released": "2024-09-14T12:00:00.000Z",
+    "links": [
+      { "name": "Mara Voss", "category": "actor", "url": "https://example.com/cast/mara-voss" },
+      {
+        "name": "Elias Brandt",
+        "category": "director",
+        "url": "https://example.com/director/elias-brandt"
+      },
+      { "name": "Drama", "category": "genre", "url": "https://example.com/genre/drama" }
+    ],
+    "runtime": "118 min",
+    "language": "English",
+    "country": "Canada",
+    "awards": "Winner, Northern Lights Film Festival — Best Director",
+    "website": "https://example.com/the-meridian-archive",
+    "behaviourHints": { "defaultVideo": "e2e:movie:the-meridian-archive" },
+    "trailerStreams": [
+      {
+        "title": "Official Trailer",
+        "ytId": "dQw4w9WgXcQ",
+        "lang": "en",
+        "thumbnail": "http://10.0.2.2:8765/assets/trailer-official.png"
+      }
+    ],
+    "landscapePoster": "http://10.0.2.2:8765/assets/background-the-meridian-archive.png",
+    "app_extras": {
+      "cast": [
+        { "name": "Mara Voss", "character": "Elena Marsh" },
+        { "name": "Jonas Reed", "character": "The Archivist" }
+      ],
+      "directors": [{ "name": "Elias Brandt" }],
+      "writers": [{ "name": "Rosa Delgado" }],
+      "certification": "PG-13",
+      "seasonPosters": []
+    }
+  }
+}

@@ -1,0 +1,18 @@
+-- Queries of Filling. The tables are in Titles.sq.
+
+nextRefresh:
+SELECT min(refresh_at) AS at FROM title WHERE profile_id=:profile;
+
+-- When the title was tried that :newer others were tried after. For all profiles, because they share the add-ons.
+triedBefore:
+SELECT tried_at FROM title WHERE tried_at IS NOT NULL ORDER BY tried_at DESC LIMIT 1 OFFSET :newer;
+
+-- The add-ons of a profile or their order changed: what is stored may come from the wrong one. Titles never loaded are
+-- due anyway and stay ahead.
+askAgainForLoaded:
+UPDATE title SET refresh_at=1,failures=0 WHERE profile_id=:profile AND refresh_at>1;
+
+-- Another add-on may know what is missing.
+askAgainForIncomplete:
+UPDATE title SET refresh_at=0,failures=0 WHERE profile_id=:profile AND refresh_at>0 AND (name='' OR poster IS NULL
+  OR (kind='series' AND NOT EXISTS(SELECT 1 FROM episode e WHERE e.title_id=title.id AND e.ordinal IS NOT NULL)));

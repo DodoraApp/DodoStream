@@ -1,0 +1,105 @@
+{
+  "id": "com.dodostream.e2e-fixture",
+  "name": "DodoStream E2E Fixture",
+  "description": "Deterministic catalog, metadata, streams, subtitles and addon catalog for DodoStream UI automation and visual regression.",
+  "version": "1.0.0",
+  "types": ["movie", "series", "channel", "tv"],
+  "resources": [
+    { "name": "catalog", "types": ["movie", "series", "channel", "tv"], "idPrefixes": ["e2e:"] },
+    { "name": "meta", "types": ["movie", "series", "channel", "tv"], "idPrefixes": ["e2e:"] },
+    { "name": "stream", "types": ["movie", "series", "channel", "tv"], "idPrefixes": ["e2e:"] },
+    { "name": "subtitles", "types": ["movie", "series"], "idPrefixes": ["e2e:"] },
+    { "name": "addon_catalog", "types": ["movie", "series"] }
+  ],
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "e2e-movies",
+      "name": "DodoStream Movies",
+      "extra": [
+        { "name": "search" },
+        {
+          "name": "genre",
+          "options": [
+            "Drama",
+            "Thriller",
+            "Sci-Fi",
+            "Documentary",
+            "Comedy",
+            "Horror",
+            "Adventure",
+            "Mystery"
+          ]
+        },
+        { "name": "skip" }
+      ]
+    },
+    {
+      "type": "series",
+      "id": "e2e-series",
+      "name": "DodoStream Series",
+      "extra": [
+        { "name": "search" },
+        {
+          "name": "genre",
+          "options": [
+            "Drama",
+            "Thriller",
+            "Sci-Fi",
+            "Documentary",
+            "Comedy",
+            "Horror",
+            "Adventure",
+            "Mystery"
+          ]
+        },
+        { "name": "skip" }
+      ]
+    },
+    {
+      "type": "movie",
+      "id": "e2e-edge",
+      "name": "DodoStream Edge Cases",
+      "extra": [
+        { "name": "search" },
+        {
+          "name": "genre",
+          "options": [
+            "Drama",
+            "Thriller",
+            "Sci-Fi",
+            "Documentary",
+            "Comedy",
+            "Horror",
+            "Adventure",
+            "Mystery"
+          ]
+        },
+        { "name": "skip" }
+      ]
+    }
+  ],
+  "idPrefixes": ["e2e:"],
+  "behaviorHints": { "configurable": true, "configurationRequired": false },
+  "config": [
+    { "key": "server_name", "type": "text", "title": "Server Name", "default": "DodoStream E2E" },
+    { "key": "max_results", "type": "number", "title": "Max Results", "default": "100" },
+    { "key": "api_key", "type": "password", "title": "API Key", "default": "" },
+    {
+      "key": "enable_surprises",
+      "type": "checkbox",
+      "title": "Enable Surprises",
+      "default": "checked"
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "title": "Region",
+      "default": "North America",
+      "options": ["North America", "Europe", "Asia"]
+    }
+  ],
+  "logo": "http://10.0.2.2:8765/assets/logo-addon.png",
+  "background": "http://10.0.2.2:8765/assets/background-addon.png",
+  "contactEmail": "e2e@dodostream.example"
+}

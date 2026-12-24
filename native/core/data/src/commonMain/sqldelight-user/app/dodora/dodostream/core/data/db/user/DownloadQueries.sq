@@ -1,0 +1,95 @@
+downloads:
+SELECT d.id AS download_id, d.episode_key, d.state, d.failure, d.bytes_done, d.bytes_total, d.finished_at,
+  t.id, t.kind, t.type, t.content_id, t.default_video_id, t.name, t.year,
+  t.poster, t.poster_shape, t.background, t.logo,
+  e.season, e.number, e.video_id, e.name AS episode_name, e.image, e.released_at, e.runtime_ms
+FROM download d JOIN title t ON t.id=d.title_id
+LEFT JOIN episode e ON e.title_id=d.title_id AND e.episode_key=d.episode_key
+WHERE :profile IS NULL OR t.profile_id=:profile
+ORDER BY t.search_name,t.id,e.season,e.number,d.id;
+
+downloadOf:
+SELECT id,state FROM download WHERE title_id=? AND episode_key=?;
+
+downloadRow:
+SELECT * FROM download WHERE id=?;
+
+-- All that waits or runs, and what holds up the queue because the device is full.
+downloadQueue:
+SELECT id,state,failure,url IS NOT NULL AS has_link FROM download
+WHERE state IN('queued','running') OR (state='failed' AND failure='storage')
+ORDER BY created_at,id;
+
+downloadWork:
+SELECT d.id,d.title_id,d.episode_key,d.addon_id,d.stream_key,d.binge_group,d.url,d.headers,d.file_name,d.bytes_total,
+  t.profile_id,t.type,t.content_id,t.default_video_id,e.video_id,e.season,e.number
+FROM download d JOIN title t ON t.id=d.title_id
+LEFT JOIN episode e ON e.title_id=d.title_id AND e.episode_key=d.episode_key
+WHERE d.id=?;
+
+-- Never for a channel: Live TV has no end.
+insertDownload:
+INSERT INTO download(title_id,episode_key,addon_id,stream_key,binge_group,url,headers,file_name,state,created_at)
+SELECT :title,:episode,(SELECT id FROM addon WHERE id=:addon),:streamKey,:bingeGroup,:url,:headers,:fileName,'queued',:now
+WHERE EXISTS(SELECT 1 FROM title WHERE id=:title AND kind<>'channel');
+
+deleteDownload:
+DELETE FROM download WHERE id=?;
+
+restoreDownload:
+INSERT OR IGNORE INTO download(id,title_id,episode_key,addon_id,stream_key,binge_group,url,headers,file_name,state,failure,
+  bytes_done,bytes_total,created_at,finished_at)
+SELECT :id,:title,:episode,(SELECT id FROM addon WHERE id=:addon),:streamKey,:bingeGroup,:url,:headers,:fileName,:state,:failure,
+  :bytesDone,:bytesTotal,:createdAt,:finishedAt
+WHERE EXISTS(SELECT 1 FROM title WHERE id=:title);
+
+-- What ran when the app ended goes on.
+requeueRunning:
+UPDATE download SET state='queued' WHERE state='running';
+
+requeue:
+UPDATE download SET state='queued' WHERE id=? AND state='running';
+
+startDownload:
+UPDATE download SET state='running',failure=NULL WHERE id=? AND state='queued';
+
+pauseDownload:
+UPDATE download SET state='paused' WHERE id=? AND state IN('queued','running');
+
+resumeDownload:
+UPDATE download SET state='queued',failure=NULL WHERE id=? AND state IN('paused','failed');
+
+setDownloadProgress:
+UPDATE download SET bytes_done=:done,bytes_total=:total WHERE id=:id AND (bytes_done<>:done OR bytes_total IS NOT :total);
+
+setDownloadLink:
+UPDATE download SET addon_id=(SELECT id FROM addon WHERE id=:addon),stream_key=:streamKey,url=:url,headers=:headers WHERE id=:id;
+
+-- The address can hold a personal key and is of no use any more.
+finishDownload:
+UPDATE download SET state='done',failure=NULL,bytes_done=:size,bytes_total=:size,finished_at=:now,url=NULL,headers=NULL
+WHERE id=:id AND state='running';
+
+failDownload:
+UPDATE download SET state='failed',failure=:failure WHERE id=:id AND state IN('queued','running');
+
+askForStream:
+UPDATE download SET state='needs_stream',failure=NULL WHERE id=? AND state='queued' AND url IS NULL;
+
+loseDownload:
+UPDATE download SET state='failed',failure='gone',bytes_done=0,finished_at=NULL WHERE id=? AND state='done';
+
+finishedDownloads:
+SELECT id,file_name,binge_group FROM download WHERE state='done';
+
+finishedDownload:
+SELECT id,file_name,binge_group FROM download WHERE title_id=? AND episode_key=? AND state='done';
+
+downloadFiles:
+SELECT file_name FROM download WHERE file_name IS NOT NULL;
+
+deleteDownloadsOfProfile:
+DELETE FROM download WHERE title_id IN(SELECT id FROM title WHERE profile_id=?);
+
+downloadsWithoutStream:
+SELECT episode_key FROM download WHERE title_id=? AND state='needs_stream';

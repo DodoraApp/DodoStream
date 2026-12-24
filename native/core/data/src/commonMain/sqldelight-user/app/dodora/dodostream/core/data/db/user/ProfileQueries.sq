@@ -1,0 +1,15 @@
+-- What the first frame needs besides the profile itself.
+faces:
+SELECT profile_id,name,value FROM profile_setting WHERE name IN('theme','language');
+
+editProfile:
+UPDATE profile SET name=:name,avatar=:avatar WHERE id=:id;
+
+useProfile:
+UPDATE profile SET last_used_at=:usedAt WHERE id=:id;
+
+setPin:
+UPDATE profile SET pin_hash=:hash,pin_salt=:salt,pin_failures=0,pin_locked_until=NULL WHERE id=:id;
+
+setPinFailures:
+UPDATE profile SET pin_failures=:failures,pin_locked_until=:lockedUntil WHERE id=:id;

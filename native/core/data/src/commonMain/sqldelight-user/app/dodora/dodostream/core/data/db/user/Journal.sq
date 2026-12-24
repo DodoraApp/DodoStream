@@ -1,0 +1,50 @@
+CREATE TABLE play(
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  profile_id INTEGER NOT NULL,
+  title_id INTEGER NOT NULL,
+  episode_key TEXT NOT NULL,
+  season INTEGER, number INTEGER,
+  played_at INTEGER NOT NULL,
+  time_kind TEXT NOT NULL CHECK(time_kind IN('exact','bulk','unknown')),
+  origin TEXT NOT NULL CHECK(origin IN('played','manual','trakt','simkl')),
+  session_id TEXT,
+  created_at INTEGER NOT NULL,
+  removed_at INTEGER,
+  FOREIGN KEY(profile_id,title_id) REFERENCES title(profile_id,id) ON DELETE CASCADE,
+  CHECK((origin='played')=(session_id IS NOT NULL)),
+  CHECK(origin<>'played' OR time_kind='exact'),
+  CHECK((episode_key='' AND season IS NULL AND number IS NULL)
+     OR (season IS NOT NULL AND number IS NOT NULL AND episode_key='s'||season||'e'||number)
+     OR substr(episode_key,1,2)='v:')
+);
+CREATE UNIQUE INDEX play_session ON play(session_id,title_id,episode_key) WHERE session_id IS NOT NULL;
+CREATE INDEX play_history ON play(profile_id,played_at) WHERE removed_at IS NULL AND time_kind='exact';
+CREATE INDEX play_latest  ON play(title_id,played_at,season,number) WHERE removed_at IS NULL;
+CREATE INDEX play_watched ON play(title_id,episode_key) WHERE removed_at IS NULL;
+CREATE INDEX play_title   ON play(profile_id,title_id);
+CREATE INDEX play_removed ON play(removed_at) WHERE removed_at IS NOT NULL;
+
+CREATE TABLE position(
+  title_id INTEGER NOT NULL REFERENCES title(id) ON DELETE CASCADE,
+  episode_key TEXT NOT NULL,
+  position_ms INTEGER NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY(title_id,episode_key),
+  CHECK(typeof(duration_ms)='integer' AND duration_ms>0),
+  CHECK(position_ms>0 AND position_ms<=duration_ms)
+) WITHOUT ROWID;
+CREATE TRIGGER position_not_live BEFORE INSERT ON position
+WHEN new.title_id IN (SELECT id FROM title WHERE kind='channel')
+BEGIN SELECT RAISE(ABORT,'a channel has no position'); END;
+CREATE TRIGGER play_not_live BEFORE INSERT ON play
+WHEN new.title_id IN (SELECT id FROM title WHERE kind='channel')
+BEGIN SELECT RAISE(ABORT,'a channel is never watched'); END;
+
+CREATE TABLE cw_hidden(
+  title_id INTEGER NOT NULL PRIMARY KEY REFERENCES title(id) ON DELETE CASCADE,
+  hidden_at INTEGER NOT NULL);
+
+CREATE TABLE channel_visit(
+  title_id INTEGER NOT NULL PRIMARY KEY REFERENCES title(id) ON DELETE CASCADE,
+  visited_at INTEGER NOT NULL);

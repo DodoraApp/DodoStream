@@ -1,0 +1,20 @@
+-- What was played before, and what somebody wants to see of the streams.
+
+streamOfVideo:
+SELECT * FROM stream_choice WHERE title_id=:title AND episode_key=:episodeKey;
+
+-- The latest one of another video of the same series.
+streamOfSeries:
+SELECT * FROM stream_choice WHERE title_id=:title AND episode_key<>:episodeKey ORDER BY chosen_at DESC LIMIT 1;
+
+streamFilter:
+SELECT filter_addon_id,filter_resolution,filter_max_bytes FROM series_choice WHERE title_id=:title;
+
+setStreamFilter {
+  INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
+  UPDATE series_choice SET filter_addon_id=(SELECT id FROM addon WHERE id=:addon),
+    filter_resolution=:resolution,filter_max_bytes=:maxBytes WHERE title_id=:title;
+}
+
+positionOf:
+SELECT position_ms FROM position WHERE title_id=? AND episode_key=?;

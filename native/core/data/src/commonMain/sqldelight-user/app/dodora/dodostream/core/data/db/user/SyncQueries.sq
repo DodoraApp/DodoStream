@@ -1,0 +1,163 @@
+-- The connected services, what each had last time, and what it still has to hear.
+
+connection:
+SELECT * FROM sync_state WHERE profile_id=:profile AND service=:service;
+
+connections:
+SELECT * FROM sync_state WHERE profile_id=:profile ORDER BY service;
+
+allConnections:
+SELECT profile_id,service FROM sync_state;
+
+-- The links and intentions of an earlier account go with its row.
+disconnect:
+DELETE FROM sync_state WHERE profile_id=:profile AND service=:service;
+
+connect:
+INSERT INTO sync_state(profile_id,service,account_id,activity,state)
+SELECT id,:service,:account,:saved,'waiting' FROM profile WHERE id=:profile;
+
+setState:
+UPDATE sync_state SET state=:state,reason=:reason WHERE profile_id=:profile AND service=:service;
+
+begin:
+UPDATE sync_state SET state='running',reason=NULL,started_at=:now WHERE profile_id=:profile AND service=:service;
+
+finish:
+UPDATE sync_state SET state=:state,reason=:reason,finished_at=:now WHERE profile_id=:profile AND service=:service;
+
+save:
+UPDATE sync_state SET activity=:saved WHERE profile_id=:profile AND service=:service;
+
+-- What the service had.
+
+remoteItems:
+SELECT remote_key,title_id,play_id FROM remote_item WHERE profile_id=:profile AND service=:service AND area=:area;
+
+putRemote:
+INSERT OR REPLACE INTO remote_item(profile_id,service,area,remote_key,title_id,play_id,remote_at)
+VALUES(:profile,:service,:area,:key,:title,:play,:at);
+
+deleteRemote:
+DELETE FROM remote_item WHERE profile_id=:profile AND service=:service AND area=:area AND remote_key=:key;
+
+keysOfPlay:
+SELECT remote_key FROM remote_item WHERE play_id=:play AND service=:service;
+
+-- Several, if the service keeps the title in parts.
+keysOfListItem:
+SELECT remote_key FROM remote_item WHERE profile_id=:profile AND service=:service AND area='my_list' AND title_id=:title;
+
+-- What the device has.
+
+journalTitles:
+SELECT id FROM title t WHERE profile_id=:profile AND kind<>'channel' AND EXISTS(SELECT 1 FROM play p WHERE p.title_id=t.id);
+
+playsToCompare:
+SELECT p.id,p.episode_key,p.played_at,p.time_kind,p.session_id,p.removed_at,o.wanted AS pending
+FROM play p LEFT JOIN outbox o ON o.play_id=p.id AND o.service=:service
+WHERE p.profile_id=:profile AND p.title_id=:title;
+
+listTitles:
+SELECT i.title_id FROM user_list l JOIN user_list_item i ON i.list_id=l.id JOIN title t ON t.id=i.title_id
+WHERE l.profile_id=:profile AND l.kind='my_list' AND t.kind<>'channel';
+
+listIntentions:
+SELECT title_id,wanted FROM outbox WHERE profile_id=:profile AND service=:service AND area='my_list';
+
+isWatched:
+SELECT EXISTS(SELECT 1 FROM play WHERE title_id=:title AND removed_at IS NULL);
+
+librarySize:
+SELECT (SELECT count(*) FROM play p WHERE p.profile_id=:profile AND p.removed_at IS NULL)
+  +(SELECT count(*) FROM user_list_item i WHERE i.profile_id=:profile);
+
+-- Episodes of other titles that stand for one of a show, for example an anime that is cut into its broadcast blocks.
+placesOfShow:
+SELECT r.title_id,r.episode_key,r.season,r.number FROM episode_ref r JOIN title t ON t.id=r.title_id
+WHERE r.source='imdb' AND r.series=:imdb AND t.profile_id=:profile;
+
+-- What a run changes.
+
+insertRemotePlay {
+  INSERT INTO play(profile_id,title_id,episode_key,season,number,played_at,time_kind,origin,created_at)
+  SELECT profile_id,id,:episodeKey,:season,:number,:playedAt,:timeKind,:service,:now FROM title WHERE id=:title;
+}
+
+lastPlay:
+SELECT max(id) FROM play;
+
+-- Watched elsewhere after it was hidden here.
+showWatched:
+DELETE FROM cw_hidden WHERE title_id=:title AND hidden_at<:playedAt;
+
+takeTime:
+UPDATE play SET played_at=:playedAt,time_kind=:timeKind WHERE id=:id AND origin<>'played';
+
+-- To the other services, never back to where it came from.
+reportPlay:
+INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+SELECT p.profile_id,s.service,'play',p.title_id,p.id,'present',:now
+FROM play p JOIN sync_state s ON s.profile_id=p.profile_id
+WHERE p.id=:play AND s.service<>:origin;
+
+-- The outbox.
+
+intendPlay:
+INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,play_id,wanted,created_at)
+SELECT p.profile_id,:service,'play',p.title_id,p.id,:wanted,:now FROM play p WHERE p.id=:play;
+
+intendList:
+INSERT OR IGNORE INTO outbox(profile_id,service,area,title_id,wanted,created_at)
+SELECT t.profile_id,:service,'my_list',t.id,:wanted,:now FROM title t WHERE t.id=:title;
+
+settlePlay:
+DELETE FROM outbox WHERE play_id=:play AND service=:service;
+
+settleList:
+DELETE FROM outbox WHERE title_id=:title AND service=:service AND area='my_list';
+
+-- Also those whose title or play changed since: the caller reads their current state.
+outboxDue:
+SELECT o.id,o.area,o.wanted,o.title_id,o.play_id,p.episode_key,p.played_at,p.time_kind
+FROM outbox o LEFT JOIN play p ON p.id=o.play_id
+WHERE o.profile_id=:profile AND o.service=:service AND o.state='waiting' ORDER BY o.id;
+
+unconfirmed:
+SELECT id,title_id,play_id,wanted,reason,attempts,next_at FROM outbox
+WHERE profile_id=:profile AND service=:service AND state='unclear';
+
+keysInDoubt:
+SELECT DISTINCT r.remote_key FROM outbox o
+JOIN remote_item r ON r.profile_id=o.profile_id AND r.title_id=o.title_id AND r.service=o.service AND r.area='play'
+WHERE o.profile_id=:profile AND o.service=:service AND o.state='unclear' AND o.area='play';
+
+rejected:
+SELECT o.id,o.reason,o.area,t.name,p.season,p.number FROM outbox o JOIN title t ON t.id=o.title_id LEFT JOIN play p ON p.id=o.play_id
+WHERE o.profile_id=:profile AND o.service=:service AND o.state='rejected' ORDER BY o.id DESC;
+
+countWaiting:
+SELECT count(*) FROM outbox WHERE profile_id=:profile AND service=:service AND state<>'rejected';
+
+-- Grows with every new intention, so a failed attempt does not look like a new one.
+latestIntention:
+SELECT max(id) AS latest FROM outbox WHERE profile_id=:profile AND state='waiting';
+
+-- Before a request leaves: if the app dies now, nobody knows whether it arrived.
+markUnclear:
+UPDATE outbox SET state='unclear',reason=NULL,next_at=0 WHERE id=:id;
+
+markAccepted:
+UPDATE outbox SET reason=:reason,attempts=0,next_at=0 WHERE id=:id AND state='unclear' AND wanted=:wanted;
+
+markWaiting:
+UPDATE outbox SET state='waiting',reason=NULL WHERE id=:id AND state='unclear';
+
+lookAgain:
+UPDATE outbox SET attempts=attempts+1,next_at=:at WHERE id=:id;
+
+markRejected:
+UPDATE outbox SET state='rejected',reason=:reason WHERE id=:id AND state='unclear' AND wanted=:wanted;
+
+deleteIntention:
+DELETE FROM outbox WHERE id=:id;

@@ -1,0 +1,17 @@
+profileSettings:
+SELECT name,value FROM profile_setting WHERE profile_id=?;
+
+setProfileSetting:
+INSERT OR REPLACE INTO profile_setting(profile_id,name,value) VALUES(?,?,?);
+
+deleteProfileSetting:
+DELETE FROM profile_setting WHERE profile_id=? AND name=?;
+
+deviceSetting:
+SELECT value FROM device_setting WHERE name=?;
+
+setDeviceSetting:
+INSERT OR REPLACE INTO device_setting(name,value) VALUES(?,?);
+
+deleteDeviceSetting:
+DELETE FROM device_setting WHERE name=?;
