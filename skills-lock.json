@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "edge-to-edge": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "954c391ab845f97ce160c04c3944d6c6da3c7ad0385970353b314ee2a3aabea2",
+      "skillPath": "system/edge-to-edge/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "jetpack-compose-performance": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "22e1854b3bd77e3619c1ccc72137bc13b338b474839e8e81409707933411b61a",
+      "skillPath": "jetpack-compose/jetpack-compose-performance/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "navigation-3": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "c2685efcdeacd9ed342c3444b6e6f1165de1448c64449f83c926dda189b40e99",
+      "skillPath": "navigation/navigation-3/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

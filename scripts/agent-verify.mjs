@@ -87,6 +87,18 @@ const checks = [
     command: 'pnpm',
     args: ['--filter', '@dodostream/e2e-addon', 'test:agent'],
   },
+  {
+    key: 'native-conventions',
+    label: 'Native repository conventions',
+    command: 'node',
+    args: ['scripts/native/verify-conventions.mjs'],
+  },
+  {
+    key: 'native',
+    label: 'Native Gradle gate (dodoVerify)',
+    command: 'native/gradlew',
+    args: ['-p', 'native', 'dodoVerify', '--console=plain'],
+  },
 ];
 
 const usage = `Usage: pnpm verify:agent [--only <keys>] [--json] [--verbose]

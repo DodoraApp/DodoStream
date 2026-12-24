@@ -8,7 +8,14 @@ module.exports = [
   ...expoConfig,
   reactCompiler.configs.recommended,
   {
-    ignores: ['dist/*', '.expo/**', 'packages/remote-ui/**', 'packages/e2e-addon/**'],
+    ignores: [
+      'dist/*',
+      '.expo/**',
+      'packages/remote-ui/**',
+      'packages/e2e-addon/**',
+      'native/**/build/**',
+      'native/**/.gradle/**',
+    ],
   },
   {
     plugins: {

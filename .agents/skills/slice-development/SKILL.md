@@ -50,6 +50,8 @@ If a check fails, enter **DEBUG**: rerun the same reproduction, narrow the failu
 
 Select the first level that observes the stated behavior; higher levels are for newly exposed boundaries, not ceremony.
 
+For `native/`, use the native ladder in [native/AGENTS.md](../../../native/AGENTS.md#verification-ladder) instead of the TypeScript commands below.
+
 | Level                              | Execute                                                                   | Use for                                                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | L0 — static                        | `pnpm typecheck` and `pnpm exec eslint <changed-file>...`                 | Every TypeScript slice before checkpoint; imports, types, hooks, and token names.                              |

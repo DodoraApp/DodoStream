@@ -10,7 +10,7 @@
  * afterwards and fail the suite (after missing baselines are bootstrapped).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,7 +28,15 @@ const option = (name, fallback) => {
 
 const profile = option('--profile', 'phone');
 const flow = option('--flow', 'full-journey.yaml');
+const app = option('--app', 'rn');
 const device = option('--device', process.env.DEVICE);
+// Maestro covers the RN app only. DodoStream Next is tested end to end on the desktop target (native/AGENTS.md).
+if (app === 'native') {
+  throw new Error(
+    'DodoStream Next has no Maestro flows; run `native/gradlew -p native dodoVerify`, and check it live through agent-device'
+  );
+}
+if (app !== 'rn') throw new Error(`unknown app: ${app} (expected rn)`);
 const skipBuild = option('--skip-build', '0') === '1';
 // lintVitalRelease reruns on every release build and is slow; the repo's CI
 // test job runs lint separately. Set E2E_LINT=1 to keep it enabled.
@@ -268,6 +276,7 @@ try {
       cwd: path.join(ROOT, 'android'),
       env: buildEnvironment,
     });
+    const apkDirectory = path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release');
 
     const abiResult = spawnSync('adb', [...deviceArgs, 'shell', 'getprop', 'ro.product.cpu.abi'], {
       encoding: 'utf8',
@@ -275,11 +284,15 @@ try {
     if (abiResult.error || abiResult.status !== 0) {
       throw abiResult.error ?? new Error('could not determine the Android device ABI');
     }
-    const apkDirectory = path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release');
     const abi = abiResult.stdout.trim();
-    const apk = existsSync(path.join(apkDirectory, `app-${abi}-release.apk`))
-      ? path.join(apkDirectory, `app-${abi}-release.apk`)
-      : path.join(apkDirectory, 'app-release.apk');
+    const universalFile = 'app-universal-release.apk';
+    const abiFile = `app-${abi}-release.apk`;
+    const fallbackFile = 'app-release.apk';
+    const apk = existsSync(path.join(apkDirectory, abiFile))
+      ? path.join(apkDirectory, abiFile)
+      : existsSync(path.join(apkDirectory, universalFile))
+        ? path.join(apkDirectory, universalFile)
+        : path.join(apkDirectory, fallbackFile);
     if (!existsSync(apk)) throw new Error(`release APK was not found in ${apkDirectory}`);
 
     await waitForPackageManager();

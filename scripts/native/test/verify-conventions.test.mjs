@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { checkFile } from '../verify-conventions.mjs';
+
+const FEATURE = 'shared/src/commonMain/kotlin/app/dodora/dodostream/feature/home/Home.kt';
+const THEME =
+  'core/designsystem/src/commonMain/kotlin/app/dodora/dodostream/core/designsystem/theme/DodoColors.kt';
+const COMPONENT =
+  'core/designsystem/src/commonMain/kotlin/app/dodora/dodostream/core/designsystem/component/Hero.kt';
+const TEST = 'shared/src/commonTest/kotlin/app/dodora/dodostream/feature/home/HomeTest.kt';
+const DESIGN_SYSTEM_BUILD = 'core/designsystem/build.gradle.kts';
+
+const rules = (path, content) => checkFile(path, content).map(({ rule }) => rule);
+
+test('confines Material 3 to the design system and rejects Material 2', () => {
+  assert.deepEqual(rules(FEATURE, 'import androidx.compose.material3.Text'), ['material3-import']);
+  assert.deepEqual(rules(THEME, 'import androidx.compose.material3.darkColorScheme'), []);
+  assert.deepEqual(rules(TEST, 'import androidx.compose.material3.MaterialTheme'), [
+    'material3-import',
+  ]);
+  assert.deepEqual(rules(FEATURE, 'import androidx.compose.material.Text'), ['no-material']);
+  assert.deepEqual(rules(THEME, 'import androidx.compose.material.Text'), ['no-material']);
+  assert.deepEqual(
+    rules(
+      'gradle/libs.versions.toml',
+      'm = { module = "org.jetbrains.compose.material3:material3" }'
+    ),
+    []
+  );
+  assert.deepEqual(rules('shared/build.gradle.kts', 'implementation(libs.compose.material3)'), [
+    'material3-alias',
+  ]);
+  assert.deepEqual(rules(DESIGN_SYSTEM_BUILD, 'implementation(libs.compose.material3)'), []);
+  assert.deepEqual(rules('shared/build.gradle.kts', 'implementation(libs.compose.material)'), [
+    'material-alias',
+  ]);
+  assert.deepEqual(rules(FEATURE, 'import androidx.compose.foundation.text.BasicText'), []);
+});
+
+test('allows color literals only in design-system theme files', () => {
+  assert.deepEqual(rules(FEATURE, 'val accent = Color(0xFF10B943)'), ['color-literal']);
+  assert.deepEqual(rules(COMPONENT, 'val accent = Color(red = 1f, green = 0f, blue = 0f)'), [
+    'color-literal',
+  ]);
+  assert.deepEqual(rules(THEME, 'val greenPrimary = Color(0xFF10B943)'), []);
+});
+
+test('allows dp and sp literals in the design system and tests, and zero anywhere', () => {
+  assert.deepEqual(rules(FEATURE, 'Modifier.height(500.dp)'), ['dimension-literal']);
+  assert.deepEqual(rules(FEATURE, 'fontSize = 12.5.sp'), ['dimension-literal']);
+  assert.deepEqual(rules(FEATURE, 'Modifier.padding(0.dp)'), []);
+  assert.deepEqual(rules(FEATURE, 'Modifier.padding(DodoDimens.spacing.m)'), []);
+  assert.deepEqual(rules(COMPONENT, 'private val HeroHeight = 500.dp'), []);
+  assert.deepEqual(rules(TEST, 'Modifier.size(100.dp)'), []);
+});
+
+test('rejects literal UI text outside tests', () => {
+  assert.deepEqual(rules(FEATURE, 'BasicText("Welcome")'), ['text-literal']);
+  assert.deepEqual(rules(FEATURE, 'Text(text = "Welcome")'), ['text-literal']);
+  assert.deepEqual(rules(FEATURE, 'BasicText(stringResource(Res.string.setup_welcome_title))'), []);
+  assert.deepEqual(rules(TEST, 'BasicText("fixture")'), []);
+});
+
+test('allows key handling only in the design system', () => {
+  assert.deepEqual(rules(FEATURE, 'Modifier.onPreviewKeyEvent { true }'), ['key-handling']);
+  assert.deepEqual(rules(COMPONENT, 'Modifier.onKeyEvent { false }'), []);
+});
+
+test('rejects Android-only APIs in KMP androidMain source sets', () => {
+  assert.deepEqual(
+    rules(
+      'core/data/src/androidMain/kotlin/Player.kt',
+      'import androidx.media3.exoplayer.ExoPlayer'
+    ),
+    ['android-only-api']
+  );
+  assert.deepEqual(
+    rules('shared/src/androidMain/kotlin/Env.kt', 'import android.content.Context'),
+    ['android-only-api']
+  );
+  assert.deepEqual(
+    rules('androidApp/src/main/kotlin/Player.kt', 'import androidx.media3.exoplayer.ExoPlayer'),
+    []
+  );
+});
+
+test('rejects versions outside the catalog and lint baselines', () => {
+  assert.deepEqual(
+    rules('shared/build.gradle.kts', 'implementation("io.ktor:ktor-client-core:3.0.0")'),
+    ['version-literal']
+  );
+  assert.deepEqual(rules('build.gradle.kts', 'id("com.diffplug.spotless") version "8.12.0"'), [
+    'version-literal',
+  ]);
+  assert.deepEqual(
+    rules(
+      'settings.gradle.kts',
+      'id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"'
+    ),
+    []
+  );
+  assert.deepEqual(
+    rules('androidApp/build.gradle.kts', 'lint { baseline = file("lint-baseline.xml") }'),
+    ['lint-baseline']
+  );
+  assert.deepEqual(rules('androidApp/lint-baseline.xml', '<issues/>'), ['lint-baseline']);
+});
+
+test('keeps design-system components free of literal copy and undocumented suppressions', () => {
+  assert.deepEqual(rules(COMPONENT, 'Text("Playback settings")'), ['text-literal']);
+  assert.deepEqual(rules(COMPONENT, 'val x = 1\n@Suppress("DEPRECATION")'), ['suppression-reason']);
+});
+
+test('requires a reason comment above every suppression', () => {
+  assert.deepEqual(rules(FEATURE, '@Suppress("UNUSED")\nval x = 1'), ['suppression-reason']);
+  assert.deepEqual(
+    rules(FEATURE, '// Kept for the legacy import.\n@Suppress("UNUSED")\nval x = 1'),
+    []
+  );
+  assert.deepEqual(
+    rules(
+      'androidApp/src/main/AndroidManifest.xml',
+      '<activity tools:ignore="LockedOrientationActivity" />'
+    ),
+    ['suppression-reason']
+  );
+  assert.deepEqual(
+    rules(
+      'androidApp/src/main/AndroidManifest.xml',
+      '<!-- E2E builds lock the orientation. -->\n<activity tools:ignore="X" />'
+    ),
+    []
+  );
+});

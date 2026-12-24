@@ -53,3 +53,27 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+
+  # Native Kotlin app (native/gradle/libs.versions.toml and the Gradle wrapper).
+  - package-ecosystem: 'gradle'
+    directory: '/native'
+    schedule:
+      interval: 'weekly'
+
+    open-pull-requests-limit: 10
+
+    groups:
+      # Kotlin, AGP, Gradle and Compose Multiplatform have a joint compatibility range; move them together.
+      kotlin-toolchain:
+        patterns:
+          - 'org.jetbrains.kotlin*'
+          - 'com.android.*'
+          - 'org.jetbrains.compose*'
+          - 'gradle-wrapper'
+
+      # ktlint and the Compose rule set must target the same ktlint API that Spotless runs.
+      format-tooling:
+        patterns:
+          - 'com.diffplug.spotless*'
+          - 'com.pinterest.ktlint*'
+          - 'io.nlopez.compose.rules*'
