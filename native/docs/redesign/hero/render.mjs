@@ -1,4 +1,3 @@
-/* eslint-env node */
 /* eslint-disable no-console -- command line script */
 // Renders the sketches to PNG with a Chromium that is already on this machine, in a profile of its own.
 // CHROME=<path to the binary> node render.mjs [name-filter]

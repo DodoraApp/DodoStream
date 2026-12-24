@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { GripVertical, Settings, ChevronDown, ChevronUp, Puzzle } from 'lucide-react';
-import { Switch } from '@headlessui/react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Switch } from '@headlessui/react';
+import { ChevronDown, ChevronUp, GripVertical, Puzzle, Settings } from 'lucide-react';
+import React, { useState } from 'react';
+
 import { Addon, AddonConfig } from '../api';
 
 interface ProfileAddonRowProps {

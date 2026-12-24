@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+
 import sdk from 'stremio-addon-sdk';
 
 import { assetJobs, ASSETS } from '../src/assets';

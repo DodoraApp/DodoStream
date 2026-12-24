@@ -1,6 +1,7 @@
-import { useQuery, useMutation, useQueryClient, useQueries } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { api, Addon, Profile, AddonConfig, isSessionEndedError } from './api';
+
+import { Addon, AddonConfig, api, isSessionEndedError, Profile } from './api';
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
 

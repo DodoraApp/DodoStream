@@ -1,4 +1,4 @@
-import { type AddonConfig } from '@app/types/addon-config';
+import { type AddonConfig } from './addon-config';
 
 // Base URL is the TV's server — same origin when served by the TV
 export const isSessionEndedError = (error: unknown): boolean => {
