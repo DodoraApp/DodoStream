@@ -325,7 +325,7 @@ export const mainAddon = (options: Options, manifestOf: (role: Role) => Manifest
       case 'people':
         return extra.search
           ? matching(
-              allFilms.map(({ name, ...film }) => ({ ...film, name: '' })),
+              allFilms.map((film) => ({ ...film, name: '' })),
               extra.search
             ).flatMap((hit) => allFilms.find((film) => film.id === hit.id) ?? [])
           : [];

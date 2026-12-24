@@ -1,4 +1,5 @@
 import type { ServerResponse } from 'node:http';
+
 import sharp from 'sharp';
 
 import { escapeXml } from '../art/draw';

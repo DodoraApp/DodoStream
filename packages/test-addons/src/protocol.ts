@@ -7,6 +7,7 @@
  * - Cinemeta and Anime Kitsu: answers of their public servers, read on 2026-12-22
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
+
 import type * as Sdk from 'stremio-addon-sdk';
 import sdk from 'stremio-addon-sdk';
 

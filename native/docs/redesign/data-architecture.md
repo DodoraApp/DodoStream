@@ -222,13 +222,13 @@ For Trakt the mark of a title is its number of plays, its last viewing and its `
 
 Reading activity times **before** fetching matters: a change during the fetch is then found by the next run.
 
-|                        | Trakt                                                                                                | Simkl                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| First run              | Complete history with entry IDs, My List                                                             | One complete fetch per type, in sequence                                                          |
-| Changes                | Compare the watched overview per title, then fetch the history only of titles that differ            | `date_from` exactly as Simkl told it |
-| Why not simply "since" | The history filter works on the viewing date, so entries added later for an old date would be missed | Works on the time of change                                                                       |
-| Deletions              | Result of the same comparison                                                                        | Fetch the ID list when `removed_from_list` moves; there is no list of deletions                   |
-| Repeat viewings        | Only VIP; otherwise they stay local, without an error                                                | Only PRO and VIP; otherwise they stay local, without an error                                     |
+|                        | Trakt                                                                                                | Simkl                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| First run              | Complete history with entry IDs, My List                                                             | One complete fetch per type, in sequence                                        |
+| Changes                | Compare the watched overview per title, then fetch the history only of titles that differ            | `date_from` exactly as Simkl told it                                            |
+| Why not simply "since" | The history filter works on the viewing date, so entries added later for an old date would be missed | Works on the time of change                                                     |
+| Deletions              | Result of the same comparison                                                                        | Fetch the ID list when `removed_from_list` moves; there is no list of deletions |
+| Repeat viewings        | Only VIP; otherwise they stay local, without an error                                                | Only PRO and VIP; otherwise they stay local, without an error                   |
 
 ### Sending
 

@@ -1,13 +1,12 @@
 packages:
   - 'packages/*'
 
-patchedDependencies:
-  'react-native-tvos@0.86.2-0': patches/react-native-tvos.patch
 onlyBuiltDependencies:
-  - 'better-sqlite3'
-  - 'react-native-video'
-  - 'sharp'
+  - 'esbuild'
   - 'lefthook'
+  - 'sharp'
+
+# The add-on SDK pins old versions of these two.
 overrides:
-  'zod-validation-error': '^4.0.2'
-  '@expo/dom-webview': '^57.0.1'
+  'path-to-regexp@<0.1.13': '^0.1.13'
+  'tmp@<0.2.6': '^0.2.6'

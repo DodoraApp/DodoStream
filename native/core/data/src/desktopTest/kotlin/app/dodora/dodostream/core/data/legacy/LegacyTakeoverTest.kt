@@ -130,13 +130,9 @@ class LegacyTakeoverTest : DatabaseTest() {
 
     @Test
     fun `every avatar of the old app has a counterpart`() {
-        val source = java.io.File(System.getProperty("user.dir")).resolve("../../../src/constants/profiles.ts").readText()
-        val icons = Regex("'([a-z-]+)'").findAll(source).map { it.groupValues[1] }.toList()
-        val colors = Regex("'(#[0-9A-F]{6})'").findAll(source).map { it.groupValues[1] }.toList()
-        assertEquals(35 to 30, icons.size to colors.size)
         // Only the first icon and the greens may become what an unknown one becomes.
-        assertEquals(listOf("person"), icons.filter { legacyAvatar(it, null).key == "cat:green" })
-        assertEquals(3, colors.count { legacyAvatar(null, it).key == "cat:green" })
+        assertEquals(listOf("person"), OLD_ICONS.filter { legacyAvatar(it, null).key == "cat:green" })
+        assertEquals(3, OLD_COLORS.count { legacyAvatar(null, it).key == "cat:green" })
     }
 
     @Test
@@ -265,3 +261,78 @@ class LegacyTakeoverTest : DatabaseTest() {
         assertEquals(1, reads)
     }
 }
+
+/** Every avatar icon a profile of the old app can have. */
+private val OLD_ICONS =
+    listOf(
+        "person",
+        "person-circle",
+        "happy",
+        "heart",
+        "star",
+        "sparkles",
+        "balloon",
+        "gift",
+        "ribbon",
+        "diamond",
+        "trophy",
+        "game-controller",
+        "rocket",
+        "pizza",
+        "flame",
+        "flower",
+        "ice-cream",
+        "musical-notes",
+        "paw",
+        "leaf",
+        "camera",
+        "bicycle",
+        "planet",
+        "moon",
+        "sunny",
+        "snow",
+        "umbrella",
+        "cafe",
+        "fish",
+        "bug",
+        "rose",
+        "brush",
+        "color-palette",
+        "chatbubble-ellipses",
+        "bonfire",
+    )
+
+/** Every avatar color a profile of the old app can have. */
+private val OLD_COLORS =
+    listOf(
+        "#FF4D6D",
+        "#FF6B6B",
+        "#E11D48",
+        "#FF7A59",
+        "#FFA94D",
+        "#F97316",
+        "#FFD166",
+        "#F7DC6F",
+        "#FBBF24",
+        "#34D399",
+        "#4ADE80",
+        "#22C55E",
+        "#2DD4BF",
+        "#14B8A6",
+        "#22D3EE",
+        "#38BDF8",
+        "#0EA5E9",
+        "#60A5FA",
+        "#3B82F6",
+        "#2563EB",
+        "#6366F1",
+        "#4F46E5",
+        "#A78BFA",
+        "#7C3AED",
+        "#C084FC",
+        "#F472B6",
+        "#FB7185",
+        "#EC4899",
+        "#94A3B8",
+        "#AAB7B8",
+    )
