@@ -33,3 +33,7 @@ src/constants/whats-new/_registry.ts
 
 # Generated Maestro run output; CI uploads this separately.
 artifacts/maestro/
+# Signing credentials exported from EAS
+credentials.json
+credentials/
+*.keystore

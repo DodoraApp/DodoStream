@@ -41,6 +41,7 @@ pnpm --silent verify:agent
 | Root Jest contract                              | a focused `pnpm --silent test:agent <path-or-pattern>` |
 | Android E2E runner scripts                      | `e2e-tools`                                            |
 | Deterministic fixture add-on                    | `e2e-addon-types,e2e-addon`                            |
+| Native Kotlin, Gradle, or Android manifest      | `native-conventions`, then `native`                    |
 
 Run the complete gate only after the changed slice's focused check passes. Do not substitute it for a focused RED/GREEN test.
 
