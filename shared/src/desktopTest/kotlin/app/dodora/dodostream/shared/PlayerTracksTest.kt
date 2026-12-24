@@ -55,7 +55,7 @@ class PlayerTracksTest : AppTest() {
     fun `the film speaks the wanted language, with nothing but its foreign parts to read`() {
         videos[STREAM] = film()
         onFilm {
-            waitUntil { audioKey == "de" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { audioKey == "de" }
             assertEquals(listOf("de", "de"), listOf(engines.last().opened.single().audioLanguages.first(), audioKey))
             waitForText("Line in de")
             assertEquals(emptyList(), askedForSubtitles)
@@ -88,11 +88,11 @@ class PlayerTracksTest : AppTest() {
         onFilm {
             openTracks("audio")
             pressRow("tracks-audio-en")
-            waitUntil { audioKey == "en" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { audioKey == "en" }
             pressBack()
             openTracks()
             pressRow("tracks-off")
-            waitUntil { onAllNodesWithText("Line in de").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithText("Line in de").fetchSemanticsNodes().isEmpty() }
             pressBack()
             pressBack()
             pressBack()
@@ -100,7 +100,7 @@ class PlayerTracksTest : AppTest() {
 
             press("details-action")
             waitUntilPlaying()
-            waitUntil { audioKey == "en" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { audioKey == "en" }
             waitForIdle()
             assertTrue(onAllNodesWithText("Line in de").fetchSemanticsNodes().isEmpty())
         }
@@ -112,9 +112,9 @@ class PlayerTracksTest : AppTest() {
         onFilm {
             waitForText("Line in de")
             openTracks()
-            waitUntil { askedForSubtitles.size == 1 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { askedForSubtitles.size == 1 }
             pressRow("tracks-later")
-            waitUntil { engines.last().subtitleDelayMs > 0 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().subtitleDelayMs > 0 }
         }
     }
 
@@ -123,10 +123,10 @@ class PlayerTracksTest : AppTest() {
         videos[STREAM] = film()
         onFilm {
             openTracks()
-            waitUntil { askedForSubtitles.size == 1 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { askedForSubtitles.size == 1 }
             engines.last().seekTo(7_195_000)
-            waitUntil(timeoutMillis = 60_000) { engines.last().opened.size == 2 }
-            waitUntil(timeoutMillis = 30_000) { askedForSubtitles.distinct().size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { askedForSubtitles.distinct().size == 2 }
         }
     }
 
@@ -182,7 +182,7 @@ class PlayerTracksTest : AppTest() {
     }
 
     private fun SkikoComposeUiTest.waitUntilPlaying() {
-        waitUntil(timeoutMillis = 30_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             engines
                 .lastOrNull()
                 ?.state

@@ -89,9 +89,19 @@ jobs:
           retention-days: 7
 
   tests:
-    name: Tests and screenshots
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tests
+            id: tests
+            tasks: dodoTests -Pdodo.skipScreenshots=true
+          - name: Screenshots
+            id: screenshots
+            tasks: ':shared:desktopTest --tests *ScreenshotTest'
     steps:
       - name: Check out
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -115,13 +125,17 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libegl1 libgl1
 
       - name: Test
-        run: ./gradlew dodoTests --continue
+        env:
+          TASKS: ${{ matrix.tasks }}
+        run: |
+          read -ra tasks <<< "$TASKS"
+          ./gradlew "${tasks[@]}" --continue
 
       - name: Keep the reports of a failed run
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: reports-tests
+          name: reports-${{ matrix.id }}
           path: |
             **/build/reports/
             **/build/evidence/

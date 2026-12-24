@@ -115,6 +115,9 @@ import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 
+/** How long a test waits for something, in real time. Long, because a computer of the CI is many times slower; only a failure takes this long. */
+const val PATIENCE_MILLIS = 60_000L
+
 /**
  * Runs the real [App] with its real wiring, at real window sizes and without a device. Only the edges are replaced:
  * network, player, connectivity and the window. This is the end-to-end level of the app; a device check covers what
@@ -541,7 +544,7 @@ abstract class AppTest {
 
     /** The cast of the open title, which comes with the answer of the add-on. */
     protected fun ComposeUiTest.scrollToPerson(name: String) =
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             try {
                 onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("person-$name"))
                 true
@@ -564,20 +567,20 @@ abstract class AppTest {
         text: String,
         substring: Boolean = false,
     ) {
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text, substring)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasText(text, substring)).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 
     /** The database works on a real background thread. */
     protected fun ComposeUiTest.waitForTag(tag: String) {
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 
     protected fun ComposeUiTest.waitUntilFocused(tag: String) {
         fun hasTag(tag: String) = hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))
         try {
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTag(tag) and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTag(tag) and isFocused()).fetchSemanticsNodes().isNotEmpty() }
         } catch (timeout: ComposeTimeoutException) {
             val focused =
                 onAllNodes(isFocused()).fetchSemanticsNodes().map { node ->

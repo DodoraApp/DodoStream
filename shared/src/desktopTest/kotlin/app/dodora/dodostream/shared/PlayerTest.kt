@@ -71,7 +71,7 @@ class PlayerTest : AppTest() {
             choose("Lantern\n1080p")
             waitUntilPlaying()
             pressBack()
-            waitUntil { engines.last().isReleased }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().isReleased }
 
             openCard("home-continue-ferry")
             waitUntilPlaying()
@@ -90,7 +90,7 @@ class PlayerTest : AppTest() {
             pressKey(Key.DirectionUp)
             press("player-streams")
             choose("Lantern\n720p")
-            waitUntil { engines.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.size == 2 }
             waitUntilPlaying()
             waitForIdle()
             assertTrue(window.isImmersive)
@@ -220,7 +220,7 @@ class PlayerTest : AppTest() {
             pressKey(Key.DirectionRight)
             pressKey(Key.DirectionRight)
             waitUntilFocused("player-bar")
-            waitUntil(timeoutMillis = 5_000) { engine.clock.value.positionMs == 40_000L }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.clock.value.positionMs == 40_000L }
         }
 
     @Test
@@ -264,7 +264,7 @@ class PlayerTest : AppTest() {
             assertTrue(ahead.all { "/stream/" in it })
 
             engine.play()
-            waitUntil(timeoutMillis = 60_000) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
             waitUntilPlaying()
             assertEquals(1, engines.size)
             assertEquals("https://files.test/1080", engine.opened.last().url)
@@ -289,7 +289,7 @@ class PlayerTest : AppTest() {
             waitUntilFocused("player-picture")
             assertFalse(engine.isReleased)
             engine.play()
-            waitUntil(timeoutMillis = 60_000) { engine.isReleased }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.isReleased }
             assertEquals(1, engine.opened.size)
             waitUntilFocused("details-action")
         }
@@ -305,13 +305,13 @@ class PlayerTest : AppTest() {
             pressKey(Key.DirectionUp)
             waitForTag("player-next")
             press("player-next")
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
             waitUntilPlaying()
             pressKey(Key.DirectionUp)
             press("player-streams")
             // The list belongs to the new episode.
             choose("Lantern\n720p")
-            waitUntil { engines.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.size == 2 }
             waitUntilPlaying()
             pressBack()
             waitUntilFocused("details-action")
@@ -338,7 +338,7 @@ class PlayerTest : AppTest() {
             waitUntilFocused("player-next-now")
             waitForText("15 s")
             engine.play()
-            waitUntil(timeoutMillis = 60_000) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
             waitUntilPlaying()
         }
     }
@@ -353,7 +353,7 @@ class PlayerTest : AppTest() {
             engines.single().pause()
             engines.single().seekTo(10_000)
             waitUntilFocused("player-skip")
-            waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag("player-skip").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("player-skip").fetchSemanticsNodes().isEmpty() }
             waitUntilFocused("player-picture")
             pressKey(Key.DirectionUp)
             waitForTag("player-skip")
@@ -378,7 +378,7 @@ class PlayerTest : AppTest() {
             waitForTag("player-statistics-values")
             pressKey(Key.DirectionUp)
             chooseMore("Statistics")
-            waitUntil { onAllNodesWithTag("player-statistics-values").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("player-statistics-values").fetchSemanticsNodes().isEmpty() }
         }
 
     @Test
@@ -394,7 +394,7 @@ class PlayerTest : AppTest() {
             waitForText("Playing")
             val asked = requests.size
             press("episodes-s2e3")
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
             waitUntilPlaying()
             assertEquals(1, engines.size)
             assertEquals("https://files.test/1080", engine.opened.last().url)
@@ -404,7 +404,7 @@ class PlayerTest : AppTest() {
             openEpisodes()
             waitUntilFocused("episodes-s2e3")
             press("episodes-s2e4")
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 3 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 3 }
             waitUntilPlaying()
             assertTrue((engine.opened.last().positionMs ?: 0) >= 3_000_000)
             pressBack()
@@ -425,14 +425,14 @@ class PlayerTest : AppTest() {
             click("Season 2")
             waitForTag("episodes-s2e4")
             press("episodes-s2e4")
-            waitUntil { onAllNodesWithTag("episodes").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("episodes").fetchSemanticsNodes().isEmpty() }
             assertEquals(1, engine.opened.size)
 
             openEpisodes()
             click("Season 1")
             waitForTag("episodes-s1e1")
             press("episodes-s1e1")
-            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
             waitUntilPlaying()
             openEpisodes()
             waitUntilFocused("episodes-s1e1")
@@ -446,11 +446,11 @@ class PlayerTest : AppTest() {
             waitUntilPlaying()
             openEpisodes()
             press("episodes-s2e6")
-            waitUntil(timeoutMillis = 30_000) { engines.single().opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().opened.size == 2 }
             waitUntilPlaying()
             openEpisodes()
             engines.single().seekTo(7_199_000)
-            waitUntil(timeoutMillis = 60_000) { engines.single().isReleased }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().isReleased }
             waitUntilFocused("details-action")
         }
 
@@ -471,14 +471,14 @@ class PlayerTest : AppTest() {
             assertTrue(pictureHeight() < screen / 2)
             showControls()
             chooseMore("Fill screen")
-            waitUntil { pictureHeight() == screen }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { pictureHeight() == screen }
             press("player-next")
-            waitUntil { engines.last().opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().opened.size == 2 }
             waitUntilPlaying()
-            waitUntil { pictureHeight() == screen }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { pictureHeight() == screen }
             showControls()
             chooseMore("Show whole picture")
-            waitUntil { pictureHeight() < screen / 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { pictureHeight() < screen / 2 }
             pressBack()
             pressBack()
             waitForTag("details-action")
@@ -506,7 +506,7 @@ class PlayerTest : AppTest() {
     /** Waits for [text] in the list and presses it. */
     private fun SkikoComposeUiTest.choose(text: String) {
         waitForTag("streams-list")
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             try {
                 onNodeWithTag("streams-list").performScrollToNode(hasText(text))
                 true
@@ -518,7 +518,7 @@ class PlayerTest : AppTest() {
     }
 
     private fun SkikoComposeUiTest.waitUntilPlaying() {
-        waitUntil(timeoutMillis = 30_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             engines
                 .lastOrNull()
                 ?.state
