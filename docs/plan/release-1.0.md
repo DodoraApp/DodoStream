@@ -41,6 +41,16 @@
 
 - [ ] From now on every change of stored data needs a migration and a test from the released version.
 
+## Clearing up after 0.99.0
+
+Only once 0.99.0 is out, installs over 0.12.3, and the release key is backed up in two places: Expo holds a copy of the key.
+
+- [ ] **Backup proven:** a file signed with the key from the backup passes `scripts/release-files.mjs`.
+- [ ] **GitHub:** delete the secrets that begin with `EXPO_`. `RELEASE_PAT` and `DISCORD_WEBHOOK_URL` stay.
+- [ ] **Expo, project:** delete the environment variables, the stored Android credentials, builds and update channels, then the project itself.
+- [ ] **Expo, account:** revoke the access tokens and remove the GitHub app of Expo from the organization. Delete the account only if no other project uses it.
+- [ ] **On the computer:** remove `credentials.json`, the unpacked key and old `.env` files from the checkout, and the leftovers of the old app.
+
 ## Before 1.0.0
 
 - [ ] What 0.99 taught, and the corrections of native speakers.
