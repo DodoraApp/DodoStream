@@ -42,6 +42,10 @@ val recordScreenshots = providers.gradleProperty("dodo.recordScreenshots").map(S
 tasks.named<Test>("desktopTest") {
     // Every class starts the whole app and shares nothing with the others.
     maxParallelForks = 3
+    // The CI runs the screenshots in a job of their own: --tests '*ScreenshotTest' there, and this property in the other one.
+    if (providers.gradleProperty("dodo.skipScreenshots").map(String::toBoolean).getOrElse(false)) {
+        filter.excludeTestsMatching("*ScreenshotTest")
+    }
     inputs.files(fileTree(screenshotDirectory)).withPropertyName("screenshots").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property("recordScreenshots", recordScreenshots)
     outputs.dir(screenshotOutput).withPropertyName("screenshotOutput")

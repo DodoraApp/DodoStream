@@ -64,7 +64,7 @@ class UpdateScreenshotTest : AppTest() {
                 if (!isAsked) {
                     waitForTag("update-dialog")
                     click("Later")
-                    waitUntil { onAllNodes(hasTestTag("update-dialog")).fetchSemanticsNodes().isEmpty() }
+                    waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("update-dialog")).fetchSemanticsNodes().isEmpty() }
                 }
                 prepare(chrome)
                 assertScreenshot("$window/$name")

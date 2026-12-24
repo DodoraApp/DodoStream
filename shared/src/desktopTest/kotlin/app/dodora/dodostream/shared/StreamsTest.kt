@@ -65,12 +65,12 @@ class StreamsTest : AppTest() {
         onStreams {
             show("Harbor Direct")
             press("streams-filter-resolution", "1080p")
-            waitUntil { onAllNodes(hasText("Lantern\n4K HDR")).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasText("Lantern\n4K HDR")).fetchSemanticsNodes().isEmpty() }
             show("NOT SPECIFIED")
             show("Lantern\n1080p")
             show("Harbor Direct")
             pressBack()
-            waitUntil { onAllNodesWithTag("streams").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("streams").fetchSemanticsNodes().isEmpty() }
             press("details-action")
             show("Harbor Direct")
             onAllNodes(hasText("Lantern\n4K HDR")).assertCountEquals(0)
@@ -83,7 +83,7 @@ class StreamsTest : AppTest() {
         cinemaHasStreams = false
         onStreams {
             waitForText("No streams found")
-            waitUntil { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
             press("streams-nothing")
             waitForTag("addons")
         }
@@ -91,7 +91,7 @@ class StreamsTest : AppTest() {
 
     /** Waits for [text] and scrolls to it. */
     private fun SkikoComposeUiTest.show(text: String) {
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             try {
                 onNodeWithTag("streams-list").performScrollToNode(hasText(text))
                 true

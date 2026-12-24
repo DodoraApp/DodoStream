@@ -76,7 +76,7 @@ class HomeEditTest : AppTest() {
         ids.forEach { id ->
             val title = continueRow().shown.first { it.title.toShownTitle().id == id }.title
             runBlocking { journal().hide(title.id) }
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("home-continue-$id")).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("home-continue-$id")).fetchSemanticsNodes().isEmpty() }
             waitForIdle()
         }
 
@@ -114,7 +114,7 @@ class HomeEditTest : AppTest() {
             down("home-${Cinema.SERIES}-salt")
             adjust("Hide")
             waitForText("Popular series hidden")
-            waitUntil(timeoutMillis = 5_000) { isFocusIn("home-${Cinema.MOVIES}") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { isFocusIn("home-${Cinema.MOVIES}") }
             assertGone("home-${Cinema.SERIES}")
             onNodeWithTag("stage-pinned").assertExists()
             press(Key.DirectionUp)
@@ -129,7 +129,7 @@ class HomeEditTest : AppTest() {
             adjust("Hide")
             waitForText("Popular series hidden")
             choose("Undo")
-            waitUntil(timeoutMillis = 5_000) { layout() == HomeLayout() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout() == HomeLayout() }
             onNodeWithTag("stage-rows").performScrollToNode(hasTestTag("home-${Cinema.SERIES}"))
         }
 
@@ -142,7 +142,7 @@ class HomeEditTest : AppTest() {
             field("rename-row-name").performTextReplacement("Unfinished")
             press("rename-row-save")
             // The panel stays until the name is stored, and its field has the same text.
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("rename-row")).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("rename-row")).fetchSemanticsNodes().isEmpty() }
             waitForText("Unfinished")
             waitUntilFocused("home-continue-moth")
             adjust("Rename")
@@ -166,14 +166,14 @@ class HomeEditTest : AppTest() {
             repeat(2) { press(Key.DirectionDown) }
             waitUntilFocused("edit-row-continue")
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { layout().changes["continue"]?.place == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().changes["continue"]?.place == 2 }
             waitForIdle()
             waitUntilFocused("edit-row-continue")
 
             press(Key.DirectionDown)
             waitUntilFocused("edit-row-${Cinema.MOVIES}")
             menu("Hide")
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden(Cinema.MOVIES) }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden(Cinema.MOVIES) }
             waitForIdle()
             onNode(hasTestTag("edit-row-${Cinema.MOVIES}") and hasAnyDescendantText("Hidden")).assertExists()
             waitUntilFocused("edit-row-${Cinema.MOVIES}")
@@ -190,7 +190,7 @@ class HomeEditTest : AppTest() {
             waitForText("Home is automatic again")
             assertEquals(HomeLayout(), layout())
             choose("Undo")
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden(Cinema.MOVIES) }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden(Cinema.MOVIES) }
 
             waitForTag("edit-reset")
             onNodeWithTag("edit-reset").requestFocus()
@@ -209,14 +209,14 @@ class HomeEditTest : AppTest() {
             adjust("Removed titles")
             waitUntilFocused("removed-ferry")
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { continueRow().hidden.map { it.title.name } == listOf("Moth Season") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { continueRow().hidden.map { it.title.name } == listOf("Moth Season") }
             waitForText("Back in Continue Watching")
             waitUntilFocused("removed-ferry")
             // A wrong press is taken back in the same place.
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { continueRow().hidden.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { continueRow().hidden.size == 2 }
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { continueRow().hidden.size == 1 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { continueRow().hidden.size == 1 }
             pressBack()
             waitUntilFocused("home-continue-engine")
             press(Key.DirectionLeft)
@@ -237,10 +237,10 @@ class HomeEditTest : AppTest() {
             menu("Removed titles")
             waitUntilFocused("removed-salt")
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { continueRow().shown.size == 1 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { continueRow().shown.size == 1 }
             pressBack()
             waitUntilFocused("edit-row-continue")
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 onAllNodes(hasText("Removed titles: 4", substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
             pressBack()
@@ -256,15 +256,15 @@ class HomeEditTest : AppTest() {
             openDots("home-continue")
             onNode(hasText("Removed titles")).assertDoesNotExist()
             choose("Hide")
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden("continue") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden("continue") }
             choose("Undo")
-            waitUntil(timeoutMillis = 5_000) { layout() == HomeLayout() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout() == HomeLayout() }
             remove("moth")
             openDots("home-continue")
             choose("Removed titles")
             waitForTag("removed-moth")
             press("removed-moth")
-            waitUntil(timeoutMillis = 5_000) { continueRow().hidden.isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { continueRow().hidden.isEmpty() }
             waitForText("Back in Continue Watching")
             pressBack()
             waitForGone("removed-titles")
@@ -280,7 +280,7 @@ class HomeEditTest : AppTest() {
             pressKey(Key.Enter)
             waitUntilFocused("edit-row-continue")
             menu("Hide")
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden("continue") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden("continue") }
             pressBack()
             waitUntilFocused("settings-home")
             press("nav-home")
@@ -307,7 +307,7 @@ class HomeEditTest : AppTest() {
             openEditor()
             onNodeWithTag("edit-row-hero").requestFocus()
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden("hero") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden("hero") }
             pressBack()
             waitForGone("hero-action")
             onNodeWithTag("stage-rows").performScrollToNode(hasTestTag("home-continue-moth"))
@@ -330,7 +330,7 @@ class HomeEditTest : AppTest() {
             waitForTag("edit-row-continue")
             onNodeWithTag("edit-row-continue").requestFocus()
             menu("Show")
-            waitUntil(timeoutMillis = 5_000) { !layout().isHidden("continue") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { !layout().isHidden("continue") }
             pressBack()
             waitForTag("home-continue-moth")
         }
@@ -366,7 +366,7 @@ class HomeEditTest : AppTest() {
                     choose("Move up")
                     waitForIdle()
                 }
-                waitUntil(timeoutMillis = 5_000) { layout().changes[Cinema.NIGHT]?.place == 0 }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().changes[Cinema.NIGHT]?.place == 0 }
                 waitForIdle()
                 val heading = onNode(hasText("For late evenings") and isHeading()).assertIsDisplayed()
                 val title = heading.getUnclippedBoundsInRoot()
@@ -388,13 +388,13 @@ class HomeEditTest : AppTest() {
                 repeat(20) { moveBy(Offset(0f, -10f)) }
                 up()
             }
-            waitUntil(timeoutMillis = 5_000) { layout().changes[Cinema.SERIES]?.place == 0 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().changes[Cinema.SERIES]?.place == 0 }
             waitForIdle()
             press("edit-row-continue")
             waitForText("Hide")
             onNode(hasText("Move")).assertDoesNotExist()
             choose("Hide")
-            waitUntil(timeoutMillis = 5_000) { layout().isHidden("continue") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { layout().isHidden("continue") }
             assertEquals(HomeLayout(), layout(ProfileId(2)))
         }
 
@@ -463,7 +463,7 @@ class HomeEditTest : AppTest() {
     private fun ComposeUiTest.assertGone(tag: String) = onNodeWithTag(tag).assertDoesNotExist()
 
     private fun ComposeUiTest.waitForGone(tag: String) {
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isEmpty() }
         waitForIdle()
     }
 
@@ -472,7 +472,7 @@ class HomeEditTest : AppTest() {
         val tags = keys.map { if (it == "continue") "home-continue-moth" else "home-$it" }
 
         fun tops() = tags.map { tag -> onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y }
-        waitUntil("rows in the order ${keys.toList()}", timeoutMillis = 5_000) {
+        waitUntil("rows in the order ${keys.toList()}", timeoutMillis = PATIENCE_MILLIS) {
             val tops = tops()
             null !in tops && tops.filterNotNull().let { it == it.sorted() }
         }

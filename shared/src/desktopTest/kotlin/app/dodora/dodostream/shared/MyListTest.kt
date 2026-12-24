@@ -93,7 +93,9 @@ class MyListTest : AppTest() {
             holdOk()
             click("Mark as watched")
             waitForText("Neon Monsoon marked as watched")
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(card("neon") and hasText("Watched")).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(
+                timeoutMillis = PATIENCE_MILLIS,
+            ) { onAllNodes(card("neon") and hasText("Watched")).fetchSemanticsNodes().isNotEmpty() }
             waitUntilFocused("my-list-neon")
             assertEquals(listOf("salt", "neon", "account"), cards().take(3))
         }
@@ -229,7 +231,7 @@ class MyListTest : AppTest() {
             .map { it.first }
 
     private fun SkikoComposeUiTest.waitForCards(vararg ids: String) {
-        waitUntil(timeoutMillis = 5_000) { cards().take(ids.size) == ids.toList() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { cards().take(ids.size) == ids.toList() }
         waitForIdle()
     }
 

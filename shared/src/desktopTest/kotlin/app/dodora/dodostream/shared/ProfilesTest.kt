@@ -117,7 +117,7 @@ class ProfilesTest : AppTest() {
             for (address in listOf("https://nothing.invalid/manifest.json", "not an address")) {
                 field("setup-addon-address").performTextReplacement(address)
                 press("setup-addon-add")
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(AddonError).fetchSemanticsNodes().isNotEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(AddonError).fetchSemanticsNodes().isNotEmpty() }
                 field("setup-addon-address").assertTextContains(address)
                 assertEquals(emptyList(), store.profiles.value?.all)
 
@@ -192,7 +192,7 @@ class ProfilesTest : AppTest() {
             waitUntilFocused("switch-1")
             onNodeWithTag("switch-2").assertIsSelected()
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { active?.name == "Mia" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { active?.name == "Mia" }
             waitForIdle()
             onNodeWithTag("switch-1").assertDoesNotExist()
             onNodeWithTag("nav-home").assertIsSelected()
@@ -205,7 +205,7 @@ class ProfilesTest : AppTest() {
                 press("nav-profile")
                 waitForTag("switch-1")
                 if (round == 0) pressBack() else press("switch-1")
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("switch-1")).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("switch-1")).fetchSemanticsNodes().isEmpty() }
                 assertEquals("Mia", active?.name)
                 assertEquals(0, exits)
             }
@@ -227,7 +227,7 @@ class ProfilesTest : AppTest() {
             waitUntilFocused("profile-form-name")
             field("profile-form-name").performTextInput("Jonas")
             press("profile-form-confirm")
-            waitUntil(timeoutMillis = 5_000) { active?.name == "Jonas" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { active?.name == "Jonas" }
             waitForTag("nav-home")
             // Nobody has to change the avatar to be told apart.
             assertEquals("dog:teal", active?.avatar?.key)
@@ -240,14 +240,14 @@ class ProfilesTest : AppTest() {
             field("setup-addon-address").performTextInput("bare.test")
             press("setup-addon-add")
             waitUntil(
-                timeoutMillis = 5_000,
+                timeoutMillis = PATIENCE_MILLIS,
             ) { onAllNodes(hasText("on its website first", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
             online.value = false
             field("setup-addon-address").performTextReplacement("main.test")
             press("setup-addon-add")
             waitUntil(
-                timeoutMillis = 5_000,
+                timeoutMillis = PATIENCE_MILLIS,
             ) { onAllNodes(hasText("Connect and try again", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(emptyList(), store.profiles.value?.all)
         }
@@ -263,7 +263,7 @@ class ProfilesTest : AppTest() {
             val koin = GlobalContext.get()
             val movie = TitleAnswer(TitleKind.Movie, "movie", LineUps.movieId(1))
             val title = runBlocking { koin.get<TitleStore>().ensure(profile, TitleSource.Hint(movie)) }
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 mainClock.advanceTimeBy(100)
                 runBlocking { koin.get<TitleStore>().title(title).first() }?.fields?.name == "Movie 1"
             }

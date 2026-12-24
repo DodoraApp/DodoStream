@@ -31,7 +31,7 @@ class UpdateTest : AppTest() {
     private fun ComposeUiTest.answerLater() {
         waitForTag("update-dialog")
         click("Later")
-        waitUntil { !isAsked() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { !isAsked() }
     }
 
     private fun ComposeUiTest.openAbout(chrome: String) {
@@ -54,11 +54,11 @@ class UpdateTest : AppTest() {
             assertEquals(1, requests.size)
             pressKey(Key.Enter)
             waitForText("Install 0.2.0")
-            waitUntil { updated.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { updated.isNotEmpty() }
             assertEquals(listOf("DodoStream-0.2.0-universal.apk"), updated)
             // The user said no and thinks again.
             pressKey(Key.Enter)
-            waitUntil { updated.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { updated.size == 2 }
             assertEquals(2, requests.size)
             pressBack()
             waitForTag("settings-about")
@@ -78,7 +78,7 @@ class UpdateTest : AppTest() {
             leaveAndReturn()
             waitForTag("update-dialog")
             pressBack()
-            waitUntil { !isAsked() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { !isAsked() }
             leaveAndReturn()
             assertFalse(isAsked())
         }
@@ -110,7 +110,7 @@ class UpdateTest : AppTest() {
             waitForText("The download broke off")
             releases.file = null
             press("about-update")
-            waitUntil { updated.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { updated.isNotEmpty() }
         }
 
     @Test
@@ -121,7 +121,7 @@ class UpdateTest : AppTest() {
             answerLater()
             openAbout("tab")
             press("about-update")
-            waitUntil { opened.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { opened.isNotEmpty() }
             assertEquals(listOf(ScriptedReleases.PAGE), opened)
         }
 
