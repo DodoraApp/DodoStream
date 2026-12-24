@@ -1,0 +1,170 @@
+package app.dodora.dodostream.shared.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
+import app.dodora.dodostream.core.data.addons.AddonStore
+import app.dodora.dodostream.core.data.platform.PlatformEnvironment
+import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.data.sync.Connections
+import app.dodora.dodostream.core.data.update.AppUpdates
+import app.dodora.dodostream.core.data.update.UpdateState
+import app.dodora.dodostream.core.designsystem.component.DodoIcon
+import app.dodora.dodostream.core.designsystem.component.DodoListItem
+import app.dodora.dodostream.core.designsystem.component.DodoNewsDot
+import app.dodora.dodostream.core.designsystem.component.DodoText
+import app.dodora.dodostream.core.designsystem.focus.screenFocus
+import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.addons_title
+import app.dodora.dodostream.core.designsystem.resources.connections_attention
+import app.dodora.dodostream.core.designsystem.resources.connections_title
+import app.dodora.dodostream.core.designsystem.resources.downloads_title
+import app.dodora.dodostream.core.designsystem.resources.navigation_home
+import app.dodora.dodostream.core.designsystem.resources.navigation_profile
+import app.dodora.dodostream.core.designsystem.resources.navigation_settings
+import app.dodora.dodostream.core.designsystem.resources.settings_about_title
+import app.dodora.dodostream.core.designsystem.resources.settings_playback_title
+import app.dodora.dodostream.core.designsystem.resources.settings_subtitles_title
+import app.dodora.dodostream.core.designsystem.resources.settings_update_available
+import app.dodora.dodostream.core.designsystem.theme.DodoDimens
+import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.shared.feature.connections.rememberConnections
+import app.dodora.dodostream.shared.feature.downloads.offersDownloads
+import app.dodora.dodostream.shared.feature.downloads.sizeText
+import app.dodora.dodostream.shared.feature.profiles.ProfileButton
+import app.dodora.dodostream.shared.navigation.AboutRoute
+import app.dodora.dodostream.shared.navigation.AddonsRoute
+import app.dodora.dodostream.shared.navigation.ConnectionsRoute
+import app.dodora.dodostream.shared.navigation.DownloadSettingsRoute
+import app.dodora.dodostream.shared.navigation.EditHomeRoute
+import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
+import app.dodora.dodostream.shared.navigation.ProfileSettingsRoute
+import app.dodora.dodostream.shared.navigation.ProfilesRoute
+import app.dodora.dodostream.shared.navigation.SubtitleSettingsRoute
+import com.composables.icons.lucide.Captions
+import com.composables.icons.lucide.CircleUserRound
+import com.composables.icons.lucide.Download
+import com.composables.icons.lucide.House
+import com.composables.icons.lucide.Info
+import com.composables.icons.lucide.Link
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Play
+import com.composables.icons.lucide.Puzzle
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+
+/** The pages of the settings. A page is listed once it exists. */
+@Composable
+internal fun SettingsScreen(
+    onOpen: (NavKey) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val profiles by koinInject<ProfileStore>().profiles.collectAsStateWithLifecycle()
+    val addons by koinInject<AddonStore>().installed.collectAsStateWithLifecycle(emptyList())
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding)
+            .padding(top = DodoDimens.spacing.l, bottom = DodoDimens.spacing.xl)
+            .testTag("settings"),
+        verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
+    ) {
+        Row(Modifier.padding(bottom = DodoDimens.spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            DodoText(
+                text = stringResource(Res.string.navigation_settings),
+                style = DodoTheme.typography.headline,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            // A rail has it on every page.
+            if (!DodoTheme.windowSizeClass.usesNavRail) {
+                profiles?.active?.let { ProfileButton(it, onClick = { onOpen(ProfilesRoute) }) }
+            }
+        }
+        DodoListItem(
+            title = stringResource(Res.string.navigation_profile),
+            description = profiles?.active?.name,
+            onClick = { onOpen(ProfileSettingsRoute) },
+            leading = { DodoIcon(Lucide.CircleUserRound, contentDescription = null) },
+            modifier = Modifier.screenFocus("profile", initial = true).testTag("settings-profile"),
+        )
+        DodoListItem(
+            title = stringResource(Res.string.settings_playback_title),
+            onClick = { onOpen(PlaybackSettingsRoute) },
+            leading = { DodoIcon(Lucide.Play, contentDescription = null) },
+            modifier = Modifier.screenFocus("playback").testTag("settings-playback"),
+        )
+        DodoListItem(
+            title = stringResource(Res.string.settings_subtitles_title),
+            onClick = { onOpen(SubtitleSettingsRoute) },
+            leading = { DodoIcon(Lucide.Captions, contentDescription = null) },
+            modifier = Modifier.screenFocus("subtitles").testTag("settings-subtitles"),
+        )
+        if (offersDownloads()) {
+            DodoListItem(
+                title = stringResource(Res.string.downloads_title),
+                description = rememberDownloadedBytes()?.let { sizeText(it) },
+                onClick = { onOpen(DownloadSettingsRoute) },
+                leading = { DodoIcon(Lucide.Download, contentDescription = null) },
+                modifier = Modifier.screenFocus("downloads").testTag("settings-downloads"),
+            )
+        }
+        DodoListItem(
+            title = stringResource(Res.string.navigation_home),
+            onClick = { onOpen(EditHomeRoute) },
+            leading = { DodoIcon(Lucide.House, contentDescription = null) },
+            modifier = Modifier.screenFocus("home").testTag("settings-home"),
+        )
+        DodoListItem(
+            title = stringResource(Res.string.addons_title),
+            description = addons.joinToString { it.manifest.name }.ifEmpty { null },
+            onClick = { onOpen(AddonsRoute) },
+            leading = { DodoIcon(Lucide.Puzzle, contentDescription = null) },
+            modifier = Modifier.screenFocus("addons").testTag("settings-addons"),
+        )
+        val services = koinInject<Connections>().services
+        if (services.isNotEmpty()) {
+            val connected = rememberConnections(profiles?.active?.id)
+            val needsUser = connected.any { it.needsUser }
+            DodoListItem(
+                title = stringResource(Res.string.connections_title),
+                description =
+                    if (needsUser) {
+                        stringResource(Res.string.connections_attention)
+                    } else {
+                        connected.joinToString { it.service.name }.ifEmpty { null }
+                    },
+                onClick = { onOpen(ConnectionsRoute) },
+                leading = { DodoIcon(Lucide.Link, contentDescription = null) },
+                trailing = if (needsUser) ({ DodoNewsDot() }) else null,
+                modifier = Modifier.screenFocus("connections").testTag("settings-connections"),
+            )
+        }
+        val update by koinInject<AppUpdates>().state.collectAsStateWithLifecycle()
+        val hasUpdate = update !is UpdateState.None
+        DodoListItem(
+            title = stringResource(Res.string.settings_about_title),
+            description =
+                if (hasUpdate) stringResource(Res.string.settings_update_available) else koinInject<PlatformEnvironment>().appVersion,
+            onClick = { onOpen(AboutRoute) },
+            leading = { DodoIcon(Lucide.Info, contentDescription = null) },
+            trailing = if (hasUpdate) ({ DodoNewsDot() }) else null,
+            modifier = Modifier.screenFocus("about").testTag("settings-about"),
+        )
+    }
+}
