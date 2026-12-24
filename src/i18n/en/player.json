@@ -37,5 +37,7 @@
   "buffer_chart_title": "buffer ahead over time",
   "buffer_chart_max": "max {{duration}}",
   "buffer_chart_no_samples": "no samples yet",
-  "no_subtitles_loaded": "No subtitles loaded"
+  "no_subtitles_loaded": "No subtitles loaded",
+  "seek_backward_10": "Back 10 seconds",
+  "seek_forward_10": "Forward 10 seconds"
 }

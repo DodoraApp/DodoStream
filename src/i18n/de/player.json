@@ -37,5 +37,7 @@
   "buffer_chart_title": "Puffer voraus im Zeitverlauf",
   "buffer_chart_max": "max. {{duration}}",
   "buffer_chart_no_samples": "noch keine Messwerte",
-  "no_subtitles_loaded": "Keine Untertitel geladen"
+  "no_subtitles_loaded": "Keine Untertitel geladen",
+  "seek_backward_10": "10 Sekunden zurück",
+  "seek_forward_10": "10 Sekunden vor"
 }
