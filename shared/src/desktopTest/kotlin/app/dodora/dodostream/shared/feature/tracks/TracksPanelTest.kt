@@ -43,7 +43,7 @@ class TracksPanelTest {
     private fun run(
         initial: TracksState,
         size: Size = Tv,
-        density: Float = 1f,
+        density: Float = 2f,
         kind: TracksKind = TracksKind.Subtitles,
         block: suspend SkikoComposeUiTest.() -> Unit,
     ) {
@@ -176,7 +176,7 @@ class TracksPanelTest {
     @Test
     fun `on a phone it is a sheet`() {
         val key = TracksCast.fromAddon("de", 1)
-        run(TracksCast.full.copy(subtitleKey = key, subtitleDelayMs = 500, failedSubtitles = setOf(key)), Phone, density = 2f) {
+        run(TracksCast.full.copy(subtitleKey = key, subtitleDelayMs = 500, failedSubtitles = setOf(key)), Phone) {
             assertScreenshot("phone/tracks")
         }
     }
