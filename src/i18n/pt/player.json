@@ -37,5 +37,7 @@
   "buffer_chart_title": "buffer disponível ao longo do tempo",
   "buffer_chart_max": "máx. {{duration}}",
   "buffer_chart_no_samples": "sem amostras ainda",
-  "no_subtitles_loaded": "Nenhuma legenda carregada"
+  "no_subtitles_loaded": "Nenhuma legenda carregada",
+  "seek_backward_10": "Retroceder 10 segundos",
+  "seek_forward_10": "Avançar 10 segundos"
 }
