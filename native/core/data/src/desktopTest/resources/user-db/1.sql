@@ -1,0 +1,24 @@
+-- One row in every table of schema version 1, written the way the app writes them. Never edit it once version 2 exists.
+INSERT INTO profile(id,name,avatar,sort_order,created_at,last_used_at) VALUES(1,'Ada','fox',0,1,1),(2,'Ben','owl',1,1,1);
+INSERT INTO profile_setting VALUES(1,'autoplay','true');
+INSERT INTO device_setting VALUES('tunneling','false');
+INSERT INTO addon(id,url,manifest,manifest_at,installed_at) VALUES(1,'https://addon.test/manifest.json','{}',1,1);
+INSERT INTO profile_addon VALUES(1,1,0,1);
+INSERT INTO title(id,profile_id,kind,type,content_id,name,search_name,refresh_at,created_at) VALUES(1,1,'series','series','tt1','Harbour Lights','harbour lights',0,1),(2,1,'channel','tv','tv:1','Channel One','channel one',0,1),(3,2,'movie','movie','tt2','North','north',0,1);
+INSERT INTO title_alias VALUES(1,'series','imdb','tt1',1);
+INSERT INTO episode(title_id,episode_key,video_id,season,number,ordinal,name) VALUES(1,'s1e1','tt1:1:1',1,1,0,'Low Tide'),(1,'s1e2','tt1:1:2',1,2,1,'Fog');
+INSERT INTO episode_ref VALUES(1,'s1e1','imdb','tt1',1,1,NULL);
+INSERT INTO play(id,profile_id,title_id,episode_key,season,number,played_at,time_kind,origin,session_id,created_at) VALUES(1,1,1,'s1e1',1,1,1000,'exact','played','a',1000);
+INSERT INTO position VALUES(1,'s1e2',900000,2400000,2000);
+INSERT INTO cw_hidden VALUES(1,3000);
+INSERT INTO channel_visit VALUES(2,3000);
+INSERT INTO stream_choice(title_id,episode_key,addon_id,stream_key,valid_until,chosen_at) VALUES(1,'s1e2',1,'k',9,1);
+INSERT INTO series_choice(title_id,audio_language) VALUES(1,'de');
+INSERT INTO user_list(id,profile_id,kind) VALUES(1,1,'my_list');
+INSERT INTO user_list_item VALUES(1,1,1,1);
+INSERT INTO home_row(profile_id,row_key,sort_order) VALUES(1,'continue',0);
+INSERT INTO recent_search VALUES(1,'fog','Fog',1);
+INSERT INTO sync_state(profile_id,service,account_id,state) VALUES(1,'trakt','x','done');
+INSERT INTO outbox(id,profile_id,service,area,title_id,play_id,wanted,created_at) VALUES(1,1,'trakt','play',1,1,'present',1);
+INSERT INTO remote_item VALUES(1,'trakt','play','77',1,1,1000);
+INSERT INTO download(id,title_id,episode_key,state,created_at) VALUES(1,1,'s1e2','queued',1);

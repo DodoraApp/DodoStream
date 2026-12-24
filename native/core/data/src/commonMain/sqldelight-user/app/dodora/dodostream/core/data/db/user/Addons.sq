@@ -1,0 +1,17 @@
+CREATE TABLE addon(
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  url TEXT NOT NULL UNIQUE,              -- identity; may hold a personal key, never logged
+  manifest TEXT NOT NULL,                -- raw JSON
+  manifest_at INTEGER NOT NULL,
+  last_ok_at INTEGER, failing_since INTEGER,
+  installed_at INTEGER NOT NULL
+);
+
+CREATE TABLE profile_addon(
+  profile_id INTEGER NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  addon_id INTEGER NOT NULL REFERENCES addon(id) ON DELETE CASCADE,
+  sort_order INTEGER NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN(0,1)),
+  PRIMARY KEY(profile_id,addon_id)
+) WITHOUT ROWID;
+CREATE INDEX profile_addon_addon ON profile_addon(addon_id);

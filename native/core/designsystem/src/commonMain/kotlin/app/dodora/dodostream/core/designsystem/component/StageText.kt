@@ -1,0 +1,218 @@
+package app.dodora.dodostream.core.designsystem.component
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import app.dodora.dodostream.core.designsystem.theme.DodoDimens
+import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.designsystem.theme.isTooDarkOnCanvas
+
+/** The name of a title as it can be shown: its [logo], or no logo and the name set in our own type. */
+internal class StageName(
+    val logo: Painter?,
+    val settled: Boolean,
+)
+
+/** Loads the logo of [title]. A logo that would vanish on the dark canvas counts as missing. */
+@Composable
+internal fun rememberStageName(
+    title: DodoStageTitle,
+    maxSize: DpSize,
+): StageName {
+    val pixels = with(LocalDensity.current) { IntSize(maxSize.width.roundToPx(), maxSize.height.roundToPx()) }
+    val logo = rememberArtwork(title.logoUrl, pixels, readable = true)
+    return remember(logo) {
+        StageName(logo = logo.painter?.takeUnless { isTooDarkOnCanvas(it.sampleColors()) }, settled = logo.settled)
+    }
+}
+
+/** A size for a name in our own type, and how many lines it may take at that size. */
+internal class NameSize(
+    val size: Int,
+    val lines: Int,
+)
+
+/**
+ * The logo as large as [maxSize] allows, or the name in the first of [sizes] that fits [textWidth] without breaking a
+ * word. While a logo is still loading the place stays empty, so the name never flashes before it.
+ */
+@Composable
+internal fun StageNameContent(
+    title: DodoStageTitle,
+    name: StageName,
+    maxSize: DpSize,
+    textWidth: Dp,
+    sizes: List<NameSize>,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false,
+) {
+    val logo = name.logo
+    if (logo != null) {
+        Image(
+            painter = logo,
+            contentDescription = title.name,
+            modifier = modifier.size(logo.sizeWithin(maxSize)).semantics { heading() },
+            contentScale = ContentScale.Fit,
+        )
+    } else if (name.settled) {
+        BoxWithConstraints(modifier.widthIn(max = textWidth)) {
+            val measurer = rememberTextMeasurer()
+            val base = DodoTheme.typography.display
+            val width = constraints.maxWidth
+            val (style, lines) =
+                remember(measurer, base, width, title.name, sizes, centered) {
+                    measurer.fit(title.name, base.copy(textAlign = if (centered) TextAlign.Center else TextAlign.Start), sizes, width)
+                }
+            DodoText(text = title.name, style = style, maxLines = lines, modifier = Modifier.semantics { heading() })
+        }
+    }
+}
+
+private fun Painter.sizeWithin(max: DpSize): DpSize {
+    val ratio = intrinsicSize.width / intrinsicSize.height
+    if (ratio.isNaN()) return max
+    val height = min(max.height, max.width / ratio)
+    return DpSize(height * ratio, height)
+}
+
+private fun min(
+    first: Dp,
+    second: Dp,
+): Dp = if (first < second) first else second
+
+private fun TextMeasurer.fit(
+    text: String,
+    base: TextStyle,
+    sizes: List<NameSize>,
+    width: Int,
+): Pair<TextStyle, Int> {
+    fun style(size: Int) =
+        base.copy(fontSize = size.sp, lineHeight = LINE_HEIGHT.em, letterSpacing = NAME_TRACKING.em, lineBreak = LineBreak.Heading)
+    val fitting =
+        sizes.firstOrNull { candidate ->
+            val style = style(candidate.size)
+            val longestWord = text.split(' ').maxOf { measure(it, style).size.width }
+            longestWord <= width && measure(text, style, constraints = Constraints(maxWidth = width)).lineCount <= candidate.lines
+        } ?: sizes.last()
+    return style(fitting.size) to fitting.lines
+}
+
+private const val LINE_HEIGHT = 1.12f
+private const val NAME_TRACKING = -0.01f
+
+/** Rating, year, length and genres in one line. What is missing leaves no gap; without any fact there is no line. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StageFacts(
+    title: DodoStageTitle,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false,
+) {
+    if (!title.hasFacts) return
+    val colors = DodoTheme.colors
+    val style = DodoTheme.typography.bodySmall
+    val gap = DodoDimens.spacing.s
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(gap, if (centered) Alignment.CenterHorizontally else Alignment.Start),
+        verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (title.rating != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                DodoIcon(imageVector = FilledStar, contentDescription = null, size = DodoDimens.stage.factStar)
+                DodoText(text = title.rating, style = style.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface, maxLines = 1)
+            }
+        }
+        title.facts.forEachIndexed { index, fact ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                if (index > 0 || title.rating != null) {
+                    Box(Modifier.size(DodoDimens.stage.factDot).alpha(FACT_DOT_ALPHA).background(colors.onSurface, CircleShape))
+                }
+                DodoText(text = fact, style = style, color = colors.onSurface, maxLines = 1)
+            }
+        }
+    }
+}
+
+private const val FACT_DOT_ALPHA = 0.6f
+
+/** What the pinned stage says about a title: logo or name, facts and two lines of description. */
+@Composable
+internal fun PinnedStageText(
+    title: DodoStageTitle,
+    modifier: Modifier = Modifier,
+) {
+    val stage = DodoDimens.stage
+    val name = rememberStageName(title, stage.logo)
+    Column(modifier.testTag("stage-title-${title.id}")) {
+        Box(Modifier.size(width = stage.textWidth, height = stage.logo.height), contentAlignment = Alignment.CenterStart) {
+            StageNameContent(title = title, name = name, maxSize = stage.logo, textWidth = stage.textWidth, sizes = PinnedNameSizes)
+        }
+        Column(
+            modifier = Modifier.widthIn(max = stage.textWidth).padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            StageFacts(title)
+            title.description?.let { DodoText(text = it, maxLines = 2) }
+        }
+    }
+}
+
+private val PinnedNameSizes = listOf(NameSize(36, 1), NameSize(30, 1), NameSize(21, 2))
+
+/** Lucide has only outlined icons; the rating uses its star filled. */
+private val FilledStar: ImageVector by lazy {
+    ImageVector
+        .Builder(name = "FilledStar", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(
+            pathData = addPathNodes(STAR_PATH),
+            pathFillType = PathFillType.NonZero,
+            fill = SolidColor(Color.Black),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+        ).build()
+}
+
+private const val STAR_PATH =
+    "M11.5 2.6a.55.55 0 0 1 1 0l2.6 5.3 5.8.85a.55.55 0 0 1 .3.94l-4.2 4.1 1 5.8a.55.55 0 0 1-.8.58L12 17.4" +
+        "l-5.2 2.77a.55.55 0 0 1-.8-.58l1-5.8-4.2-4.1a.55.55 0 0 1 .3-.94l5.8-.85z"

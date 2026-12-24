@@ -1,0 +1,33 @@
+CREATE TABLE user_list(
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  profile_id INTEGER NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN('my_list','custom')),
+  name TEXT, sort_order INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(profile_id,id),
+  CHECK((kind='custom')=(name IS NOT NULL))
+);
+CREATE UNIQUE INDEX user_list_mine ON user_list(profile_id) WHERE kind='my_list';
+
+CREATE TABLE user_list_item(
+  profile_id INTEGER NOT NULL, list_id INTEGER NOT NULL, title_id INTEGER NOT NULL,
+  added_at INTEGER NOT NULL,
+  PRIMARY KEY(list_id,title_id),
+  FOREIGN KEY(profile_id,list_id) REFERENCES user_list(profile_id,id) ON DELETE CASCADE,
+  FOREIGN KEY(profile_id,title_id) REFERENCES title(profile_id,id) ON DELETE CASCADE
+) WITHOUT ROWID;
+CREATE INDEX user_list_item_title ON user_list_item(profile_id,title_id);
+
+CREATE TABLE home_row(
+  profile_id INTEGER NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  row_key TEXT NOT NULL,                 -- hero, continue, my-list, channels, <addonId>-<type>-<id>
+  addon_id INTEGER REFERENCES addon(id) ON DELETE CASCADE,
+  sort_order INTEGER, name TEXT,
+  visibility TEXT CHECK(visibility IN('shown','hidden')),   -- NULL = automatic
+  PRIMARY KEY(profile_id,row_key)
+) WITHOUT ROWID;
+
+CREATE TABLE recent_search(
+  profile_id INTEGER NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+  search_key TEXT NOT NULL, query TEXT NOT NULL, searched_at INTEGER NOT NULL,
+  PRIMARY KEY(profile_id,search_key)
+) WITHOUT ROWID;

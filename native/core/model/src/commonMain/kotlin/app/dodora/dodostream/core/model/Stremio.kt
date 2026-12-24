@@ -1,0 +1,265 @@
+package app.dodora.dodostream.core.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+
+/** Shared Stremio JSON configuration: tolerant of extra fields and nulls across addons. */
+val DodoJson: Json =
+    Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        coerceInputValues = true
+        explicitNulls = false
+    }
+
+@Serializable
+data class Manifest(
+    val id: String = "",
+    val name: String = "",
+    val description: String = "",
+    val version: String = "",
+    val types: List<String> = emptyList(),
+    /** Short string resources or full resource objects; use [resourceEntries] to inspect both forms. */
+    val resources: List<JsonElement> = emptyList(),
+    val catalogs: List<ManifestCatalog> = emptyList(),
+    val idPrefixes: List<String>? = null,
+    val addonCatalogs: List<ManifestCatalog>? = null,
+    val logo: String? = null,
+    val background: String? = null,
+    val behaviorHints: ManifestBehaviorHints? = null,
+)
+
+@Serializable
+data class ManifestBehaviorHints(
+    val configurable: Boolean? = null,
+    val configurationRequired: Boolean? = null,
+)
+
+@Serializable
+data class ManifestCatalog(
+    val type: String = "",
+    val id: String = "",
+    val name: String = "",
+    val extra: List<ManifestExtra>? = null,
+)
+
+@Serializable
+data class ManifestExtra(
+    val name: String = "",
+    val options: List<String>? = null,
+    val isRequired: Boolean = false,
+)
+
+@Serializable
+data class ManifestConfig(
+    val key: String = "",
+    val title: String = "",
+    val type: String = "",
+    val default: String? = null,
+)
+
+data class ManifestResource(
+    val name: String = "",
+    val types: List<String>? = null,
+    val idPrefixes: List<String>? = null,
+)
+
+@Serializable
+data class MetaPreview(
+    val id: String = "",
+    val type: String = "",
+    val name: String = "",
+    val poster: String? = null,
+    val posterShape: String? = null,
+    val background: String? = null,
+    val logo: String? = null,
+    val description: String? = null,
+    val releaseInfo: String? = null,
+    val genres: List<String>? = null,
+    // Not part of the protocol, but many add-ons send them with a catalog. They save a request for the details.
+    val runtime: String? = null,
+    val imdbRating: String? = null,
+    val behaviorHints: MetaBehaviorHints? = null,
+)
+
+@Serializable
+data class MetaLink(
+    val name: String = "",
+    val category: String = "",
+    val url: String = "",
+)
+
+@Serializable
+data class CastMember(
+    val name: String = "",
+    val character: String? = null,
+    val photo: String? = null,
+)
+
+@Serializable
+data class TrailerStream(
+    val title: String = "",
+    val ytId: String = "",
+    val lang: String? = null,
+    val thumbnail: String? = null,
+)
+
+@Serializable
+data class AppExtras(
+    val cast: List<CastMember>? = null,
+    val directors: List<CastMember>? = null,
+    val writers: List<CastMember>? = null,
+    val certification: String? = null,
+    val seasonPosters: List<String>? = null,
+)
+
+@Serializable
+data class MetaVideo(
+    val id: String = "",
+    val title: String = "",
+    val name: String? = null,
+    val released: String? = null,
+    val thumbnail: String? = null,
+    val streams: List<Stream>? = null,
+    val available: Boolean? = null,
+    val episode: Int? = null,
+    val season: Int? = null,
+    val trailer: String? = null,
+    val overview: String? = null,
+    /** Not part of the protocol: the show and the numbers of this episode at IMDb, named by the Kitsu add-on. */
+    @SerialName("imdb_id") val imdbId: String? = null,
+    val imdbSeason: Int? = null,
+    val imdbEpisode: Int? = null,
+    /** Not part of the protocol: the ID of this episode at TVDB, named by Cinemeta. */
+    @SerialName("tvdb_id") val tvdbId: String? = null,
+)
+
+@Serializable
+data class MetaBehaviorHints(
+    /** The one video of a title without episodes. */
+    val defaultVideoId: String? = null,
+    val isLive: Boolean? = null,
+)
+
+@Serializable
+data class MetaDetail(
+    val id: String = "",
+    val type: String = "",
+    val name: String = "",
+    val poster: String? = null,
+    val posterShape: String? = null,
+    val background: String? = null,
+    val logo: String? = null,
+    val description: String? = null,
+    val releaseInfo: String? = null,
+    val genres: List<String>? = null,
+    val director: List<String>? = null,
+    val cast: List<String>? = null,
+    val imdbRating: String? = null,
+    val released: String? = null,
+    val links: List<MetaLink>? = null,
+    val videos: List<MetaVideo>? = null,
+    val runtime: String? = null,
+    val language: String? = null,
+    val country: String? = null,
+    val awards: String? = null,
+    val website: String? = null,
+    val status: String? = null,
+    val trailerStreams: List<TrailerStream>? = null,
+    val landscapePoster: String? = null,
+    val behaviorHints: MetaBehaviorHints? = null,
+    @SerialName("app_extras") val appExtras: AppExtras? = null,
+    // Not part of the protocol: other IDs of the same title.
+    @SerialName("imdb_id") val imdbId: String? = null,
+    @SerialName("moviedb_id") val tmdbId: String? = null,
+    @SerialName("tvdb_id") val tvdbId: String? = null,
+    @SerialName("kitsu_id") val kitsuId: String? = null,
+    @SerialName("mal_id") val malId: String? = null,
+    @SerialName("anilist_id") val aniListId: String? = null,
+    @SerialName("anidb_id") val aniDbId: String? = null,
+) {
+    fun toPreview(): MetaPreview =
+        MetaPreview(
+            id = id,
+            type = type,
+            name = name,
+            poster = poster,
+            posterShape = posterShape,
+            background = background,
+            logo = logo,
+            description = description,
+            releaseInfo = releaseInfo,
+            genres = genres,
+            runtime = runtime,
+            imdbRating = imdbRating,
+            behaviorHints = behaviorHints,
+        )
+}
+
+/** What the player must send, and may expect to get, when it opens the stream. */
+@Serializable
+data class ProxyHeaders(
+    val request: Map<String, String>? = null,
+    val response: Map<String, String>? = null,
+)
+
+@Serializable
+data class StreamBehaviorHints(
+    val countryWhitelist: List<String>? = null,
+    val notWebReady: Boolean? = null,
+    /** Streams of one group are alike, so the next episode takes the one of the same group. */
+    val bingeGroup: String? = null,
+    val proxyHeaders: ProxyHeaders? = null,
+    val filename: String? = null,
+    val videoHash: String? = null,
+    val videoSize: Long? = null,
+)
+
+@Serializable
+data class Stream(
+    val url: String? = null,
+    val ytId: String? = null,
+    val infoHash: String? = null,
+    val fileIdx: Int? = null,
+    val externalUrl: String? = null,
+    val title: String? = null,
+    val name: String? = null,
+    val subtitles: List<Subtitle>? = null,
+    val description: String? = null,
+    val behaviorHints: StreamBehaviorHints? = null,
+    val addonId: String? = null,
+    val addonName: String? = null,
+    val addonManifestUrl: String? = null,
+)
+
+@Serializable
+data class Subtitle(
+    val id: String = "",
+    val url: String = "",
+    val lang: String = "",
+    val addonId: String? = null,
+    val addonName: String? = null,
+    val addonManifestUrl: String? = null,
+)
+
+@Serializable
+data class CatalogResponse(
+    val metas: List<MetaPreview> = emptyList(),
+)
+
+@Serializable
+data class MetaResponse(
+    val meta: MetaDetail,
+)
+
+@Serializable
+data class StreamResponse(
+    val streams: List<Stream> = emptyList(),
+)
+
+@Serializable
+data class SubtitlesResponse(
+    val subtitles: List<Subtitle> = emptyList(),
+)
