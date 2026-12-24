@@ -29,6 +29,7 @@ This is the canonical durable guidance for coding agents. Contributor-facing gui
 - `packages/e2e-addon/` — deterministic Stremio fixture used by Android E2E; `packages/remote-ui/` — remote UI package.
 - `scripts/` — repository tooling, including the Android E2E runner and fixture helpers.
 - `.maestro/` — Android E2E flows, configuration, and reviewed visual baselines.
+- `native/` — the Kotlin Multiplatform + Compose Multiplatform rewrite (Gradle root). Its rules, commands, plan, and implementation log are in [native/AGENTS.md](native/AGENTS.md).
 
 ## MCP services
 
@@ -94,6 +95,7 @@ Profiles are fixed: `phone` is portrait; `tablet` and `tv` are landscape. The fi
 
 ## Agent workflows
 
+- If the task touches `native/`: read [native/AGENTS.md](native/AGENTS.md) and the current milestone in `native/docs/implementation-log.md` first.
 - If the task is prioritizing issues or choosing the next feature: load the `issue-triage` skill first.
 - If a bug report must be reproduced: load the `bug-reproduction` skill, then `slice-development` for the fix.
 - If a feature is delivered end to end: load the `feature-delivery` skill; it composes `slice-development` and `android-interactive-verification`.
