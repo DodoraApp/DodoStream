@@ -1,0 +1,596 @@
+package app.dodora.dodostream.shared
+
+import app.dodora.dodostream.core.data.db.UserStore
+import app.dodora.dodostream.core.data.library.ListStore
+import app.dodora.dodostream.core.data.library.TitleRepository
+import app.dodora.dodostream.core.data.playback.PlaybackEvent
+import app.dodora.dodostream.core.data.playback.PlaybackRecorder
+import app.dodora.dodostream.core.data.playback.PlaybackReporter
+import app.dodora.dodostream.core.data.playback.PlayedItem
+import app.dodora.dodostream.core.data.stremio.StremioQueries
+import app.dodora.dodostream.core.data.testing.AddonReply
+import app.dodora.dodostream.core.data.testing.ScriptedAddon
+import app.dodora.dodostream.core.model.DodoJson
+import app.dodora.dodostream.core.model.EpisodeKey
+import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.TitleId
+import app.dodora.dodostream.core.model.library.PlaybackKind
+import app.dodora.dodostream.core.model.library.TitleAnswer
+import app.dodora.dodostream.core.model.library.TitleFields
+import app.dodora.dodostream.core.model.library.TitleKind
+import app.dodora.dodostream.core.model.library.TitleSource
+import app.dodora.dodostream.core.model.library.titleKindOf
+import app.dodora.dodostream.core.model.library.toTitleAnswer
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import okio.FileSystem
+import okio.Path
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+/**
+ * An add-on with invented titles and real pictures, for everything whose look matters. They cover complete titles, a dark
+ * logo, a bright picture, and titles with neither background nor description.
+ */
+object Cinema {
+    private class Entry(
+        val id: String,
+        val name: String,
+        val year: String,
+        val rating: String? = null,
+        val runtime: String? = null,
+        val genres: List<String> = emptyList(),
+        val description: String? = null,
+        /** The names of the episodes, by season. */
+        val seasons: List<List<String>> = emptyList(),
+        val type: String = if (seasons.isEmpty()) "movie" else "series",
+    ) {
+        val isPoor get() = description == null
+    }
+
+    private val Salt =
+        Entry(
+            id = "salt",
+            name = "Salt & Static",
+            year = "2025-",
+            rating = "8.3",
+            runtime = "48 min",
+            genres = listOf("Mystery", "Drama"),
+            description =
+                "A night host at a coastal station answers a caller who describes tomorrow’s storm. " +
+                    "Then the ships he names begin to go missing.",
+            seasons =
+                listOf(
+                    listOf("Dead Air", "The Caller", "Low Tide", "Ninety Fathoms"),
+                    listOf("Return Signal", "Harbor Lights", "Undertow", "The Longest Wave", "Static", "All Stations"),
+                ),
+        )
+    private val Moth =
+        Entry(
+            id = "moth",
+            name = "Moth Season",
+            year = "2024",
+            rating = "8.0",
+            runtime = "52 min",
+            genres = listOf("Drama"),
+            description = "Three sisters return to the house their mother never left the lights off in.",
+            seasons = listOf(listOf("Porch Light", "Dust", "Paper Wings", "What the Lamp Knew")),
+        )
+    private val Engine =
+        Entry(
+            id = "engine",
+            name = "The Quiet Engine",
+            year = "2022-2024",
+            rating = "7.6",
+            runtime = "44 min",
+            genres = listOf("History", "Drama"),
+            description = "A mountain railway keeps running long after the war it was built for has ended.",
+            seasons = listOf(listOf("Steam"), listOf("Snow Line"), listOf("Whistle Stop", "Last Train Up")),
+        )
+    private val Carto =
+        Entry(
+            id = "carto",
+            name = "The Last Cartographer",
+            year = "2025",
+            rating = "7.9",
+            runtime = "131 min",
+            genres = listOf("Adventure"),
+            description =
+                "When the mountains start to move, the only person who still draws maps by hand sets out to find where the old " +
+                    "roads went.",
+        )
+    private val Neon =
+        Entry(
+            id = "neon",
+            name = "Neon Monsoon",
+            year = "2026",
+            rating = "7.4",
+            runtime = "114 min",
+            genres = listOf("Crime"),
+            description =
+                "Forty days of rain, one missing witness, and a detective who can no longer read the signs of the city she grew up in.",
+        )
+    private val Ferry =
+        Entry(
+            id = "ferry",
+            name = "Small Hours Ferry",
+            year = "2023",
+            rating = "7.1",
+            runtime = "97 min",
+            genres = listOf("Thriller"),
+            description = "The last crossing of the night has one passenger more than the list says.",
+        )
+    private val Thunder =
+        Entry(
+            id = "thunder",
+            name = "A Field Guide to Thunder",
+            year = "2025",
+            rating = "7.7",
+            runtime = "122 min",
+            genres = listOf("Drama"),
+            description = "A retired weather watcher teaches her grandson to count the seconds, and what to do with them.",
+        )
+    private val Glasshouse =
+        Entry(
+            id = "glasshouse",
+            name = "Glasshouse Nine",
+            year = "2026",
+            rating = "6.9",
+            runtime = "108 min",
+            genres = listOf("Science Fiction"),
+            description = "In the ninth winter without a spring, one glasshouse still has lights on. Nobody remembers switching them on.",
+        )
+
+    /** Its logo is too dark for the canvas, and nobody has rated it. */
+    private val Kite =
+        Entry(
+            id = "kite",
+            name = "Kite Weather",
+            year = "2024",
+            runtime = "98 min",
+            genres = listOf("Family"),
+            description = "A village without wind builds the largest kite in the world, just in case.",
+        )
+
+    /** Two titles about which the add-on knows next to nothing. */
+    private val Orchard = Entry(id = "orchard", name = "Copper Orchard", year = "2021")
+    private val Account =
+        Entry(
+            id = "account",
+            name = "The Extraordinary and Mostly True Account of the Night the Orchard Caught Fire",
+            year = "2023",
+        )
+
+    private val Cast =
+        listOf(
+            "Ines Aldercott",
+            "Tobias Renwick",
+            "Mara Vell",
+            "Jonah Castellane",
+            "Priya Anand",
+            "Emil Sørby",
+            "Lucía Ferrer",
+            "Theo Blackwood",
+        )
+
+    private val all = listOf(Salt, Moth, Engine, Carto, Neon, Ferry, Thunder, Glasshouse, Kite, Orchard, Account)
+
+    private val catalogs =
+        listOf(
+            Triple("series", "Popular series", listOf(Salt, Moth, Engine, Account)),
+            Triple("movie", "Popular movies", listOf(Kite, Carto, Glasshouse, Neon, Orchard, Thunder, Ferry, Account)),
+            Triple("night", "For late evenings", listOf(Ferry, Neon, Salt, Glasshouse, Moth, Thunder, Engine)),
+        )
+
+    private val manifest =
+        buildJsonObject {
+            put("id", "test.cinema")
+            put("name", "cinema")
+            put("version", "1.0.0")
+            putJsonArray("types") { listOf("movie", "series").forEach { add(it) } }
+            putJsonArray("resources") { listOf("catalog", "meta", "stream").forEach { add(it) } }
+            put(
+                "catalogs",
+                buildJsonArray {
+                    catalogs.forEach { (id, name) ->
+                        add(
+                            buildJsonObject {
+                                put("type", if (id == "night") "movie" else id)
+                                put("id", id)
+                                put("name", name)
+                            },
+                        )
+                    }
+                },
+            )
+        }
+
+    /** The key of a row on Home when this is the first add-on that was installed. */
+    const val SERIES = "1-series-series"
+    const val MOVIES = "1-movie-movie"
+    const val NIGHT = "1-movie-night"
+
+    /** While [isSilentAbout] says so for a resource, asking for it fails. */
+    fun addon(
+        hasStreams: () -> Boolean = { true },
+        isSilentAbout: (resource: String) -> Boolean = { false },
+        /** Its series, if the add-on names it. */
+        imdbId: String? = null,
+        /** Follows every description on the page of a title. */
+        moreText: () -> String = { "" },
+    ) = ScriptedAddon("cinema", manifest) { call ->
+        if (isSilentAbout(call.resource)) return@ScriptedAddon AddonReply.Status(500)
+        when (call.resource) {
+            "manifest" -> {
+                AddonReply.Json(manifest.toString())
+            }
+
+            "catalog" -> {
+                val titles = catalogs.first { it.first == call.id }.third
+                AddonReply.Json(
+                    buildJsonObject {
+                        put("metas", buildJsonArray { titles.forEach { add(card(it)) } })
+                    }.toString(),
+                )
+            }
+
+            "meta" -> {
+                all.find { it.id == call.id && !it.isPoor }?.let { AddonReply.Json(meta(it, imdbId, moreText()).toString()) }
+                    ?: AddonReply.Status(404)
+            }
+
+            "stream" if !hasStreams() -> {
+                AddonReply.Json("""{"streams":[]}""")
+            }
+
+            "stream" -> {
+                AddonReply.Json("""{"streams":[{"name":"1080p","url":"https://cinema.test/${call.id}.mp4"}]}""")
+            }
+
+            else -> {
+                AddonReply.Status(404)
+            }
+        }
+    }
+
+    /** The same titles in one catalog with genres. */
+    fun shelf(): ScriptedAddon {
+        val genres = all.flatMap { it.genres }.distinct()
+        val manifest =
+            buildJsonObject {
+                put("id", "test.shelf")
+                put("name", "Shelf")
+                put("version", "1.0.0")
+                putJsonArray("types") { add("movie") }
+                putJsonArray("resources") { add("catalog") }
+                put(
+                    "catalogs",
+                    DodoJson.parseToJsonElement(
+                        """[{"type":"movie","id":"all","name":"Top rated","extra":[{"name":"genre","options":${genres.map {
+                            "\"$it\""
+                        }}}]}]""",
+                    ),
+                )
+            }
+        return ScriptedAddon("shelf", manifest) { call ->
+            val genre = call.extra["genre"]?.replace("%20", " ")
+            val found = all.filter { genre == null || genre in it.genres }
+            AddonReply.Json(buildJsonObject { put("metas", buildJsonArray { found.forEach { add(card(it)) } }) }.toString())
+        }
+    }
+
+    /** The same titles in an add-on that can search them and also has two channels. */
+    fun archive(): ScriptedAddon {
+        val manifest =
+            DodoJson
+                .parseToJsonElement(
+                    """{"id":"test.archive","name":"Archive","version":"1.0.0","types":["movie","series","tv"],"resources":["catalog"],"catalogs":[
+                    {"type":"movie","id":"find","name":"Find","extra":[{"name":"search","isRequired":true}]},
+                    {"type":"series","id":"find","name":"Find","extra":[{"name":"search","isRequired":true}]},
+                    {"type":"tv","id":"find","name":"Find","extra":[{"name":"search","isRequired":true}]}]}""",
+                ).jsonObject
+        return ScriptedAddon("archive", manifest) { call ->
+            val text = call.extra["search"]?.replace("%20", " ").orEmpty()
+            val channels =
+                listOf(
+                    "The Harbor Channel",
+                    "Theater Live",
+                ).map { Entry(id = it.lowercase(), name = it, year = "", type = "tv") }
+            val isCast = Cast.any { it.equals(text, ignoreCase = true) }
+            val found = (all + channels).filter { it.type == call.type && (isCast || it.name.contains(text, ignoreCase = true)) }
+            AddonReply.Json(buildJsonObject { put("metas", buildJsonArray { found.forEach { add(card(it)) } }) }.toString())
+        }
+    }
+
+    private fun card(entry: Entry): JsonObject =
+        buildJsonObject {
+            put("id", entry.id)
+            put("type", entry.type)
+            put("name", entry.name)
+            put("releaseInfo", entry.year)
+            put("poster", art("poster", entry.id))
+            if (entry.isPoor) return@buildJsonObject
+            put("background", art("backdrop", entry.id))
+            put("logo", art("logo", entry.id))
+            // Many add-ons send the rating as a number.
+            entry.rating?.let { put("imdbRating", JsonPrimitive(it.toDouble())) }
+            put("runtime", entry.runtime)
+            put("description", entry.description)
+            putJsonArray("genres") { entry.genres.forEach { add(it) } }
+        }
+
+    private fun meta(
+        entry: Entry,
+        imdbId: String? = null,
+        moreText: String = "",
+    ): JsonObject =
+        buildJsonObject {
+            put(
+                "meta",
+                buildJsonObject {
+                    card(entry).forEach { (name, value) -> put(name, value) }
+                    entry.description?.let { put("description", it + moreText) }
+                    putJsonArray("cast") { Cast.forEach { add(it) } }
+                    putJsonArray("trailerStreams") {
+                        listOf("Trailer", "Behind the scenes").forEachIndexed { index, name ->
+                            add(
+                                buildJsonObject {
+                                    put("title", name)
+                                    put("ytId", "sample-000$index")
+                                },
+                            )
+                        }
+                    }
+                    putJsonArray("director") { add("Ola Brandvik") }
+                    if (entry.seasons.isNotEmpty()) put("videos", episodes(entry, imdbId))
+                },
+            )
+        }
+
+    private fun episodes(
+        entry: Entry,
+        imdbId: String?,
+    ) = buildJsonArray {
+        entry.seasons.forEachIndexed { season, names ->
+            names.forEachIndexed { index, name ->
+                add(
+                    buildJsonObject {
+                        put("id", "${entry.id}:${season + 1}:${index + 1}")
+                        put("title", name)
+                        put("season", season + 1)
+                        if (imdbId != null) {
+                            put("imdb_id", imdbId)
+                            put("imdbSeason", season + 1)
+                            put("imdbEpisode", index + 1)
+                        }
+                        put("episode", index + 1)
+                        put("released", "2025-0${season + 1}-0${index + 1}T00:00:00.000Z")
+                        put("thumbnail", art("backdrop", entry.id))
+                        put("overview", "“$name”: ${entry.description}")
+                    },
+                )
+            }
+        }
+    }
+
+    private fun art(
+        kind: String,
+        id: String,
+    ): String =
+        javaClass
+            .getResource("/home-sample/$kind-$id.webp")
+            ?.toString()
+            .orEmpty()
+
+    /** [profile] stopped these titles halfway, the last one most recently. */
+    suspend fun watch(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+    ) {
+        val stopped =
+            listOf(
+                Stopped(Salt, 30.minutes, 48.minutes, EpisodeKey.of(2, 4)),
+                Stopped(Thunder, 60.minutes, 122.minutes),
+                Stopped(Engine, 5.minutes, 44.minutes, EpisodeKey.of(3, 1)),
+                Stopped(Ferry, 56.minutes, 97.minutes),
+                Stopped(Moth, 32.minutes, 52.minutes, EpisodeKey.of(1, 3)),
+            )
+        stopped.forEachIndexed { index, item ->
+            val title = titles.know(profile, item.entry)
+            val time = nowMillis - (stopped.size - index) * 60_000L
+            val recorder = PlaybackRecorder(store, PlaybackReporter.None, "seed-$index", { time }, onSaveFailed = { error("not saved") })
+            val at = item.at.inWholeMilliseconds
+            recorder.onEvent(
+                PlaybackEvent.FirstPicture(
+                    PlayedItem(title, item.episode, stream = null),
+                    PlaybackKind.OnDemand(item.length.inWholeMilliseconds),
+                    at,
+                ),
+            )
+            recorder.onEvent(PlaybackEvent.Left(at))
+        }
+    }
+
+    /** [profile] stopped in the middle of an episode, and only its season and number are known, as after an import. */
+    suspend fun watchUnnamed(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+    ) {
+        val fields = TitleFields(name = Salt.name)
+        val title = titles.ensure(profile, TitleSource.Hint(TitleAnswer(TitleKind.Series, "series", Salt.id, fields = fields)))
+        store.play(title, EpisodeKey.of(2, 4), nowMillis - 60_000, share = 0.5)
+    }
+
+    private suspend fun TitleRepository.know(
+        profile: ProfileId,
+        entry: Entry,
+    ): TitleId {
+        val query = StremioQueries.meta("https://cinema.test/manifest.json", entry.type, entry.id)
+        val answer = checkNotNull(query.read(DodoJson.parseToJsonElement(meta(entry).toString()).jsonObject))
+        return ensure(profile, TitleSource.Loaded(listOf(answer.toTitleAnswer(titleKindOf(entry.type))), everyAddonAnswered = true))
+    }
+
+    /** The titles of My List by the time they were added, the last one most recently. */
+    private val listed = listOf(Salt, Engine, Carto, Orchard, Moth, Thunder, Kite, Ferry, Glasshouse, Account, Neon)
+
+    /**
+     * [profile] put every title into My List and saw some of it: "Salt & Static" has a new episode, "Moth Season" goes on,
+     * "The Quiet Engine", "Copper Orchard" and "Small Hours Ferry" are finished, "A Field Guide to Thunder" stopped halfway.
+     */
+    suspend fun fillMyList(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+    ) {
+        val known = listed.associateWith { titles.know(profile, it) }
+        listed.forEachIndexed {
+            index,
+            entry,
+            ->
+            ListStore(store) { nowMillis - (listed.size - index) * 60_000L }.add(known.getValue(entry))
+        }
+        // The day before its last episode came out.
+        val beforeRelease = Instant.parse("2025-02-05T20:00:00Z").toEpochMilliseconds()
+        store.play(known.getValue(Salt), EpisodeKey.of(2, 5), beforeRelease)
+        store.play(known.getValue(Moth), EpisodeKey.of(1, 1), nowMillis - 3.days.inWholeMilliseconds)
+        listOf(1 to 1, 2 to 1, 3 to 1, 3 to 2).forEachIndexed { index, (season, number) ->
+            store.play(known.getValue(Engine), EpisodeKey.of(season, number), nowMillis - (9 - index).days.inWholeMilliseconds)
+        }
+        store.play(known.getValue(Orchard), EpisodeKey.Title, nowMillis - 4.days.inWholeMilliseconds)
+        store.play(known.getValue(Ferry), EpisodeKey.Title, nowMillis - 2.days.inWholeMilliseconds)
+        store.play(known.getValue(Thunder), EpisodeKey.Title, nowMillis - 1.days.inWholeMilliseconds, share = 0.5)
+    }
+
+    /** [profile] watched on several days: three episodes of "Salt & Static" yesterday, and "Glasshouse Nine" long ago. */
+    suspend fun fillHistory(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+    ) {
+        val hour = 1.hours.inWholeMilliseconds
+        val day = 1.days.inWholeMilliseconds
+        val salt = titles.know(profile, Salt)
+        store.play(titles.know(profile, Neon), EpisodeKey.Title, nowMillis - hour)
+        store.play(titles.know(profile, Moth), EpisodeKey.of(1, 1), nowMillis - 3 * hour)
+        listOf(4, 3, 2).forEachIndexed { index, number ->
+            store.play(salt, EpisodeKey.of(1, number), nowMillis - 10 * hour - index * hour)
+        }
+        store.play(titles.know(profile, Ferry), EpisodeKey.Title, nowMillis - 13 * hour - hour / 2)
+        store.play(salt, EpisodeKey.of(1, 1), nowMillis - 3 * day)
+        store.play(titles.know(profile, Kite), EpisodeKey.Title, nowMillis - 10 * day)
+        store.play(titles.know(profile, Orchard), EpisodeKey.Title, nowMillis - 40 * day)
+        store.play(titles.know(profile, Glasshouse), EpisodeKey.Title, nowMillis - 400 * day)
+    }
+
+    /** [profile] watched the same movie on each of [days] days, two years ago. */
+    suspend fun watchDaily(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+        days: Int,
+    ) {
+        val title = titles.know(profile, Kite)
+        repeat(days) { store.play(title, EpisodeKey.Title, nowMillis - (800 + it).days.inWholeMilliseconds) }
+    }
+
+    /** [profile] watched one episode [times] times on a single day, as an import may say. */
+    suspend fun binge(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        nowMillis: Long,
+        times: Int,
+    ) {
+        val title = titles.know(profile, Engine)
+        repeat(times) { store.play(title, EpisodeKey.of(1, 1), nowMillis - 5.days.inWholeMilliseconds - it * 1_000L) }
+    }
+
+    /** "Small Hours Ferry" and two episodes of "Salt & Static" are in [files], the others wait, stopped or need somebody. */
+    suspend fun fillDownloads(
+        profile: ProfileId,
+        titles: TitleRepository,
+        store: UserStore,
+        files: Path,
+    ) {
+        val salt = titles.know(profile, Salt)
+        val gigabyte = 1_000_000_000L
+        FileSystem.SYSTEM.createDirectories(files)
+        listOf(
+            Saved(titles.know(profile, Ferry), EpisodeKey.Title, "done", 1_420_000_000, 1_420_000_000),
+            Saved(titles.know(profile, Thunder), EpisodeKey.Title, "paused", gigabyte * 3 / 2, gigabyte * 2),
+            Saved(titles.know(profile, Orchard), EpisodeKey.Title, "failed", 0, gigabyte, failure = "gone"),
+            Saved(salt, EpisodeKey.of(1, 1), "done", 640_000_000, 640_000_000),
+            Saved(salt, EpisodeKey.of(1, 2), "done", 655_000_000, 655_000_000),
+            Saved(salt, EpisodeKey.of(1, 3), "queued", 210_000_000, 610_000_000),
+            Saved(salt, EpisodeKey.of(1, 4), "queued", 0, null),
+        ).forEachIndexed { index, saved ->
+            FileSystem.SYSTEM.write(files / "file-$index") { writeUtf8("video") }
+            store.write<Unit> {
+                downloadQueriesQueries.restoreDownload(
+                    id = index + 1L,
+                    title = saved.title.value,
+                    episode = saved.episode.value,
+                    addon = 0,
+                    streamKey = null,
+                    bingeGroup = null,
+                    url = null,
+                    headers = null,
+                    fileName = "file-$index",
+                    state = saved.state,
+                    failure = saved.failure,
+                    bytesDone = saved.done,
+                    bytesTotal = saved.total,
+                    createdAt = index.toLong(),
+                    finishedAt = null,
+                )
+            }
+        }
+    }
+
+    private class Saved(
+        val title: TitleId,
+        val episode: EpisodeKey,
+        val state: String,
+        val done: Long,
+        val total: Long?,
+        val failure: String? = null,
+    )
+
+    /** Plays a video of 48 minutes until [share] of it, at one moment. Most of it counts as watched. */
+    private suspend fun UserStore.play(
+        title: TitleId,
+        episode: EpisodeKey,
+        at: Long,
+        share: Double = 0.95,
+    ) {
+        val recorder = PlaybackRecorder(this, PlaybackReporter.None, "$title-$episode-$at", { at }, onSaveFailed = { error("not saved") })
+        val length = 48.minutes
+        recorder.onEvent(
+            PlaybackEvent.FirstPicture(PlayedItem(title, episode, stream = null), PlaybackKind.OnDemand(length.inWholeMilliseconds), 0),
+        )
+        recorder.onEvent(PlaybackEvent.Left((length * share).inWholeMilliseconds))
+    }
+
+    private class Stopped(
+        val entry: Entry,
+        val at: Duration,
+        val length: Duration,
+        val episode: EpisodeKey = EpisodeKey.Title,
+    )
+}

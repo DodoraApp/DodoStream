@@ -1,0 +1,120 @@
+package app.dodora.dodostream.shared.feature.streams
+
+import androidx.compose.runtime.Immutable
+import app.dodora.dodostream.core.data.cache.Cached
+import app.dodora.dodostream.core.data.streams.AddonStreams
+import app.dodora.dodostream.core.model.AddonId
+import app.dodora.dodostream.core.model.attempts.StreamKey
+import app.dodora.dodostream.core.model.streams.ListedStream
+import app.dodora.dodostream.core.model.streams.StreamFilter
+import app.dodora.dodostream.core.model.streams.StreamFilterChoices
+import app.dodora.dodostream.core.model.streams.filterChoices
+import app.dodora.dodostream.core.model.streams.listStreams
+
+/** One line of the list, so that focus and scrolling know every place. */
+@Immutable
+internal sealed interface StreamsEntry {
+    val key: String
+
+    data class Heading(
+        val addon: AddonId,
+        val name: String,
+    ) : StreamsEntry {
+        override val key get() = "heading-${addon.value}"
+    }
+
+    /** Above the streams that do not say what a filter asks for. */
+    data class NotSpecified(
+        val addon: AddonId,
+    ) : StreamsEntry {
+        override val key get() = "not-specified-${addon.value}"
+    }
+
+    data class Loading(
+        val addon: AddonId,
+    ) : StreamsEntry {
+        override val key get() = "loading-${addon.value}"
+    }
+
+    data class Failed(
+        val addon: AddonId,
+        val name: String,
+    ) : StreamsEntry {
+        override val key get() = "failed-${addon.value}"
+    }
+
+    data class Item(
+        val listed: ListedStream,
+        val isLastUsed: Boolean,
+        /** Did not play since the app started. */
+        val hasFailed: Boolean = false,
+    ) : StreamsEntry {
+        override val key get() = entryKey(listed.key)
+    }
+
+    companion object {
+        fun entryKey(stream: StreamKey) = "stream-${stream.addon.value}-${stream.value}"
+    }
+}
+
+@Immutable
+internal data class StreamsState(
+    /** Null until the add-ons are known. */
+    val entries: List<StreamsEntry>? = null,
+    val filter: StreamFilter = StreamFilter(),
+    val choices: StreamFilterChoices = StreamFilterChoices(),
+    val addonNames: Map<AddonId, String> = emptyMap(),
+    /** Everything is there, but the filters hide it. */
+    val isFilteredOut: Boolean = false,
+    val lastUsed: String? = null,
+)
+
+internal fun streamsState(
+    sections: List<AddonStreams>,
+    filter: StreamFilter,
+    lastUsed: StreamKey?,
+    failed: Set<StreamKey> = emptySet(),
+): StreamsState {
+    fun item(stream: ListedStream) = StreamsEntry.Item(stream, stream.key == lastUsed, stream.key in failed)
+
+    val found = sections.associate { it.addon to (it.answer as? Cached.Found)?.value.orEmpty() }
+    val listed = found.mapValues { (addon, streams) -> listStreams(addon, streams, filter) }
+    val entries =
+        sections.flatMap { section ->
+            val heading = StreamsEntry.Heading(section.addon, section.name)
+            when (section.answer) {
+                Cached.Loading -> {
+                    listOf(heading, StreamsEntry.Loading(section.addon))
+                }
+
+                is Cached.Failed -> {
+                    listOf(StreamsEntry.Failed(section.addon, section.name))
+                }
+
+                // Nobody has to read which add-ons know nothing.
+                Cached.NothingFound -> {
+                    emptyList()
+                }
+
+                is Cached.Found -> {
+                    val visible = listed.getValue(section.addon).filter { it.fit != StreamFilter.Fit.Hidden }
+                    val (matching, unspecified) = visible.partition { it.fit == StreamFilter.Fit.Matches }
+                    buildList {
+                        if (visible.isNotEmpty()) add(heading)
+                        matching.forEach { add(item(it)) }
+                        if (unspecified.isNotEmpty()) add(StreamsEntry.NotSpecified(section.addon))
+                        unspecified.forEach { add(item(it)) }
+                    }
+                }
+            }
+        }
+    return StreamsState(
+        entries = entries,
+        filter = filter,
+        choices = filterChoices(listed.mapValues { (_, streams) -> streams.map { it.facts } }, filter),
+        addonNames = sections.associate { it.addon to it.name },
+        isFilteredOut = entries.isEmpty() && found.values.any { it.isNotEmpty() },
+        // A stream that has just failed is the last one to offer again.
+        lastUsed = lastUsed?.takeIf { it !in failed }?.let(StreamsEntry::entryKey),
+    )
+}

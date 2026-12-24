@@ -1,0 +1,401 @@
+package app.dodora.dodostream.shared.feature.player
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import app.dodora.dodostream.core.data.settings.SettingsStore
+import app.dodora.dodostream.core.designsystem.component.BackdropImage
+import app.dodora.dodostream.core.designsystem.component.BackdropScaffold
+import app.dodora.dodostream.core.designsystem.component.DodoButton
+import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
+import app.dodora.dodostream.core.designsystem.component.DodoCircularProgress
+import app.dodora.dodostream.core.designsystem.component.DodoMenuItem
+import app.dodora.dodostream.core.designsystem.component.DodoNextUp
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerAction
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerClock
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerControls
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerControlsState
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerLive
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerOpening
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerSkip
+import app.dodora.dodostream.core.designsystem.component.DodoPlayerStage
+import app.dodora.dodostream.core.designsystem.component.DodoSubtitles
+import app.dodora.dodostream.core.designsystem.component.DodoVideoChapter
+import app.dodora.dodostream.core.designsystem.component.DodoVideoTime
+import app.dodora.dodostream.core.designsystem.component.returnsToFullSize
+import app.dodora.dodostream.core.designsystem.focus.screenFocus
+import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.common_loading
+import app.dodora.dodostream.core.designsystem.resources.common_try_again
+import app.dodora.dodostream.core.designsystem.resources.details_episodes
+import app.dodora.dodostream.core.designsystem.resources.player_label_next
+import app.dodora.dodostream.core.designsystem.resources.player_label_streams
+import app.dodora.dodostream.core.designsystem.resources.player_next_episode
+import app.dodora.dodostream.core.designsystem.resources.player_offline
+import app.dodora.dodostream.core.designsystem.resources.player_picture_fill
+import app.dodora.dodostream.core.designsystem.resources.player_picture_whole
+import app.dodora.dodostream.core.designsystem.resources.player_skip_intro
+import app.dodora.dodostream.core.designsystem.resources.player_skip_preview
+import app.dodora.dodostream.core.designsystem.resources.player_skip_recap
+import app.dodora.dodostream.core.designsystem.resources.player_stream
+import app.dodora.dodostream.core.designsystem.resources.player_try_another
+import app.dodora.dodostream.core.designsystem.resources.statistics_title
+import app.dodora.dodostream.core.designsystem.resources.streams_choose
+import app.dodora.dodostream.core.designsystem.resources.tracks_audio
+import app.dodora.dodostream.core.designsystem.resources.tracks_subtitles
+import app.dodora.dodostream.core.designsystem.theme.DodoDimens
+import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.model.attempts.AttemptPhase
+import app.dodora.dodostream.core.model.chapters.ChapterKind
+import app.dodora.dodostream.core.model.settings.SubtitleStyle
+import app.dodora.dodostream.core.model.tracks.PictureFit
+import app.dodora.dodostream.shared.feature.settings.look
+import app.dodora.dodostream.shared.feature.tracks.TracksKind
+import app.dodora.dodostream.shared.time.rememberTimeFormat
+import app.dodora.dodostream.shared.title.PlayTarget
+import app.dodora.dodostream.shared.title.episodeText
+import com.composables.icons.lucide.AudioLines
+import com.composables.icons.lucide.Captions
+import com.composables.icons.lucide.ChartNoAxesColumn
+import com.composables.icons.lucide.Expand
+import com.composables.icons.lucide.GalleryVerticalEnd
+import com.composables.icons.lucide.ListVideo
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.RefreshCw
+import com.composables.icons.lucide.Shrink
+import com.composables.icons.lucide.SkipForward
+import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+
+/** The picture of the session, with the controls once it plays and with what is going on until then. */
+@Composable
+internal fun PlayerScreen(
+    viewModel: PlayerViewModel,
+    onChooseStream: (PlayTarget) -> Unit,
+    onChooseTracks: (TracksKind) -> Unit,
+    onChooseEpisode: () -> Unit,
+    /** No stream is left to try, or the user wants to choose. */
+    onListOpen: (PlayTarget) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val session = viewModel.session
+    val state by session.state.collectAsStateWithLifecycle()
+    val player by session.engine.state.collectAsStateWithLifecycle()
+    val isOver = state.phase is AttemptPhase.ListOpen
+    val currentOnListOpen by rememberUpdatedState(onListOpen)
+    val currentOnBack by rememberUpdatedState(onBack)
+    LaunchedEffect(isOver, state.isFinished) {
+        if (!isOver && !state.isFinished) return@LaunchedEffect
+        // First, so the list knows what did not play.
+        viewModel.close()
+        if (isOver) currentOnListOpen(state.target) else currentOnBack()
+    }
+    // Nobody watches a film in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.pause() }
+    WindowForVideo(keepsScreenOn = player.wantsToPlay)
+    val clock = session.engine.clock.collectAsStateWithLifecycle()
+    val clockNow = remember(clock) { { clock.value } }
+    // Read by the bar only, so nothing around it follows the time. The bar of a live stream ends at the live edge.
+    val time =
+        remember(clock) {
+            {
+                val now = clock.value
+                val end = now.durationMs ?: now.liveEdgeMs
+                DodoVideoTime(now.positionMs.coerceAtMost(end ?: now.positionMs), end, now.bufferedMs)
+            }
+        }
+    Box(modifier.fillMaxSize().background(DodoTheme.colors.videoBackground).testTag("player")) {
+        val controls = remember(state.target) { DodoPlayerControlsState() }
+        val isPlaying = state.phase is AttemptPhase.Playing
+        // Not while somebody uses the controls.
+        val next = state.next.takeIf { isPlaying && state.nextStartsAtMs != null && !controls.isVisible }
+        DodoPlayerStage(
+            picture = {
+                val stay = if (next == null) null else session::stayToTheEnd
+                val tracks by session.tracks.collectAsStateWithLifecycle()
+                val fit by tracks.picture.collectAsStateWithLifecycle()
+                session.engine.PlayerSurface(Modifier.fillMaxSize().returnsToFullSize(stay), fit) {
+                    Subtitles(session, isRaised = isPlaying && controls.isVisible)
+                }
+            },
+            beside = next?.let { { NextUp(session, it, state.nextStartsAtMs, clockNow) } },
+        )
+        if (next != null) return@Box
+        if (isPlaying) {
+            Playing(
+                session,
+                state,
+                player,
+                time,
+                controls,
+                onChooseStream = { onChooseStream(state.target) },
+                onChooseTracks,
+                onChooseEpisode,
+            )
+        } else {
+            Opening(session, state)
+        }
+    }
+}
+
+@Composable
+private fun Subtitles(
+    session: PlaybackSession,
+    isRaised: Boolean,
+) {
+    val tracks by session.tracks.collectAsStateWithLifecycle()
+    val lines by tracks.lines.collectAsStateWithLifecycle()
+    val settings = koinInject<SettingsStore>()
+    val style by remember(settings) { settings.subtitleStyle }.collectAsStateWithLifecycle(SubtitleStyle())
+    DodoSubtitles(lines, style.look, Modifier.testTag("player-subtitles"), isRaised)
+}
+
+@Composable
+private fun WindowForVideo(keepsScreenOn: Boolean) {
+    val window = koinInject<VideoWindow>()
+    DisposableEffect(window) {
+        window.wholeScreen.take()
+        onDispose { window.wholeScreen.release() }
+    }
+    if (keepsScreenOn) {
+        DisposableEffect(window) {
+            window.screenOn.take()
+            onDispose { window.screenOn.release() }
+        }
+    }
+}
+
+@Composable
+private fun NextUp(
+    session: PlaybackSession,
+    next: PlayTarget,
+    startsAtMs: Long?,
+    clock: () -> PlayerClock,
+) {
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = session::stayToTheEnd,
+    )
+    DodoNextUp(
+        title = next.episodeText() ?: next.title.name,
+        imageUrl = next.episodeImage ?: next.title.backdropUrl,
+        secondsLeft = remember(clock, startsAtMs) { { startsAtMs?.let { clock().secondsUntil(it) } } },
+        onPlay = session::playNext,
+        onStay = session::stayToTheEnd,
+        onTogglePlay = session::togglePlay,
+    )
+}
+
+/** A started second counts, so the last one is not "0". */
+private fun PlayerClock.secondsUntil(startsAtMs: Long): Int = ((startsAtMs - positionMs + 999) / 1_000).coerceAtLeast(0).toInt()
+
+private val ChapterKind.skipText: StringResource
+    get() =
+        when (this) {
+            ChapterKind.Recap -> Res.string.player_skip_recap
+            ChapterKind.Preview -> Res.string.player_skip_preview
+            else -> Res.string.player_skip_intro
+        }
+
+@Composable
+private fun Playing(
+    session: PlaybackSession,
+    state: SessionState,
+    player: PlayerState,
+    time: () -> DodoVideoTime,
+    controls: DodoPlayerControlsState,
+    onChooseStream: () -> Unit,
+    onChooseTracks: (TracksKind) -> Unit,
+    onChooseEpisode: () -> Unit,
+) {
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = controls.isVisible,
+        onBackCompleted = controls::hide,
+    )
+    var showsStatistics by rememberSaveable { mutableStateOf(false) }
+    val timeFormat = rememberTimeFormat()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        DodoPlayerControls(
+            state = controls,
+            title = state.target.title.name,
+            subtitle = state.target.episodeText(),
+            isPlaying = player.wantsToPlay,
+            live = if (state.isLive) live(session) else null,
+            time = time,
+            onTogglePlay = remember(session) { session::togglePlay },
+            onSeek = remember(session) { session::seekTo },
+            chapters = remember(state.chapters) { state.chapters.map { DodoVideoChapter(it.startMs, it.title) } },
+            skip = state.skippable?.let { DodoPlayerSkip(stringResource(it.kind.skipText), session::skip) },
+            clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
+            leading = trackActions(session, onChooseTracks),
+            trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
+            more = moreItems(session, onStatisticsToggle = { showsStatistics = !showsStatistics }),
+        )
+        if (showsStatistics) {
+            val edge = DodoDimens.player.edge
+            // Clear of the time of day, which comes and goes above it.
+            PlayerStatistics(
+                session.engine,
+                Modifier.align(Alignment.TopEnd).padding(start = edge, top = DodoDimens.player.belowHeading, end = edge),
+            )
+        }
+        if (player.isBuffering) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m),
+            ) {
+                DodoCircularProgress(stringResource(Res.string.common_loading))
+                if ((state.phase as? AttemptPhase.Playing)?.isSlow == true) TryAnother(session)
+            }
+        }
+    }
+}
+
+/** Subtitles come first, so that they keep their place: one sound is no choice, and how many there are shows only later. */
+@Composable
+private fun trackActions(
+    session: PlaybackSession,
+    onChoose: (TracksKind) -> Unit,
+): List<DodoPlayerAction> {
+    val tracks by session.tracks.collectAsStateWithLifecycle()
+    val hasSounds by remember(tracks) { tracks.state.map { it.audio.size > 1 } }.collectAsStateWithLifecycle(false)
+    return listOfNotNull(
+        DodoPlayerAction("captions", Lucide.Captions, stringResource(Res.string.tracks_subtitles), { onChoose(TracksKind.Subtitles) }),
+        DodoPlayerAction("audio", Lucide.AudioLines, stringResource(Res.string.tracks_audio), { onChoose(TracksKind.Audio) })
+            .takeIf { hasSounds },
+    )
+}
+
+@Composable
+private fun videoActions(
+    session: PlaybackSession,
+    state: SessionState,
+    onChooseEpisode: () -> Unit,
+    onChooseStream: () -> Unit,
+): List<DodoPlayerAction> =
+    listOfNotNull(
+        DodoPlayerAction("episodes", Lucide.GalleryVerticalEnd, stringResource(Res.string.details_episodes), onChooseEpisode)
+            .takeIf { state.hasEpisodes },
+        DodoPlayerAction(
+            id = "next",
+            icon = Lucide.SkipForward,
+            label = stringResource(Res.string.player_label_next),
+            onClick = session::playNext,
+            description = stringResource(Res.string.player_next_episode),
+        ).takeIf { state.next != null },
+        DodoPlayerAction(
+            id = "streams",
+            icon = Lucide.ListVideo,
+            label = stringResource(Res.string.player_label_streams),
+            onClick = onChooseStream,
+            description = stringResource(Res.string.streams_choose),
+        ),
+    )
+
+@Composable
+private fun moreItems(
+    session: PlaybackSession,
+    onStatisticsToggle: () -> Unit,
+): List<DodoMenuItem> {
+    val tracks by session.tracks.collectAsStateWithLifecycle()
+    val fit by tracks.picture.collectAsStateWithLifecycle()
+    val picture =
+        if (fit == PictureFit.Fill) {
+            DodoMenuItem(stringResource(Res.string.player_picture_whole), { tracks.changePicture(PictureFit.Whole) }, Lucide.Shrink)
+        } else {
+            DodoMenuItem(stringResource(Res.string.player_picture_fill), { tracks.changePicture(PictureFit.Fill) }, Lucide.Expand)
+        }
+    return listOf(picture, DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn))
+}
+
+@Composable
+private fun live(session: PlaybackSession): DodoPlayerLive {
+    val format = rememberTimeFormat()
+    val clock = session.engine.clock.collectAsStateWithLifecycle()
+    val isBehind by remember(clock) { derivedStateOf { clock.value.behindMs >= BEHIND_MILLIS } }
+    return remember(session, format, isBehind) {
+        DodoPlayerLive(clock = { format(session.onAirAt(it)) }, isBehind = isBehind, onGoLive = session::goLive)
+    }
+}
+
+/** Less than a step back, and more than a live stream is behind by itself. */
+private const val BEHIND_MILLIS = 8_000L
+
+/** Until the first picture: what is being opened, and a way out of it. The title stands where a page of a title has it. */
+@Composable
+private fun Opening(
+    session: PlaybackSession,
+    state: SessionState,
+) {
+    val target = state.target
+    BackdropScaffold(
+        backdrop = { BackdropImage(target.episodeImage ?: target.title.backdropUrl) },
+        modifier = Modifier.background(DodoTheme.colors.videoBackground).testTag("player-opening"),
+    ) {
+        val isOffline = state.phase == AttemptPhase.Offline
+        DodoPlayerOpening(
+            title = target.title.name,
+            subtitle = target.episodeText(),
+            note = if (isOffline) stringResource(Res.string.player_offline) else attemptText(state),
+            isLoading = !isOffline,
+            actions =
+                buildList {
+                    if (isOffline) {
+                        val again = stringResource(Res.string.common_try_again)
+                        add(DodoPlayerAction("try-again", Lucide.RefreshCw, again, session::tryAgain, isFirst = true))
+                    } else {
+                        if ((state.phase as? AttemptPhase.Opening)?.isSlow == true) {
+                            val another = stringResource(Res.string.player_try_another)
+                            add(DodoPlayerAction("try-another", Lucide.SkipForward, another, session::tryAnother))
+                        }
+                        val choose = stringResource(Res.string.streams_choose)
+                        add(DodoPlayerAction("choose-stream", Lucide.ListVideo, choose, session::chooseMyself, isFirst = true))
+                    }
+                },
+        )
+    }
+}
+
+/** Out of waiting. */
+@Composable
+private fun TryAnother(session: PlaybackSession) =
+    DodoButton(
+        text = stringResource(Res.string.player_try_another),
+        onClick = session::tryAnother,
+        variant = DodoButtonVariant.Secondary,
+        icon = Lucide.SkipForward,
+        modifier = Modifier.screenFocus("try-another").testTag("player-try-another"),
+    )
+
+/** Which attempt this is. Nothing about the first one as long as it goes well. */
+@Composable
+private fun attemptText(state: SessionState): String? {
+    if (state.streamNumber < 2) return null
+    return stringResource(Res.string.player_stream, listOfNotNull(state.streamNumber, state.streamTotal).joinToString(" / "))
+}

@@ -1,0 +1,181 @@
+package app.dodora.dodostream.shared.feature.about
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import app.dodora.dodostream.core.data.platform.PlatformEnvironment
+import app.dodora.dodostream.core.data.sync.Connections
+import app.dodora.dodostream.core.data.update.AppUpdates
+import app.dodora.dodostream.core.designsystem.component.DodoIcon
+import app.dodora.dodostream.core.designsystem.component.DodoListItem
+import app.dodora.dodostream.core.designsystem.component.DodoLogo
+import app.dodora.dodostream.core.designsystem.component.DodoQrPanel
+import app.dodora.dodostream.core.designsystem.component.DodoText
+import app.dodora.dodostream.core.designsystem.focus.screenFocus
+import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.about_bug
+import app.dodora.dodostream.core.designsystem.resources.about_discord
+import app.dodora.dodostream.core.designsystem.resources.about_feature
+import app.dodora.dodostream.core.designsystem.resources.about_legal
+import app.dodora.dodostream.core.designsystem.resources.about_licenses
+import app.dodora.dodostream.core.designsystem.resources.about_simkl
+import app.dodora.dodostream.core.designsystem.resources.about_source
+import app.dodora.dodostream.core.designsystem.resources.about_trakt
+import app.dodora.dodostream.core.designsystem.resources.about_version
+import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
+import app.dodora.dodostream.core.designsystem.resources.settings_about_title
+import app.dodora.dodostream.core.designsystem.theme.DodoDimens
+import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.model.sync.TrackingService
+import app.dodora.dodostream.shared.feature.connections.ServiceLogo
+import app.dodora.dodostream.shared.feature.settings.SettingsPage
+import app.dodora.dodostream.shared.message.AppMessage
+import app.dodora.dodostream.shared.message.AppMessages
+import com.composables.icons.lucide.Bug
+import com.composables.icons.lucide.Code
+import com.composables.icons.lucide.Lightbulb
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MessagesSquare
+import com.composables.icons.lucide.Scale
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+
+private const val REPOSITORY = "https://github.com/DodoraApp/DodoStream"
+
+/** Simkl asks to be named and linked by whoever uses it. */
+private const val SIMKL = "https://simkl.com"
+
+private enum class AboutLink(
+    val title: StringResource,
+    val icon: ImageVector,
+    val url: String,
+) {
+    Bug(Res.string.about_bug, Lucide.Bug, "$REPOSITORY/issues/new?labels=bug&template=bug_report.md"),
+    Feature(Res.string.about_feature, Lucide.Lightbulb, "$REPOSITORY/issues/new?labels=enhancement&template=feature_request.md"),
+    Discord(Res.string.about_discord, Lucide.MessagesSquare, "https://discord.gg/fMSNVmxKfN"),
+    Source(Res.string.about_source, Lucide.Code, REPOSITORY),
+}
+
+/** A page for the browser, or for the phone. */
+private data class Page(
+    val title: String,
+    val url: String,
+)
+
+/** Which version this is, where to get help, and what the law wants to be said. */
+@Composable
+internal fun AboutPage(
+    onLicenses: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val browser = LocalUriHandler.current
+    val messages = koinInject<AppMessages>()
+    // A TV has no browser worth the name, but whoever holds its remote has a phone.
+    val withRemote = LocalInputModeManager.current.inputMode == InputMode.Keyboard && DodoTheme.windowSizeClass.usesNavRail
+    var code by remember { mutableStateOf<Page?>(null) }
+    val open: (Page) -> Unit = { page ->
+        if (withRemote) {
+            code = page
+        } else {
+            try {
+                browser.openUri(page.url)
+            } catch (_: IllegalArgumentException) {
+                messages.show(AppMessage(Res.string.addons_no_browser, isError = true))
+            }
+        }
+    }
+    val updates = koinInject<AppUpdates>()
+    val services = koinInject<Connections>().services
+    val about = stringResource(Res.string.settings_about_title)
+    SettingsPage(about, onBack, modifier.testTag("settings-about-page")) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = DodoDimens.spacing.m),
+            verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
+        ) {
+            Heading()
+            if (updates.isSupported) UpdateRow(updates, onNoInstaller = { open(Page(about, it)) })
+            AboutLink.entries.forEach { link ->
+                val title = stringResource(link.title)
+                DodoListItem(
+                    title = title,
+                    onClick = { open(Page(title, link.url)) },
+                    leading = { DodoIcon(link.icon, contentDescription = null) },
+                    modifier =
+                        Modifier
+                            .screenFocus(
+                                link.name,
+                                initial = link.ordinal == 0 && !updates.isSupported,
+                            ).testTag("about-${link.name}"),
+                )
+            }
+            if (TrackingService.Simkl in services) {
+                val title = stringResource(Res.string.about_simkl)
+                DodoListItem(
+                    title = title,
+                    onClick = { open(Page(title, SIMKL)) },
+                    leading = { ServiceLogo(TrackingService.Simkl) },
+                    modifier = Modifier.screenFocus("simkl").testTag("about-simkl"),
+                )
+            }
+            DodoListItem(
+                title = stringResource(Res.string.about_licenses),
+                onClick = onLicenses,
+                leading = { DodoIcon(Lucide.Scale, contentDescription = null) },
+                modifier = Modifier.screenFocus("licenses").testTag("about-licenses"),
+            )
+        }
+    }
+    code?.let { DodoQrPanel(it.title, it.url, onClose = { code = null }) }
+}
+
+@Composable
+private fun Heading() {
+    val environment = koinInject<PlatformEnvironment>()
+    val colors = DodoTheme.colors
+    Row(
+        Modifier.padding(bottom = DodoDimens.spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m),
+    ) {
+        DodoLogo(Modifier.size(DodoDimens.components.aboutLogo))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs)) {
+            DodoText(
+                stringResource(Res.string.about_version, environment.appVersion, environment.commit),
+                style = DodoTheme.typography.subtitle,
+                modifier = Modifier.testTag("about-version"),
+            )
+            DodoText(
+                stringResource(Res.string.about_legal),
+                style = DodoTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            if (TrackingService.Trakt in koinInject<Connections>().services) {
+                DodoText(
+                    stringResource(Res.string.about_trakt),
+                    style = DodoTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.testTag("about-trakt"),
+                )
+            }
+        }
+    }
+}

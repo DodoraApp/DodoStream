@@ -1,0 +1,541 @@
+package app.dodora.dodostream.shared
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.attempts.StreamFailure
+import app.dodora.dodostream.core.model.chapters.ChapterMark
+import app.dodora.dodostream.shared.feature.player.SimulatedStream
+import org.koin.core.context.GlobalContext
+import java.text.DateFormat
+import java.util.Date
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** From the page of a title to the picture and back. */
+@OptIn(ExperimentalTestApi::class)
+class PlayerTest : AppTest() {
+    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false })) + StreamAddons.all())
+
+    override suspend fun prepare() {
+        val koin = GlobalContext.get()
+        install(ProfileId(1), "cinema", "lantern", "harbor")
+        Cinema.watch(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
+    }
+
+    @Test
+    fun `a chosen stream plays where the episode was left, and the next time without the list`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val request = engines.last().opened.single()
+            assertEquals("https://files.test/1080", request.url)
+            assertTrue((request.positionMs ?: 0) > 0)
+            val asked = requests.size
+            engines.last().seekTo(1_800_000)
+            waitForIdle()
+
+            pressBack()
+            waitUntilFocused("details-action")
+            assertTrue(engines.last().isReleased)
+
+            press("details-action")
+            waitUntilPlaying()
+            assertEquals(2, engines.size)
+            val again = engines.last().opened.single()
+            assertEquals("https://files.test/1080", again.url)
+            assertTrue((again.positionMs ?: 0) >= 1_800_000)
+            assertEquals(emptyList(), requests.drop(asked))
+        }
+
+    @Test
+    fun `continue watching plays at once, and back leads to its card`() =
+        runApp(Tv) {
+            waitForTag("hero-action")
+            useRemote()
+            waitUntilFocused("hero-action")
+            // Nothing is remembered yet, so the first time the user chooses.
+            openCard("home-continue-ferry")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressBack()
+            waitUntil { engines.last().isReleased }
+
+            openCard("home-continue-ferry")
+            waitUntilPlaying()
+            assertEquals(2, engines.size)
+            pressBack()
+            waitForTag("home-continue-ferry")
+            onAllNodesWithTag("details").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        }
+
+    @Test
+    fun `another stream keeps the whole screen, and leaving gives it back`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            press("player-streams")
+            choose("Lantern\n720p")
+            waitUntil { engines.size == 2 }
+            waitUntilPlaying()
+            waitForIdle()
+            assertTrue(window.isImmersive)
+            assertTrue(window.staysOn)
+            pressBack()
+            waitUntilFocused("details-action")
+            waitForIdle()
+            assertFalse(window.isImmersive)
+            assertFalse(window.staysOn)
+        }
+
+    @Test
+    fun `a stream that fails is followed by the next one, and what failed is marked`() {
+        videos["https://files.test/2160"] = SimulatedStream.Fails(StreamFailure.Refused)
+        onDetails {
+            press("details-action")
+            choose("Lantern\n4K HDR")
+            waitUntilPlaying()
+            assertEquals(listOf("2160", "1080"), engines.last().opened.map { it.url.substringAfterLast('/') })
+            pressKey(Key.DirectionUp)
+            waitForTag("player-streams")
+            press("player-streams")
+            waitForTag("streams-list")
+            pressBack()
+            assertFalse(engines.last().isReleased)
+            pressBack()
+            pressBack()
+            waitUntilFocused("details-action")
+        }
+    }
+
+    @Test
+    fun `a stream shorter than what was already watched is not the film`() {
+        videos["https://files.test/2160"] = SimulatedStream.Plays(durationMs = 60_000)
+        onDetails {
+            press("details-action")
+            choose("Lantern\n4K HDR")
+            waitUntilPlaying()
+            val (short, film) = engines.last().opened
+            assertEquals("https://files.test/1080", film.url)
+            assertTrue((short.positionMs ?: 0) > 60_000)
+            assertEquals(short.positionMs, film.positionMs)
+            pressBack()
+            waitUntilFocused("details-action")
+            press("details-action")
+            waitUntilPlaying()
+            // The episode is not watched, and its place is still known.
+            val again = engines.last().opened.single()
+            assertEquals("https://files.test/1080", again.url)
+            assertTrue((again.positionMs ?: 0) >= (film.positionMs ?: 0))
+        }
+    }
+
+    @Test
+    fun `when nothing plays the list opens, over the page playback was started from`() {
+        listOf("2160", "1080", "720", "direct").forEach {
+            videos["https://files.test/$it"] = SimulatedStream.Fails(StreamFailure.Unreachable)
+        }
+        onDetails {
+            press("details-action")
+            choose("Lantern\n4K HDR")
+            waitForText("Did not play")
+            assertEquals(4, engines.single().opened.size)
+            assertTrue(engines.single().isReleased)
+            onAllNodesWithTag("player").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            pressBack()
+            waitUntilFocused("details-action")
+        }
+    }
+
+    @Test
+    fun `a server that sends nothing is given up after twelve seconds`() {
+        videos["https://files.test/2160"] = SimulatedStream.Silent
+        onDetails {
+            press("details-action")
+            choose("Lantern\n4K HDR")
+            waitUntilFocused("player-choose-stream")
+            waitUntilPlaying()
+            assertEquals(2, engines.last().opened.size)
+        }
+    }
+
+    @Test
+    fun `without a network no stream is blamed, and playback goes on by hand`() {
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            online.value = false
+            waitForIdle()
+            assertTrue(engines.last().state.value.isMoving)
+            engines.last().fail(StreamFailure.Unreachable)
+            waitUntilFocused("player-try-again")
+            assertEquals(1, engines.last().opened.size)
+            online.value = true
+            waitForIdle()
+            press("player-try-again")
+            waitUntilPlaying()
+            assertEquals(listOf("1080", "1080"), engines.last().opened.map { it.url.substringAfterLast('/') })
+        }
+    }
+
+    @Test
+    fun `the remote shows the controls before it pauses, looks for a place and hides the controls`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            waitUntilFocused("player-picture")
+            val engine = engines.last()
+
+            pressKey(Key.Enter)
+            waitUntilFocused("player-play")
+            assertTrue(engine.state.value.wantsToPlay)
+            pressKey(Key.Enter)
+            waitForIdle()
+            assertFalse(engine.state.value.wantsToPlay)
+            pressKey(Key.Enter)
+            waitForIdle()
+            assertTrue(engine.state.value.wantsToPlay)
+            pressBack()
+            waitUntilFocused("player-picture")
+            assertFalse(engine.isReleased)
+
+            engine.pause()
+            engine.seekTo(20_000)
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+            waitUntilFocused("player-bar")
+            waitUntil(timeoutMillis = 5_000) { engine.clock.value.positionMs == 40_000L }
+        }
+
+    @Test
+    fun `the corner shows the time of the device, even if its date is wrong`() {
+        val shown = NOW_MILLIS - 40 * 60 * 60 * 1_000L
+        shownAt = shown
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            waitUntilFocused("player-picture")
+            pressKey(Key.Enter)
+            waitUntilFocused("player-play")
+            val expected = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(shown)).replace('\u202F', ' ')
+            onNodeWithTag("player-time", useUnmergedTree = true).assertTextEquals(expected)
+        }
+    }
+
+    @Test
+    fun `the next episode is offered near the end and follows by itself with a sibling stream`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            val asked = requests.size
+            engine.pause()
+            engine.seekTo(7_100_000)
+            waitForIdle()
+            onAllNodesWithTag("player-next-up").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            assertEquals(emptyList(), requests.drop(asked))
+
+            engine.seekTo(7_180_000)
+            waitUntilFocused("player-next-now")
+            waitForText("20 s")
+            waitForText("S2 E5 · Static")
+            // Asked ahead, once for each add-on with streams.
+            waitForIdle()
+            val ahead = requests.drop(asked)
+            assertEquals(3, ahead.size, "cinema, lantern and harbor")
+            assertTrue(ahead.all { "/stream/" in it })
+
+            engine.play()
+            waitUntil(timeoutMillis = 60_000) { engine.opened.size == 2 }
+            waitUntilPlaying()
+            assertEquals(1, engines.size)
+            assertEquals("https://files.test/1080", engine.opened.last().url)
+            assertEquals(0, engine.opened.last().positionMs ?: 0)
+            assertEquals(ahead, requests.drop(asked))
+            assertTrue(window.isImmersive)
+            pressBack()
+            waitUntilFocused("details-action")
+        }
+
+    @Test
+    fun `who stays sees the end, and back takes the offer away without leaving`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            engine.pause()
+            engine.seekTo(7_180_000)
+            waitUntilFocused("player-next-now")
+            pressBack()
+            waitUntilFocused("player-picture")
+            assertFalse(engine.isReleased)
+            engine.play()
+            waitUntil(timeoutMillis = 60_000) { engine.isReleased }
+            assertEquals(1, engine.opened.size)
+            waitUntilFocused("details-action")
+        }
+
+    @Test
+    fun `the next episode can start at any time, and the one before keeps its place`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            engine.seekTo(3_000_000)
+            pressKey(Key.DirectionUp)
+            waitForTag("player-next")
+            press("player-next")
+            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            press("player-streams")
+            // The list belongs to the new episode.
+            choose("Lantern\n720p")
+            waitUntil { engines.size == 2 }
+            waitUntilPlaying()
+            pressBack()
+            waitUntilFocused("details-action")
+        }
+
+    @Test
+    fun `an intro is skipped with one press, and the credits lead to the next episode`() {
+        videos["https://files.test/1080"] = SimulatedStream.Plays(chapters = chapters("Intro" to 0, "Part A" to 90, "Credits" to 7_000))
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            engine.pause()
+            engine.seekTo(10_000)
+            waitUntilFocused("player-skip")
+            pressKey(Key.Enter)
+            waitForIdle()
+            assertEquals(90_000, engine.clock.value.positionMs)
+            assertFalse(engine.state.value.wantsToPlay)
+            waitUntilFocused("player-picture")
+
+            engine.seekTo(7_000_000)
+            waitUntilFocused("player-next-now")
+            waitForText("15 s")
+            engine.play()
+            waitUntil(timeoutMillis = 60_000) { engine.opened.size == 2 }
+            waitUntilPlaying()
+        }
+    }
+
+    @Test
+    fun `skipping is offered for a while and then only with the controls`() {
+        videos["https://files.test/1080"] = SimulatedStream.Plays(chapters = chapters("Intro" to 0, "Part A" to 90))
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            engines.single().pause()
+            engines.single().seekTo(10_000)
+            waitUntilFocused("player-skip")
+            waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag("player-skip").fetchSemanticsNodes().isEmpty() }
+            waitUntilFocused("player-picture")
+            pressKey(Key.DirectionUp)
+            waitForTag("player-skip")
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-bar")
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-skip")
+        }
+    }
+
+    @Test
+    fun `the statistics stay until the button is pressed again`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            chooseMore("Statistics")
+            waitForText("12.3 s · 58 / 64 MB · 86.4 Mbit/s")
+            pressBack()
+            waitUntilFocused("player-picture")
+            waitForTag("player-statistics-values")
+            pressKey(Key.DirectionUp)
+            chooseMore("Statistics")
+            waitUntil { onAllNodesWithTag("player-statistics-values").fetchSemanticsNodes().isEmpty() }
+        }
+
+    @Test
+    fun `another episode plays in the same player, and the one before keeps its place`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            engine.seekTo(3_000_000)
+            openEpisodes()
+            waitUntilFocused("episodes-s2e4")
+            waitForText("Playing")
+            val asked = requests.size
+            press("episodes-s2e3")
+            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntilPlaying()
+            assertEquals(1, engines.size)
+            assertEquals("https://files.test/1080", engine.opened.last().url)
+            // Once for each add-on with streams, as for the next episode.
+            assertEquals(3, requests.drop(asked).count { "/stream/" in it })
+
+            openEpisodes()
+            waitUntilFocused("episodes-s2e3")
+            press("episodes-s2e4")
+            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 3 }
+            waitUntilPlaying()
+            assertTrue((engine.opened.last().positionMs ?: 0) >= 3_000_000)
+            pressBack()
+            waitUntilFocused("details-action")
+        }
+
+    @Test
+    fun `the panel leads to another season, and the episode that plays just goes on`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            openEpisodes()
+            click("Season 1")
+            waitForTag("episodes-s1e1")
+            onAllNodesWithTag("episodes-s2e4").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            click("Season 2")
+            waitForTag("episodes-s2e4")
+            press("episodes-s2e4")
+            waitUntil { onAllNodesWithTag("episodes").fetchSemanticsNodes().isEmpty() }
+            assertEquals(1, engine.opened.size)
+
+            openEpisodes()
+            click("Season 1")
+            waitForTag("episodes-s1e1")
+            press("episodes-s1e1")
+            waitUntil(timeoutMillis = 30_000) { engine.opened.size == 2 }
+            waitUntilPlaying()
+            openEpisodes()
+            waitUntilFocused("episodes-s1e1")
+        }
+
+    @Test
+    fun `the end of the last episode closes the player also behind an open panel`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            openEpisodes()
+            press("episodes-s2e6")
+            waitUntil(timeoutMillis = 30_000) { engines.single().opened.size == 2 }
+            waitUntilPlaying()
+            openEpisodes()
+            engines.single().seekTo(7_199_000)
+            waitUntil(timeoutMillis = 60_000) { engines.single().isReleased }
+            waitUntilFocused("details-action")
+        }
+
+    @Test
+    fun `a picture that fills the screen does so in every episode, and can be made whole again`() =
+        runApp(Phone) {
+            waitForTag("hero-action")
+            useTouch()
+            openCard("hero-action-1")
+            waitForTag("details-action")
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+
+            fun pictureHeight() = onNodeWithTag("simulated-picture").fetchSemanticsNode().size.height
+
+            val screen = Phone.height.toInt()
+            assertTrue(pictureHeight() < screen / 2)
+            showControls()
+            chooseMore("Fill screen")
+            waitUntil { pictureHeight() == screen }
+            press("player-next")
+            waitUntil { engines.last().opened.size == 2 }
+            waitUntilPlaying()
+            waitUntil { pictureHeight() == screen }
+            showControls()
+            chooseMore("Show whole picture")
+            waitUntil { pictureHeight() < screen / 2 }
+            pressBack()
+            pressBack()
+            waitForTag("details-action")
+            press("details-action")
+            waitUntilPlaying()
+            assertTrue(pictureHeight() < screen / 2)
+        }
+
+    private fun SkikoComposeUiTest.showControls() {
+        onNodeWithTag("player-picture").performTouchInput { click(center) }
+        waitForTag("player-more")
+    }
+
+    private fun chapters(vararg chapters: Pair<String, Int>) =
+        chapters.map { (title, second) -> ChapterMark(second * 1_000L, title = title) }
+
+    private fun SkikoComposeUiTest.openEpisodes() {
+        waitUntilFocused("player-picture")
+        pressKey(Key.DirectionUp)
+        waitForTag("player-episodes")
+        press("player-episodes")
+        waitForTag("episodes-list")
+    }
+
+    /** Waits for [text] in the list and presses it. */
+    private fun SkikoComposeUiTest.choose(text: String) {
+        waitForTag("streams-list")
+        waitUntil(timeoutMillis = 5_000) {
+            try {
+                onNodeWithTag("streams-list").performScrollToNode(hasText(text))
+                true
+            } catch (_: AssertionError) {
+                false
+            }
+        }
+        click(text)
+    }
+
+    private fun SkikoComposeUiTest.waitUntilPlaying() {
+        waitUntil(timeoutMillis = 30_000) {
+            engines
+                .lastOrNull()
+                ?.state
+                ?.value
+                ?.isMoving == true
+        }
+        waitForTag("player-picture")
+    }
+
+    private fun onDetails(block: suspend SkikoComposeUiTest.() -> Unit) =
+        runApp(Tv) {
+            waitForTag("hero-action")
+            useRemote()
+            waitUntilFocused("hero-action")
+            openCard("hero-details")
+            waitForText("Resume S2 E4 · 18 min left")
+            waitUntilFocused("details-action")
+            block()
+        }
+}
