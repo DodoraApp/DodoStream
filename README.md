@@ -50,17 +50,6 @@ Supports **Stremio Addons** (see details below).
 
 **This project is under heavy development and not stable to use.**
 
-## Screenshots
-
-These _are_ outdated but kept for an initial impression.
-
-![](docs/screenshots/tv/home-continue-watching.png)
-![](docs/screenshots/tv/details.png)
-![](docs/screenshots/tv/playback-tv.png)
-![](docs/screenshots/tv/profile-selector.png)
-
-See more screenshots in the [docs/screenshots](docs/screenshots) folder.
-
 ## Features
 
 This project is under active development. Expect occasional breaking changes, unfinished features, and rough edges.
@@ -119,11 +108,7 @@ PRs and issues are welcome. See [good first issues](https://github.com/DodoraApp
 
 ## Thanks
 
-This project is inspired by other community streaming clients and media projects, including:
-
-- [Stremio](https://www.stremio.com/)
-- [NuvioStreaming](https://github.com/tapframe/NuvioStreaming)
-- [Cinephage](https://github.com/MoldyTaint/Cinephage)
+- [Stremio](https://www.stremio.com/) for the open add-on protocol
 
 ## Star History
 
