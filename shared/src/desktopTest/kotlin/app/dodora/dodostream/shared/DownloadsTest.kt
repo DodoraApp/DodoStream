@@ -66,16 +66,16 @@ class DownloadsTest : AppTest() {
             val asked = requests.size
 
             press("details-action")
-            waitUntil(timeoutMillis = 5_000) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
             assertEquals("file://${downloads.directory / downloads.files.single()}", engines.last().opened.single().url)
             assertEquals(asked, requests.size)
             engines.last().seekTo(1_800_000)
             waitForIdle()
             pressBack()
-            waitUntil { engines.last().isReleased }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().isReleased }
 
             press("details-action")
-            waitUntil(timeoutMillis = 5_000) { engines.size == 2 && engines.last().opened.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.size == 2 && engines.last().opened.isNotEmpty() }
             assertTrue((engines.last().opened.single().positionMs ?: 0) >= 1_800_000)
         }
 
@@ -121,7 +121,7 @@ class DownloadsTest : AppTest() {
         onMovie(Phone) {
             press("details-download")
             choose("Lantern\n1080p")
-            waitUntil(timeoutMillis = 10_000) { downloads.unfinishedBytes >= FILE_BYTES / 2 - 8 * 1024 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { downloads.unfinishedBytes >= FILE_BYTES / 2 - 8 * 1024 }
             online.value = false
             waitForIdle()
             assertEquals(emptyList(), downloads.files)
@@ -158,7 +158,7 @@ class DownloadsTest : AppTest() {
 
             click("Downloads")
             click("Small Hours Ferry")
-            waitUntil(timeoutMillis = 5_000) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
             assertEquals("file://${downloads.directory / downloads.files.single()}", engines.last().opened.single().url)
         }
 
@@ -173,7 +173,7 @@ class DownloadsTest : AppTest() {
             assertEquals(emptyList(), server.calls)
             click("Use mobile data")
             waitForDownload(1)
-            waitUntil { onAllNodesWithText("Waiting for Wi-Fi").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithText("Waiting for Wi-Fi").fetchSemanticsNodes().isEmpty() }
         }
     }
 
@@ -183,7 +183,7 @@ class DownloadsTest : AppTest() {
         onMovie(Phone) {
             press("details-download")
             choose("Lantern\n1080p")
-            waitUntil(timeoutMillis = 10_000) { downloads.unfinishedBytes > 0 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { downloads.unfinishedBytes > 0 }
             downloads.free = 0
             // It looks for space once a second.
             mainClock.advanceTimeBy(1_000)
@@ -206,7 +206,7 @@ class DownloadsTest : AppTest() {
         onMovie(Phone) {
             press("details-download")
             choose("Lantern\n1080p")
-            waitUntil(timeoutMillis = 10_000) { downloads.unfinishedBytes > 0 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { downloads.unfinishedBytes > 0 }
             openDownloads()
             click("Small Hours Ferry")
             click("Pause")
@@ -342,11 +342,11 @@ class DownloadsTest : AppTest() {
         choose("Lantern\n1080p")
         waitForDownload(1)
         press("details-action")
-        waitUntil(timeoutMillis = 5_000) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
         engines.last().seekTo(WATCHED_MILLIS)
         waitForIdle()
         pressBack()
-        waitUntil { engines.last().isReleased }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.last().isReleased }
     }
 
     private fun SkikoComposeUiTest.openDownloads() {
@@ -379,7 +379,7 @@ class DownloadsTest : AppTest() {
 
     private fun SkikoComposeUiTest.choose(stream: String) {
         waitForTag("streams-list")
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             runCatching { onNodeWithTag("streams-list").performScrollToNode(hasText(stream)) }.isSuccess
         }
         onAllNodes(hasText(stream) and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
@@ -387,7 +387,7 @@ class DownloadsTest : AppTest() {
     }
 
     private fun SkikoComposeUiTest.waitForDownload(count: Int) {
-        waitUntil(timeoutMillis = 10_000) { downloads.files.size == count }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { downloads.files.size == count }
         waitForIdle()
     }
 

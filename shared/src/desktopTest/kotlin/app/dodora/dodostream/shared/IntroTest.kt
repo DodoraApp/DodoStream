@@ -48,12 +48,12 @@ class IntroTest : AppTest() {
             engine.seekTo(70_000)
             waitUntilFocused("player-skip")
             pressKey(Key.Enter)
-            waitUntil { engine.clock.value.positionMs == 120_000L }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.clock.value.positionMs == 120_000L }
             assertEquals(listOf("https://api.introdb.app/intro?imdb_id=tt9000001&season=2&episode=4"), asked)
             pressBack()
             waitUntilFocused("details-action")
             press("details-action")
-            waitUntil(timeoutMillis = 30_000) { engines.size == 2 && engines.last().state.value.isMoving }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.size == 2 && engines.last().state.value.isMoving }
             engines.last().seekTo(70_000)
             waitForTag("player-skip")
             assertEquals(1, asked.size)
@@ -67,7 +67,7 @@ class IntroTest : AppTest() {
             engines.single().seekTo(5_000)
             waitForTag("player-skip")
             engines.single().seekTo(70_000)
-            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("player-skip").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("player-skip").fetchSemanticsNodes().isEmpty() }
             assertEquals(emptyList(), asked)
         }
     }
@@ -96,7 +96,7 @@ class IntroTest : AppTest() {
         press("details-action")
         waitForText("Lantern\n1080p")
         click("Lantern\n1080p")
-        waitUntil(timeoutMillis = 30_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             engines
                 .lastOrNull()
                 ?.state

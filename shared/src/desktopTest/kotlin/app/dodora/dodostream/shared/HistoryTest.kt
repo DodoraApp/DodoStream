@@ -66,7 +66,7 @@ class HistoryTest : AppTest() {
             waitUntilFocusedText(FATHOMS)
             press(Key.DirectionUp)
             press(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(FATHOMS)).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasText(FATHOMS)).fetchSemanticsNodes().isEmpty() }
         }
 
     @Test
@@ -88,11 +88,11 @@ class HistoryTest : AppTest() {
             press(Key.Enter)
             click("Remove from History")
             waitForText("Neon Monsoon removed from History")
-            waitUntil(timeoutMillis = 5_000) { texts().none { it.startsWith("Neon Monsoon|") } }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().none { it.startsWith("Neon Monsoon|") } }
             press(Key.DirectionDown)
             waitUntilFocusedText("Moth Season")
             undo()
-            waitUntil(timeoutMillis = 5_000) { texts()[1].startsWith("Neon Monsoon|") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts()[1].startsWith("Neon Monsoon|") }
             waitUntilFocusedText("Neon Monsoon")
             press(Key.DirectionRight)
             press(Key.Enter)
@@ -105,16 +105,16 @@ class HistoryTest : AppTest() {
         onTv {
             field("history-search").performTextInput("SALT")
             waitUntil(
-                timeoutMillis = 5_000,
+                timeoutMillis = PATIENCE_MILLIS,
             ) { texts() == listOf("Yesterday", GROUP, "January 12", "Salt & Static|S1 E1 · Dead Air|8:00 AM") }
             press("history-filter-movie")
             waitForText("Nothing matches the filters")
             click("Clear filters")
-            waitUntil(timeoutMillis = 5_000) { texts().firstOrNull() == "Today" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().firstOrNull() == "Today" }
             onNodeWithText("Period").performSemanticsAction(SemanticsActions.OnClick)
             waitForIdle()
             click("2025")
-            waitUntil(timeoutMillis = 5_000) { texts().size == 2 && texts().last().startsWith("Glasshouse Nine|") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().size == 2 && texts().last().startsWith("Glasshouse Nine|") }
         }
 
     @Test
@@ -130,7 +130,7 @@ class HistoryTest : AppTest() {
             click("Remove from History")
             waitForText("Neon Monsoon removed from History")
             undo()
-            waitUntil(timeoutMillis = 5_000) { texts()[1].startsWith("Neon Monsoon|") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts()[1].startsWith("Neon Monsoon|") }
         }
 
     @Test
@@ -161,12 +161,12 @@ class HistoryTest : AppTest() {
         onTv {
             press("history-menu", "Clear last week")
             waitForText("Last week removed from History")
-            waitUntil(timeoutMillis = 5_000) { texts().firstOrNull() == "January 5" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().firstOrNull() == "January 5" }
             undo()
-            waitUntil(timeoutMillis = 5_000) { texts().firstOrNull() == "Today" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().firstOrNull() == "Today" }
             press("history-menu", "Clear last day")
             waitForText("Last day removed from History")
-            waitUntil(timeoutMillis = 5_000) { texts().firstOrNull() == "January 12" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().firstOrNull() == "January 12" }
         }
 
     @Test
@@ -175,7 +175,7 @@ class HistoryTest : AppTest() {
             press("history-menu", "Clear everything")
             waitForText("Clear all of History?")
             click("Cancel")
-            waitUntil(timeoutMillis = 5_000) { texts().firstOrNull() == "Today" }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { texts().firstOrNull() == "Today" }
             press("history-menu", "Clear everything")
             waitForText("Clear all of History?")
             onNode(hasClickAction() and hasText("Clear everything")).performSemanticsAction(SemanticsActions.OnClick)
@@ -231,13 +231,13 @@ class HistoryTest : AppTest() {
             }
 
     private fun SkikoComposeUiTest.waitForMatchBelow(text: String) =
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             onNode(hasTestTag("history")).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, 100f) }
             onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
         }
 
     private fun SkikoComposeUiTest.waitUntilFocusedText(text: String) =
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(isFocused() and hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(isFocused() and hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun SkikoComposeUiTest.undo() {
         onNode(hasText("Undo")).performSemanticsAction(SemanticsActions.OnClick)

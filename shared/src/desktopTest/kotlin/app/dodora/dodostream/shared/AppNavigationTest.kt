@@ -304,7 +304,7 @@ class AppNavigationTest : AppTest() {
             onNodeWithTag("dodo-toast").assertDoesNotExist()
 
             online.value = false
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("dodo-toast")).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("dodo-toast")).fetchSemanticsNodes().isNotEmpty() }
         }
 
     @Test
@@ -374,12 +374,12 @@ class AppNavigationTest : AppTest() {
         FileSystem.SYSTEM.write(file) { writeUtf8("no database ".repeat(100)) }
         val message = hasText("Your saved data was damaged", substring = true)
         runApp(Tv) {
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(message).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(message).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithTag("nav-home").assertExists()
         }
         stopKoin()
         runApp(Tv) {
-            waitUntil(timeoutMillis = 5_000) { runBlocking { userStore?.startedAnew() } == false }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { userStore?.startedAnew() } == false }
             waitForIdle()
             onAllNodes(message).assertCountEquals(0)
         }

@@ -73,13 +73,13 @@ class ConnectionsTest : AppTest() {
         press("connection-trakt")
         waitForTag("sign-in-code")
         trakt.code = FakeTrakt.CodeState.Accepted
-        waitUntil(timeoutMillis = 5_000) { !isThere("sign-in-panel") }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { !isThere("sign-in-panel") }
         waitForText("robot")
     }
 
     private fun ComposeUiTest.waitUntilSynced() =
         waitUntil(
-            timeoutMillis = 5_000,
+            timeoutMillis = PATIENCE_MILLIS,
         ) { onAllNodes(hasText("Last synced: Today, ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun ComposeUiTest.openTrakt() {
@@ -124,7 +124,7 @@ class ConnectionsTest : AppTest() {
             press("sign-in-open")
             assertEquals(1, opened.count { it.startsWith("https://auth.trakt.tv/activate/") })
             pressBack()
-            waitUntil(timeoutMillis = 5_000) { !isThere("sign-in-panel") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { !isThere("sign-in-panel") }
             trakt.code = FakeTrakt.CodeState.Accepted
             waitForIdle()
             onNodeWithTag("connection-trakt").assertTextContains("Not connected")
@@ -174,7 +174,7 @@ class ConnectionsTest : AppTest() {
             pressKey(Key.Enter)
             waitForTag("decision-dialog")
             pressBack()
-            waitUntil { !isThere("decision-dialog") }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { !isThere("decision-dialog") }
             pressBack()
             pressBack()
             waitForText("A connection needs you")
@@ -185,7 +185,7 @@ class ConnectionsTest : AppTest() {
             press("connection-sync")
             waitForTag("decision-dialog")
             click("Send back to Trakt")
-            waitUntil(timeoutMillis = 5_000) { trakt.history.size == 30 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { trakt.history.size == 30 }
             waitUntilSynced()
         }
 
@@ -267,7 +267,7 @@ class ConnectionsTest : AppTest() {
             trakt.forgetCalls()
             val session = runOnUiThread { playback.open(ProfileId(1), PlayTarget(movie, id.value, LineUps.movieId(1)), chosen = null) }
             try {
-                waitUntil(timeoutMillis = 30_000) { trakt.scrobbles.isNotEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { trakt.scrobbles.isNotEmpty() }
                 assertEquals("start Movie 1 0", trakt.scrobbles.first())
                 press("connection-sync")
                 waitForText("Sync now")
@@ -278,7 +278,7 @@ class ConnectionsTest : AppTest() {
                 // It would keep the clock of the test running for ever.
                 runOnUiThread { playback.close(session) }
             }
-            waitUntil(timeoutMillis = 30_000) { trakt.history.isNotEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { trakt.history.isNotEmpty() }
             assertEquals(listOf(trakt.movie(1)), trakt.history.map { it.title })
         }
     }
@@ -302,12 +302,12 @@ class ConnectionsTest : AppTest() {
             pressKey(Key.Enter)
             waitUntilFocused("connection-sync")
             waitUntilSynced()
-            waitUntil(timeoutMillis = 5_000) { simkl.library.keys == setOf(simkl.movie(1), simkl.movie(2)) }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { simkl.library.keys == setOf(simkl.movie(1), simkl.movie(2)) }
             pressBack()
             waitForTag("connection-trakt")
             openTrakt()
             press("connection-sync")
-            waitUntil(timeoutMillis = 10_000) { trakt.history.map { it.title }.toSet() == setOf(trakt.movie(1), trakt.movie(2)) }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { trakt.history.map { it.title }.toSet() == setOf(trakt.movie(1), trakt.movie(2)) }
         }
 
     @Test

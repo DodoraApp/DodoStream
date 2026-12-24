@@ -48,7 +48,7 @@ class ProfilePinTest : AppTest() {
     private fun ComposeUiTest.tapPin(pin: String) = pin.forEach { tap("pin-$it") }
 
     private fun ComposeUiTest.waitFor(condition: () -> Boolean) {
-        waitUntil(timeoutMillis = 5_000) { condition() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { condition() }
         waitForIdle()
     }
 

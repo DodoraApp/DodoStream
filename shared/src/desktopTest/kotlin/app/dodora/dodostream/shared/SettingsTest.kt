@@ -36,12 +36,12 @@ class SettingsTest : AppTest() {
     private val settings get() = GlobalContext.get().get<SettingsStore>()
 
     private fun ComposeUiTest.waitForPlayback(expected: PlaybackSettings) {
-        waitUntil(timeoutMillis = 5_000) { runBlocking { settings.playback.first() } == expected }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.playback.first() } == expected }
         waitForIdle()
     }
 
     private fun ComposeUiTest.waitForStyle(expected: SubtitleStyle) {
-        waitUntil(timeoutMillis = 5_000) { runBlocking { settings.subtitleStyle.first() } == expected }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.subtitleStyle.first() } == expected }
         waitForIdle()
     }
 
@@ -90,7 +90,7 @@ class SettingsTest : AppTest() {
             waitUntilFocused("playback-frame-rate")
             onNodeWithTag("playback-frame-rate").assertIsOff()
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { runBlocking { settings.matchesFrameRate.first() } }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.matchesFrameRate.first() } }
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-tunnel")
             pressBack()

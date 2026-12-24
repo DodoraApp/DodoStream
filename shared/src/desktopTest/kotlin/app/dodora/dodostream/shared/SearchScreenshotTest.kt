@@ -121,7 +121,7 @@ class SearchScreenshotTest : AppTest() {
                 } else {
                     click("Drama")
                 }
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("catalog-carto")).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("catalog-carto")).fetchSemanticsNodes().isEmpty() }
                 waitForTag("catalog-thunder")
                 assertScreenshot("$window/catalog-genre")
                 pressBack()
@@ -152,7 +152,7 @@ class SearchScreenshotTest : AppTest() {
         }
 
     private fun ComposeUiTest.waitForAllAnswers() {
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("search-waiting")).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("search-waiting")).fetchSemanticsNodes().isEmpty() }
         waitForIdle()
     }
 

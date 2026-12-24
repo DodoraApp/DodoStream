@@ -68,9 +68,9 @@ class ConnectionsScreenshotTest : AppTest() {
                 waitForTag("sign-in-code")
                 trakt.code = FakeTrakt.CodeState.Accepted
                 simkl.code = FakeSimkl.CodeState.Accepted
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("sign-in-panel")).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("sign-in-panel")).fetchSemanticsNodes().isEmpty() }
             }
-            waitUntil(timeoutMillis = 15_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 onAllNodes(hasText("connected as robot", substring = true)).fetchSemanticsNodes().isEmpty()
             }
             if (chrome == "nav") waitUntilFocused("connection-simkl")
@@ -130,12 +130,12 @@ class ConnectionsScreenshotTest : AppTest() {
         press("connection-trakt")
         waitForTag("sign-in-code")
         trakt.code = FakeTrakt.CodeState.Accepted
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("sign-in-panel")).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("sign-in-panel")).fetchSemanticsNodes().isEmpty() }
         press("connection-trakt")
         waitUntil(
-            timeoutMillis = 5_000,
+            timeoutMillis = PATIENCE_MILLIS,
         ) { onAllNodes(hasText("Last synced: Today, ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Trakt connected as robot")).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasText("Trakt connected as robot")).fetchSemanticsNodes().isEmpty() }
         if (chrome == "nav") waitUntilFocused("connection-sync")
     }
 

@@ -167,7 +167,7 @@ class HomeCatalogTest : AppTest() {
             onNodeWithTag("nav-home").requestFocus()
             pressKey(Key.DirectionDown)
             waitUntilFocused("nav-search")
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 mainClock.advanceTimeBy(500)
                 onAllNodes(hasTestTag("hero-action")).fetchSemanticsNodes().isNotEmpty()
             }

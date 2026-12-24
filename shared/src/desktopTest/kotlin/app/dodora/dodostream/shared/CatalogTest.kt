@@ -86,7 +86,7 @@ class CatalogTest : AppTest() {
             waitUntilFocused("catalog-genres")
             repeat(2) { pressKey(Key.DirectionRight) }
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("catalog-carto")).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("catalog-carto")).fetchSemanticsNodes().isEmpty() }
             waitForTag("catalog-thunder")
             waitUntilFocused("catalog-genres")
             click("All")
@@ -121,7 +121,7 @@ class CatalogTest : AppTest() {
     }
 
     private fun ComposeUiTest.show(tag: String) {
-        waitUntil(timeoutMillis = 5_000) {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
             try {
                 onNode(
                     hasScrollToNodeAction() and hasAnyAncestor(hasTestTag("catalog-grid")) and !hasTestTag("catalog-genres"),

@@ -57,12 +57,12 @@ class AddonsTest : AppTest() {
     }
 
     private fun ComposeUiTest.waitForInstalled(vararg expected: Pair<String, Set<ProfileId>>) {
-        waitUntil(timeoutMillis = 5_000) { installed() == expected.toList() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { installed() == expected.toList() }
         waitForIdle()
     }
 
     private fun ComposeUiTest.waitForOrder(vararg names: String) {
-        waitUntil(timeoutMillis = 5_000) { installed().map { it.first } == names.toList() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { installed().map { it.first } == names.toList() }
         waitForIdle()
     }
 
@@ -85,7 +85,7 @@ class AddonsTest : AppTest() {
             assertEquals(listOf("https://tunable.test/configure"), opened)
             assertEquals(before, asked())
             leaveAndReturn()
-            waitUntil(timeoutMillis = 5_000) { asked() == before + 1 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { asked() == before + 1 }
             onNodeWithTag("addon-remove").assertExists()
             // Only once: the next time nobody was on that page.
             leaveAndReturn()
@@ -95,7 +95,7 @@ class AddonsTest : AppTest() {
     private fun asked() = addons.requests.count { "tunable.test/manifest.json" in it }
 
     private fun ComposeUiTest.waitForGone(tag: String) {
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isEmpty() }
         waitForIdle()
     }
 
@@ -144,7 +144,7 @@ class AddonsTest : AppTest() {
                 pressKey(Key.Enter)
                 waitForTag("addon-move")
                 press("addon-move")
-                waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("addon-move")).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("addon-move")).fetchSemanticsNodes().isEmpty() }
                 waitForIdle()
                 waitUntilFocused("addon-1")
                 repeat(3) {
@@ -163,7 +163,7 @@ class AddonsTest : AppTest() {
 
             carry()
             pressKey(Key.Enter)
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 kotlinx.coroutines.runBlocking { installed() }.map { it.first } ==
                     listOf("overlap", "streams", "main")
             }
@@ -183,7 +183,7 @@ class AddonsTest : AppTest() {
                 repeat(20) { moveBy(Offset(0f, -10f)) }
                 up()
             }
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 kotlinx.coroutines.runBlocking { installed() }.map { it.first } ==
                     listOf("streams", "main", "overlap")
             }
@@ -207,7 +207,7 @@ class AddonsTest : AppTest() {
             assertEquals(listOf("overlap"), installed().map { it.first })
             pressBack()
             onNode(hasText("Undo")).performSemanticsAction(SemanticsActions.OnClick)
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 kotlinx.coroutines.runBlocking { installed() } ==
                     listOf("main" to emptySet(), "overlap" to setOf(mia))
             }
@@ -230,7 +230,7 @@ class AddonsTest : AppTest() {
             press("profile-addon-2")
             waitForIdle()
             press("profile-addons-done")
-            waitUntil(timeoutMillis = 5_000) {
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 GlobalContext.get().get<ProfileStore>().profiles.value?.active?.name == "Jonas"
             }
             waitForInstalled("main" to setOf(mia, jonas), "overlap" to setOf(mia), "streams" to emptySet())

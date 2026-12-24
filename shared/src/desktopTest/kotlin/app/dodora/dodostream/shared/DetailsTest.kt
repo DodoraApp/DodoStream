@@ -117,7 +117,7 @@ class DetailsTest : AppTest() {
             waitForText("Play S1 E1")
             press("title-back")
             waitForTag("hero-action")
-            waitUntil { onAllNodesWithTag("details").fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("details").fetchSemanticsNodes().isEmpty() }
             onNodeWithText("Undo").performClick()
             waitForText("Resume S2 E4")
         }

@@ -46,7 +46,7 @@ class ProfilePageTest : AppTest() {
     }
 
     private fun ComposeUiTest.waitFor(condition: () -> Boolean) {
-        waitUntil(timeoutMillis = 5_000) { condition() }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { condition() }
         waitForIdle()
     }
 
