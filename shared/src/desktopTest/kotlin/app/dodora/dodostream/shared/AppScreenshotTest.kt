@@ -215,7 +215,12 @@ class AppScreenshotTest : AppTest() {
         withCinema = true
         onEveryWindow("home-removed-titles") {
             val journal = GlobalContext.get().get<JournalRepository>()
-            journal.continueWatching(ProfileId(1)).first().take(3).forEach { journal.hide(it.title.id) }
+            // A minute between them, or the order in the panel depends on how fast the computer is.
+            journal.continueWatching(ProfileId(1)).first().take(3).forEachIndexed { minute, item ->
+                stoppedAt = NOW_MILLIS + minute * 60_000L
+                journal.hide(item.title.id)
+            }
+            stoppedAt = null
             openEditHome(it)
             onNodeWithTag("edit-row-continue").performSemanticsAction(SemanticsActions.OnClick)
             waitForText("Removed titles")
@@ -938,6 +943,24 @@ class AppScreenshotTest : AppTest() {
         assertNotNull(difference(image, withLine))
         assertNotNull(difference(image, BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB)))
     }
+
+    @Test
+    fun `on another system only the edges of letters may differ`() {
+        val stem = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(50, 0xFFFFFF, 0xFFFFFF, 0x404040) }
+        val smoother = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(50, 0xC0C0C0, 0xFFFFFF, 0x909090) }
+        val moved = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(53, 0xFFFFFF, 0xFFFFFF, 0x404040) }
+        val missing = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB)
+        assertNotNull(difference(stem, smoother))
+        assertNull(difference(stem, smoother, sameLetters = false))
+        assertNotNull(difference(stem, moved, sameLetters = false))
+        assertNotNull(difference(stem, missing, sameLetters = false))
+        assertNotNull(difference(missing, stem, sameLetters = false))
+    }
+
+    private fun BufferedImage.column(
+        x: Int,
+        vararg colors: Int,
+    ) = colors.forEachIndexed { index, color -> (0 until height).forEach { y -> setRGB(x + index, y, color) } }
 
     private fun onEveryWindow(
         name: String,
