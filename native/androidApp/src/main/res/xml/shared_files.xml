@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the installer of the system may read: a downloaded update and nothing else. -->
+<paths>
+    <cache-path
+        name="updates"
+        path="updates/" />
+</paths>
