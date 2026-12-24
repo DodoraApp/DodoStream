@@ -9,14 +9,13 @@ type: 'Bug'
 
 ## Platform
 
-- [ ] Android TV
-- [ ] Android (mobile/tablet)
-- [ ] iPhone / iPad
-- [ ] tvOS / Apple TV
+- [ ] Android TV / Google TV
+- [ ] Phone
+- [ ] Tablet
 
-Device model and OS version:
+Device model and Android version:
 
-DodoStream version (Settings > About):
+DodoStream version (Settings → About):
 
 ## Steps to reproduce
 
@@ -30,4 +29,4 @@ DodoStream version (Settings > About):
 
 ## Logs / Screenshots
 
-If you can, include logs and screenshots/videos.
+If you can, include logs and screenshots or videos. Remove addresses of add-ons first: they can contain personal keys.

@@ -1,39 +1,31 @@
+# Node
 node_modules/
-.expo/
 dist/
-npm-debug.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
-web-build/
-# expo router
-expo-env.d.ts
 
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+**/build/
+local.properties
 
-/ios
-/android
-
-# macOS
+# Output of editors
+.idea/
+*.iml
+/build-logic/*/bin/
+/core/*/bin/
 .DS_Store
 
-# Temporary files created by Metro to check the health of the file watcher
-.metro-health-check*
-
-.env.*
-!.env.example
-
-# Generated web UI embed
-src/api/local-server/web-ui.ts
-src/constants/whats-new/_registry.ts
-
-.e2e-tokens.json
-
-# Generated Maestro run output; CI uploads this separately.
-artifacts/maestro/
-# Signing credentials exported from EAS
+# Secrets: signing keys, client IDs, accounts for tests
+*.jks
+*.keystore
+*.key
+*.p8
+*.p12
 credentials.json
 credentials/
-*.keystore
+.env
+.env.*
+test-accounts.local.json
+
+# What the live checks and test tools leave behind
+artifacts/

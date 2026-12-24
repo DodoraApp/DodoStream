@@ -5,53 +5,41 @@ description: Select and run concise deterministic DodoStream verification checks
 
 # Agent verification
 
-Use this skill to select the narrowest deterministic check that observes the changed contract. It complements `slice-development`; it does not replace focused tests or authorized native evidence.
+Select the narrowest check that observes the changed contract. This complements `slice-development`; it replaces neither focused tests nor evidence from a device.
 
 ## Commands
 
 ```bash
-# List stable phase keys.
-pnpm --silent verify:agent --list
-
-# Run one or more named phases with concise output.
-pnpm --silent verify:agent --only typecheck,lint
-
-# Emit newline-delimited JSON for an automated caller.
-pnpm --silent verify:agent --only format,typecheck --json
-
-# Stream a child command while diagnosing it.
-pnpm --silent verify:agent --only android-prebuild --verbose
-
-# Run the complete deterministic gate after the last slice.
-pnpm --silent verify:agent
-# `pnpm verify:ci` is the CI alias.
+pnpm verify --list                          # phase keys
+pnpm verify --only format,lint              # some phases, concise output
+pnpm verify --only test-addons --json       # newline-delimited JSON for a caller
+pnpm verify --only app --verbose            # stream the output while diagnosing
+pnpm verify                                 # the complete gate, after the last slice
 ```
 
-`verify:agent` preserves a failing command's output and exit status. It suppresses successful child output so an agent retains the phase result, elapsed time, and failure evidence instead of routine logs.
+A failing phase prints its output and stops the run. Successful phases print only name and time.
 
 ## Phase selection
 
-| Changed area                                    | First check                                            |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| TypeScript code or imports                      | `typecheck`                                            |
-| Formatting-only or config/documentation changes | `format`                                               |
-| JavaScript/TypeScript lint rules                | `lint`                                                 |
-| Expo dependency versions                        | `expo-deps`, then `expo-doctor`                        |
-| Native config or config plugins                 | `android-prebuild`                                     |
-| Root Jest contract                              | a focused `pnpm --silent test:agent <path-or-pattern>` |
-| Android E2E runner scripts                      | `e2e-tools`                                            |
-| Deterministic fixture add-on                    | `e2e-addon-types,e2e-addon`                            |
-| Native Kotlin, Gradle, or Android manifest      | `native-conventions`, then `native`                    |
+| Changed area                              | First check                                                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Kotlin                                    | `./gradlew spotlessCheck <module>:compileKotlinDesktop`, then the focused `desktopTest --tests '<Class>'` |
+| Android-only code or manifest             | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug`                                           |
+| Database schema or migration              | `./gradlew :core:data:verifySqlDelightMigration` and the database tests                                   |
+| Colors, sizes, strings, module boundaries | `conventions`                                                                                             |
+| Documentation or configuration            | `format`                                                                                                  |
+| TypeScript                                | `lint`, then `test-addons-types,test-addons` or `remote-ui`                                               |
+| Repository scripts                        | `tools`                                                                                                   |
+| Workflows                                 | `pnpm verify:workflows`                                                                                   |
+| Everything of the app                     | `app` (`./gradlew dodoVerify`)                                                                            |
 
-Run the complete gate only after the changed slice's focused check passes. Do not substitute it for a focused RED/GREEN test.
+Run the complete gate only after the focused check passes.
 
-## Native and diagnostic boundaries
+## Boundaries
 
-- `verify:agent` never builds an APK, starts Metro, acquires a device, or proves UI/focus/player behavior.
-- For rendered Android/TV behavior, use `android-interactive-verification` after this gate; the device proof is separate.
-- Use direct `pnpm lint` when the current warning text matters. The gate intentionally reports a successful lint phase concisely.
-- The Jest phase does not force-exit or otherwise conceal open handles. Investigate a handle warning as its own defect; do not weaken the gate to hide it.
+- No phase acquires a device. For real focus, player or lifecycle use `android-interactive-verification`.
+- Never weaken a phase, a tolerance or a rule to hide a failure.
 
 ## Exit criteria
 
-Report the exact phase keys and observed result. A complete UI or native-feature claim also needs the focused test and, when applicable, the authorized device evidence named by `slice-development`.
+Report the exact phases or Gradle tasks and the observed result.

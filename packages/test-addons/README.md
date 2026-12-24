@@ -1,8 +1,8 @@
 # Test add-ons
 
-Twelve local Stremio add-ons with an invented streaming catalogue, for testing DodoStream Next by eye and automatically. Films, series, people, channels, artwork, clips and trailers are made up and made by code. Nothing is loaded from the internet, except one YouTube trailer that you have to choose.
+Twelve local Stremio add-ons with an invented streaming catalogue, for testing DodoStream by eye and automatically. Films, series, people, channels, artwork, clips and trailers are made up and made by code. Nothing is loaded from the internet, except one YouTube trailer that you have to choose.
 
-The roles of the add-ons are described in [test-setup.md](../../native/docs/test-setup.md). The React Native fixture in `packages/e2e-addon` (port 8765) is separate and can run at the same time.
+The roles of the add-ons are described in [test-setup.md](../../docs/test-setup.md).
 
 ## Start
 

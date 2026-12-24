@@ -10,8 +10,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const NATIVE_DIR = join(ROOT, 'native');
-const SKIPPED_DIRECTORIES = new Set(['build', '.gradle', '.kotlin', '.idea', 'composeResources']);
+const SKIPPED_DIRECTORIES = new Set(['build', 'composeResources', 'node_modules', 'packages']);
 const SCANNED_FILE = /\.(kt|kts|toml|xml)$/;
 
 const inDesignSystem = (path) => path.startsWith('core/designsystem/src/');
@@ -102,7 +101,7 @@ export const RULES = [
 const SUPPRESSION = /@(?:file:)?Suppress(?:Lint)?\(|\btools:ignore=/;
 const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*|<!--)/;
 
-/** Violations in one file; `path` is relative to `native/` with `/` separators. */
+/** Violations in one file; `path` is relative to the repository with `/` separators. */
 export const checkFile = (path, content) => {
   if (path.endsWith('lint-baseline.xml')) {
     return [
@@ -144,20 +143,22 @@ export const checkFile = (path, content) => {
 const sourceFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory())
-      return SKIPPED_DIRECTORIES.has(entry.name) ? [] : sourceFiles(join(dir, entry.name));
+      return entry.name.startsWith('.') || SKIPPED_DIRECTORIES.has(entry.name)
+        ? []
+        : sourceFiles(join(dir, entry.name));
     return SCANNED_FILE.test(entry.name) ? [join(dir, entry.name)] : [];
   });
 
-/** Violations across `native/`, sorted by path and line. */
-export const checkNative = (nativeDir = NATIVE_DIR) =>
-  sourceFiles(nativeDir).flatMap((file) =>
-    checkFile(relative(nativeDir, file).split(sep).join('/'), readFileSync(file, 'utf8'))
+/** Violations across the repository, sorted by path and line. */
+export const checkRepository = (root = ROOT) =>
+  sourceFiles(root).flatMap((file) =>
+    checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
   );
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const violations = checkNative();
+  const violations = checkRepository();
   for (const { path, line, rule, message } of violations) {
-    console.error(`native/${path}:${line} [${rule}] ${message}`);
+    console.error(`${path}:${line} [${rule}] ${message}`);
   }
   process.exitCode = violations.length > 0 ? 1 : 0;
 }
