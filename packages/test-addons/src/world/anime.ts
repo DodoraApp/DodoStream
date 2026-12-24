@@ -3,7 +3,7 @@ import { Episode, moment } from './types';
 /**
  * Anime seen from two sides. `main` lists shows with seasons, the way Cinemeta does; `anime` lists
  * broadcast blocks that all start at episode 1, the way Anime Kitsu does, and names the counterpart
- * of each episode. The rules behind it are in native/docs/redesign/anime.md.
+ * of each episode. The rules behind it are in docs/architecture/anime.md.
  *
  * The IMDb-like IDs have ten digits and start with 99999. Real ones have seven or eight digits.
  */

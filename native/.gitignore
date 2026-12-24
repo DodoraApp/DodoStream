@@ -1,8 +1,0 @@
-.gradle/
-**/build/
-local.properties
-.env
-test-accounts.local.json
-.kotlin/
-.idea/
-*.iml

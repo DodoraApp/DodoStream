@@ -54,8 +54,8 @@ const checks = [
   {
     key: 'app',
     label: 'Gradle gate (dodoVerify)',
-    command: './native/gradlew',
-    args: ['-p', 'native', 'dodoVerify', '--console=plain'],
+    command: './gradlew',
+    args: ['dodoVerify', '--console=plain'],
   },
 ];
 

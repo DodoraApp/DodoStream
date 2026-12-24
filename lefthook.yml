@@ -8,8 +8,7 @@ pre-commit:
       glob: '*.{js,mjs,ts,tsx,json,md,yml,yaml}'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
-    native-format:
-      root: 'native/'
+    kotlin:
       glob: '*.{kt,kts}'
       run: ./gradlew spotlessApply --quiet
       stage_fixed: true

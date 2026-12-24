@@ -1,106 +1,111 @@
-# DodoStream Agent Guidelines
+# DodoStream agent guide
 
-This is the canonical durable guidance for coding agents. Contributor-facing guidance lives in [CONTRIBUTING.md](CONTRIBUTING.md). OMP imports this file through `.omp/AGENTS.md`.
+DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin with Compose Multiplatform. This file is the durable guidance for coding agents; [CONTRIBUTING.md](CONTRIBUTING.md) is the one for people.
+
+## Start here
+
+- **Product principle:** DodoStream is opinionated and just works with sensible defaults; it is not maximally configurable. Check every feature against the [product principles](docs/product-principles.md).
+- The [blueprint](docs/architecture/blueprint.md) and the [data architecture](docs/architecture/data-architecture.md) are binding. Where a change departs from them, change the document in the same commit.
+- Open plans are in [docs/plan/](docs/plan/), ideas for later in the [roadmap](docs/roadmap.md). A new idea goes to the roadmap, not into the code.
+- All content in this repository is public. Sample titles, artwork and add-ons are our own inventions. Names of others appear only where the app works with them, and in credits that are owed.
 
 ## Worktree and permission boundary
 
 - Work only in the assigned Git worktree. Do not stage, modify, or use another worktree's files or processes.
-- Every UX, UI, or user-facing functionality change requires live verification through the configured `agent-device` MCP server; tests supplement but do not replace that evidence.
-- Interact with `agent-device` only through its OMP MCP server. Do not invoke its CLI directly, use raw `adb`, boot or drive a simulator/emulator through another tool, or run `pnpm android`/`pnpm ios`.
-- If no agent-device session is active or the selected target is occupied by another agent, ask the user what to do before acquiring, booting, or reusing a target.
-- Do not start Metro unless the task explicitly requires a development-server workflow. The release-APK verification route does not require Metro.
-- Do not use Expo web as verification for this TV/mobile application.
-- Never claim a command, device observation, CI result, or screenshot that was not actually run or observed.
+- Every change of the interface or of what the user can do needs a live check through the `agent-device` MCP server; tests supplement it but do not replace it.
+- Use `agent-device` only through its MCP server: no direct CLI calls, no raw `adb`, no other tool that boots or drives an emulator. Keep one named session per worktree and release it after the check.
+- If no session is active, or another agent uses the target, ask the user before acquiring, booting or reusing a device.
+- Never claim a command, device observation, CI result or screenshot that was not actually run or observed.
+- `github` is the read-only GitHub MCP server, `github-write` the one that can write. Never write (labels, comments, issues, pull requests), push or merge without the user's explicit approval of exactly that action. Both servers read `GITHUB_MCP_PAT`; if it is unset, tell the user.
+- Never commit a key, a token or `test-accounts.local.json`.
 
-## Project facts
+## Modules
 
-- DodoStream is an Expo SDK 57 React Native application for Android, Android TV, iOS, and tvOS builds.
-- The app uses the `react-native-tvos` 0.86 fork, Expo Router, TypeScript strict mode, Shopify Restyle, Zustand, TanStack React Query, LegendList, Moti/Reanimated, and pnpm 10.
-- `APP_VARIANT=dev` produces the separately installable development app (`app.dodora.dodostream.dev`); the default/prod variant uses `app.dodora.dodostream`.
-- `EXPO_TV=1` enables TV-specific native configuration. Android E2E builds also use `EXPO_PUBLIC_E2E=1` and `E2E_ORIENTATION=portrait|landscape`.
-- `app.config.ts` and the local config plugins are the source of native configuration. Native projects are generated artifacts; review prebuild output and do not hand-edit generated changes when config/plugin changes are the correct source.
+| Module                   | Contains                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `build-logic/convention` | Convention plugins `dodo.kmp.library`, `dodo.kmp.compose`, `dodo.android.application`, `dodo.versioning` |
+| `:core:model`            | Domain and Stremio types, pure logic (no Compose)                                                        |
+| `:core:data`             | Networking, persistence, platform values (`PlatformEnvironment`)                                         |
+| `:core:designsystem`     | `DodoTheme`, tokens, `DodoFocusIndication`, components, generated strings, fonts                         |
+| `:shared`                | Features, navigation, ViewModels, the `App()` root                                                       |
+| `:androidApp`            | Android entry point and Android-only implementations (one APK for phone, tablet, and TV)                 |
 
-## Repository layout
+KMP modules target Android and `jvm("desktop")`. The desktop target exists only so that `commonTest` runs headless and fast as `desktopTest`; there is no desktop app. The live UI is verified on an Android emulator or device through agent-device.
 
-- `src/app/` — Expo Router routes and layouts.
-- `src/components/` — reusable UI grouped by basic, media, profile, and video domains.
-- `src/api/`, `src/hooks/`, `src/store/`, `src/db/` — API clients/hooks, Zustand state, and SQLite/Drizzle persistence.
-- `src/theme/`, `src/constants/`, `src/i18n/`, `src/types/`, `src/utils/` — visual tokens, domain constants, translations, shared types, and utilities.
-- `packages/e2e-addon/` — deterministic Stremio fixture used by Android E2E; `packages/remote-ui/` — remote UI package.
-- `scripts/` — repository tooling, including the Android E2E runner and fixture helpers.
-- `.maestro/` — Android E2E flows, configuration, and reviewed visual baselines.
-- `native/` — the Kotlin Multiplatform + Compose Multiplatform rewrite (Gradle root). Its rules, commands, plan, and implementation log are in [native/AGENTS.md](native/AGENTS.md).
+Beside the app, `packages/` holds TypeScript: `test-addons` (local add-ons for tests) and `remote-ui` (the page for the remote control). `scripts/` holds the repository checks.
 
-## MCP services
+## Rules
 
-- `github` is the read-only GitHub MCP server; `github-write` is the write-capable one. Use `github` for all reading. Never call `github-write` tools (labels, comments, issues, PRs) without explicit user approval in the conversation for that specific action; prepare the exact payload and ask first.
-- Both servers authenticate via the `GITHUB_MCP_PAT` environment variable; if it is unset, tell the user rather than retrying.
-- Use the `agent-device` MCP tools for opening, installing, resetting, snapshots, screenshots, logs, D-pad actions, and flow execution. Keep one named session per worktree and release it after verification.
+- Versions live only in `gradle/libs.versions.toml`; the foojay settings plugin is the one exception. Shared build policy lives in a convention plugin, and a module build file contains only what is unique to it.
+- Kotlin and Android Lint warnings are errors. Fix the cause. Never add a lint baseline or a blanket suppression. A targeted `@Suppress` or `tools:ignore` needs a comment on the line above that states the reason.
+- Feature code lives in `commonMain`. Media3, WorkManager, `Context` and `UiModeManager` belong only in `:androidApp`.
+- UI:
+  - Material 3 Expressive is the component base. `androidx.compose.material3` may be used only in `:core:designsystem` (theme, components, tests); feature code uses Dodo components. Material 2 is never used. Stock Material 3 components keep their native state layers, ripple and motion: no per-component visual hacks or stacked indications.
+  - Colors and typography come from `DodoTheme`, dimensions from `DodoDimens`. Literal colors exist only in `core/designsystem/.../theme`, and dp/sp literals only in `:core:designsystem`.
+  - Strings come from native Compose resources (`core/designsystem/src/commonMain/composeResources/values/strings.xml`, `values-de/strings.xml`, `values-pt/strings.xml`) and icons from Lucide (`com.composables.icons.lucide`). Add copy in all three locales with matching keys/placeholders; `StringResourcesTest` checks parity. Never hardcode UI copy.
+  - Focus visuals use stock Material 3 where available; cards and controls show an `onSurface` ring, navigation items the travelling light pill of the chrome. Custom foundation controls pass `DodoFocusIndication.outline` (floating controls) or `.inset` (full-width rows); stock controls keep their state layers and add the ring with `Modifier.dodoFocusRing`. Selection is a `primaryContainer` fill or a check, never a ring or a light fill. Focus springs in (`DodoMotion.focusIn`), fades out, and animates only while drawing or in `graphicsLayer`. Wrap scrolling screens in `ProvideFocusScrollMargin`. Every page, tab and panel sits in `DodoScreenFocus`; controls that open something and the first target take `Modifier.screenFocus(id)`, list items `rememberListFocus`, rails a `focusId`. They bring back the focused item, or its neighbour when it is gone. Every scrolling list has its own `focusRestorer()`: a restorer remembers only its direct focus child, so one on the screen alone forgets the item inside the list. Rows of cards, chips and tabs use `DodoMediaRail`, `DodoChipRow` or `DodoSegmentedControl`, which bring their own focus entry; do not add a restorer to them. The focus target of a full-width row is the whole row, never a small control at its end, because D-pad moves would skip it. A second control in a row goes into its `action` slot, beside the clickable area. Focus indications appear only after key input, so UI tests of the ring in a full screen must first request `InputMode.Keyboard`. `DodoTheme` does not replace Material 3's `LocalIndication`. Feature code never handles keys itself.
+  - Messages go through `AppMessages` (one at a time, with `undo` where possible), loading, empty and failed states through `DodoLoadContent`, a missing part through `DodoNotice`. A message with buttons in a panel or sheet uses `DodoPanelContent`. Card actions open with `DodoMenuAnchor` (hold OK or long touch), actions of rows and pages with `DodoOverflowMenu`.
+- Generated files are never edited by hand.
+- Tests use `kotlin.test` in `commonTest` with backtick names; Compose UI tests use `androidx.compose.ui.test.v2.runComposeUiTest`.
+- Prefer the solution closest to the platform with the least custom code: a Compose, Android or Kotlin API first, then a maintained library from the catalog, custom code only when neither fits.
+- No app-wide `isTv` or device-class flag. Layout follows the window size class; TV specifics live only in the Android integration or the design system.
+- Stored data survives every update: a change of `user.db` needs a migration with a committed snapshot, see [data format](docs/architecture/data-format.md#36-migrations).
+- No address of an add-on or stream, no token and no user name in logs, tests, evidence or screenshots.
 
-## Commands and gates
+## Builds
 
-Use pnpm for repository commands. Install Expo dependencies with `pnpm exec expo install <package>`; do not use ad-hoc package executors or package-manager add commands.
+- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
+- The version is in `version.properties`. The release workflow writes it; do not change it by hand. See [releases](docs/releases.md).
+- Trakt and Simkl are offered only in a build with `dodo.traktClientId` and `dodo.simklClientId`, set in `~/.gradle/gradle.properties` or with `-P`.
+- The first start as an update of the versions up to 0.12 takes over profiles and add-ons, see [takeover](docs/architecture/takeover.md).
+
+## Verification ladder
+
+Select the first level that can observe the behavior.
+
+| Level | Command                                                                                                                           | Use for                                         |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| L0    | `./gradlew spotlessCheck <module>:compileKotlinDesktop` and `pnpm verify --only conventions`                                      | Every slice: format, compile, repository rules  |
+| L1    | `./gradlew <module>:desktopTest --tests '<Class>'`                                                                                | Logic, data                                     |
+| L2    | The same for Compose UI, focus graphs, app flows and screenshots; `./gradlew :androidApp:testDebugUnitTest` for Android-only code | Behavior across modules                         |
+| L3    | `./gradlew dodoVerify`                                                                                                            | Before each checkpoint: tests, lint, APK        |
+| L4    | An agent-device session with the debug APK                                                                                        | Real focus, D-pad, player, lifecycle, geometry  |
+| L5    | `pnpm verify`                                                                                                                     | The final gate: everything that needs no device |
+
+End-to-end tests run on the desktop target, without a device. A flow through the app extends `AppTest` (`:shared:desktopTest`): the real `App` with the real `appModule` at TV, tablet and phone size, where only network, player, connectivity and window are replaced. It answers add-on requests itself and can check how many were sent (`requests`). Android-only code gets Robolectric tests in `:androidApp`.
+
+`assertScreenshot` compares a window with the reviewed image in `shared/src/desktopTest/screenshots/`. Add one for a page or state whose look matters, not for every step. After an intended change, record with `./gradlew :shared:desktopTest --tests '*AppScreenshotTest*' -Pdodo.recordScreenshots=true`, look at every changed image, then commit it. Never raise the tolerance to get a test to pass.
+
+The desktop proves neither the real remote, process death by Android, the on-screen keyboard, video playback nor speed on weak TVs. Those belong to L4, once at the end of each feature, with screenshots for the maintainer. A dialog, sheet or menu is its own window on Android and needs `Modifier.windowTestTags()`, or agent-device finds none of its test tags.
+
+Features that use add-ons, Trakt or Simkl follow the [test setup](docs/test-setup.md): fixed line-ups of several add-ons, and dedicated test accounts, never a private one. The real run needs the maintainer's go-ahead each time.
+
+Never weaken a gate to hide a failure; fix it, or record the debt explicitly. Run `pnpm verify:workflows` whenever `.github/workflows/**` changes.
+
+## Commands
 
 ```bash
-pnpm install
-pnpm typecheck
-pnpm exec eslint <changed-file>...
-pnpm lint
-pnpm format
-pnpm format:check
-pnpm test
-pnpm --silent test:agent
-pnpm test -- <path/to/file.test.ts>
-pnpm test -- -t "test name"
-pnpm --filter @dodostream/e2e-addon typecheck
-pnpm test:e2e:addon
-pnpm test:e2e:tools
-pnpm --silent verify:agent [--only <check-key>] [--json] [--verbose]
-pnpm verify:ci
-pnpm verify:workflows
+pnpm install # tools and commit hooks
+./gradlew dodoVerify # gate of the app
+./gradlew spotlessApply # format Kotlin and Gradle scripts (also a commit hook)
+./gradlew :androidApp:assembleDebug # debug APKs
+./gradlew :androidApp:assembleE2e # release-like APKs, signed with the debug key
+./gradlew :core:designsystem:compileKotlinDesktop -Pdodo.composeReports=true # Compose stability reports
+pnpm test-addons normal # local add-ons, see packages/test-addons/README.md
+pnpm verify # everything that needs no device
 ```
 
-`pnpm test:e2e:sync*` is an opt-in real-API suite and requires credentials and authorization. The root Jest suite intentionally excludes `scripts/sync-e2e/` and `packages/e2e-addon/`; run their package-specific commands explicitly.
+## Commits
 
-The release APK is the source for Android E2E. Build it with `pnpm e2e:android:build -- --profile <phone|tablet|tv>` (see [E2E.md](E2E.md)), then use the `agent-device` MCP server for install, launch, reset, interaction, evidence capture, and Maestro-compatible flow execution. Do not use Metro, Expo web, direct `agent-device` CLI calls, or raw `adb` for this route.
+Conventional Commits, because the release workflow reads them: `feat` and `fix` appear in the release notes and choose the next version. Commit only when the check for the slice is green, and include only formatting caused by the change.
 
-Profiles are fixed: `phone` is portrait; `tablet` and `tv` are landscape. The fixture's `/manifest.json` is its readiness and app-contract probe; do not invent a second health endpoint.
+## Workflows
 
-`pnpm verify:ci` is the local PR-equivalent gate: Expo dependency compatibility, Expo Doctor, Android prebuild, root typecheck, full lint, Jest, no-device E2E tool contracts, fixture-package typecheck, and fixture protocol tests. It excludes credentialed sync E2E and live agent-device verification. Run `pnpm verify:workflows` whenever `.github/workflows/**` changes.
+Skills in `.agents/skills/`:
 
-## UI, platform, and data invariants
+- Any non-trivial change: `slice-development`. A feature from start to finish: `feature-delivery`.
+- Choosing a check: `agent-verification`. A check on a device: `android-interactive-verification`.
+- A bug report: `bug-reproduction`. Prioritizing issues: `issue-triage`. Ready for review: `pr-handoff`.
+- `jetpack-compose-performance`, `navigation-3` and `edge-to-edge` come from `android/skills` and are pinned in `skills-lock.json`. Update them with `npx skills update -p`, never by hand. Where one conflicts with this file, this file wins.
 
-- Use Restyle `Box`/`Text` and tokens from `src/theme/theme.ts` for colors, spacing, dimensions, radii, and focus styling. Never add hardcoded visual values or magic animation/playback timing.
-- Put user-facing strings in `src/i18n/translations/en/` and access them through `react-i18next`; do not hardcode UI copy.
-- Use `useDebugLogger`/`createDebugLogger` for meaningful business decisions and Toasts for user-facing failures. Handle API failures in React Query or service error paths.
-- Use React Query for data fetching. Effects synchronize with external systems only; do not fetch or derive state through raw `useEffect` chains.
-- Use `memo()` for frequently rendered/list components and `useCallback` for handlers passed to children. Do not use the legacy React Native `Animated` API; prefer Moti and use Reanimated directly only where Moti cannot express the behavior.
-- Use `Focusable` from `src/components/basic/Focusable.tsx` for interactive TV/mobile controls. Use `variant="outline"` only for `MediaCard` and `ContinueWatchingCard`; other controls use background/text focus tokens. Keep focus and selected state visually distinct.
-- Use `TVFocusGuideView`, `hasTVPreferredFocus`, `nextFocus*`, and imperative/native focus APIs only when the focus graph requires them. Native focus, D-pad transitions, real list recycling, player engines, and Android geometry require a real Android/TV check; Jest mocks cannot prove them.
-- Use LegendList for scrollable lists with stable `keyExtractor`, fixed item sizing when known, recycling only when local state permits it, and stable `renderItem` callbacks. Use `.map()` for non-scrollable lists.
-- Use expo-router file routes and layouts. Keep per-profile Zustand state keyed by profile and select only the state needed by a component.
-
-## Code review rules
-
-- Generated `android/`/`ios/` output must trace to `app.config.ts` or a config plugin. Reject hand-edits to generated files; fix the owning config instead.
-- The fixture `/manifest.json` is the only health probe. Reject a second health endpoint.
-- Focus and selected states must stay visually distinct. Reject token changes that merge them — TV users navigate by focus alone.
-- Never weaken the deterministic gates (`verify:agent`, `verify:workflows`) to hide a failure; fix the failure or record the debt explicitly.
-
-## Generated files, formatting, and commits
-
-- Use the owning generator for generated content. In particular, create What's New entries with `pnpm new-whats-new` and rebuild `src/constants/whats-new/_registry.ts` with `pnpm generate-whats-new`; see [CONTRIBUTING.md](CONTRIBUTING.md).
-- Agents must read the “Noteworthy feature release notes” section in [CONTRIBUTING.md](CONTRIBUTING.md) for the complete What's New criteria and procedure; do not duplicate that procedure here.
-- Lefthook formats staged JavaScript/TypeScript/JSON with ESLint and Prettier at commit time. Include only formatting caused by the change.
-
-## Agent workflows
-
-- If the task touches `native/`: read [native/AGENTS.md](native/AGENTS.md) and the current milestone in `native/docs/implementation-log.md` first.
-- If the task is prioritizing issues or choosing the next feature: load the `issue-triage` skill first.
-- If a bug report must be reproduced: load the `bug-reproduction` skill, then `slice-development` for the fix.
-- If a feature is delivered end to end: load the `feature-delivery` skill; it composes `slice-development` and `android-interactive-verification`.
-- If any code, test, or build behavior changed: run the owning check from the `agent-verification` skill before the next checkpoint.
-- If substantive work is ready for review: load the `pr-handoff` skill.
-- If a PR, comment, or label write is pending: create it only via `pr-handoff` and `github-write` with the exact approved payload. Never push, open a PR, or merge without explicit user approval for that action.
-- All non-trivial changes follow `slice-development` for slicing, proof levels, checkpoint commits, and the final evidence structure.
-- If the user intervenes because the agent did something wrong: find the durable rule, skill, or deterministic gate that should have prevented it. Apply small corrections (rule wording, skill steps, cheap deterministic gates) immediately with the next checkpoint; propose larger process changes in the final response instead of improvising them.
+If the user has to step in because an agent did something wrong, find the rule, skill or gate that should have prevented it. Make small corrections with the next checkpoint and propose larger ones.

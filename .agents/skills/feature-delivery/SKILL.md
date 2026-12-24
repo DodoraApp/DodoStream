@@ -1,25 +1,20 @@
 ---
 name: feature-delivery
-description: Deliver a feature end to end from user-visible goal to PR-ready branch. Use when implementing a new feature: composes slice-development, android-interactive-verification, What's New generation, the verify:ci gate, and pr-handoff.
+description: Deliver a feature end to end from user-visible goal to PR-ready branch. Use when implementing a new feature; composes slice-development, android-interactive-verification, the final gate, and pr-handoff.
 ---
 
 # Feature delivery
 
-## Compose, don't duplicate
+This skill routes; the named skills own the details.
 
-This skill routes; it does not restate content. `slice-development` owns slicing, RED, checkpoints, and the final evidence structure. `android-interactive-verification` owns the device boundary. Link to them by skill name.
+1. Write the goal as something the user can see, and check it against the [product principles](../../../docs/product-principles.md).
+2. Find the binding parts of the [blueprint](../../../docs/architecture/blueprint.md) and the [data architecture](../../../docs/architecture/data-architecture.md). If the feature changes them, settle that with the maintainer first.
+3. Cut it with `slice-development`; a larger feature gets a plan in `docs/plan/`.
+4. Implement with the rules in `AGENTS.md`: Dodo components, tokens, strings in every language we maintain, focus on every page.
+5. Prove each slice at the lowest level that can observe it.
+6. Check the interface live with `android-interactive-verification`, on TV and phone, and show the maintainer screenshots.
+7. Move what stays binding into `docs/architecture/`, and delete the finished plan.
+8. Run `pnpm verify`.
+9. Hand off with `pr-handoff`.
 
-## Pipeline
-
-1. Write the goal as user-visible behavior.
-2. Slice with `slice-development`.
-3. Implement with the invariants in `AGENTS.md` (Restyle tokens, i18n strings, `Focusable`, LegendList, React Query).
-4. Prove each slice at the lowest observing ladder level.
-5. Any UI change requires a live `agent-device` check of the real surface — Jest alone never closes a UI slice.
-6. Add a What's New entry if noteworthy per CONTRIBUTING.md's "Noteworthy feature release notes" criteria (`pnpm new-whats-new` + `pnpm generate-whats-new`).
-7. Run the final `pnpm verify:ci`.
-8. Hand off via the `pr-handoff` skill.
-
-## Completion rule
-
-The feature is done only when every slice is checkpointed, the UI is verified on device with recorded evidence, `verify:ci` is green, and the PR (or approved local-commit delivery, if the user pushes themselves) is out for review.
+The feature is done when every slice is committed, the interface was seen on a device, the gate is green, and the documents describe what was built.

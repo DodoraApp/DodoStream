@@ -1,4 +1,4 @@
-import logo from '../../../../native/assets/app/logo.svg';
+import logo from '../../../../assets/app/logo.svg';
 
 interface DodoLogoProps {
   size?: number;
