@@ -95,9 +95,16 @@ pnpm test-addons normal # local add-ons, see packages/test-addons/README.md
 pnpm verify # everything that needs no device
 ```
 
-## Commits
+## Commits and versions
 
-Conventional Commits, because the release workflow reads them: `feat` and `fix` appear in the release notes and choose the next version. Commit only when the check for the slice is green, and include only formatting caused by the change.
+Conventional Commits, because the release workflow reads them. A pull request is squashed, so its title counts:
+
+- `fix` raises the patch version, `feat` the minor one. A breaking change (`feat!`) raises the minor version before 1.0 and the major one after it. Other types raise nothing.
+- `feat`, `fix` and `perf` titles become lines in the release notes, so write them for users.
+- Never write a version or a tag by hand. For a version of choice, a commit gets the footer `Release-As: 1.0.0`.
+- Merging the release pull request and publishing a draft are the maintainer's decisions. See [releases](docs/releases.md).
+
+Commit only when the check for the slice is green, and include only formatting caused by the change.
 
 ## Workflows
 
