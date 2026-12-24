@@ -1,11 +1,16 @@
+name: Release to Discord
+
 on:
   release:
     types: [released]
 
+permissions: {}
+
 jobs:
   github-releases-to-discord:
+    # Minor and major versions only: a patch is no news.
+    if: endsWith(github.event.release.tag_name, '.0')
     runs-on: ubuntu-latest
-    permissions: {}
     steps:
       - name: GitHub Releases to Discord
         uses: SethCohen/github-releases-to-discord@24d166886aee4646d448c8a389ff9e1ebcab3682 # v1

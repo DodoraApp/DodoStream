@@ -1,67 +1,15 @@
 version: 2
 updates:
-  # Enable version updates for npm
-  - package-ecosystem: 'npm'
-    # Look for `package.json` and `lock` files in the `root` directory
+  # The app: gradle/libs.versions.toml, build-logic and the Gradle wrapper.
+  - package-ecosystem: 'gradle'
     directory: '/'
     schedule:
       interval: 'weekly'
-
-    open-pull-requests-limit: 10
-
-    # Expo/RN projects are sensitive to major bumps without an SDK upgrade.
-    # Keep majors manual; let CI (expo doctor / expo install --check) enforce compatibility.
-    ignore:
-      - dependency-name: 'expo'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'expo-*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@expo/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react-native'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@react-navigation/*'
-        update-types: ['version-update:semver-major']
-
-    groups:
-      expo-sdk:
-        patterns:
-          - 'expo'
-          - 'expo-*'
-          - '@expo/*'
-          - 'react'
-          - 'react-dom'
-          - 'react-native'
-          - 'react-native-*'
-          - '@react-native*'
-          - '@react-navigation/*'
-        update-types:
-          - 'minor'
-          - 'patch'
-
-      tooling:
-        patterns:
-          - 'eslint*'
-          - 'prettier'
-          - 'typescript'
-          - 'jest*'
-          - '@types/*'
-        update-types:
-          - 'minor'
-          - 'patch'
-
-  # Native Kotlin app (native/gradle/libs.versions.toml and the Gradle wrapper).
-  - package-ecosystem: 'gradle'
-    directory: '/native'
-    schedule:
-      interval: 'weekly'
-
-    open-pull-requests-limit: 10
-
+    # Broken or malicious versions are usually found within days. Security updates do not wait.
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'chore(deps)'
     groups:
       # Kotlin, AGP, Gradle and Compose Multiplatform have a joint compatibility range; move them together.
       kotlin-toolchain:
@@ -70,10 +18,44 @@ updates:
           - 'com.android.*'
           - 'org.jetbrains.compose*'
           - 'gradle-wrapper'
-
       # ktlint and the Compose rule set must target the same ktlint API that Spotless runs.
       format-tooling:
         patterns:
           - 'com.diffplug.spotless*'
           - 'com.pinterest.ktlint*'
           - 'io.nlopez.compose.rules*'
+      # The player needs a look on a device. FFmpeg for it is built against one version of Media3.
+      media3:
+        patterns:
+          - 'androidx.media3*'
+          - 'io.github.anilbeesetti*'
+
+  # Repository tools, the test add-ons and the page for the remote control.
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      tooling:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      actions:
+        patterns:
+          - '*'

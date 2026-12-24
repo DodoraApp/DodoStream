@@ -24,6 +24,7 @@
 **Repository**
 
 - [ ] The settings in [releases](../releases.md#what-the-repository-needs).
+- [ ] The release pull request says 0.99.0. If not, a commit with the footer `Release-As: 0.99.0` corrects it.
 - [ ] The first CI run on GitHub is green, including the screenshots.
 - [ ] A file for testers, built by the workflow, installs and runs.
 
@@ -39,7 +40,6 @@
 ## With 0.99.0
 
 - [ ] From now on every change of stored data needs a migration and a test from the released version.
-- [ ] Remove `release-as` from `release-please-config.json`, or every further version stays 0.99.0.
 
 ## Before 1.0.0
 
