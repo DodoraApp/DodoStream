@@ -1,0 +1,226 @@
+/**
+ * All protocol types of this package. The base is `@types/stremio-addon-sdk`; every addition below
+ * names where the field is documented or seen. Sources:
+ *
+ * - SDK docs: https://github.com/Stremio/stremio-addon-sdk/tree/master/docs/api
+ * - stremio-core: https://github.com/Stremio/stremio-core (types/resource/meta_item.rs, stream.rs)
+ * - Cinemeta and Anime Kitsu: answers of their public servers, read on 2026-12-22
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type * as Sdk from 'stremio-addon-sdk';
+import sdk from 'stremio-addon-sdk';
+
+export type { AddonInterface, Cache, ManifestConfig, MetaLink } from 'stremio-addon-sdk';
+
+/** `anime` is no standard type; Anime Kitsu uses it for its catalogs. Titles stay `series` or `movie`. */
+export type CatalogType = Sdk.ContentType | 'anime';
+
+/** SDK docs, requests/defineCatalogHandler.md; `date` comes from docs/epg.md. */
+export interface CatalogExtra {
+  search?: string;
+  genre?: string;
+  /** Typed as a number in the SDK types, but it always arrives as text from the URL. */
+  skip?: string | number;
+  date?: string;
+}
+
+/** `config` is passed on by the SDK (builder.js) and is missing in its types. */
+export interface CatalogArgs {
+  type: Sdk.ContentType;
+  id: string;
+  extra: CatalogExtra;
+  config?: Record<string, string>;
+}
+
+/** SDK docs, responses/meta.md: `trailers`. The source is a YouTube ID. */
+export interface Trailer {
+  source: string;
+  type: 'Trailer' | 'Clip';
+}
+
+export interface MetaBehaviorHints {
+  /** SDK docs, responses/meta.md. The SDK types misspell the object as `behaviourHints`. */
+  defaultVideoId?: string | null;
+  /** SDK docs, epg.md. */
+  isLive?: boolean;
+  /** SDK docs, epg.md; Cinemeta also sends it for running series. */
+  hasScheduledVideos?: boolean;
+}
+
+/** SDK docs, responses/meta.md (preview): these fields are allowed in catalogs and fill the hero. */
+export interface MetaPreview extends Sdk.MetaPreview {
+  genres?: string[];
+  imdbRating?: string;
+  releaseInfo?: string;
+  released?: string;
+  runtime?: string;
+  director?: string[];
+  cast?: string[];
+  links?: Sdk.MetaLink[];
+  trailers?: Trailer[];
+  /** stremio-core, meta_item.rs: preferred over `trailers`; Cinemeta sends both. Not in the SDK docs. */
+  trailerStreams?: Stream[];
+  behaviorHints?: MetaBehaviorHints;
+}
+
+/** SDK docs, epg.md: ratings of a programme. */
+export interface ProgrammeRating {
+  value: string;
+  system?: string;
+  icon?: string;
+}
+
+export interface MetaVideo extends Sdk.MetaVideo {
+  /** SDK docs, responses/meta.md (video object). */
+  trailers?: Stream[];
+  /** SDK docs, epg.md: a programme of a channel. */
+  startTime?: string;
+  endTime?: string;
+  background?: string;
+  genres?: string[];
+  ratings?: ProgrammeRating[];
+  /** SDK docs, epg.md, and Anime Kitsu. */
+  runtime?: string;
+  /** Cinemeta: number of the episode at TheTVDB, and its second names for known fields. */
+  tvdb_id?: number;
+  name?: string;
+  number?: number;
+  firstAired?: string;
+  description?: string;
+  rating?: string;
+  /** Anime Kitsu: where the same episode is found at IMDb. */
+  imdb_id?: string;
+  imdbSeason?: number;
+  imdbEpisode?: number;
+  absoluteEpisode?: number;
+}
+
+export interface MetaDetail extends Omit<Sdk.MetaDetail, 'behaviourHints' | 'videos'> {
+  videos?: MetaVideo[];
+  trailers?: Trailer[];
+  trailerStreams?: Stream[];
+  behaviorHints?: MetaBehaviorHints;
+  /** Cinemeta and Anime Kitsu. */
+  imdb_id?: string;
+  tvdb_id?: number;
+  status?: string;
+  writer?: string[];
+  year?: string;
+  aliases?: string[];
+  animeType?: string;
+}
+
+/** SDK docs, responses/stream.md. */
+export interface StreamBehaviorHints {
+  countryWhitelist?: string[];
+  notWebReady?: boolean;
+  bingeGroup?: string;
+  proxyHeaders?: { request?: Record<string, string>; response?: Record<string, string> };
+  videoHash?: string;
+  videoSize?: number;
+  filename?: string;
+}
+
+export interface Stream extends Omit<Sdk.Stream, 'behaviorHints' | 'subtitles'> {
+  /** SDK docs, responses/stream.md: replaces `title`. */
+  description?: string;
+  sources?: string[];
+  subtitles?: Subtitle[];
+  behaviorHints?: StreamBehaviorHints;
+}
+
+export type Subtitle = Sdk.Subtitle;
+
+export interface StreamArgs {
+  type: Sdk.ContentType;
+  id: string;
+  config?: Record<string, string>;
+}
+
+/** SDK docs, requests/defineSubtitlesHandler.md: `filename` is missing in the types. */
+export interface SubtitleArgs {
+  type: Sdk.ContentType;
+  id: string;
+  extra: { videoHash?: string; videoSize?: string; filename?: string };
+}
+
+export interface ManifestExtra extends Omit<Sdk.ManifestExtra, 'name'> {
+  /** `date`: SDK docs, epg.md. */
+  name: Sdk.Extra | 'date';
+}
+
+export interface ManifestCatalog extends Omit<Sdk.ManifestCatalog, 'type' | 'extra'> {
+  type: CatalogType;
+  extra?: ManifestExtra[];
+}
+
+export interface Manifest extends Omit<Sdk.Manifest, 'types' | 'catalogs' | 'behaviorHints'> {
+  types: CatalogType[];
+  catalogs: ManifestCatalog[];
+  behaviorHints?: Sdk.Manifest['behaviorHints'] & {
+    /** SDK docs, epg.md. */
+    epgProvider?: boolean;
+  };
+}
+
+export type CatalogResponse = Sdk.Cache & {
+  metas: MetaPreview[];
+  /** SDK docs, epg.md: full titles with programmes, the answer to a request with `date`. */
+  metasDetailed?: MetaDetail[];
+};
+export type MetaResponse = Sdk.Cache & { meta: MetaDetail };
+export type StreamResponse = Sdk.Cache & { streams: Stream[] };
+export type SubtitleResponse = Sdk.Cache & { subtitles: Subtitle[] };
+export interface AddonCatalogEntry extends Omit<Sdk.AddonCatalog, 'manifest'> {
+  manifest: Manifest;
+}
+export type AddonCatalogResponse = Sdk.Cache & { addons: AddonCatalogEntry[] };
+
+/** What an add-on of this package can answer. `undefined` means: not known here (404). */
+export interface Handlers {
+  catalog?: (args: CatalogArgs) => Promise<CatalogResponse>;
+  meta?: (args: StreamArgs) => Promise<MetaResponse>;
+  stream?: (args: StreamArgs) => Promise<StreamResponse>;
+  subtitles?: (args: SubtitleArgs) => Promise<SubtitleResponse>;
+  addonCatalog?: (args: StreamArgs) => Promise<AddonCatalogResponse>;
+}
+
+/** The SDK answers 404 for an error with this mark (getRouter.js). */
+export class NotFound extends Error {
+  readonly noHandler = true;
+}
+
+declare module 'stremio-addon-sdk' {
+  // Merged into the class: the types describe `defineResourceHandler` as if it were a handler.
+  // SDK docs, README of the API: `builder.defineResourceHandler('addon_catalog', handler)`.
+
+  interface addonBuilder {
+    defineResourceHandler(
+      resource: 'addon_catalog',
+      handler: (args: StreamArgs) => Promise<AddonCatalogResponse>
+    ): void;
+  }
+}
+
+/**
+ * `anime` and `date` are values the SDK accepts at run time, but its types do not know. This guard
+ * is the only bridge; the SDK's own linter then checks the manifest when the builder is created.
+ */
+const isSdkManifest = (manifest: Manifest): manifest is Manifest & Sdk.Manifest =>
+  manifest.types.length > 0 && manifest.catalogs.every((catalog) => catalog.id.length > 0);
+
+export const buildAddon = (manifest: Manifest, handlers: Handlers): Sdk.AddonInterface => {
+  if (!isSdkManifest(manifest)) throw new Error(`Manifest of ${manifest.id} is not usable`);
+  const builder = new sdk.addonBuilder(manifest);
+  if (handlers.catalog) builder.defineCatalogHandler(handlers.catalog);
+  if (handlers.meta) builder.defineMetaHandler(handlers.meta);
+  if (handlers.stream) builder.defineStreamHandler(handlers.stream);
+  if (handlers.subtitles) builder.defineSubtitlesHandler(handlers.subtitles);
+  if (handlers.addonCatalog) builder.defineResourceHandler('addon_catalog', handlers.addonCatalog);
+  return builder.getInterface();
+};
+
+/** The SDK types return `any` here; it is a plain Node request handler. */
+export type Route = (request: IncomingMessage, response: ServerResponse, next: () => void) => void;
+
+export const routeOf = (addon: Sdk.AddonInterface): Route => sdk.getRouter(addon);

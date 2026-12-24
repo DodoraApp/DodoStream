@@ -375,6 +375,28 @@ importers:
         specifier: ^2.0.2
         version: 2.3.3(rollup@4.60.2)(vite@6.4.2(@types/node@25.0.9)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.0))
 
+  packages/test-addons:
+    dependencies:
+      sharp:
+        specifier: ^0.35.4
+        version: 0.35.4(@types/node@25.0.9)
+      stremio-addon-sdk:
+        specifier: 1.6.10
+        version: 1.6.10
+    devDependencies:
+      '@types/node':
+        specifier: ^25.0.9
+        version: 25.0.9
+      '@types/stremio-addon-sdk':
+        specifier: ^1.6.12
+        version: 1.6.12
+      tsx:
+        specifier: ^4.21.0
+        version: 4.21.0
+      typescript:
+        specifier: ~5.9.2
+        version: 5.9.3
+
 packages:
 
   '@anatine/zod-openapi@2.2.8':
