@@ -1,13 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { Loader2, AlertCircle, Puzzle } from 'lucide-react';
 import {
-  DndContext,
   closestCenter,
+  DndContext,
+  DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -15,7 +13,10 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Profile, Addon, AddonConfig } from '../api';
+import { AlertCircle, Loader2, Puzzle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+
+import { Addon, AddonConfig, Profile } from '../api';
 import {
   useProfileAddonsQuery,
   useReorderAddonsMutation,

@@ -1,15 +1,16 @@
-import React, { useState, useCallback } from 'react';
 import {
-  Trash2,
-  Settings,
-  Puzzle,
-  Plus,
   AlertCircle,
-  Loader2,
   AlertTriangle,
+  Loader2,
+  Plus,
+  Puzzle,
+  Settings,
+  Trash2,
   X,
 } from 'lucide-react';
-import { Profile, Addon } from '../api';
+import React, { useCallback, useState } from 'react';
+
+import { Addon, Profile } from '../api';
 import { useAllAddonsQuery, useInstallAddonMutation, useRemoveAddonMutation } from '../queries';
 
 interface AddonsViewProps {

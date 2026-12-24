@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+import { api, isSessionEndedError, Profile, setPin } from './api';
 import { AddonsView } from './components/AddonsView';
 import { BottomNav, ViewTab } from './components/BottomNav';
 import { DisconnectionBanner } from './components/DisconnectionBanner';
@@ -8,7 +10,6 @@ import { LoadingSpinner } from './components/LoadingSpinner';
 import { PinDialog } from './components/PinDialog';
 import { ProfilesView } from './components/ProfilesView';
 import { SessionEndedScreen } from './components/SessionEndedScreen';
-import { api, isSessionEndedError, Profile, setPin } from './api';
 import { queryKeys } from './queries';
 
 const HEALTH_CHECK_INTERVAL_MS = 5_000;

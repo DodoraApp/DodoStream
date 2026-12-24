@@ -14,13 +14,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "stremio-addon-sdk": "1.6.10"
   },
   "devDependencies": {
-    "@types/node": "^25.0.9",
+    "@types/node": "^25.9.13",
     "@types/stremio-addon-sdk": "^1.6.12",
-    "tsx": "^4.21.0",
-    "typescript": "~5.9.2"
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
   }
 }
