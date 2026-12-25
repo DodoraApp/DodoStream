@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -64,6 +65,7 @@ fun DodoDropdownMenu(
     var opened by remember(expanded) { mutableStateOf<Int?>(null) }
     val shown = opened?.let { items.getOrNull(it)?.submenu } ?: items
     val firstEnabled = shown.indexOfFirst { it.enabled }
+    val itemShape = RoundedCornerShape(DodoDimens.borderRadii.s)
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -92,7 +94,9 @@ fun DodoDropdownMenu(
                     modifier =
                         Modifier
                             .padding(horizontal = DodoDimens.spacing.s)
-                            .dodoFocusRing(interactionSource, RoundedCornerShape(DodoDimens.borderRadii.s), inside = true)
+                            .dodoFocusRing(interactionSource, itemShape, inside = true)
+                            // The item fills its whole rectangle on focus and press; the ring has round corners.
+                            .clip(itemShape)
                             .then(if (index == firstEnabled) Modifier.focusRequester(initialFocus) else Modifier),
                     leadingIcon =
                         item.icon?.let { icon ->
