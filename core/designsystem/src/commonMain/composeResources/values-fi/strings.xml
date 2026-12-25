@@ -19,7 +19,6 @@
     <string name="navigation_search">Haku</string>
     <string name="navigation_library">Kirjasto</string>
     <string name="navigation_settings">Asetukset</string>
-    <string name="navigation_gallery">Galleria</string>
     <string name="navigation_profile">Profiili</string>
 
     <string name="takeover_title">Tervetuloa uuteen DodoStreamiin</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Kysy</string>
     <string name="downloads_after_watching">Katsomisen jälkeen</string>
     <string name="downloads_used">%1$s käytetty</string>
-    <string name="gallery_title">Käyttöliittymäpaketin galleria</string>
-    <string name="gallery_window_info">Ikkuna %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Teeman esiasetus</string>
-    <string name="gallery_section_colors">Värit</string>
-    <string name="gallery_section_typography">Typografia</string>
-    <string name="gallery_section_spacing">Välit ja pyöristykset</string>
-    <string name="gallery_section_buttons">Painikkeet</string>
-    <string name="gallery_section_selection">Sirut ja segmentit</string>
-    <string name="gallery_section_settings">Asetusrivit</string>
-    <string name="gallery_section_fields">Tekstikentät</string>
-    <string name="gallery_section_lists">Luettelon rivit</string>
-    <string name="gallery_section_cards">Kortit</string>
-    <string name="gallery_section_feedback">Edistyminen ja lataaminen</string>
-    <string name="gallery_section_overlays">Peittokuvat</string>
-    <string name="gallery_section_chrome">Navigoinnin kehys</string>
-    <string name="gallery_section_backdrop">Taustakuva ja varjostukset</string>
-    <string name="gallery_section_transitions">Näyttösiirtymät</string>
 
     <string name="preset_emerald">Smaragdi</string>
     <string name="preset_sapphire">Safiiri</string>
     <string name="preset_amethyst">Ametisti</string>
     <string name="preset_ember">Hiillos</string>
 
-    <string name="gallery_type_sample">Nopea ruskea dodo hyppää laiskan striimin yli</string>
 
-    <string name="gallery_button_primary">Ensisijainen</string>
-    <string name="gallery_button_secondary">Toissijainen</string>
-    <string name="gallery_button_tertiary">Kolmannen tason</string>
-    <string name="gallery_button_destructive">Tuhoava</string>
-    <string name="gallery_button_disabled">Pois käytöstä</string>
-    <string name="gallery_menu_first">Ensimmäinen toiminto</string>
-    <string name="gallery_menu_second">Toinen toiminto</string>
-    <string name="gallery_menu_destructive">Tuhoava toiminto</string>
 
-    <string name="gallery_chip_static">Staattinen teksti</string>
-    <string name="gallery_chip_selected">Valittu</string>
-    <string name="gallery_chip_unselected">Ei valittu</string>
-    <string name="gallery_chip_disabled">Pois käytöstä</string>
-    <string name="gallery_segment_first">Ensimmäinen</string>
-    <string name="gallery_segment_second">Toinen</string>
-    <string name="gallery_segment_third">Kolmas</string>
 
-    <string name="gallery_switch_title">Kytkinrivi</string>
-    <string name="gallery_switch_description">Otsikon alla oleva tukiteksti</string>
-    <string name="gallery_switch_disabled">Pois käytöstä oleva kytkinrivi</string>
-    <string name="gallery_slider_title">Liukusäädinrivi</string>
-    <string name="gallery_slider_value">Arvo %1$s</string>
 
-    <string name="gallery_field_plain">Tekstikenttä</string>
-    <string name="gallery_field_search">Kenttä ja kuvake</string>
-    <string name="gallery_field_error">Virhetilassa oleva kenttä</string>
-    <string name="gallery_field_error_hint">Tukiteksti selittää ongelman</string>
 
-    <string name="gallery_list_row">Luettelon rivi</string>
-    <string name="gallery_list_supporting">Tukiteksti</string>
-    <string name="gallery_list_selected">Valittu rivi</string>
-    <string name="gallery_list_disabled">Pois käytöstä oleva rivi</string>
-    <string name="gallery_list_overflow">Rivi ja ylivuotovalikko</string>
 
-    <string name="gallery_name_alpha">Alfa</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Julistekortti</string>
-    <string name="gallery_card_landscape">Vaakakortti</string>
-    <string name="gallery_card_continue">Jatka katsomista -kortti</string>
-    <string name="gallery_card_subtitle">Tekstitysrivi</string>
 
-    <string name="gallery_feedback_linear">Lineaarinen edistyminen</string>
-    <string name="gallery_feedback_indeterminate">Määrittämätön</string>
-    <string name="gallery_feedback_loading">Pyörivä ilmaisin ja latausmerkki</string>
-    <string name="gallery_feedback_skeleton">Luurangoilla on yhteinen syke</string>
 
-    <string name="gallery_open_dialog">Valintaikkuna</string>
-    <string name="gallery_open_destructive">Tuhoava valintaikkuna</string>
-    <string name="gallery_open_picker">Valitsin</string>
-    <string name="gallery_open_sheet">Alapaneeli</string>
-    <string name="gallery_open_panel">Paneeli</string>
-    <string name="gallery_panel_title">Paneeli</string>
-    <string name="gallery_panel_text">Leveissä ikkunoissa sivupaneeli, muissa alapaneeli. Sen takana oleva sivu säilyttää paikkansa.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Virhetoast</string>
-    <string name="gallery_dialog_title">Valintaikkuna</string>
-    <string name="gallery_dialog_text">Vakio Material 3 -valintaikkuna ja Dodo-toiminnot.</string>
-    <string name="gallery_dialog_confirm">Vahvista</string>
-    <string name="gallery_destructive_title">Tuhoava valintaikkuna</string>
-    <string name="gallery_destructive_text">Peruuta saa ensimmäisenä kohdistuksen, joten harhautunut valinta ei muuta mitään.</string>
-    <string name="gallery_destructive_confirm">Poista</string>
-    <string name="gallery_picker_title">Valitsin</string>
-    <string name="gallery_option_a">Vaihtoehto A</string>
-    <string name="gallery_option_b">Vaihtoehto B</string>
-    <string name="gallery_option_c">Vaihtoehto C</string>
-    <string name="gallery_sheet_title">Alapaneeli</string>
-    <string name="gallery_sheet_text">Modaalinen paneeli on aina täysin laajennettu, jotta joka riville pääsee D-padilla.</string>
-    <string name="gallery_toast_message">Toast-viesti</string>
-    <string name="gallery_toast_error">Virhetoastviesti</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV ja tabletti vaakasuunnassa</string>
-    <string name="gallery_chrome_tab_caption">TabBar · puhelin ja tabletti pystysuunnassa</string>
 
-    <string name="gallery_open_pushed">Avaa uusi näyttö</string>
     <string name="pushed_title">Uusi näyttö</string>
     <string name="pushed_text">Varmistaa näyttösiirtymät ja kohdistuksen palautuksen: Takaisin palauttaa kohdistuksen painikkeeseen, josta se avattiin.</string>
 
-    <string name="gallery_section_media_rows">Median rivit</string>
-    <string name="gallery_section_states">Tyhjät tilat ja virhetilat</string>
-    <string name="gallery_button_icon">Kuvakkeen kanssa</string>
-    <string name="gallery_button_loading">Ladataan</string>
-    <string name="gallery_button_toggle">Vaihtopainike</string>
-    <string name="gallery_chip_season">Kausi %1$s</string>
-    <string name="gallery_fact_runtime">2 h 14 min</string>
-    <string name="gallery_fact_genre">Lajityyppi</string>
-    <string name="gallery_value_title">Arvorivi</string>
-    <string name="gallery_card_badge">Uusi</string>
-    <string name="gallery_empty_title">Täällä ei ole vielä mitään</string>
-    <string name="gallery_empty_text">Tyhjä tila kertoo, mitä tänne kuuluu ja miten se lisätään.</string>
-    <string name="gallery_empty_action">Lisää jotakin</string>
-    <string name="gallery_error_title">Tämä ei onnistunut</string>
-    <string name="gallery_error_text">Virhetila kertoo, mikä meni pieleen, ja tarjoaa uuden yrityksen.</string>
-    <string name="gallery_error_action">Yritä uudelleen</string>
-    <string name="gallery_hero_title">Taustakuvan otsikko</string>
-    <string name="gallery_hero_text">Kahden tai kolmen rivin lyhyt yleiskatsaus, jotta varjostusta voi arvioida oikean tekstin avulla kuvan päällä.</string>
-    <string name="gallery_card_removed">%1$s poistettu</string>
-    <string name="gallery_notice">Yksi lisäosa ei vastaa.</string>
 </resources>

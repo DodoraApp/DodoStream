@@ -19,7 +19,6 @@
     <string name="navigation_search">Søg</string>
     <string name="navigation_library">Bibliotek</string>
     <string name="navigation_settings">Indstillinger</string>
-    <string name="navigation_gallery">Galleri</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Velkommen til den nye DodoStream</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Spørg</string>
     <string name="downloads_after_watching">Efter visning</string>
     <string name="downloads_used">%1$s brugt</string>
-    <string name="gallery_title">Galleri med UI-kit</string>
-    <string name="gallery_window_info">Vindue %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Forudindstillet tema</string>
-    <string name="gallery_section_colors">Farver</string>
-    <string name="gallery_section_typography">Typografi</string>
-    <string name="gallery_section_spacing">Afstande og hjørner</string>
-    <string name="gallery_section_buttons">Knapper</string>
-    <string name="gallery_section_selection">Chips og segmenter</string>
-    <string name="gallery_section_settings">Rækker med indstillinger</string>
-    <string name="gallery_section_fields">Tekstfelter</string>
-    <string name="gallery_section_lists">Rækker i lister</string>
-    <string name="gallery_section_cards">Kort</string>
-    <string name="gallery_section_feedback">Fremskridt og indlæsning</string>
-    <string name="gallery_section_overlays">Overlejringer</string>
-    <string name="gallery_section_chrome">Navigationselementer</string>
-    <string name="gallery_section_backdrop">Baggrund og scrims</string>
-    <string name="gallery_section_transitions">Skærmovergange</string>
 
     <string name="preset_emerald">Smaragd</string>
     <string name="preset_sapphire">Safir</string>
     <string name="preset_amethyst">Ametyst</string>
     <string name="preset_ember">Glød</string>
 
-    <string name="gallery_type_sample">Den hurtige brune dodo springer over den dovne stream</string>
 
-    <string name="gallery_button_primary">Primær</string>
-    <string name="gallery_button_secondary">Sekundær</string>
-    <string name="gallery_button_tertiary">Tertiær</string>
-    <string name="gallery_button_destructive">Destruktiv</string>
-    <string name="gallery_button_disabled">Deaktiveret</string>
-    <string name="gallery_menu_first">Første handling</string>
-    <string name="gallery_menu_second">Anden handling</string>
-    <string name="gallery_menu_destructive">Destruktiv handling</string>
 
-    <string name="gallery_chip_static">Statisk etiket</string>
-    <string name="gallery_chip_selected">Valgt</string>
-    <string name="gallery_chip_unselected">Ikke valgt</string>
-    <string name="gallery_chip_disabled">Deaktiveret</string>
-    <string name="gallery_segment_first">Første</string>
-    <string name="gallery_segment_second">Anden</string>
-    <string name="gallery_segment_third">Tredje</string>
 
-    <string name="gallery_switch_title">Række med kontakt</string>
-    <string name="gallery_switch_description">Supplerende tekst under titlen</string>
-    <string name="gallery_switch_disabled">Deaktiveret række med kontakt</string>
-    <string name="gallery_slider_title">Række med skyder</string>
-    <string name="gallery_slider_value">Værdi %1$s</string>
 
-    <string name="gallery_field_plain">Tekstfelt</string>
-    <string name="gallery_field_search">Felt med ikon</string>
-    <string name="gallery_field_error">Felt med fejl</string>
-    <string name="gallery_field_error_hint">Supplerende tekst forklarer problemet</string>
 
-    <string name="gallery_list_row">Række i liste</string>
-    <string name="gallery_list_supporting">Supplerende tekst</string>
-    <string name="gallery_list_selected">Valgt række</string>
-    <string name="gallery_list_disabled">Deaktiveret række</string>
-    <string name="gallery_list_overflow">Række med overløbsmenu</string>
 
-    <string name="gallery_name_alpha">Alpha</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Plakatkort</string>
-    <string name="gallery_card_landscape">Landskabskort</string>
-    <string name="gallery_card_continue">Se videre-kort</string>
-    <string name="gallery_card_subtitle">Undertekstlinje</string>
 
-    <string name="gallery_feedback_linear">Lineært fremskridt</string>
-    <string name="gallery_feedback_indeterminate">Ubestemt</string>
-    <string name="gallery_feedback_loading">Spinner og indlæsningsmarkør</string>
-    <string name="gallery_feedback_skeleton">Skeletter deler én puls</string>
 
-    <string name="gallery_open_dialog">Dialog</string>
-    <string name="gallery_open_destructive">Destruktiv dialog</string>
-    <string name="gallery_open_picker">Vælger</string>
-    <string name="gallery_open_sheet">Panel nederst</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">Et sidepanel i brede vinduer og et panel nederst i de øvrige. Siden bagved beholder sin plads.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Fejltoast</string>
-    <string name="gallery_dialog_title">Dialog</string>
-    <string name="gallery_dialog_text">En standard Material 3-dialog med Dodo-handlinger.</string>
-    <string name="gallery_dialog_confirm">Bekræft</string>
-    <string name="gallery_destructive_title">Destruktiv dialog</string>
-    <string name="gallery_destructive_text">Annuller får først fokus, så et utilsigtet valg ikke ændrer noget.</string>
-    <string name="gallery_destructive_confirm">Slet</string>
-    <string name="gallery_picker_title">Vælger</string>
-    <string name="gallery_option_a">Mulighed A</string>
-    <string name="gallery_option_b">Mulighed B</string>
-    <string name="gallery_option_c">Mulighed C</string>
-    <string name="gallery_sheet_title">Panel nederst</string>
-    <string name="gallery_sheet_text">Et modalt panel, altid helt udvidet, så hver række kan nås med D-pad.</string>
-    <string name="gallery_toast_message">Toastbesked</string>
-    <string name="gallery_toast_error">Fejltoastbesked</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · tv og tablet i landskab</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefon og tablet i portræt</string>
 
-    <string name="gallery_open_pushed">Åbn skærm</string>
     <string name="pushed_title">Åbnet skærm</string>
     <string name="pushed_text">Tester skærmovergange og genoprettelse af fokus: Tilbage fører fokus tilbage til knappen, der åbnede den.</string>
 
-    <string name="gallery_section_media_rows">Medierækker</string>
-    <string name="gallery_section_states">Tomme tilstande og fejltilstande</string>
-    <string name="gallery_button_icon">Med ikon</string>
-    <string name="gallery_button_loading">Indlæser</string>
-    <string name="gallery_button_toggle">Skift</string>
-    <string name="gallery_chip_season">Sæson %1$s</string>
-    <string name="gallery_fact_runtime">2 t 14 min</string>
-    <string name="gallery_fact_genre">Genre</string>
-    <string name="gallery_value_title">Værdirække</string>
-    <string name="gallery_card_badge">Ny</string>
-    <string name="gallery_empty_title">Intet her endnu</string>
-    <string name="gallery_empty_text">En tom tilstand fortæller, hvad der hører til her, og hvordan du tilføjer det.</string>
-    <string name="gallery_empty_action">Tilføj noget</string>
-    <string name="gallery_error_title">Det virkede ikke</string>
-    <string name="gallery_error_text">En fejltilstand fortæller, hvad der gik galt, og giver mulighed for at prøve igen.</string>
-    <string name="gallery_error_action">Prøv igen</string>
-    <string name="gallery_hero_title">Baggrundstitel</string>
-    <string name="gallery_hero_text">En kort oversigt på to eller tre linjer, så scrimmen kan vurderes med rigtig tekst over billedet.</string>
-    <string name="gallery_card_removed">%1$s fjernet</string>
-    <string name="gallery_notice">Én add-on svarer ikke.</string>
 </resources>

@@ -49,49 +49,6 @@ import app.dodora.dodostream.core.designsystem.component.SectionLabel
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.common_more_options
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_destructive
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_disabled
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_icon
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_loading
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_primary
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_secondary
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_tertiary
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_toggle
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_badge
-import app.dodora.dodostream.core.designsystem.resources.gallery_chip_disabled
-import app.dodora.dodostream.core.designsystem.resources.gallery_chip_season
-import app.dodora.dodostream.core.designsystem.resources.gallery_chip_selected
-import app.dodora.dodostream.core.designsystem.resources.gallery_chip_static
-import app.dodora.dodostream.core.designsystem.resources.gallery_chip_unselected
-import app.dodora.dodostream.core.designsystem.resources.gallery_fact_genre
-import app.dodora.dodostream.core.designsystem.resources.gallery_fact_runtime
-import app.dodora.dodostream.core.designsystem.resources.gallery_feedback_indeterminate
-import app.dodora.dodostream.core.designsystem.resources.gallery_feedback_linear
-import app.dodora.dodostream.core.designsystem.resources.gallery_feedback_loading
-import app.dodora.dodostream.core.designsystem.resources.gallery_feedback_skeleton
-import app.dodora.dodostream.core.designsystem.resources.gallery_field_error
-import app.dodora.dodostream.core.designsystem.resources.gallery_field_error_hint
-import app.dodora.dodostream.core.designsystem.resources.gallery_field_plain
-import app.dodora.dodostream.core.designsystem.resources.gallery_field_search
-import app.dodora.dodostream.core.designsystem.resources.gallery_list_disabled
-import app.dodora.dodostream.core.designsystem.resources.gallery_list_overflow
-import app.dodora.dodostream.core.designsystem.resources.gallery_list_row
-import app.dodora.dodostream.core.designsystem.resources.gallery_list_selected
-import app.dodora.dodostream.core.designsystem.resources.gallery_list_supporting
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_destructive
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_first
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_second
-import app.dodora.dodostream.core.designsystem.resources.gallery_option_a
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_settings
-import app.dodora.dodostream.core.designsystem.resources.gallery_segment_first
-import app.dodora.dodostream.core.designsystem.resources.gallery_segment_second
-import app.dodora.dodostream.core.designsystem.resources.gallery_segment_third
-import app.dodora.dodostream.core.designsystem.resources.gallery_slider_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_slider_value
-import app.dodora.dodostream.core.designsystem.resources.gallery_switch_description
-import app.dodora.dodostream.core.designsystem.resources.gallery_switch_disabled
-import app.dodora.dodostream.core.designsystem.resources.gallery_switch_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_value_title
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import com.composables.icons.lucide.Bookmark
@@ -112,14 +69,14 @@ internal fun ButtonSamples() {
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        DodoButton(text = stringResource(Res.string.gallery_button_primary), onClick = {})
-        DodoButton(text = stringResource(Res.string.gallery_button_secondary), onClick = {}, variant = DodoButtonVariant.Secondary)
-        DodoButton(text = stringResource(Res.string.gallery_button_tertiary), onClick = {}, variant = DodoButtonVariant.Tertiary)
-        DodoButton(text = stringResource(Res.string.gallery_button_destructive), onClick = {}, variant = DodoButtonVariant.Destructive)
-        DodoButton(text = stringResource(Res.string.gallery_button_disabled), onClick = {}, enabled = false)
-        DodoButton(text = stringResource(Res.string.gallery_button_icon), onClick = {}, icon = Lucide.Play)
+        DodoButton(text = "Primary", onClick = {})
+        DodoButton(text = "Secondary", onClick = {}, variant = DodoButtonVariant.Secondary)
+        DodoButton(text = "Tertiary", onClick = {}, variant = DodoButtonVariant.Tertiary)
+        DodoButton(text = "Destructive", onClick = {}, variant = DodoButtonVariant.Destructive)
+        DodoButton(text = "Disabled", onClick = {}, enabled = false)
+        DodoButton(text = "With icon", onClick = {}, icon = Lucide.Play)
         DodoButton(
-            text = stringResource(Res.string.gallery_button_loading),
+            text = "Loading",
             onClick = {},
             variant = DodoButtonVariant.Secondary,
             loading = true,
@@ -127,7 +84,7 @@ internal fun ButtonSamples() {
         var saved by rememberSaveable { mutableStateOf(true) }
         DodoIconButton(
             icon = if (saved) Lucide.BookmarkCheck else Lucide.Bookmark,
-            contentDescription = stringResource(Res.string.gallery_button_toggle),
+            contentDescription = "Toggle",
             onClick = { saved = !saved },
             variant = DodoIconButtonVariant.Tonal,
             selected = saved,
@@ -135,7 +92,7 @@ internal fun ButtonSamples() {
         )
         DodoIconButton(
             icon = Lucide.Settings,
-            contentDescription = stringResource(Res.string.gallery_section_settings),
+            contentDescription = "Setting rows",
             onClick = {},
             variant = DodoIconButtonVariant.Tonal,
         )
@@ -143,9 +100,9 @@ internal fun ButtonSamples() {
             contentDescription = stringResource(Res.string.common_more_options),
             items =
                 listOf(
-                    DodoMenuItem(label = stringResource(Res.string.gallery_menu_first), onClick = {}),
-                    DodoMenuItem(label = stringResource(Res.string.gallery_menu_second), onClick = {}),
-                    DodoMenuItem(label = stringResource(Res.string.gallery_menu_destructive), onClick = {}, destructive = true),
+                    DodoMenuItem(label = "First action", onClick = {}),
+                    DodoMenuItem(label = "Second action", onClick = {}),
+                    DodoMenuItem(label = "Destructive action", onClick = {}, destructive = true),
                 ),
         )
     }
@@ -160,14 +117,14 @@ internal fun SelectionSamples(contentPadding: PaddingValues) {
     var segment by rememberSaveable { mutableIntStateOf(0) }
     val inset = Modifier.padding(contentPadding)
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
-        SectionLabel(text = stringResource(Res.string.gallery_chip_static), modifier = inset)
+        SectionLabel(text = "Static label", modifier = inset)
         DodoMetaRow(
-            facts = listOf("2024", stringResource(Res.string.gallery_fact_runtime), stringResource(Res.string.gallery_fact_genre)),
+            facts = listOf("2024", "2 h 14 min", "Genre"),
             badges = listOf("4K", "HDR"),
             modifier = inset,
         )
         Row(inset, horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
-            DodoBadge(text = stringResource(Res.string.gallery_card_badge), tone = DodoBadgeTone.Accent)
+            DodoBadge(text = "New", tone = DodoBadgeTone.Accent)
             DodoBadge(text = "8.4", icon = Lucide.Star)
         }
         FlowRow(
@@ -175,16 +132,16 @@ internal fun SelectionSamples(contentPadding: PaddingValues) {
             horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
             verticalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
         ) {
-            DodoChip(text = stringResource(Res.string.gallery_chip_selected), selected = selectedChip == 0, onClick = { selectedChip = 0 })
+            DodoChip(text = "Selected", selected = selectedChip == 0, onClick = { selectedChip = 0 })
             DodoChip(
-                text = stringResource(Res.string.gallery_chip_unselected),
+                text = "Unselected",
                 selected = selectedChip == 1,
                 onClick = { selectedChip = 1 },
             )
-            DodoChip(text = stringResource(Res.string.gallery_chip_disabled), onClick = {}, enabled = false)
+            DodoChip(text = "Disabled", onClick = {}, enabled = false)
         }
         DodoChipRow(
-            options = (1..CHIP_ROW_SIZE).map { stringResource(Res.string.gallery_chip_season, it.toString()) },
+            options = (1..CHIP_ROW_SIZE).map { "Season $it" },
             selectedIndex = rowChip,
             onSelectedIndexChange = { rowChip = it },
             contentPadding = contentPadding,
@@ -193,9 +150,9 @@ internal fun SelectionSamples(contentPadding: PaddingValues) {
         DodoSegmentedControl(
             options =
                 listOf(
-                    stringResource(Res.string.gallery_segment_first),
-                    stringResource(Res.string.gallery_segment_second),
-                    stringResource(Res.string.gallery_segment_third),
+                    "First",
+                    "Second",
+                    "Third",
                 ),
             selectedIndex = segment,
             onSelectedIndexChange = { segment = it },
@@ -213,25 +170,25 @@ internal fun SettingRowSamples() {
     var value by rememberSaveable { mutableFloatStateOf(2f) }
     Column(Modifier.fillMaxWidth()) {
         DodoSwitchRow(
-            title = stringResource(Res.string.gallery_switch_title),
-            description = stringResource(Res.string.gallery_switch_description),
+            title = "Switch row",
+            description = "Supporting text under the title",
             checked = on,
             onCheckedChange = { on = it },
             modifier = Modifier.testTag("gallery-switch"),
         )
         DodoValueRow(
-            title = stringResource(Res.string.gallery_value_title),
-            value = stringResource(Res.string.gallery_option_a),
+            title = "Value row",
+            value = "Option A",
             onClick = {},
         )
-        DodoSwitchRow(title = stringResource(Res.string.gallery_switch_disabled), checked = false, onCheckedChange = {}, enabled = false)
+        DodoSwitchRow(title = "Disabled switch row", checked = false, onCheckedChange = {}, enabled = false)
         DodoSliderRow(
-            title = stringResource(Res.string.gallery_slider_title),
+            title = "Slider row",
             value = value,
             onValueChange = { value = it },
             valueRange = 0f..4f,
             steps = 3,
-            valueLabel = stringResource(Res.string.gallery_slider_value, value.toInt().toString()),
+            valueLabel = "Value ${value.toInt()}",
             modifier = Modifier.testTag("gallery-slider"),
         )
     }
@@ -244,17 +201,17 @@ internal fun FieldSamples() {
     val search = rememberTextFieldState()
     val error = rememberTextFieldState()
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
-        DodoTextField(state = plain, placeholder = stringResource(Res.string.gallery_field_plain))
+        DodoTextField(state = plain, placeholder = "Text field")
         DodoSearchField(
             state = search,
-            placeholder = stringResource(Res.string.gallery_field_search),
+            placeholder = "Field with icon",
             onSearch = {},
             modifier = Modifier.testTag("gallery-search"),
         )
         DodoTextField(
             state = error,
-            placeholder = stringResource(Res.string.gallery_field_error),
-            supportingText = stringResource(Res.string.gallery_field_error_hint),
+            placeholder = "Field in error state",
+            supportingText = "Supporting text explains the problem",
             isError = true,
         )
     }
@@ -266,24 +223,24 @@ internal fun ListSamples() {
     var selected by rememberSaveable { mutableIntStateOf(1) }
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
         DodoListItem(
-            title = stringResource(Res.string.gallery_list_row),
-            description = stringResource(Res.string.gallery_list_supporting),
+            title = "List row",
+            description = "Supporting text",
             selected = selected == 0,
             onClick = { selected = 0 },
             leading = { DodoIcon(imageVector = Lucide.Settings, contentDescription = null, tint = DodoTheme.colors.primary) },
         )
-        DodoListItem(title = stringResource(Res.string.gallery_list_selected), selected = selected == 1, onClick = { selected = 1 })
-        DodoListItem(title = stringResource(Res.string.gallery_list_disabled), onClick = {}, enabled = false)
+        DodoListItem(title = "Selected row", selected = selected == 1, onClick = { selected = 1 })
+        DodoListItem(title = "Disabled row", onClick = {}, enabled = false)
         DodoListItem(
-            title = stringResource(Res.string.gallery_list_overflow),
+            title = "Row with overflow menu",
             onClick = {},
             action = {
                 DodoOverflowMenu(
                     contentDescription = stringResource(Res.string.common_more_options),
                     items =
                         listOf(
-                            DodoMenuItem(label = stringResource(Res.string.gallery_menu_first), onClick = {}),
-                            DodoMenuItem(label = stringResource(Res.string.gallery_menu_destructive), onClick = {}, destructive = true),
+                            DodoMenuItem(label = "First action", onClick = {}),
+                            DodoMenuItem(label = "Destructive action", onClick = {}, destructive = true),
                         ),
                 )
             },
@@ -298,13 +255,13 @@ internal fun FeedbackSamples(margin: PaddingValues) {
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
         Column(Modifier.padding(margin), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
             DodoText(
-                text = stringResource(Res.string.gallery_feedback_linear),
+                text = "Linear progress",
                 style = DodoTheme.typography.label,
                 color = DodoTheme.colors.onSurfaceVariant,
             )
             DodoLinearProgress(progress = 0.4f, modifier = Modifier.fillMaxWidth())
             DodoText(
-                text = stringResource(Res.string.gallery_feedback_indeterminate),
+                text = "Indeterminate",
                 style = DodoTheme.typography.label,
                 color = DodoTheme.colors.onSurfaceVariant,
             )
@@ -313,13 +270,13 @@ internal fun FeedbackSamples(margin: PaddingValues) {
                 DodoCircularProgress(contentDescription = loading)
                 LoadingIndicator(contentDescription = loading)
                 DodoText(
-                    text = stringResource(Res.string.gallery_feedback_loading),
+                    text = "Spinner and loading mark",
                     style = DodoTheme.typography.body,
                     color = DodoTheme.colors.onSurfaceVariant,
                 )
             }
             DodoText(
-                text = stringResource(Res.string.gallery_feedback_skeleton),
+                text = "Skeletons share one pulse",
                 style = DodoTheme.typography.label,
                 color = DodoTheme.colors.onSurfaceVariant,
             )

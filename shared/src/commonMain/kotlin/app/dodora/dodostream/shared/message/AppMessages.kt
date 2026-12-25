@@ -19,13 +19,14 @@ class AppMessage
         val args: Array<out Any>,
         val isError: Boolean,
         val undo: (suspend () -> Unit)?,
+        val literal: String?,
     ) {
         constructor(
             text: StringResource,
             vararg args: Any,
             isError: Boolean = false,
             undo: (suspend () -> Unit)? = null,
-        ) : this(text, null, 0, args, isError, undo)
+        ) : this(text, null, 0, args, isError, undo, null)
 
         /** A line whose word forms follow [count], such as "1 title removed" and "5 titles removed". */
         constructor(
@@ -34,7 +35,13 @@ class AppMessage
             vararg args: Any,
             isError: Boolean = false,
             undo: (suspend () -> Unit)? = null,
-        ) : this(null, plural, count, args, isError, undo)
+        ) : this(null, plural, count, args, isError, undo, null)
+
+        constructor(
+            literal: String,
+            isError: Boolean = false,
+            undo: (suspend () -> Unit)? = null,
+        ) : this(null, null, 0, emptyArray(), isError, undo, literal)
     }
 
 /** The one place every feature reports to. The newest message replaces the one on screen, so none is ever outdated. */

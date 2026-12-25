@@ -19,7 +19,6 @@
     <string name="navigation_search">Cari</string>
     <string name="navigation_library">Perpustakaan</string>
     <string name="navigation_settings">Setelan</string>
-    <string name="navigation_gallery">Galeri</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Selamat datang di DodoStream baru</string>
@@ -544,133 +543,24 @@
     <string name="downloads_ask">Tanya</string>
     <string name="downloads_after_watching">Setelah ditonton</string>
     <string name="downloads_used">%1$s digunakan</string>
-    <string name="gallery_title">Galeri kit antarmuka</string>
-    <string name="gallery_window_info">Jendela %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Preset tema</string>
-    <string name="gallery_section_colors">Warna</string>
-    <string name="gallery_section_typography">Tipografi</string>
-    <string name="gallery_section_spacing">Spasi dan kelengkungan sudut</string>
-    <string name="gallery_section_buttons">Tombol</string>
-    <string name="gallery_section_selection">Chip dan segmen</string>
-    <string name="gallery_section_settings">Baris setelan</string>
-    <string name="gallery_section_fields">Kolom teks</string>
-    <string name="gallery_section_lists">Baris daftar</string>
-    <string name="gallery_section_cards">Kartu</string>
-    <string name="gallery_section_feedback">Progres dan pemuatan</string>
-    <string name="gallery_section_overlays">Lapisan</string>
-    <string name="gallery_section_chrome">Navigasi</string>
-    <string name="gallery_section_backdrop">Latar dan lapisan gelap</string>
-    <string name="gallery_section_transitions">Transisi layar</string>
 
     <string name="preset_emerald">Zamrud</string>
     <string name="preset_sapphire">Safir</string>
     <string name="preset_amethyst">Ametis</string>
     <string name="preset_ember">Bara</string>
 
-    <string name="gallery_type_sample">Dodo cokelat yang cepat melompati stream yang malas</string>
 
-    <string name="gallery_button_primary">Primer</string>
-    <string name="gallery_button_secondary">Sekunder</string>
-    <string name="gallery_button_tertiary">Tersier</string>
-    <string name="gallery_button_destructive">Merusak</string>
-    <string name="gallery_button_disabled">Nonaktif</string>
-    <string name="gallery_menu_first">Tindakan pertama</string>
-    <string name="gallery_menu_second">Tindakan kedua</string>
-    <string name="gallery_menu_destructive">Tindakan merusak</string>
 
-    <string name="gallery_chip_static">Label statis</string>
-    <string name="gallery_chip_selected">Dipilih</string>
-    <string name="gallery_chip_unselected">Tidak dipilih</string>
-    <string name="gallery_chip_disabled">Nonaktif</string>
-    <string name="gallery_segment_first">Pertama</string>
-    <string name="gallery_segment_second">Kedua</string>
-    <string name="gallery_segment_third">Ketiga</string>
 
-    <string name="gallery_switch_title">Baris sakelar</string>
-    <string name="gallery_switch_description">Teks pendukung di bawah judul</string>
-    <string name="gallery_switch_disabled">Baris sakelar nonaktif</string>
-    <string name="gallery_slider_title">Baris penggeser</string>
-    <string name="gallery_slider_value">Nilai %1$s</string>
 
-    <string name="gallery_field_plain">Kolom teks</string>
-    <string name="gallery_field_search">Kolom dengan ikon</string>
-    <string name="gallery_field_error">Kolom dengan kesalahan</string>
-    <string name="gallery_field_error_hint">Teks pendukung menjelaskan masalah</string>
 
-    <string name="gallery_list_row">Baris daftar</string>
-    <string name="gallery_list_supporting">Teks pendukung</string>
-    <string name="gallery_list_selected">Baris dipilih</string>
-    <string name="gallery_list_disabled">Baris nonaktif</string>
-    <string name="gallery_list_overflow">Baris dengan menu tambahan</string>
 
-    <string name="gallery_name_alpha">Alfa</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Kartu poster</string>
-    <string name="gallery_card_landscape">Kartu lanskap</string>
-    <string name="gallery_card_continue">Kartu Lanjutkan Menonton</string>
-    <string name="gallery_card_subtitle">Baris subtitle</string>
 
-    <string name="gallery_feedback_linear">Progres linear</string>
-    <string name="gallery_feedback_indeterminate">Tak tentu</string>
-    <string name="gallery_feedback_loading">Indikator berputar dan tanda pemuatan</string>
-    <string name="gallery_feedback_skeleton">Skeleton memakai animasi denyut yang sama</string>
 
-    <string name="gallery_open_dialog">Dialog</string>
-    <string name="gallery_open_destructive">Dialog merusak</string>
-    <string name="gallery_open_picker">Pemilih</string>
-    <string name="gallery_open_sheet">Lembar bawah</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">Panel samping di jendela lebar, lembar bawah di jendela lainnya. Halaman di belakangnya tetap pada posisinya.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Toast kesalahan</string>
-    <string name="gallery_dialog_title">Dialog</string>
-    <string name="gallery_dialog_text">Dialog Material 3 standar dengan tindakan Dodo.</string>
-    <string name="gallery_dialog_confirm">Konfirmasi</string>
-    <string name="gallery_destructive_title">Dialog merusak</string>
-    <string name="gallery_destructive_text">Batal mendapat fokus awal, sehingga pilihan yang tidak disengaja tidak mengubah apa pun.</string>
-    <string name="gallery_destructive_confirm">Hapus</string>
-    <string name="gallery_picker_title">Pemilih</string>
-    <string name="gallery_option_a">Opsi A</string>
-    <string name="gallery_option_b">Opsi B</string>
-    <string name="gallery_option_c">Opsi C</string>
-    <string name="gallery_sheet_title">Lembar bawah</string>
-    <string name="gallery_sheet_text">Lembar modal yang selalu terbuka penuh agar setiap baris dapat dijangkau dengan D-pad.</string>
-    <string name="gallery_toast_message">Pesan toast</string>
-    <string name="gallery_toast_error">Pesan toast kesalahan</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV dan tablet lanskap</string>
-    <string name="gallery_chrome_tab_caption">TabBar · ponsel dan tablet potret</string>
 
-    <string name="gallery_open_pushed">Buka layar</string>
     <string name="pushed_title">Layar terbuka</string>
     <string name="pushed_text">Memvalidasi transisi layar dan pemulihan fokus: Kembali mengembalikan fokus ke tombol yang membukanya.</string>
 
-    <string name="gallery_section_media_rows">Baris media</string>
-    <string name="gallery_section_states">Keadaan kosong dan kesalahan</string>
-    <string name="gallery_button_icon">Dengan ikon</string>
-    <string name="gallery_button_loading">Memuat</string>
-    <string name="gallery_button_toggle">Aktif/nonaktif</string>
-    <string name="gallery_chip_season">Musim %1$s</string>
-    <string name="gallery_fact_runtime">2 jam 14 menit</string>
-    <string name="gallery_fact_genre">Genre</string>
-    <string name="gallery_value_title">Baris nilai</string>
-    <string name="gallery_card_badge">Baru</string>
-    <string name="gallery_empty_title">Belum ada apa pun di sini</string>
-    <string name="gallery_empty_text">Keadaan kosong menjelaskan konten yang seharusnya ada di sini dan cara menambahkannya.</string>
-    <string name="gallery_empty_action">Tambahkan sesuatu</string>
-    <string name="gallery_error_title">Tidak berhasil</string>
-    <string name="gallery_error_text">Keadaan kesalahan menjelaskan masalah dan menawarkan percobaan lagi.</string>
-    <string name="gallery_error_action">Coba lagi</string>
-    <string name="gallery_hero_title">Judul latar</string>
-    <string name="gallery_hero_text">Ringkasan singkat dalam dua atau tiga baris agar lapisan gelap dapat dinilai dengan teks nyata di atas gambar.</string>
-    <string name="gallery_card_removed">%1$s dihapus</string>
-    <string name="gallery_notice">Satu add-on tidak merespons.</string>
 </resources>

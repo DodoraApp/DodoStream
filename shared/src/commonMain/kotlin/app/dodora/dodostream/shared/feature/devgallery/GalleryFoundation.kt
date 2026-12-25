@@ -22,7 +22,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoChip
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.gallery_type_sample
 import app.dodora.dodostream.core.designsystem.resources.preset_amethyst
 import app.dodora.dodostream.core.designsystem.resources.preset_ember
 import app.dodora.dodostream.core.designsystem.resources.preset_emerald
@@ -128,7 +127,7 @@ private fun tokens(colors: DodoColors): List<Pair<String, Color>> =
 @Composable
 internal fun TypographySamples() {
     val typography = DodoTheme.typography
-    val sample = stringResource(Res.string.gallery_type_sample)
+    val sample = "The quick brown dodo jumps over the lazy stream"
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
         listOf(
             "display" to typography.display,

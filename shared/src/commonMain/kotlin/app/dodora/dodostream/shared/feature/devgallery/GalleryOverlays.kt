@@ -22,27 +22,6 @@ import app.dodora.dodostream.core.designsystem.component.PickerModal
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_cancel
-import app.dodora.dodostream.core.designsystem.resources.gallery_destructive_confirm
-import app.dodora.dodostream.core.designsystem.resources.gallery_destructive_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_destructive_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_dialog_confirm
-import app.dodora.dodostream.core.designsystem.resources.gallery_dialog_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_dialog_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_destructive
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_dialog
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_panel
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_picker
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_sheet
-import app.dodora.dodostream.core.designsystem.resources.gallery_option_a
-import app.dodora.dodostream.core.designsystem.resources.gallery_option_b
-import app.dodora.dodostream.core.designsystem.resources.gallery_option_c
-import app.dodora.dodostream.core.designsystem.resources.gallery_picker_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_sheet_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_sheet_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_show_error_toast
-import app.dodora.dodostream.core.designsystem.resources.gallery_show_toast
-import app.dodora.dodostream.core.designsystem.resources.gallery_toast_error
-import app.dodora.dodostream.core.designsystem.resources.gallery_toast_message
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.shared.message.AppMessage
@@ -76,44 +55,44 @@ internal fun OverlaySamples(
         verticalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
     ) {
         DodoButton(
-            text = stringResource(Res.string.gallery_open_dialog),
+            text = "Dialog",
             onClick = { overlay = GalleryOverlay.Dialog },
             variant = DodoButtonVariant.Secondary,
             modifier = Modifier.testTag("gallery-open-dialog"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_open_destructive),
+            text = "Destructive dialog",
             onClick = { overlay = GalleryOverlay.Destructive },
             variant = DodoButtonVariant.Secondary,
             modifier = Modifier.testTag("gallery-open-destructive"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_open_picker),
+            text = "Picker",
             onClick = { overlay = GalleryOverlay.Picker },
             variant = DodoButtonVariant.Secondary,
             modifier = Modifier.testTag("gallery-open-picker"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_open_sheet),
+            text = "Bottom sheet",
             onClick = { overlay = GalleryOverlay.Sheet },
             variant = DodoButtonVariant.Secondary,
             modifier = Modifier.testTag("gallery-open-sheet"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_open_panel),
+            text = "Panel",
             onClick = onOpenPanel,
             variant = DodoButtonVariant.Secondary,
             modifier = Modifier.screenFocus("panel").testTag("gallery-open-panel"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_show_toast),
-            onClick = { onMessage(AppMessage(Res.string.gallery_toast_message)) },
+            text = "Toast",
+            onClick = { onMessage(AppMessage("Toast message")) },
             variant = DodoButtonVariant.Tertiary,
             modifier = Modifier.testTag("gallery-show-toast"),
         )
         DodoButton(
-            text = stringResource(Res.string.gallery_show_error_toast),
-            onClick = { onMessage(AppMessage(Res.string.gallery_toast_error, isError = true)) },
+            text = "Error toast",
+            onClick = { onMessage(AppMessage("Error toast message", isError = true)) },
             variant = DodoButtonVariant.Tertiary,
         )
     }
@@ -123,37 +102,42 @@ internal fun OverlaySamples(
 
         GalleryOverlay.Dialog -> {
             DodoDialog(
-                title = stringResource(Res.string.gallery_dialog_title),
+                title = "Dialog",
                 onDismissRequest = close,
-                confirm = DodoDialogAction(stringResource(Res.string.gallery_dialog_confirm), close),
+                confirm = DodoDialogAction("Confirm", close),
                 dismiss = DodoDialogAction(cancel, close),
-                content = { DodoText(text = stringResource(Res.string.gallery_dialog_text), style = DodoTheme.typography.body) },
+                content = { DodoText(text = "A stock Material 3 dialog with Dodo actions.", style = DodoTheme.typography.body) },
             )
         }
 
         GalleryOverlay.Destructive -> {
             DodoDialog(
-                title = stringResource(Res.string.gallery_destructive_title),
+                title = "Destructive dialog",
                 onDismissRequest = close,
-                confirm = DodoDialogAction(stringResource(Res.string.gallery_destructive_confirm), close),
+                confirm = DodoDialogAction("Delete", close),
                 dismiss = DodoDialogAction(cancel, close),
                 destructive = true,
-                content = { DodoText(text = stringResource(Res.string.gallery_destructive_text), style = DodoTheme.typography.body) },
+                content = {
+                    DodoText(
+                        text = "Cancel takes initial focus, so a stray select changes nothing.",
+                        style = DodoTheme.typography.body,
+                    )
+                },
             )
         }
 
         GalleryOverlay.Picker -> {
             PickerModal(
-                title = stringResource(Res.string.gallery_picker_title),
+                title = "Picker",
                 options =
                     listOf(
-                        DodoPickerOption("a", stringResource(Res.string.gallery_option_a)),
+                        DodoPickerOption("a", "Option A"),
                         DodoPickerOption(
                             "b",
-                            stringResource(Res.string.gallery_option_b),
-                            description = stringResource(Res.string.gallery_dialog_text),
+                            "Option B",
+                            description = "A stock Material 3 dialog with Dodo actions.",
                         ),
-                        DodoPickerOption("c", stringResource(Res.string.gallery_option_c)),
+                        DodoPickerOption("c", "Option C"),
                     ),
                 selectedKey = option,
                 onSelect = {
@@ -167,8 +151,8 @@ internal fun OverlaySamples(
         GalleryOverlay.Sheet -> {
             DodoBottomSheet(onDismissRequest = close) {
                 DodoPanelContent(
-                    title = stringResource(Res.string.gallery_sheet_title),
-                    text = stringResource(Res.string.gallery_sheet_text),
+                    title = "Bottom sheet",
+                    text = "A modal sheet, always fully expanded so every row is reachable with the D-pad.",
                 ) {
                     DodoButton(text = cancel, onClick = close, variant = DodoButtonVariant.Secondary)
                 }

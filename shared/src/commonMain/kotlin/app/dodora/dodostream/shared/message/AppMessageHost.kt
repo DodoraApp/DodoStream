@@ -41,9 +41,10 @@ internal fun AppMessageHost(
                 DodoToast(
                     id = current,
                     text =
-                        current.plural?.let { plural ->
-                            pluralStringResource(plural, current.count, current.count, *current.args)
-                        } ?: stringResource(requireNotNull(current.text), *current.args),
+                        current.literal
+                            ?: current.plural?.let { plural ->
+                                pluralStringResource(plural, current.count, current.count, *current.args)
+                            } ?: stringResource(requireNotNull(current.text), *current.args),
                     isError = current.isError,
                     actionLabel = undo.takeIf { current.undo != null },
                 )

@@ -24,8 +24,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoNavRail
 import app.dodora.dodostream.core.designsystem.component.DodoTabBar
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.gallery_chrome_rail_caption
-import app.dodora.dodostream.core.designsystem.resources.gallery_chrome_tab_caption
 import app.dodora.dodostream.core.designsystem.resources.navigation_home
 import app.dodora.dodostream.core.designsystem.resources.navigation_library
 import app.dodora.dodostream.core.designsystem.resources.navigation_profile
@@ -60,7 +58,7 @@ internal fun ChromePreviews() {
     val wide = DodoTheme.windowSizeClass.width != DodoWidthSizeClass.Compact
 
     val rail: @Composable (Modifier) -> Unit = { frameModifier ->
-        Frame(caption = stringResource(Res.string.gallery_chrome_rail_caption), modifier = frameModifier, artwork = false) {
+        Frame(caption = "NavRail · TV and tablet landscape", modifier = frameModifier, artwork = false) {
             Box(Modifier.fillMaxWidth().padding(DodoDimens.spacing.m)) {
                 DodoNavRail(
                     items = items,
@@ -73,7 +71,7 @@ internal fun ChromePreviews() {
         }
     }
     val tabs: @Composable (Modifier) -> Unit = { frameModifier ->
-        Frame(caption = stringResource(Res.string.gallery_chrome_tab_caption), modifier = frameModifier, ratio = SQUARE) {
+        Frame(caption = "TabBar · phone and tablet portrait", modifier = frameModifier, ratio = SQUARE) {
             Box(Modifier.fillMaxSize().padding(DodoDimens.spacing.m), contentAlignment = Alignment.BottomCenter) {
                 DodoTabBar(
                     items = items,

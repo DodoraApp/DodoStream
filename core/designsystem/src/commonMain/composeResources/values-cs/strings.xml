@@ -19,7 +19,6 @@
     <string name="navigation_search">Hledat</string>
     <string name="navigation_library">Knihovna</string>
     <string name="navigation_settings">Nastavení</string>
-    <string name="navigation_gallery">Galerie</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Vítej v novém DodoStream</string>
@@ -556,133 +555,24 @@
     <string name="downloads_ask">Zeptat se</string>
     <string name="downloads_after_watching">Po zhlédnutí</string>
     <string name="downloads_used">Využito: %1$s</string>
-    <string name="gallery_title">Galerie prvků rozhraní</string>
-    <string name="gallery_window_info">Okno %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Předvolba motivu</string>
-    <string name="gallery_section_colors">Barvy</string>
-    <string name="gallery_section_typography">Typografie</string>
-    <string name="gallery_section_spacing">Rozestupy a poloměry</string>
-    <string name="gallery_section_buttons">Tlačítka</string>
-    <string name="gallery_section_selection">Štítky a segmenty</string>
-    <string name="gallery_section_settings">Řádky nastavení</string>
-    <string name="gallery_section_fields">Textová pole</string>
-    <string name="gallery_section_lists">Řádky seznamů</string>
-    <string name="gallery_section_cards">Karty</string>
-    <string name="gallery_section_feedback">Průběh a načítání</string>
-    <string name="gallery_section_overlays">Překryvy</string>
-    <string name="gallery_section_chrome">Prvky navigace</string>
-    <string name="gallery_section_backdrop">Pozadí a stínění</string>
-    <string name="gallery_section_transitions">Přechody mezi obrazovkami</string>
 
     <string name="preset_emerald">Smaragd</string>
     <string name="preset_sapphire">Safír</string>
     <string name="preset_amethyst">Ametyst</string>
     <string name="preset_ember">Uhlík</string>
 
-    <string name="gallery_type_sample">Rychlý hnědý dodo přeskakuje přes líný stream</string>
 
-    <string name="gallery_button_primary">Hlavní</string>
-    <string name="gallery_button_secondary">Vedlejší</string>
-    <string name="gallery_button_tertiary">Třetí</string>
-    <string name="gallery_button_destructive">Destruktivní</string>
-    <string name="gallery_button_disabled">Zakázaný</string>
-    <string name="gallery_menu_first">První akce</string>
-    <string name="gallery_menu_second">Druhá akce</string>
-    <string name="gallery_menu_destructive">Destruktivní akce</string>
 
-    <string name="gallery_chip_static">Statický štítek</string>
-    <string name="gallery_chip_selected">Vybráno</string>
-    <string name="gallery_chip_unselected">Nevybráno</string>
-    <string name="gallery_chip_disabled">Zakázáno</string>
-    <string name="gallery_segment_first">První</string>
-    <string name="gallery_segment_second">Druhý</string>
-    <string name="gallery_segment_third">Třetí</string>
 
-    <string name="gallery_switch_title">Řádek přepínače</string>
-    <string name="gallery_switch_description">Podpůrný text pod názvem</string>
-    <string name="gallery_switch_disabled">Zakázaný řádek přepínače</string>
-    <string name="gallery_slider_title">Řádek posuvníku</string>
-    <string name="gallery_slider_value">Hodnota %1$s</string>
 
-    <string name="gallery_field_plain">Textové pole</string>
-    <string name="gallery_field_search">Pole s ikonou</string>
-    <string name="gallery_field_error">Pole s chybou</string>
-    <string name="gallery_field_error_hint">Podpůrný text vysvětluje problém</string>
 
-    <string name="gallery_list_row">Řádek seznamu</string>
-    <string name="gallery_list_supporting">Podpůrný text</string>
-    <string name="gallery_list_selected">Vybraný řádek</string>
-    <string name="gallery_list_disabled">Zakázaný řádek</string>
-    <string name="gallery_list_overflow">Řádek s dalším menu</string>
 
-    <string name="gallery_name_alpha">Alfa</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Karta plakátu</string>
-    <string name="gallery_card_landscape">Karta na šířku</string>
-    <string name="gallery_card_continue">Karta „Pokračovat ve sledování”</string>
-    <string name="gallery_card_subtitle">Řádek titulků</string>
 
-    <string name="gallery_feedback_linear">Lineární průběh</string>
-    <string name="gallery_feedback_indeterminate">Neurčitý</string>
-    <string name="gallery_feedback_loading">Ukazatel a značka načítání</string>
-    <string name="gallery_feedback_skeleton">Zástupné prvky mají společný puls</string>
 
-    <string name="gallery_open_dialog">Okno</string>
-    <string name="gallery_open_destructive">Destruktivní okno</string>
-    <string name="gallery_open_picker">Výběr</string>
-    <string name="gallery_open_sheet">Dolní list</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">Na širokých oknech boční panel, na ostatních dolní list. Stránka pod ním zůstane na svém místě.</string>
-    <string name="gallery_show_toast">Oznámení</string>
-    <string name="gallery_show_error_toast">Chybové oznámení</string>
-    <string name="gallery_dialog_title">Okno</string>
-    <string name="gallery_dialog_text">Standardní okno Material 3 s akcemi Dodo.</string>
-    <string name="gallery_dialog_confirm">Potvrdit</string>
-    <string name="gallery_destructive_title">Destruktivní okno</string>
-    <string name="gallery_destructive_text">Počáteční zaostření je na Zrušit, takže náhodné vybrání nic nezmění.</string>
-    <string name="gallery_destructive_confirm">Odstranit</string>
-    <string name="gallery_picker_title">Výběr</string>
-    <string name="gallery_option_a">Možnost A</string>
-    <string name="gallery_option_b">Možnost B</string>
-    <string name="gallery_option_c">Možnost C</string>
-    <string name="gallery_sheet_title">Dolní list</string>
-    <string name="gallery_sheet_text">Modální list je vždy plně rozbalený, aby byl každý řádek dostupný pomocí směrových tlačítek.</string>
-    <string name="gallery_toast_message">Text oznámení</string>
-    <string name="gallery_toast_error">Text chybového oznámení</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV a tablet na šířku</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefon a tablet na výšku</string>
 
-    <string name="gallery_open_pushed">Otevřít obrazovku</string>
     <string name="pushed_title">Otevřená obrazovka</string>
     <string name="pushed_text">Ověřuje přechody mezi obrazovkami a obnovení zaostření: Zpět vrátí zaostření na tlačítko, které ji otevřelo.</string>
 
-    <string name="gallery_section_media_rows">Řádky médií</string>
-    <string name="gallery_section_states">Prázdné a chybové stavy</string>
-    <string name="gallery_button_icon">S ikonou</string>
-    <string name="gallery_button_loading">Načítání</string>
-    <string name="gallery_button_toggle">Přepínač</string>
-    <string name="gallery_chip_season">Série %1$s</string>
-    <string name="gallery_fact_runtime">2 h 14 min</string>
-    <string name="gallery_fact_genre">Žánr</string>
-    <string name="gallery_value_title">Řádek hodnoty</string>
-    <string name="gallery_card_badge">Nové</string>
-    <string name="gallery_empty_title">Zatím zde nic není</string>
-    <string name="gallery_empty_text">Prázdný stav popisuje, co sem patří a jak to přidat.</string>
-    <string name="gallery_empty_action">Přidat něco</string>
-    <string name="gallery_error_title">To se nepovedlo</string>
-    <string name="gallery_error_text">Chybový stav popisuje problém a nabízí další pokus.</string>
-    <string name="gallery_error_action">Zkusit znovu</string>
-    <string name="gallery_hero_title">Titul na pozadí</string>
-    <string name="gallery_hero_text">Krátký přehled ve dvou nebo třech řádcích, aby šlo posoudit stínění se skutečným textem přes obrázek.</string>
-    <string name="gallery_card_removed">%1$s: odebráno</string>
-    <string name="gallery_notice">Jeden doplněk neodpovídá.</string>
 </resources>
