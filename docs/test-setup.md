@@ -105,8 +105,10 @@ One command, started by hand, for one service or both. It runs on the JVM with t
 The account lies under `trakt-robot` or `simkl-robot` in the local file (`user`, `mayBeEmptied`, `access`, `refresh`, `expiresAt`). Without `mayBeEmptied: true` it only reads. `trakt` or `simkl` instead of `both` runs one service alone:
 
 ```bash
-./gradlew :core:data:desktopTest -Pdodo.realRun=both -Pdodo.traktClientId=… -Pdodo.simklClientId=…
+./gradlew :core:data:desktopTest -Pdodo.realRun=both
 ```
+
+The client IDs come from `.env`, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 The answers lie in `build/evidence/service-answers/` afterwards. That folder is ignored and never committed as it is.
 
