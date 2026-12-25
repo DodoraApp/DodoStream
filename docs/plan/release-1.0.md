@@ -4,39 +4,32 @@
 
 ## Before 0.99.0
 
-The order of the last stretch: the string keys, then the languages. The complete pass on a real TV, a phone and a tablet is second to last; the remaining small fix and everything the pass turns up are last.
+**In time:** published well before February 1, 2027. From then on Trakt may refuse the sign-in of the versions up to 0.12, and the notes ask people to connect there before they update.
+
+The order of the last stretch: the languages, the complete pass on real devices, then the remaining small fix and everything the pass turns up.
 
 **In the app**
 
-- [x] [Remote control](feature-remote-control.md), done as planned; the rows of Home left the plan.
-- [ ] Every key in the string resources is used, or removed.
 - [ ] [Languages](feature-languages.md), once all texts are final.
-- [x] The page of a channel that is a recording (`isLive: false`) says "Watch live". It should say what a film says.
 - [ ] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
 
 **Proof**
 
-- [ ] A complete pass on a real TV, a phone and a tablet. Second to last.
+- [ ] A complete pass on a real TV, a phone and a tablet, with the [explanation of add-ons](feature-addon-introduction.md). It includes the [real run](../test-setup.md#the-real-run) with the test accounts of Trakt and Simkl, and an evening with the `living room` accounts. New since the last live check: the links under About. On a TV with and without a browser, the link, the QR button beside it and the way back; on a phone, that the report about a problem opens filled in.
 - [ ] Weak devices: start, scrolling, memory and long playback on a Chromecast HD and an armeabi-v7a box, with the signed file. The [volume measurement](../volume-measurement.md) on the Chromecast HD.
 - [ ] The update over an untouched 0.12.3 with the release key, on TV and phone, see [takeover](../architecture/takeover.md).
 - [ ] An update from one signed file to the next inside the app.
-- [ ] Downloads for hours, with the screen off.
-- [ ] The [real run](../test-setup.md#the-real-run) and an evening with the `living room` accounts.
 
 **Repository**
 
-- [ ] The settings in [releases](../releases.md#what-the-repository-needs).
 - [ ] The release pull request says 0.99.0. If not, a commit with the footer `Release-As: 0.99.0` corrects it.
-- [ ] The first CI run on GitHub is green, including the screenshots.
-- [ ] A file for testers, built by the workflow, installs and runs.
+- [ ] The CI is green on the last commit before the merge, including the screenshots.
+- [ ] A signed file for testers, built on the maintainer's computer, passes `scripts/release-files.mjs`, installs and runs.
 
 **Around it**
 
 - [ ] **README:** pictures and videos in place of the placeholders, only with our own sample titles. Short description and announcement, which advertise the languages.
-- [ ] **Android developer verification:** Google asks developers outside the Play Store to register with their identity. Check the state, whether it covers TVs, and what it costs in privacy.
-- [ ] **Backup of the release key** in two places. Without it no installation can ever be updated.
-- [ ] **Bug reports:** a user can hand over version, device and a log without addresses or tokens.
-- [ ] **Privacy page:** short; what stays on the device and what goes to add-ons, Trakt, Simkl, IntroDB and GitHub.
+- [ ] **Bug reports:** a user can hand over a log without addresses or tokens. Version and device are filled in by the app.
 - [ ] **Discord:** descriptions, pinned messages, rules and links, how to install and update, supported devices, where to report bugs.
 
 ## With 0.99.0
@@ -45,9 +38,8 @@ The order of the last stretch: the string keys, then the languages. The complete
 
 ## Clearing up after 0.99.0
 
-Only once 0.99.0 is out, installs over 0.12.3, and the release key is backed up in two places: Expo holds a copy of the key.
+Only once 0.99.0 is out, and installs over 0.12.3.
 
-- [ ] **Backup proven:** a file signed with the key from the backup passes `scripts/release-files.mjs`.
 - [ ] **GitHub:** delete the secrets that begin with `EXPO_`. `RELEASE_PAT` and `DISCORD_WEBHOOK_URL` stay.
 - [ ] **Expo, project:** delete the environment variables, the stored Android credentials, builds and update channels, then the project itself.
 - [ ] **Expo, account:** revoke the access tokens and remove the GitHub app of Expo from the organization. Delete the account only if no other project uses it.
@@ -55,6 +47,7 @@ Only once 0.99.0 is out, installs over 0.12.3, and the release key is backed up 
 
 ## Before 1.0.0
 
+- [ ] **Android developer verification:** decide whether to register. Nothing changes for 0.99.0: files installed by hand are not checked yet. The check comes to all certified devices in 2027, no date given. Registering costs 25 dollars and needs an ID, a proof of address and a signed file; without it, people have to allow such apps once in a setup that takes a day. So far only phones and tablets are named, not TVs. See [Google's guide](https://developer.android.com/developer-verification/guides).
 - [ ] What 0.99 taught, and the corrections of native speakers.
 - [ ] Release notes of its own, without the warning. The version comes with the footer `Release-As: 1.0.0`.
 - [ ] Check other places to install from, such as Obtainium or IzzyOnDroid.
