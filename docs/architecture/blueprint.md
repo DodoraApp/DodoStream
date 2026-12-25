@@ -247,7 +247,9 @@ Computed from the journal, the positions and the stored episodes. It is not a st
 | Advanced    | Audio passthrough, clear caches                                                                                                                   |
 | About       | Version, update, licences, attributions                                                                                                           |
 
-The language panel lists the chosen languages with their numbers; a press moves or removes one, "Add language" adds one at the end. A switch whose effect nobody can guess has a short explanation below it. Everything applies at once.
+Theme and language each are a row with the current choice; a press opens a panel with all of them, at the chosen one. A press there applies it and closes the panel.
+
+The panel for audio and subtitle languages lists the chosen languages with their numbers; a press moves or removes one, "Add language" adds one at the end. A switch whose effect nobody can guess has a short explanation below it. Everything applies at once.
 
 ### Trakt and Simkl
 
