@@ -4,17 +4,19 @@
 
 ## Before 0.99.0
 
+The order of the last stretch: the string keys, then the languages. The complete pass on a real TV, a phone and a tablet is second to last; the two small fixes and everything the pass turns up are last.
+
 **In the app**
 
-- [ ] [Remote control](feature-remote-control.md)
-- [ ] [Languages](feature-languages.md), once all texts are final
+- [x] [Remote control](feature-remote-control.md), done as planned; the rows of Home left the plan.
+- [ ] Every key in the string resources is used, or removed.
+- [ ] [Languages](feature-languages.md), once all texts are final. The settings get a picker for the app language, too.
 - [ ] The page of a channel that is a recording (`isLive: false`) says "Watch live". It should say what a film says.
 - [ ] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
-- [ ] Every key in the string resources is used, or removed.
 
 **Proof**
 
-- [ ] A complete pass on a TV, a tablet and a phone.
+- [ ] A complete pass on a real TV, a phone and a tablet. Second to last.
 - [ ] Weak devices: start, scrolling, memory and long playback on a Chromecast HD and an armeabi-v7a box, with the signed file. The [volume measurement](../volume-measurement.md) on the Chromecast HD.
 - [ ] The update over an untouched 0.12.3 with the release key, on TV and phone, see [takeover](../architecture/takeover.md).
 - [ ] An update from one signed file to the next inside the app.

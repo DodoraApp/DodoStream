@@ -4,7 +4,7 @@
 
 ## Goal
 
-DodoStream speaks the language of the device from the first start. Whoever wants another one picks it in the profile, as today.
+DodoStream speaks the language of the device from the first start. Whoever wants another one picks it in the profile or in the settings.
 
 ## Languages
 
@@ -20,6 +20,7 @@ A language of group 2 or 3 comes in when somebody contributes it and looks after
 
 ## How
 
+- The settings get a picker for the **app language** of their own, "Language" beside Profile, so nobody has to open a profile to change the language of the app.
 - Spanish starts from [PR 213](https://github.com/DodoraApp/DodoStream/pull/213), with credit to the contributor.
 - Everything is translated from English, with a short word list for each language first: add-on, stream, profile, My List, Continue Watching. Product names stay as they are.
 - Plurals follow the rules of the language; Polish, Czech and Romanian have more than two forms.
