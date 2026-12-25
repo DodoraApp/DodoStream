@@ -47,6 +47,7 @@ Only once 0.99.0 is out, and installs over 0.12.3.
 ## Before 1.0.0
 
 - [ ] **Android developer verification:** decide whether to register. Nothing changes for 0.99.0: files installed by hand are not checked yet. The check comes to all certified devices in 2027, no date given. Registering costs 25 dollars and needs an ID, a proof of address and a signed file; without it, people have to allow such apps once in a setup that takes a day. So far only phones and tablets are named, not TVs. See [Google's guide](https://developer.android.com/developer-verification/guides).
+- [ ] **Licence:** reconsider it, with an iPad app after 1.0.0 in mind. GPL 3 and the terms of Apple's App Store and TestFlight do not fit together without an exception. Choose: keep GPL 3, add an exception for app stores, or change the licence. Check what the parts of others allow (FFmpeg through `nextlib` is GPL 3 and keeps the Android app there) and who else has code in the app.
 - [ ] What 0.99 taught, and the corrections of native speakers.
 - [ ] Release notes of its own, without the warning. The version comes with the footer `Release-As: 1.0.0`.
 - [ ] Check other places to install from, such as Obtainium or IzzyOnDroid.
