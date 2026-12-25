@@ -4,6 +4,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -84,19 +86,24 @@ class ProfilePageTest : AppTest() {
             assertEquals("Mia Maria" to "rocket:green", active?.name to active?.avatar?.key)
 
             pressAndWait(Key.DirectionDown)
-            waitUntilFocused("profile-theme-0")
-            pressAndWait(Key.DirectionRight)
+            waitUntilFocused("profile-theme")
             pressKey(Key.Enter)
+            waitUntilFocused("profile-theme-0")
+            // Arrow keys reach only the page here, not the window of a panel.
+            press("profile-theme-1")
             waitFor { active?.theme == "sapphire" }
-            onNodeWithTag("profile-theme-1").assertIsSelected()
+            // The panel closes with the choice, and focus is back on its row.
+            waitUntilFocused("profile-theme")
+            onNodeWithTag("profile-theme").assertTextContains("Sapphire")
 
             pressAndWait(Key.DirectionDown)
-            waitUntilFocused("profile-language-0")
-            repeat(2) { pressAndWait(Key.DirectionRight) }
+            waitUntilFocused("profile-language")
             pressKey(Key.Enter)
+            waitUntilFocused("profile-language-0")
+            press("profile-language-2")
             waitForText("Farbschema")
-            // The page stays as it is, only its texts change.
-            waitUntilFocused("profile-language-2")
+            waitUntilFocused("profile-language")
+            onNodeWithTag("profile-language").assertTextContains("Deutsch")
             pressBack()
             waitUntilFocused("settings-profile")
             waitForText("Einstellungen")
@@ -105,9 +112,37 @@ class ProfilePageTest : AppTest() {
         runApp(Tv) {
             openWithRemote()
             waitForText("Farbschema")
-            onNodeWithTag("profile-theme-1").assertIsSelected()
+            onNodeWithTag("profile-theme").assertTextContains("Saphir")
+            press("profile-language")
+            waitUntilFocused("profile-language-2")
             onNodeWithTag("profile-language-2").assertIsSelected()
         }
+    }
+
+    @Test
+    fun `the last of the many languages is in view when the choice opens`() =
+        runApp(Tv) {
+            store.setLanguage(ProfileId(1), AppLanguage.entries.last())
+            openWithRemote()
+            onNodeWithTag("profile-language").requestFocus()
+            pressKey(Key.Enter)
+            waitUntilFocused("profile-language-${AppLanguage.entries.size}")
+            onNodeWithTag("profile-language-${AppLanguage.entries.size}").assertIsDisplayed().assertIsSelected()
+            // Back leaves everything as it was.
+            pressBack()
+            waitUntilFocused("profile-language")
+            assertEquals(AppLanguage.entries.last(), active?.language)
+        }
+
+    private fun ComposeUiTest.choose(
+        row: String,
+        index: Int,
+    ) {
+        tap(row)
+        waitForTag("$row-options")
+        onNodeWithTag("$row-options").performScrollToIndex(index)
+        tap("$row-$index")
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("$row-options")).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -120,14 +155,14 @@ class ProfilePageTest : AppTest() {
             pressBack()
             waitForTag("profile-edit")
             assertEquals("Mia", active?.name)
-            tap("profile-theme-3")
+            choose("profile-theme", 3)
             waitFor { active?.theme == "ember" }
             // The default is not stored.
-            tap("profile-theme-0")
+            choose("profile-theme", 0)
             waitFor { active?.theme == null }
-            tap("profile-language-3")
+            choose("profile-language", 3)
             waitForText("Idioma")
-            tap("profile-language-0")
+            choose("profile-language", 0)
             waitForText("Language")
             assertEquals(null, active?.language)
         }
