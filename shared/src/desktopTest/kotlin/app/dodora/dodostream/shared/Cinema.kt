@@ -184,6 +184,9 @@ object Cinema {
 
     private val all = listOf(Salt, Moth, Engine, Carto, Neon, Ferry, Thunder, Glasshouse, Kite, Orchard, Account)
 
+    /** Names and descriptions, which no language of the app translates. */
+    val texts: Set<String> = all.flatMap { listOfNotNull(it.name, it.description) + it.seasons.flatten() }.toSet()
+
     private val catalogs =
         listOf(
             Triple("series", "Popular series", listOf(Salt, Moth, Engine, Account)),
