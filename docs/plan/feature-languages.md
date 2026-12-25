@@ -1,6 +1,6 @@
 # Feature: more languages
 
-**Status:** the 17 languages are in the app. Open: seeing them live, and the check by native speakers during 0.99. The languages are a selling point in the release material.
+**Status:** the 17 languages are in the app. Open: the check by native speakers during 0.99. The languages are a selling point in the release material.
 
 ## Goal
 
@@ -30,8 +30,8 @@ A language of group 2 or 3 comes in when somebody contributes it and looks after
 
 - [x] `StringResourcesTest` covers every language: same placeholders and the right plural forms. Our 17 languages also have every key; a community language may lack some, so that it never blocks a new feature.
 - [x] `LanguagesFitTest` goes through the narrowest places (rail, tab bar, buttons, player, settings) in every language on TV and phone: no text is cut off that is whole in English.
-- [ ] The language list in the profile stays easy to use on a TV with this many entries.
-- [ ] Seen live in at least two of the new languages.
+- [x] The language list in the profile stays easy to use on a TV with this many entries: it opens at the chosen one (TV emulator).
+- [x] Seen live in at least two of the new languages: the profile page in French and Swedish, on the TV emulator.
 
 ## Marketing
 
