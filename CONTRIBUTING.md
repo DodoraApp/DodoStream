@@ -33,11 +33,11 @@ The APK is `androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk`. 
 
 **Content to test with:** `pnpm test-addons normal` starts local add-ons with an invented catalog, invented artwork and clips made by code, and prints their install links. See [packages/test-addons](packages/test-addons/README.md). Please use them for screenshots as well, never real titles or posters.
 
-**Trakt and Simkl** need client IDs of your own. Without them a build does not offer the services. Put them into `~/.gradle/gradle.properties`:
+**Trakt and Simkl** need client IDs of your own. Without them a build does not offer the services. Put them into a file `.env` in this folder, which Git ignores:
 
 ```properties
-dodo.traktClientId=…
-dodo.simklClientId=…
+TRAKT_CLIENT_ID=…
+SIMKL_CLIENT_ID=…
 ```
 
 ## Where things are

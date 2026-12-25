@@ -1,3 +1,5 @@
+import app.dodora.dodostream.buildlogic.serviceClientId
+
 plugins {
     alias(libs.plugins.dodo.kmp.library)
     alias(libs.plugins.sqldelight)
@@ -76,7 +78,7 @@ val realClientIds =
             } else {
                 listOf(run)
             }
-        ).associateWith { providers.gradleProperty("dodo.${it}ClientId").get() }
+        ).associateWith { serviceClientId(it).get() }
     }
 tasks.named<Test>("desktopTest") {
     val run = realRun.orNull

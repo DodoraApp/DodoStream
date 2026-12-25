@@ -55,9 +55,9 @@ Beside the app, `packages/test-addons` holds local add-ons for tests (TypeScript
 
 ## Builds
 
-- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
+- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `e2e` with `-Pdodo.testRelease=true` is the file for tests on real devices: as a release, without the gallery and named "DodoStream (Test)". `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
 - The version is in `version.properties`. The release workflow writes it; do not change it by hand. See [releases](docs/releases.md).
-- Trakt and Simkl are offered only in a build with `dodo.traktClientId` and `dodo.simklClientId`, set in `~/.gradle/gradle.properties` or with `-P`.
+- Trakt and Simkl are offered only in a build with their client IDs: `TRAKT_CLIENT_ID` and `SIMKL_CLIENT_ID` in the ignored `.env`, or `-Pdodo.traktClientId` and `-Pdodo.simklClientId`, which come first.
 - The first start as an update of the versions up to 0.12 takes over profiles and add-ons, see [takeover](docs/architecture/takeover.md).
 
 ## Verification ladder

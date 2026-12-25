@@ -1,3 +1,4 @@
+import app.dodora.dodostream.buildlogic.serviceClientId
 import com.mikepenz.aboutlibraries.plugin.StrictMode
 
 plugins {
@@ -30,8 +31,11 @@ fun releasesUrlField(default: String) = "\"${releasesUrl.getOrElse(default)}\""
 
 // The IDs of this app at Trakt and Simkl. They are public, but belong to whoever builds; without one the app does not
 // offer that service.
-val traktClientId = providers.gradleProperty("dodo.traktClientId")
-val simklClientId = providers.gradleProperty("dodo.simklClientId")
+val traktClientId = serviceClientId("trakt")
+val simklClientId = serviceClientId("simkl")
+
+// With -Pdodo.testRelease=true the e2e build looks as a release does, without the gallery, and still stands beside one.
+val testRelease = providers.gradleProperty("dodo.testRelease").map(String::toBoolean).getOrElse(false)
 
 android {
     namespace = "app.dodora.dodostream"
@@ -69,8 +73,8 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = developmentSuffix
-            resValue("string", "app_name", "DodoStream (Dev)")
-            buildConfigField(channelType, "CHANNEL", "$channelType.Dev")
+            resValue("string", "app_name", if (testRelease) "DodoStream (Test)" else "DodoStream (Dev)")
+            buildConfigField(channelType, "CHANNEL", if (testRelease) "$channelType.Release" else "$channelType.Dev")
             buildConfigField("String", "RELEASES_URL", releasesUrlField(""))
         }
         getByName("debug") {
