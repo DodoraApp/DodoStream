@@ -10,8 +10,8 @@ The order of the last stretch: the languages, the complete pass on real devices,
 
 **In the app**
 
-- [ ] [Languages](feature-languages.md), once all texts are final.
-- [ ] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
+- [x] [Languages](feature-languages.md), once all texts are final.
+- [x] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
 
 **Proof**
 
