@@ -57,6 +57,7 @@ import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.WifiOff
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.composables.icons.lucide.Download as DownloadIcon
 
@@ -273,7 +274,7 @@ private fun GroupItem(
         DodoMediaListItem(
             imageUrl = row.imageUrl,
             title = row.title.name,
-            meta = stringResource(Res.string.library_episodes, row.downloads.size),
+            meta = pluralStringResource(Res.plurals.library_episodes, row.downloads.size, row.downloads.size),
             time = status,
             isOpen = row.isOpen,
             onClick = onToggle,
