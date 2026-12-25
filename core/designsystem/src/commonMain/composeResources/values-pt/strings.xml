@@ -79,7 +79,7 @@
     <string name="addons_place_needed">Necessário</string>
     <string name="addons_place_optional">Opcional</string>
     <string name="addons_help">O que são add-ons?</string>
-    <string name="addons_help_need">Precisas de um add-on para títulos e outro para streams. As legendas são opcionais.</string>
+    <string name="addons_help_need">Precisa de um add-on para títulos e outro para streams. As legendas são opcionais.</string>
     <string name="addons_help_find">Encontrar</string>
     <string name="addons_help_find_text">Os add-ons são feitos por outras pessoas e têm páginas próprias. Pesquise na internet por “Stremio add-ons”.</string>
     <string name="addons_help_copy">Copiar</string>
@@ -130,7 +130,7 @@
     <string name="settings_playback_add_language">Adicionar idioma</string>
     <string name="settings_playback_off">Desativadas</string>
     <string name="settings_subtitles_title">Legendas</string>
-    <string name="settings_subtitles_sample_first">Consegues ouvir o mar?</string>
+    <string name="settings_subtitles_sample_first">Consegue ouvir o mar?</string>
     <string name="settings_subtitles_sample_second">Estamos quase a chegar.</string>
     <string name="settings_subtitles_preset">Estilo</string>
     <string name="settings_subtitles_preset_classic">Clássico</string>
@@ -177,7 +177,7 @@
     <string name="connections_title">Conexões</string>
     <string name="connections_none">Não conectado</string>
     <string name="connections_connect">Conectar ao %1$s</string>
-    <string name="connections_about">Seu histórico e Minha lista são unidos aos do %1$s e continuam iguais depois. Conectar não apaga nada.</string>
+    <string name="connections_about">Seu histórico e Minha lista são unidos aos do %1$s e ficam sincronizados depois. Conectar não apaga nada.</string>
     <string name="connections_open">Abrir %1$s</string>
     <string name="connections_connected">%1$s conectado como %2$s</string>
     <string name="connections_declined">O pedido foi recusado</string>
@@ -188,7 +188,7 @@
     <string name="connections_last">Última sincronização: %1$s, %2$s</string>
     <string name="connections_waiting">Alterações pendentes: %1$d</string>
     <string name="connections_rejected">Não aceitos: %1$d</string>
-    <string name="connections_rejected_unknown">O %1$s não conhece</string>
+    <string name="connections_rejected_unknown">O %1$s não o conhece</string>
     <string name="connections_rejected_full">A lista do %1$s está cheia</string>
     <string name="connections_sign_in">Entrar de novo</string>
     <string name="connections_signed_out">O %1$s pede que você entre de novo</string>
@@ -221,9 +221,9 @@
     <string name="remote_wrong_code">Este código não funciona.</string>
     <string name="remote_too_many">Códigos errados demais. Abra de novo a página com o código.</string>
     <string name="remote_unreachable">O DodoStream não responde. Deixe-o aberto no outro dispositivo.</string>
-    <string name="remote_pin_four">Introduz quatro dígitos.</string>
+    <string name="remote_pin_four">Introduza quatro dígitos.</string>
     <string name="remote_edit_profile">Editar perfil</string>
-    <string name="remote_name_required">Introduz um nome.</string>
+    <string name="remote_name_required">Introduza um nome.</string>
     <string name="settings_update_available">Atualização disponível</string>
     <string name="about_update_check">Procurar atualizações</string>
     <string name="about_update_none">Atualizado</string>
@@ -378,7 +378,7 @@
     <string name="player_stream">Stream %1$s</string>
     <string name="player_try_another">Tentar outro</string>
     <string name="player_offline">Sem conexão</string>
-    <string name="player_not_saved">Não é possível salvar o progresso.</string>
+    <string name="player_not_saved">Não é possível guardar o progresso.</string>
     <string name="player_pause">Pausar</string>
     <string name="player_back">Voltar 10 segundos</string>
     <string name="player_forward">Avançar 10 segundos</string>
@@ -388,7 +388,7 @@
     <string name="player_next_episode">Próximo episódio</string>
     <string name="player_next_in">%1$d s</string>
     <string name="player_next_now">Reproduzir agora</string>
-    <string name="player_next_stay">Continuar assistindo</string>
+    <string name="player_next_stay">Continuar a ver</string>
     <string name="player_skip_intro">Pular abertura</string>
     <string name="player_skip_recap">Pular recapitulação</string>
     <string name="player_skip_preview">Pular prévia</string>
