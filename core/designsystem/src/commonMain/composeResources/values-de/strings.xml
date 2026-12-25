@@ -184,6 +184,8 @@
     <string name="about_bug">Problem melden</string>
     <string name="about_feature">Funktion vorschlagen</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Datenschutz</string>
+    <string name="about_code">QR-Code: %1$s</string>
     <string name="about_licenses">Lizenzen</string>
     <string name="about_simkl">Film-, Serien- und Anime-Daten von Simkl</string>
     <string name="about_trakt">DodoStream nutzt Trakt, wird von Trakt aber weder unterstützt noch zertifiziert.</string>
