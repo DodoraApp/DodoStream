@@ -85,7 +85,7 @@ This works only on macOS, because other systems draw letters a little differentl
 
 ## Translating the app
 
-The texts are in `core/designsystem/src/commonMain/composeResources/`: English in `values/strings.xml`, German in `values-de`, Portuguese in `values-pt`.
+The texts are in `core/designsystem/src/commonMain/composeResources/`: English in `values/strings.xml`, every other language in its own `values-<code>` directory (German, Portuguese, Spanish, French, Italian, Dutch, Polish, Turkish, Romanian, Czech, Hungarian, Swedish, Danish, Norwegian, Finnish and Indonesian).
 
 To correct a text, change it there and open a pull request. To add a language, please open an issue first, so that nobody does it twice, and then:
 
