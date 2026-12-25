@@ -72,23 +72,31 @@ class ProfileStore(
         order.withLock { publish(store.read { all() }) { it ?: resume } }
     }
 
-    /** Creates a profile and makes it the active one. */
+    /** Creates a profile and makes it the active one, unless [makeActive] is false. */
     suspend fun create(
         name: String,
         avatar: Avatar,
+        makeActive: Boolean = true,
     ): ProfileId =
         change {
+            val before = state.value
             val all =
                 store.write {
-                    val before = profilesQueries.profiles().executeAsList()
-                    val now = before.nextUse()
-                    val position = before.maxOfOrNull { it.sort_order + 1 } ?: 0
+                    val had = profilesQueries.profiles().executeAsList()
+                    val now = had.nextUse()
+                    val position = had.maxOfOrNull { it.sort_order + 1 } ?: 0
                     profilesQueries.insertProfile(name.trim(), avatar.key, position, now, now)
                     all()
                 }
             val created = all.maxBy { it.id.value }.id
-            entered = null
-            publish(all) { created }
+            if (makeActive) {
+                entered = null
+                publish(all) { created }
+            } else {
+                // Even a single profile was only active by being alone; keep who is watching.
+                val watching = before?.active?.id
+                publish(all) { watching }
+            }
             created
         }
 

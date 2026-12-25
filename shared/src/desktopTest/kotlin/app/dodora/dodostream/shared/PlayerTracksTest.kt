@@ -181,17 +181,6 @@ class PlayerTracksTest : AppTest() {
         press(tag)
     }
 
-    private fun SkikoComposeUiTest.waitUntilPlaying() {
-        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
-            engines
-                .lastOrNull()
-                ?.state
-                ?.value
-                ?.isMoving == true
-        }
-        waitForTag("player-picture")
-    }
-
     private fun onFilm(block: suspend SkikoComposeUiTest.() -> Unit) =
         onDetails {
             press("details-action")

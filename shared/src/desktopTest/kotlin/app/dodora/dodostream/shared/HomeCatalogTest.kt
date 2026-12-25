@@ -94,9 +94,25 @@ class HomeCatalogTest : AppTest() {
     fun `without an add-on that has titles the page offers to install one`() =
         onTv("streams") {
             waitUntilFocused("home-install")
+            waitForTag("addon-places")
+            waitForText("Titles")
+            waitForText("Needed")
+            waitForText("Optional")
+            waitForText("streams")
             press("home-install")
             waitForTag("addons")
             assertEquals(emptyList(), sent)
+        }
+
+    @Test
+    fun `the empty home shows all three places open`() =
+        onTv {
+            waitUntilFocused("home-install")
+            waitForTag("addon-places")
+            listOf("Titles", "Streams", "Subtitles").forEach { waitForText(it) }
+            waitForText("Optional")
+            waitForText("Needed")
+            assertEquals(2, onAllNodes(hasText("Needed")).fetchSemanticsNodes().size)
         }
 
     @Test

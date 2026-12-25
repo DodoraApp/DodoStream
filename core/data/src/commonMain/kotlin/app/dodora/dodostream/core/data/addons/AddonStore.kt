@@ -101,6 +101,12 @@ class AddonStore(
             }
         }
 
+    /** Installs [addon] at the end of the list, used by nobody until somebody switches it on. */
+    suspend fun install(addon: FoundAddon): AddonId =
+        writeAddons {
+            save(addon).also { id -> addonQueriesQueries.insertForEverybody(id.value) }
+        }
+
     /** Sets whether [profile] uses the add-on. */
     suspend fun setUsed(
         profile: ProfileId,

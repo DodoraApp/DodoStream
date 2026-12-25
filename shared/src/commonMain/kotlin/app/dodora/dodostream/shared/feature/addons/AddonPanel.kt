@@ -36,27 +36,16 @@ import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_active
-import app.dodora.dodostream.core.designsystem.resources.addons_configure
 import app.dodora.dodostream.core.designsystem.resources.addons_install
-import app.dodora.dodostream.core.designsystem.resources.addons_move
-import app.dodora.dodostream.core.designsystem.resources.addons_remove
-import app.dodora.dodostream.core.designsystem.resources.addons_remove_for_all
 import app.dodora.dodostream.core.designsystem.resources.addons_users
 import app.dodora.dodostream.core.designsystem.resources.common_loading
-import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_install
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.AddonId
-import app.dodora.dodostream.core.model.isConfigurable
 import app.dodora.dodostream.core.model.profile.Profiles
 import app.dodora.dodostream.shared.feature.profiles.icon
 import app.dodora.dodostream.shared.feature.profiles.tone
-import com.composables.icons.lucide.ArrowUpDown
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.RefreshCw
-import com.composables.icons.lucide.Settings2
-import com.composables.icons.lucide.Trash2
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -120,7 +109,6 @@ internal fun AddonPanel(
                                 Actions(
                                     addon = addon,
                                     store = store,
-                                    shared = profiles.all.size > 1,
                                     onMove = onMove?.let { move -> { close { move(addon.id) } } },
                                     onConfigure = { onConfigure(addon) },
                                     onRemove = { close { onRemove(addon) } },
@@ -139,15 +127,15 @@ private fun Header(
     addon: InstalledAddon,
     store: AddonStore,
 ) {
-    val silence = store.silence(addon)
+    val status = store.silence(addon)?.silenceStatus() ?: addon.manifest.offerStatus()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
         DodoAddonLogo(addon.manifest.logo)
         Column {
             DodoText(text = addon.manifest.name, style = DodoTheme.typography.title, maxLines = 1)
             DodoText(
-                text = silence?.silenceText() ?: addon.manifest.offerText(),
+                text = status.text().orEmpty(),
                 style = DodoTheme.typography.bodySmall,
-                color = if (silence == null) DodoTheme.colors.onSurfaceVariant else DodoTheme.colors.error,
+                color = if (status.isProblem) DodoTheme.colors.error else DodoTheme.colors.onSurfaceVariant,
             )
         }
     }
@@ -193,7 +181,6 @@ private fun Users(
 private fun Actions(
     addon: InstalledAddon,
     store: AddonStore,
-    shared: Boolean,
     onMove: (() -> Unit)?,
     onConfigure: () -> Unit,
     onRemove: () -> Unit,
@@ -201,35 +188,44 @@ private fun Actions(
     val scope = rememberCoroutineScope()
     var trying by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
-        if (addon.failingSince != null) {
-            Action(
-                "retry",
-                stringResource(if (trying) Res.string.common_loading else Res.string.common_try_again),
-                Lucide.RefreshCw,
-            ) {
-                if (!trying) {
-                    trying = true
-                    scope.launch {
-                        try {
-                            store.retry(addon)
-                        } catch (_: RequestError) {
-                            // The line at the top still says so.
-                        }
-                        trying = false
+        val retry = {
+            if (!trying) {
+                trying = true
+                scope.launch {
+                    try {
+                        store.retry(addon)
+                    } catch (_: RequestError) {
+                        // The line at the top still says so.
                     }
+                    trying = false
                 }
             }
         }
-        if (onMove != null) Action("move", stringResource(Res.string.addons_move), Lucide.ArrowUpDown, onMove)
-        if (addon.manifest.isConfigurable) {
-            Action("setup", stringResource(Res.string.addons_configure), Lucide.Settings2, onConfigure)
+        addon.actions(canMove = onMove != null).forEach { action ->
+            val title = stringResource(action.title)
+            when (action) {
+                AddonAction.Retry -> {
+                    Action(
+                        "retry",
+                        if (trying) stringResource(Res.string.common_loading) else title,
+                        action.icon,
+                        retry,
+                    )
+                }
+
+                AddonAction.Move -> {
+                    Action("move", title, action.icon) { onMove?.invoke() }
+                }
+
+                AddonAction.Configure -> {
+                    Action("setup", title, action.icon, onConfigure)
+                }
+
+                AddonAction.Remove -> {
+                    Action("remove", title, action.icon, onRemove)
+                }
+            }
         }
-        Action(
-            "remove",
-            stringResource(if (shared) Res.string.addons_remove_for_all else Res.string.addons_remove),
-            Lucide.Trash2,
-            onRemove,
-        )
     }
 }
 

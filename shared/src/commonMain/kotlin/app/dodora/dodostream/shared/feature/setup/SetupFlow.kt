@@ -1,7 +1,7 @@
 package app.dodora.dodostream.shared.feature.setup
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,7 +16,6 @@ import androidx.navigation3.ui.NavDisplay
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.addons.FoundAddon
 import app.dodora.dodostream.core.data.profile.ProfileStore
-import app.dodora.dodostream.core.designsystem.component.DodoLogo
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_install
@@ -24,12 +23,14 @@ import app.dodora.dodostream.core.designsystem.resources.setup_addon_title
 import app.dodora.dodostream.core.designsystem.resources.setup_continue
 import app.dodora.dodostream.core.designsystem.resources.setup_name_title
 import app.dodora.dodostream.core.designsystem.resources.setup_step
-import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.shared.feature.addons.AddonAddressForm
+import app.dodora.dodostream.shared.feature.addons.SetupAddonPlaces
 import app.dodora.dodostream.shared.feature.profiles.ProfileForm
+import app.dodora.dodostream.shared.feature.remote.PhoneSetupPane
+import app.dodora.dodostream.shared.feature.remote.rememberPhoneSetup
 import app.dodora.dodostream.shared.navigation.RouteStateConfiguration
 import app.dodora.dodostream.shared.navigation.SetupAddonRoute
 import app.dodora.dodostream.shared.navigation.SetupNameRoute
@@ -51,6 +52,8 @@ internal fun SetupFlow(modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(RouteStateConfiguration, SetupNameRoute)
     val slides = DodoTheme.windowSizeClass.usesSlideTransitions
     val offset = with(LocalDensity.current) { DodoMotion.slideDistance.roundToPx() }
+    val phone = rememberPhoneSetup()
+    val beside: (@Composable (Modifier) -> Unit)? = phone?.let { setup -> { besideModifier -> PhoneSetupPane(setup, besideModifier) } }
     var finishing by remember { mutableStateOf(false) }
 
     fun finish(
@@ -67,6 +70,11 @@ internal fun SetupFlow(modifier: Modifier = Modifier) {
             }
         }
     }
+    // Whoever holds the phone goes on there, and needs the profile for it.
+    val route = backStack.last()
+    LaunchedEffect(phone?.isConnected, route) {
+        if (phone?.isConnected == true && route is SetupAddonRoute) finish(route, null)
+    }
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -82,6 +90,7 @@ internal fun SetupFlow(modifier: Modifier = Modifier) {
                             step = stringResource(Res.string.setup_step, 1, STEPS),
                             confirm = stringResource(Res.string.setup_continue),
                             taken = emptyList(),
+                            beside = beside,
                             onConfirm = { name, avatar ->
                                 if (backStack.last() == SetupNameRoute) backStack.add(SetupAddonRoute(name, avatar.key))
                             },
@@ -90,7 +99,7 @@ internal fun SetupFlow(modifier: Modifier = Modifier) {
                 }
                 entry<SetupAddonRoute> { route ->
                     DodoScreenFocus {
-                        AddonPage(find = addons::find, onAdd = { finish(route, it) }, onSkip = { finish(route, null) })
+                        AddonPage(find = addons::find, onAdd = { finish(route, it) }, onSkip = { finish(route, null) }, beside = beside)
                     }
                 }
             },
@@ -102,12 +111,14 @@ private fun AddonPage(
     find: suspend (address: String) -> FoundAddon,
     onAdd: (FoundAddon) -> Unit,
     onSkip: () -> Unit,
+    beside: (@Composable (Modifier) -> Unit)?,
 ) {
     FormPage(
         title = stringResource(Res.string.setup_addon_title),
         step = stringResource(Res.string.setup_step, STEPS, STEPS),
-        picture = { DodoLogo(Modifier.size(DodoDimens.profiles.formLogo)) },
+        picture = { SetupAddonPlaces() },
         modifier = Modifier.testTag("setup-addon"),
+        beside = beside,
     ) {
         AddonAddressForm(find = find, confirm = stringResource(Res.string.setup_addon_install), onFind = onAdd, onSkip = onSkip)
     }

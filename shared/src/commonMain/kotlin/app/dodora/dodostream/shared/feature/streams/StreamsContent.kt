@@ -67,6 +67,8 @@ internal data class StreamsState(
     /** Everything is there, but the filters hide it. */
     val isFilteredOut: Boolean = false,
     val lastUsed: String? = null,
+    /** Whether any add-on has streams at all, even if not for this title. */
+    val hasStreamAddon: Boolean = true,
 )
 
 internal fun streamsState(

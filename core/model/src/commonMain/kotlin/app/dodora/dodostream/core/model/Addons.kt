@@ -26,6 +26,12 @@ fun manifestAddress(text: String): String? {
     return page.removeSuffix("/").removeSuffix("/configure") + MANIFEST + query
 }
 
+/** Whether [link] is the "Install" of the website of an add-on. Links to a title or a search have the same scheme. */
+fun isInstallLink(link: String): Boolean =
+    link.startsWith("stremio://", ignoreCase = true) &&
+        manifestAddress(link) != null &&
+        link.substringBefore('#').substringBefore('?').endsWith(MANIFEST)
+
 private fun withScheme(address: String) =
     (if (isInHomeNetwork("http://$address") || isThisDevice(hostOf(address))) "http://" else "https://") + address
 
@@ -125,6 +131,24 @@ fun Manifest.offers(): List<AddonOffer> {
         AddonOffer.Subtitles.takeIf { "subtitles" in resources },
     )
 }
+
+/** What the app needs from add-ons: something that knows titles and something that plays them. */
+enum class AddonNeed(
+    val isOptional: Boolean = false,
+) {
+    Titles,
+    Streams,
+    Subtitles(isOptional = true),
+}
+
+fun Manifest.meets(need: AddonNeed): Boolean =
+    offers().any { offer ->
+        when (offer) {
+            AddonOffer.Movies, AddonOffer.Series, AddonOffer.LiveTv -> need == AddonNeed.Titles
+            AddonOffer.Streams -> need == AddonNeed.Streams
+            AddonOffer.Subtitles -> need == AddonNeed.Subtitles
+        }
+    }
 
 /** Catalogs with no required extra are the ones the home rails can load without filters. */
 fun ManifestCatalog.requiresExtra(): Boolean = extra.orEmpty().any { it.isRequired }

@@ -29,6 +29,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.addons.InstalledAddon
 import app.dodora.dodostream.core.data.db.UserStore
@@ -42,6 +43,7 @@ import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.data.sync.Connections
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.addons_installed
 import app.dodora.dodostream.core.designsystem.resources.addons_removed
 import app.dodora.dodostream.core.designsystem.resources.message_data_damaged
 import app.dodora.dodostream.core.designsystem.resources.message_settings_reset
@@ -55,6 +57,7 @@ import app.dodora.dodostream.core.model.sync.TrackingService
 import app.dodora.dodostream.shared.feature.about.AboutPage
 import app.dodora.dodostream.shared.feature.about.LicensesPage
 import app.dodora.dodostream.shared.feature.about.UpdateDialog
+import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
 import app.dodora.dodostream.shared.feature.addons.AddonsPage
 import app.dodora.dodostream.shared.feature.addons.rememberAddonConfiguration
 import app.dodora.dodostream.shared.feature.catalog.CatalogPage
@@ -94,6 +97,9 @@ import app.dodora.dodostream.shared.feature.profiles.ProfilePicker
 import app.dodora.dodostream.shared.feature.profiles.ProfileSwitcher
 import app.dodora.dodostream.shared.feature.profiles.chooseTheme
 import app.dodora.dodostream.shared.feature.profiles.delete
+import app.dodora.dodostream.shared.feature.remote.RemotePage
+import app.dodora.dodostream.shared.feature.remote.RunRemote
+import app.dodora.dodostream.shared.feature.remote.offersPhoneSetup
 import app.dodora.dodostream.shared.feature.search.SearchScreen
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
 import app.dodora.dodostream.shared.feature.settings.DownloadsSettingsPage
@@ -133,6 +139,7 @@ import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
 import app.dodora.dodostream.shared.navigation.PlayerRoute
 import app.dodora.dodostream.shared.navigation.ProfileSettingsRoute
 import app.dodora.dodostream.shared.navigation.ProfilesRoute
+import app.dodora.dodostream.shared.navigation.RemoteRoute
 import app.dodora.dodostream.shared.navigation.RemovedTitlesRoute
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
 import app.dodora.dodostream.shared.navigation.SearchRoute
@@ -193,6 +200,8 @@ fun App(modifier: Modifier = Modifier) {
         scope.launch { if (!profileStore.choose(profile.id)) asking = profile.id.value }
     }
     val addonStore = koinInject<AddonStore>()
+    val addonLinks = koinInject<AddonLinks>()
+    val waitingLink by addonLinks.waiting.collectAsStateWithLifecycle()
     val remove: (InstalledAddon) -> Unit = { addon ->
         scope.launch {
             addonStore.remove(addon.id)?.let { removed ->
@@ -219,6 +228,7 @@ fun App(modifier: Modifier = Modifier) {
     AppLook(people.face, presetId) {
         val colors = DodoTheme.colors
         val windowSizeClass = DodoTheme.windowSizeClass
+        RunRemote(isPageOpen = RemoteRoute in navigator.backStack || (people.all.isEmpty() && offersPhoneSetup()))
         val slideOffsetPx = with(LocalDensity.current) { DodoMotion.slideDistance.roundToPx() }
         val tabsBackAction =
             tabsBackAction(
@@ -278,11 +288,23 @@ fun App(modifier: Modifier = Modifier) {
             // Nothing one person opened or scrolled to is there for the next.
             key(active.id) {
                 val top = navigator.backStack.last()
+                val link = waitingLink
                 if (top == TabsRoute || top is DetailsRoute) {
                     DownloadDialogs(active.id, onChooseStream = { navigator.open(DownloadRoute(it, emptyList())) })
                 }
                 // Never over a film or a page somebody just opened.
-                if (top == TabsRoute) {
+                if (link != null) {
+                    key(link) {
+                        AddonLinkPanel(
+                            link = link,
+                            onInstall = {
+                                val _ = addonStore.install(active.id, it)
+                                messages.show(AppMessage(Res.string.addons_installed, it.manifest.name))
+                            },
+                            onClose = addonLinks::close,
+                        )
+                    }
+                } else if (top == TabsRoute) {
                     UpdateDialog(
                         onOpenSettings = {
                             navigator.selectTab(AppTab.Settings)
@@ -318,6 +340,7 @@ fun App(modifier: Modifier = Modifier) {
                                     home = { contentPadding ->
                                         HomeScreen(
                                             viewModel = home,
+                                            profile = active.id,
                                             onOpen = { navigator.open(DetailsRoute(it)) },
                                             onPlay = play,
                                             onShowAll = { key, title -> navigator.open(CatalogRoute(key, title)) },
@@ -527,6 +550,9 @@ fun App(modifier: Modifier = Modifier) {
                                         onBack = navigator::back,
                                     )
                                 }
+                            }
+                            entry<RemoteRoute> {
+                                DodoScreenFocus { RemotePage(onBack = navigator::back) }
                             }
                             entry<AboutRoute> {
                                 DodoScreenFocus {

@@ -22,13 +22,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import app.dodora.dodostream.core.designsystem.component.DodoPanel
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.AddonId
 import app.dodora.dodostream.shared.assertScreenshot
+import app.dodora.dodostream.shared.runWindowTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -48,7 +48,7 @@ class TracksPanelTest {
         block: suspend SkikoComposeUiTest.() -> Unit,
     ) {
         state = initial
-        runSkikoComposeUiTest(size * density, Density(density)) {
+        runWindowTest(size * density, Density(density)) {
             setContent {
                 inputMode = LocalInputModeManager.current
                 DodoTheme {

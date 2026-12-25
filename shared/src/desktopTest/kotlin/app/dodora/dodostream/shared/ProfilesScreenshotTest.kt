@@ -60,16 +60,17 @@ import kotlin.test.assertNull
 class ProfilesScreenshotTest : WindowScreenshotTest() {
     @Test
     fun `setup, the name`() =
-        onEveryWindow("setup-name", people = emptyList()) {
+        onEveryWindow("setup-name", people = emptyList()) { window ->
             waitForTag("profile-form")
-            useRemote()
-            waitUntilFocused("profile-form-name")
+            if (window.name == "tablet") useTouch() else useRemote()
+            if (window.name != "tablet") waitUntilFocused("profile-form-name")
         }
 
     @Test
     fun `setup, an address without an add-on`() =
-        onEveryWindow("setup-addon", people = emptyList()) {
+        onEveryWindow("setup-addon", people = emptyList()) { window ->
             waitForTag("profile-form")
+            if (window.name == "tablet") useTouch()
             field("profile-form-name").performTextInput("Mia")
             press("profile-form-confirm")
             waitForTag("setup-addon")

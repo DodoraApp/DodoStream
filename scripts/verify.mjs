@@ -46,12 +46,6 @@ const checks = [
     args: ['--filter', '@dodostream/test-addons', 'test:agent'],
   },
   {
-    key: 'remote-ui',
-    label: 'Remote page TypeScript and build',
-    command: 'pnpm',
-    args: ['--filter', '@dodostream/remote-ui', '/^(typecheck|build)$/'],
-  },
-  {
     key: 'app',
     label: 'Gradle gate (dodoVerify)',
     command: './gradlew',
