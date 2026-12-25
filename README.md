@@ -79,7 +79,7 @@ Later versions are offered inside the app.
 
 ## Languages
 
-English, German and Portuguese. More are [on their way](docs/plan/feature-languages.md), and help is welcome: see [translating the app](CONTRIBUTING.md#translating-the-app).
+English, German, Portuguese, Spanish, French, Italian, Dutch, Polish, Turkish, Romanian, Czech, Hungarian, Swedish, Danish, Norwegian, Finnish and Indonesian. Corrections and more languages are welcome: see [translating the app](CONTRIBUTING.md#translating-the-app).
 
 ## Build it yourself
 

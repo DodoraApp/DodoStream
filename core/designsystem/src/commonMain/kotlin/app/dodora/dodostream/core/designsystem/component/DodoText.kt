@@ -1,6 +1,7 @@
 package app.dodora.dodostream.core.designsystem.component
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -10,6 +11,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 
 /** Basic text on DodoStream typography tokens; feature code uses this instead of platform text primitives. */
@@ -33,6 +35,13 @@ fun DodoText(
         overflow = overflow,
     )
 }
+
+/** For labels in places of a fixed width: a long word of some language becomes a little smaller instead of being cut off. */
+@Composable
+internal fun TextStyle.shrinking(): TextAutoSize =
+    remember(fontSize) { TextAutoSize.StepBased(minFontSize = fontSize * SMALLEST_SHARE, maxFontSize = fontSize, stepSize = 0.5.sp) }
+
+private const val SMALLEST_SHARE = 0.75f
 
 /**
  * The width that [text] needs whatever its digits are. The digits of our fonts are not equally wide, so a text that counts

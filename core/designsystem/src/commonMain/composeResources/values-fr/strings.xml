@@ -296,8 +296,8 @@
     <string name="title_details">Détails</string>
     <string name="title_my_list_add">Ajouter à Ma liste</string>
     <string name="title_my_list_remove">Retirer de Ma liste</string>
-    <string name="title_minutes_left">%1$d min restantes</string>
-    <string name="title_hours_left">%1$d h %2$s min restantes</string>
+    <string name="title_minutes_left">Reste %1$d min</string>
+    <string name="title_hours_left">Reste %1$d h %2$s min</string>
     <string name="title_minutes">%1$d min</string>
     <string name="title_hours">%1$d h %2$d min</string>
     <string name="title_movie">Film</string>
@@ -427,18 +427,18 @@
     <string name="statistics_memory">Mémoire</string>
     <string name="streams_failed">Échec de la lecture</string>
     <string-array name="date_months">
-        <item>Janvier</item>
-        <item>Février</item>
-        <item>Mars</item>
-        <item>Avril</item>
-        <item>Mai</item>
-        <item>Juin</item>
-        <item>Juillet</item>
-        <item>Août</item>
-        <item>Septembre</item>
-        <item>Octobre</item>
-        <item>Novembre</item>
-        <item>Décembre</item>
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
     </string-array>
 
     <string name="library_history">Historique</string>

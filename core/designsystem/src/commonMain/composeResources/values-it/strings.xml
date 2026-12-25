@@ -296,8 +296,8 @@
     <string name="title_details">Dettagli</string>
     <string name="title_my_list_add">Aggiungi alla mia lista</string>
     <string name="title_my_list_remove">Rimuovi dalla mia lista</string>
-    <string name="title_minutes_left">%1$d min rimanenti</string>
-    <string name="title_hours_left">%1$d h %2$s min rimanenti</string>
+    <string name="title_minutes_left">Ancora %1$d min</string>
+    <string name="title_hours_left">Ancora %1$d h %2$s min</string>
     <string name="title_minutes">%1$d min</string>
     <string name="title_hours">%1$d h %2$d min</string>
     <string name="title_movie">Film</string>
@@ -448,7 +448,7 @@
     <string name="library_list_empty">La mia lista è ancora vuota</string>
     <string name="library_history_empty">Non hai ancora guardato nulla</string>
     <string name="library_new">Nuovo</string>
-    <string name="library_next">Successivo S%1$d E%2$d</string>
+    <string name="library_next">Prossimo: S%1$d E%2$d</string>
     <string name="library_episode">S%1$d E%2$d</string>
     <string name="library_up_to_date">Aggiornato</string>
     <string name="library_unwatched">Non visto</string>

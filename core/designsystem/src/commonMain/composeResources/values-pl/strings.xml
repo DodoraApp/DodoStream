@@ -296,8 +296,8 @@
     <string name="title_details">Szczegóły</string>
     <string name="title_my_list_add">Dodaj do Mojej listy</string>
     <string name="title_my_list_remove">Usuń z Mojej listy</string>
-    <string name="title_minutes_left">Pozostało %1$d min</string>
-    <string name="title_hours_left">Pozostało %1$d godz. %2$s min</string>
+    <string name="title_minutes_left">Zostało %1$d min</string>
+    <string name="title_hours_left">Zostało %1$d godz. %2$s min</string>
     <string name="title_minutes">%1$d min</string>
     <string name="title_hours">%1$d godz. %2$d min</string>
     <string name="title_movie">Film</string>

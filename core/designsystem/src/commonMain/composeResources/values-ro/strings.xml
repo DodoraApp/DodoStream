@@ -427,18 +427,18 @@
     <string name="statistics_memory">Memorie</string>
     <string name="streams_failed">Nu a fost redat</string>
     <string-array name="date_months">
-        <item>Ianuarie</item>
-        <item>Februarie</item>
-        <item>Martie</item>
-        <item>Aprilie</item>
-        <item>Mai</item>
-        <item>Iunie</item>
-        <item>Iulie</item>
-        <item>August</item>
-        <item>Septembrie</item>
-        <item>Octombrie</item>
-        <item>Noiembrie</item>
-        <item>Decembrie</item>
+        <item>ianuarie</item>
+        <item>februarie</item>
+        <item>martie</item>
+        <item>aprilie</item>
+        <item>mai</item>
+        <item>iunie</item>
+        <item>iulie</item>
+        <item>august</item>
+        <item>septembrie</item>
+        <item>octombrie</item>
+        <item>noiembrie</item>
+        <item>decembrie</item>
     </string-array>
 
     <string name="library_history">Istoric</string>

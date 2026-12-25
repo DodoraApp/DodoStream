@@ -1,6 +1,6 @@
 # Feature: more languages
 
-**Status:** planned, part of 1.0.0. One of the last things before the release, once the texts of all features are final. The languages are a selling point in the release material.
+**Status:** the 17 languages are in the app. Open: seeing them live, and the check by native speakers during 0.99. The languages are a selling point in the release material.
 
 ## Goal
 
@@ -8,7 +8,7 @@ DodoStream speaks the language of the device from the first start. Whoever wants
 
 ## Languages
 
-The app has English, German and Portuguese: 559 texts, about 1,650 English words. Group 1 comes with 1.0.0, which makes 17 languages. All others are up to the community.
+The app began with English, German and Portuguese. Group 1 comes with 1.0.0, which makes 17 languages with 517 texts each. All others are up to the community.
 
 | Group | Languages                                                                                                                     | What it needs besides the texts                                                                                                             |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,8 +28,8 @@ A language of group 2 or 3 comes in when somebody contributes it and looks after
 
 ## Proof
 
-- [ ] `StringResourcesTest` covers every language: same placeholders and the right plural forms. Our 17 languages also have every key; a community language may lack some, so that it never blocks a new feature.
-- [ ] Screenshots of the narrowest places (rail, buttons, player, settings) in the languages with the longest words, on TV and phone.
+- [x] `StringResourcesTest` covers every language: same placeholders and the right plural forms. Our 17 languages also have every key; a community language may lack some, so that it never blocks a new feature.
+- [x] `LanguagesFitTest` goes through the narrowest places (rail, tab bar, buttons, player, settings) in every language on TV and phone: no text is cut off that is whole in English.
 - [ ] The language list in the profile stays easy to use on a TV with this many entries.
 - [ ] Seen live in at least two of the new languages.
 

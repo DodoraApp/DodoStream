@@ -296,8 +296,8 @@
     <string name="title_details">Detail</string>
     <string name="title_my_list_add">Tambahkan ke Daftar Saya</string>
     <string name="title_my_list_remove">Hapus dari Daftar Saya</string>
-    <string name="title_minutes_left">%1$d menit tersisa</string>
-    <string name="title_hours_left">%1$d jam %2$s menit tersisa</string>
+    <string name="title_minutes_left">Sisa %1$d menit</string>
+    <string name="title_hours_left">Sisa %1$d jam %2$s menit</string>
     <string name="title_minutes">%1$d menit</string>
     <string name="title_hours">%1$d jam %2$d menit</string>
     <string name="title_movie">Film</string>
@@ -448,7 +448,7 @@
     <string name="library_list_empty">Belum ada di Daftar Saya</string>
     <string name="library_history_empty">Belum ada yang ditonton</string>
     <string name="library_new">Baru</string>
-    <string name="library_next">Berikutnya S%1$d E%2$d</string>
+    <string name="library_next">Lanjut: S%1$d E%2$d</string>
     <string name="library_episode">S%1$d E%2$d</string>
     <string name="library_up_to_date">Sudah terbaru</string>
     <string name="library_unwatched">Belum ditonton</string>
