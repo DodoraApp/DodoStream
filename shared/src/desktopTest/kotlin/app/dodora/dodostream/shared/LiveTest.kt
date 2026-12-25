@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
@@ -137,6 +138,16 @@ class LiveTest : AppTest() {
                 onNodeWithTag("details-download").assertDoesNotExist()
             }
             forgetEverything()
+        }
+
+    @Test
+    fun `a channel that is a recording offers play instead of live`() =
+        runApp(Tv) {
+            waitForTag("hero-action")
+            useRemote()
+            openPage(LiveAddon.RECORDING_CARD)
+            waitForText("Play")
+            onNodeWithText("Watch live").assertDoesNotExist()
         }
 
     @Test
