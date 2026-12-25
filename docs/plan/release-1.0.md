@@ -22,6 +22,7 @@ The order of the last stretch: the languages, the complete pass on real devices,
 
 **Repository**
 
+- [ ] **Docs:** sweep and clean all documents, such as `docs/`, the README and the other Markdown files at the top: remove what is outdated, finished or said twice, fix links, and describe the app as it is. Everything is written for strangers.
 - [ ] The release pull request says 0.99.0. If not, a commit with the footer `Release-As: 0.99.0` corrects it.
 - [ ] The CI is green on the last commit before the merge, including the screenshots.
 - [ ] A signed file for testers, built on the maintainer's computer, passes `scripts/release-files.mjs`, installs and runs.
