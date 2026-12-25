@@ -21,9 +21,11 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
+import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.sync.Connections
 import app.dodora.dodostream.core.data.update.AppUpdates
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
+import app.dodora.dodostream.core.designsystem.component.DodoIconButton
 import app.dodora.dodostream.core.designsystem.component.DodoListItem
 import app.dodora.dodostream.core.designsystem.component.DodoLogo
 import app.dodora.dodostream.core.designsystem.component.DodoQrPanel
@@ -31,10 +33,12 @@ import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.about_bug
+import app.dodora.dodostream.core.designsystem.resources.about_code
 import app.dodora.dodostream.core.designsystem.resources.about_discord
 import app.dodora.dodostream.core.designsystem.resources.about_feature
 import app.dodora.dodostream.core.designsystem.resources.about_legal
 import app.dodora.dodostream.core.designsystem.resources.about_licenses
+import app.dodora.dodostream.core.designsystem.resources.about_privacy
 import app.dodora.dodostream.core.designsystem.resources.about_simkl
 import app.dodora.dodostream.core.designsystem.resources.about_source
 import app.dodora.dodostream.core.designsystem.resources.about_trakt
@@ -53,7 +57,10 @@ import com.composables.icons.lucide.Code
 import com.composables.icons.lucide.Lightbulb
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MessagesSquare
+import com.composables.icons.lucide.QrCode
 import com.composables.icons.lucide.Scale
+import com.composables.icons.lucide.ShieldCheck
+import io.ktor.http.encodeURLParameter
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -68,10 +75,19 @@ private enum class AboutLink(
     val icon: ImageVector,
     val url: String,
 ) {
-    Bug(Res.string.about_bug, Lucide.Bug, "$REPOSITORY/issues/new?labels=bug&template=bug_report.md"),
+    Bug(Res.string.about_bug, Lucide.Bug, "$REPOSITORY/issues/new?template=bug_report.yml"),
     Feature(Res.string.about_feature, Lucide.Lightbulb, "$REPOSITORY/issues/new?labels=enhancement&template=feature_request.md"),
     Discord(Res.string.about_discord, Lucide.MessagesSquare, "https://discord.gg/fMSNVmxKfN"),
     Source(Res.string.about_source, Lucide.Code, REPOSITORY),
+    Privacy(Res.string.about_privacy, Lucide.ShieldCheck, "$REPOSITORY/blob/main/PRIVACY.md"),
+    ;
+
+    /** The form for a problem starts with what [environment] knows. The names are the IDs of its fields in bug_report.yml. */
+    fun address(environment: PlatformEnvironment): String {
+        if (this != Bug) return url
+        val version = "${environment.appVersion} (${environment.commit})".encodeURLParameter()
+        return "$url&version=$version&device=${environment.deviceModel.encodeURLParameter()}"
+    }
 }
 
 /** A page for the browser, or for the phone. */
@@ -89,11 +105,13 @@ internal fun AboutPage(
 ) {
     val browser = LocalUriHandler.current
     val messages = koinInject<AppMessages>()
-    // A TV has no browser worth the name, but whoever holds its remote has a phone.
+    val environment = koinInject<PlatformEnvironment>()
+    val platform = koinInject<PlatformUi>()
+    // Many TVs have no browser, but whoever holds the remote has a phone.
     val withRemote = LocalInputModeManager.current.inputMode == InputMode.Keyboard && DodoTheme.windowSizeClass.usesNavRail
     var code by remember { mutableStateOf<Page?>(null) }
     val open: (Page) -> Unit = { page ->
-        if (withRemote) {
+        if (withRemote && !platform.hasBrowser()) {
             code = page
         } else {
             try {
@@ -103,6 +121,7 @@ internal fun AboutPage(
             }
         }
     }
+    val showCode: ((Page) -> Unit)? = if (withRemote) ({ code = it }) else null
     val updates = koinInject<AppUpdates>()
     val services = koinInject<Connections>().services
     val about = stringResource(Res.string.settings_about_title)
@@ -114,26 +133,22 @@ internal fun AboutPage(
             Heading()
             if (updates.isSupported) UpdateRow(updates, onNoInstaller = { open(Page(about, it)) })
             AboutLink.entries.forEach { link ->
-                val title = stringResource(link.title)
-                DodoListItem(
-                    title = title,
-                    onClick = { open(Page(title, link.url)) },
+                LinkRow(
+                    page = Page(stringResource(link.title), link.address(environment)),
+                    id = link.name,
+                    onOpen = open,
+                    onShowCode = showCode,
+                    initial = link.ordinal == 0 && !updates.isSupported,
                     leading = { DodoIcon(link.icon, contentDescription = null) },
-                    modifier =
-                        Modifier
-                            .screenFocus(
-                                link.name,
-                                initial = link.ordinal == 0 && !updates.isSupported,
-                            ).testTag("about-${link.name}"),
                 )
             }
             if (TrackingService.Simkl in services) {
-                val title = stringResource(Res.string.about_simkl)
-                DodoListItem(
-                    title = title,
-                    onClick = { open(Page(title, SIMKL)) },
+                LinkRow(
+                    page = Page(stringResource(Res.string.about_simkl), SIMKL),
+                    id = "simkl",
+                    onOpen = open,
+                    onShowCode = showCode,
                     leading = { ServiceLogo(TrackingService.Simkl) },
-                    modifier = Modifier.screenFocus("simkl").testTag("about-simkl"),
                 )
             }
             DodoListItem(
@@ -145,6 +160,35 @@ internal fun AboutPage(
         }
     }
     code?.let { DodoQrPanel(it.title, it.url, onClose = { code = null }) }
+}
+
+/** A press opens the page here. With a remote, the button beside it shows the code for a phone. */
+@Composable
+private fun LinkRow(
+    page: Page,
+    id: String,
+    onOpen: (Page) -> Unit,
+    onShowCode: ((Page) -> Unit)?,
+    leading: @Composable () -> Unit,
+    initial: Boolean = false,
+) {
+    DodoListItem(
+        title = page.title,
+        onClick = { onOpen(page) },
+        leading = leading,
+        action =
+            onShowCode?.let {
+                {
+                    DodoIconButton(
+                        icon = Lucide.QrCode,
+                        contentDescription = stringResource(Res.string.about_code, page.title),
+                        onClick = { it(page) },
+                        modifier = Modifier.screenFocus("$id-code").testTag("about-$id-code"),
+                    )
+                }
+            },
+        modifier = Modifier.screenFocus(id, initial = initial).testTag("about-$id"),
+    )
 }
 
 @Composable
