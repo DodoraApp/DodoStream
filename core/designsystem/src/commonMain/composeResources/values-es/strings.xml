@@ -448,7 +448,7 @@
     <string name="library_list_empty">Aún no hay nada en Mi lista</string>
     <string name="library_history_empty">Aún no has visto nada</string>
     <string name="library_new">Nuevo</string>
-    <string name="library_next">A continuación T%1$d E%2$d</string>
+    <string name="library_next">Siguiente: T%1$d E%2$d</string>
     <string name="library_episode">T%1$d E%2$d</string>
     <string name="library_up_to_date">Al día</string>
     <string name="library_unwatched">No visto</string>

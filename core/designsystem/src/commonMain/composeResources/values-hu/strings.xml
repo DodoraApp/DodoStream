@@ -296,8 +296,8 @@
     <string name="title_details">Részletek</string>
     <string name="title_my_list_add">Hozzáadás a Saját listához</string>
     <string name="title_my_list_remove">Eltávolítás a Saját listából</string>
-    <string name="title_minutes_left">Még %1$d perc van hátra</string>
-    <string name="title_hours_left">Még %1$d óra %2$s perc van hátra</string>
+    <string name="title_minutes_left">Még %1$d perc</string>
+    <string name="title_hours_left">Még %1$d óra %2$s perc</string>
     <string name="title_minutes">%1$d perc</string>
     <string name="title_hours">%1$d óra %2$d perc</string>
     <string name="title_movie">Film</string>
@@ -448,7 +448,7 @@
     <string name="library_list_empty">A Saját lista még üres</string>
     <string name="library_history_empty">Még nincsenek megnézett tartalmak</string>
     <string name="library_new">Új</string>
-    <string name="library_next">Következő: S%1$d E%2$d</string>
+    <string name="library_next">Köv.: S%1$d E%2$d</string>
     <string name="library_episode">S%1$d E%2$d</string>
     <string name="library_up_to_date">Naprakész</string>
     <string name="library_unwatched">Meg nem nézett</string>
