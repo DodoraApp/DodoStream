@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Shows [AppMessages] above every page in [content]. [overTabBar] keeps them clear of the tab bar while the tabs are on top. */
@@ -39,7 +40,10 @@ internal fun AppMessageHost(
             message?.let { current ->
                 DodoToast(
                     id = current,
-                    text = stringResource(current.text, *current.args),
+                    text =
+                        current.plural?.let { plural ->
+                            pluralStringResource(plural, current.count, current.count, *current.args)
+                        } ?: stringResource(requireNotNull(current.text), *current.args),
                     isError = current.isError,
                     actionLabel = undo.takeIf { current.undo != null },
                 )

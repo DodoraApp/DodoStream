@@ -58,6 +58,7 @@ import com.composables.icons.lucide.LogIn
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.Unlink
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** One connected service: how it goes, what it did not take, and the way out. */
@@ -207,7 +208,7 @@ private fun Connection.rejectedText(): String {
                 when (episodes.size) {
                     0 -> title
                     1 -> episodes.single().let { (season, number) -> "$title · ${episodeText(season, number, null)}" }
-                    else -> "$title · ${stringResource(Res.string.library_episodes, episodes.size)}"
+                    else -> "$title · ${pluralStringResource(Res.plurals.library_episodes, episodes.size, episodes.size)}"
                 }
             val why =
                 when (reason) {

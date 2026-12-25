@@ -31,6 +31,7 @@ import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.episodeText
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -84,7 +85,7 @@ private fun WatchedFiles(
             if (files.size == 1) {
                 stringResource(Res.string.downloads_delete_one)
             } else {
-                stringResource(Res.string.downloads_delete_some, files.size)
+                pluralStringResource(Res.plurals.downloads_delete_some, files.size, files.size)
             },
         onDismissRequest = { onKeep(files) },
         confirm = DodoDialogAction(stringResource(Res.string.downloads_delete)) { onDelete(files) },
@@ -125,7 +126,11 @@ private fun whatText(downloads: List<Download>): String {
         if (downloads.size == 1) {
             downloads.single().episode?.let { episodeText(it.season, it.number, it.name) }
         } else {
-            stringResource(Res.string.library_episodes, downloads.size).takeIf { downloads.all { it.episode != null } }
+            pluralStringResource(
+                Res.plurals.library_episodes,
+                downloads.size,
+                downloads.size,
+            ).takeIf { downloads.all { it.episode != null } }
         }
     val titles = downloads.map { it.title.name }.distinct().joinToString()
     return listOfNotNull(titles, what).joinToString(" · ")

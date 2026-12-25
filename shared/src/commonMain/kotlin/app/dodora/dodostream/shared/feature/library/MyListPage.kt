@@ -71,6 +71,7 @@ import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Trash2
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -109,7 +110,7 @@ private fun rememberActions(
             clearUp = {
                 scope.launch {
                     val cleared = viewModel.clearUp()
-                    messages.show(AppMessage(Res.string.library_cleared_up, cleared.count, undo = cleared.undo::undo))
+                    messages.show(AppMessage(Res.plurals.library_cleared_up, cleared.count, undo = cleared.undo::undo))
                 }
             },
         )
@@ -232,7 +233,7 @@ private fun ClearUpLine(
     onClear: () -> Unit,
 ) {
     DodoNotice(
-        text = stringResource(Res.string.library_watched_titles, count),
+        text = pluralStringResource(Res.plurals.library_watched_titles, count, count),
         icon = Lucide.CircleCheck,
         actionLabel = stringResource(Res.string.library_clear_up),
         onRetry = onClear,

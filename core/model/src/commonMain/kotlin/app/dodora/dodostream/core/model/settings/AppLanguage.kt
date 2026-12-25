@@ -8,6 +8,20 @@ enum class AppLanguage(
     English("en"),
     German("de"),
     Portuguese("pt"),
+    Spanish("es"),
+    French("fr"),
+    Italian("it"),
+    Dutch("nl"),
+    Polish("pl"),
+    Turkish("tr"),
+    Romanian("ro"),
+    Czech("cs"),
+    Hungarian("hu"),
+    Swedish("sv"),
+    Danish("da"),
+    Norwegian("nb"),
+    Finnish("fi"),
+    Indonesian("id"),
     ;
 
     companion object {

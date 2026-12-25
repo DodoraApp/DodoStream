@@ -96,6 +96,20 @@
     <string name="profile_language_english">English</string>
     <string name="profile_language_german">Deutsch</string>
     <string name="profile_language_portuguese">Português</string>
+    <string name="profile_language_spanish">Español</string>
+    <string name="profile_language_french">Français</string>
+    <string name="profile_language_italian">Italiano</string>
+    <string name="profile_language_dutch">Nederlands</string>
+    <string name="profile_language_polish">Polski</string>
+    <string name="profile_language_turkish">Türkçe</string>
+    <string name="profile_language_romanian">Română</string>
+    <string name="profile_language_czech">Čeština</string>
+    <string name="profile_language_hungarian">Magyar</string>
+    <string name="profile_language_swedish">Svenska</string>
+    <string name="profile_language_danish">Dansk</string>
+    <string name="profile_language_norwegian">Norsk</string>
+    <string name="profile_language_finnish">Suomi</string>
+    <string name="profile_language_indonesian">Bahasa Indonesia</string>
     <string name="profile_pin">PIN</string>
     <string name="profile_pin_on">On</string>
     <string name="profile_pin_off">Off</string>
@@ -446,12 +460,21 @@
     <string name="library_sort_title">Title</string>
     <string name="library_sort_year">Year</string>
     <string name="library_removed_from_list">%1$s removed from My List</string>
-    <string name="library_watched_titles">%1$d watched titles</string>
+    <plurals name="library_watched_titles">
+        <item quantity="one">%1$d watched title</item>
+        <item quantity="other">%1$d watched titles</item>
+    </plurals>
     <string name="library_clear_up">Clear up</string>
-    <string name="library_cleared_up">%1$d titles removed from My List</string>
+    <plurals name="library_cleared_up">
+        <item quantity="one">%1$d title removed from My List</item>
+        <item quantity="other">%1$d titles removed from My List</item>
+    </plurals>
     <string name="library_today">Today</string>
     <string name="library_yesterday">Yesterday</string>
-    <string name="library_episodes">%1$d episodes</string>
+    <plurals name="library_episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
     <string name="library_period">Period</string>
     <string name="library_period_any">Any time</string>
     <string name="library_period_week">Last 7 days</string>
@@ -516,7 +539,10 @@
     <string name="downloads_megabytes">%1$d MB</string>
     <string name="downloads_no_match">No matching stream</string>
     <string name="downloads_delete_one">Delete the download?</string>
-    <string name="downloads_delete_some">Delete %1$d downloads?</string>
+    <plurals name="downloads_delete_some">
+        <item quantity="one">Delete %1$d download?</item>
+        <item quantity="other">Delete %1$d downloads?</item>
+    </plurals>
     <string name="downloads_delete">Delete</string>
     <string name="downloads_keep">Keep</string>
     <string name="downloads_ask">Ask</string>
