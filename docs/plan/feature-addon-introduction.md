@@ -1,6 +1,6 @@
 # Feature: Explaining add-ons
 
-**Status:** built, awaiting the live check. Part of 1.0.0.
+**Status:** built. Part of 1.0.0. Checked live on the TV emulator on 2026-12-25: the three places on the empty Home and on the page of the add-ons, and "What are add-ons?" from the address field, with the focus on "Done" and back on the link afterwards. Still to be seen live: the setup, a title without a stream add-on, the page on the phone and the `stremio://` links.
 
 **Goal:** Somebody who has never heard of add-ons understands within a minute what is missing, and knows what to search for.
 
