@@ -141,6 +141,25 @@ class ProfilesScreenshotTest : WindowScreenshotTest() {
         }
 
     @Test
+    fun `the choice of the language`() =
+        onEveryWindow("profile-language") { window ->
+            GlobalContext.get().get<ProfileStore>().setLanguage(ProfileId(1), AppLanguage.Romanian)
+            openSettings(window, "profile")
+            press("profile-language")
+            waitForTag("profile-language-10")
+            if (!window.touch) waitUntilFocused("profile-language-10")
+        }
+
+    @Test
+    fun `the choice of the theme`() =
+        onEveryWindow("profile-theme") { window ->
+            openSettings(window, "profile")
+            press("profile-theme")
+            waitForTag("profile-theme-0")
+            if (!window.touch) waitUntilFocused("profile-theme-0")
+        }
+
+    @Test
     fun `a first PIN`() =
         onEveryWindow("profile-pin-new") { window ->
             openSettings(window, "profile")
