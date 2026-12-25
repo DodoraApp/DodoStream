@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.designsystem.component.DodoAvatar
-import app.dodora.dodostream.core.designsystem.component.DodoChoiceRow
 import app.dodora.dodostream.core.designsystem.component.DodoDialog
 import app.dodora.dodostream.core.designsystem.component.DodoDialogAction
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
@@ -66,6 +65,7 @@ import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoThemePresets
 import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.settings.AppLanguage
+import app.dodora.dodostream.shared.feature.settings.ChoicePanel
 import app.dodora.dodostream.shared.feature.settings.SettingsPage
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
@@ -75,6 +75,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+private enum class ProfileChoice { Theme, Language }
 
 /** Everything about whoever is watching. Theme and language change with the press. */
 @Composable
@@ -91,6 +93,35 @@ internal fun ProfilePage(
     if (choosesPin) PinSettingsPanel(profile, onClose = { choosesPin = false })
     var deletes by rememberSaveable { mutableStateOf(false) }
     if (deletes) DeleteProfile(profile, isLast, onClose = { deletes = false })
+    var choosing by rememberSaveable { mutableStateOf<ProfileChoice?>(null) }
+    val themes = DodoThemePresets.all.map { preset -> themeName(preset.id)?.let { stringResource(it) } ?: preset.id }
+    val theme = DodoThemePresets.all.indexOf(DodoThemePresets.byId(profile.theme.orEmpty()))
+    when (choosing) {
+        ProfileChoice.Theme -> {
+            ChoicePanel(
+                id = "profile-theme",
+                title = stringResource(Res.string.profile_theme),
+                options = themes,
+                selectedIndex = theme,
+                onChoose = { index -> scope.launch { store.chooseTheme(profile, DodoThemePresets.all[index].id) } },
+                onClose = { choosing = null },
+            )
+        }
+
+        ProfileChoice.Language -> {
+            val languages = listOf(null) + AppLanguage.entries
+            ChoicePanel(
+                id = "profile-language",
+                title = stringResource(Res.string.profile_language),
+                options = languages.map { stringResource(it.label) },
+                selectedIndex = languages.indexOf(profile.language),
+                onChoose = { index -> scope.launch { store.setLanguage(profile.id, languages[index]) } },
+                onClose = { choosing = null },
+            )
+        }
+
+        null -> {}
+    }
     SettingsPage(stringResource(Res.string.navigation_profile), onBack, modifier.testTag("settings-profile-page")) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = DodoDimens.spacing.m),
@@ -104,21 +135,17 @@ internal fun ProfilePage(
                 trailing = { DodoIcon(Lucide.ChevronRight, contentDescription = null) },
                 modifier = Modifier.screenFocus("edit", initial = true).testTag("profile-edit"),
             )
-            val themes = DodoThemePresets.all.map { it.id }
-            DodoChoiceRow(
+            DodoValueRow(
                 title = stringResource(Res.string.profile_theme),
-                options = themes.map { id -> themeName(id)?.let { stringResource(it) } ?: id },
-                selectedIndex = themes.indexOf(DodoThemePresets.byId(profile.theme.orEmpty()).id),
-                onSelectedIndexChange = { index -> scope.launch { store.chooseTheme(profile, themes[index]) } },
-                focusId = "profile-theme",
+                value = themes[theme],
+                onClick = { choosing = ProfileChoice.Theme },
+                modifier = Modifier.screenFocus("theme").testTag("profile-theme"),
             )
-            val languages = listOf(null) + AppLanguage.entries
-            DodoChoiceRow(
+            DodoValueRow(
                 title = stringResource(Res.string.profile_language),
-                options = languages.map { stringResource(it.label) },
-                selectedIndex = languages.indexOf(profile.language),
-                onSelectedIndexChange = { index -> scope.launch { store.setLanguage(profile.id, languages[index]) } },
-                focusId = "profile-language",
+                value = stringResource(profile.language.label),
+                onClick = { choosing = ProfileChoice.Language },
+                modifier = Modifier.screenFocus("language").testTag("profile-language"),
             )
             DodoValueRow(
                 title = stringResource(Res.string.profile_pin),
