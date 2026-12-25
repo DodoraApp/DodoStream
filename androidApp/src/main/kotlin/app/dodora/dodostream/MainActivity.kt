@@ -1,5 +1,6 @@
 package app.dodora.dodostream
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.legacy.LegacyTakeover
 import app.dodora.dodostream.core.data.legacy.Takeover
 import app.dodora.dodostream.core.data.profile.ProfileStore
@@ -28,6 +30,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = application as DodoApplication
         app.platformUi.attach(this)
+        // A window that comes back brings its old link along.
+        if (savedInstanceState == null) openLink(intent)
         val profiles = GlobalContext.get().get<ProfileStore>()
         val takeover = GlobalContext.get().get<LegacyTakeover>().state
         holdFirstFrameUntil {
@@ -39,6 +43,18 @@ class MainActivity : ComponentActivity() {
         }
         // Lets agent-device find controls by their test tag.
         setContent { App(Modifier.semantics { testTagsAsResourceId = true }) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openLink(intent)
+    }
+
+    private fun openLink(intent: Intent) {
+        // The list of recent apps starts the app with the last link once more.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.dataString?.let(GlobalContext.get().get<AddonLinks>()::open)
     }
 
     /** Keeps the system's start screen until [ready], so the app never draws the wrong theme or page first. */

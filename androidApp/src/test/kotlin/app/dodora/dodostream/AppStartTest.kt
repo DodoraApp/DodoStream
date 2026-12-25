@@ -1,7 +1,10 @@
 package app.dodora.dodostream
 
+import android.content.Intent
+import android.net.Uri
 import android.os.LocaleList
 import android.view.View
+import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.core.model.settings.AppLanguage
@@ -93,6 +96,55 @@ class AppStartTest {
             }
         } finally {
             LocaleList.setDefault(device)
+        }
+        assertEquals(emptyList<Throwable>(), crashes)
+    }
+
+    @Test
+    fun `a manifest link waits on a start and a new intent, and is not asked again after a recreation`() {
+        val app = RuntimeEnvironment.getApplication() as DodoApplication
+        val link = "stremio://addon.test/manifest.json"
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(app, MainActivity::class.java)
+        Robolectric.buildActivity(MainActivity::class.java, intent).use { controller ->
+            controller.setup()
+            val links = GlobalContext.get().get<AddonLinks>()
+            waitFor { app.startSettings.settings.value != null }
+            assertEquals(link, links.waiting.value)
+
+            links.close()
+            controller.recreate()
+            ShadowLooper.idleMainLooper()
+            assertEquals(null, links.waiting.value)
+
+            val other = "stremio://other.test/manifest.json?key=1"
+            controller.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse(other)).setClass(app, MainActivity::class.java))
+            ShadowLooper.idleMainLooper()
+            assertEquals(other, links.waiting.value)
+
+            controller.newIntent(
+                Intent(Intent.ACTION_VIEW, Uri.parse("stremio://other.test/tt123")).setClass(app, MainActivity::class.java),
+            )
+            ShadowLooper.idleMainLooper()
+            assertEquals(other, links.waiting.value)
+        }
+        assertEquals(emptyList<Throwable>(), crashes)
+    }
+
+    @Test
+    fun `a link that comes along from the list of recent apps is ignored`() {
+        val app = RuntimeEnvironment.getApplication() as DodoApplication
+        val link = "stremio://addon.test/manifest.json"
+        val fromHistory = { Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(app, MainActivity::class.java) }
+        val history = fromHistory().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        Robolectric.buildActivity(MainActivity::class.java, history).use { controller ->
+            controller.setup()
+            val links = GlobalContext.get().get<AddonLinks>()
+            waitFor { app.startSettings.settings.value != null }
+            assertEquals(null, links.waiting.value)
+
+            controller.newIntent(fromHistory().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
+            ShadowLooper.idleMainLooper()
+            assertEquals(null, links.waiting.value)
         }
         assertEquals(emptyList<Throwable>(), crashes)
     }

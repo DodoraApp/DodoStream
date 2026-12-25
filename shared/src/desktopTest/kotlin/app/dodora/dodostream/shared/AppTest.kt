@@ -43,7 +43,6 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -133,6 +132,9 @@ abstract class AppTest {
 
     /** False on mobile data. */
     protected val unmetered = MutableStateFlow(true)
+
+    /** Where a phone reaches the app of the test. */
+    protected val homeAddress = MutableStateFlow<String?>("127.0.0.1")
     protected lateinit var focusManager: FocusManager
     private lateinit var inputModeManager: InputModeManager
     private var storeJob: Job = SupervisorJob()
@@ -282,10 +284,13 @@ abstract class AppTest {
 
     /** Another app was in front for a while. */
     protected fun ComposeUiTest.leaveAndReturn() {
-        for (state in listOf(Lifecycle.State.CREATED, Lifecycle.State.RESUMED)) {
-            runOnUiThread { lifecycle.currentState = state }
-            waitForIdle()
-        }
+        moveTo(Lifecycle.State.CREATED)
+        moveTo(Lifecycle.State.RESUMED)
+    }
+
+    protected fun ComposeUiTest.moveTo(state: Lifecycle.State) {
+        runOnUiThread { lifecycle.currentState = state }
+        waitForIdle()
     }
 
     /** The next app of the test starts as if it was just installed. */
@@ -323,6 +328,7 @@ abstract class AppTest {
                     environment =
                         PlatformEnvironment(
                             appVersion = "0.0.1",
+                            deviceName = "Living room",
                             commit = "0dd0c0de",
                             channel = channel,
                             releasesUrl = releasesUrl,
@@ -334,6 +340,7 @@ abstract class AppTest {
                         object : Connectivity {
                             override val online = this@AppTest.online
                             override val unmetered = this@AppTest.unmetered
+                            override val homeAddress = this@AppTest.homeAddress
                         },
                     httpClient = createDodoHttpClient(addons.engine(io)),
                     startSettings = startSettings,
@@ -420,7 +427,7 @@ abstract class AppTest {
             }
         lifecycle = owner.lifecycle
         try {
-            runSkikoComposeUiTest(size * density, Density(density)) {
+            runWindowTest(size * density, Density(density), databaseThreads) {
                 setContent {
                     focusManager = LocalFocusManager.current
                     inputModeManager = LocalInputModeManager.current
@@ -575,6 +582,17 @@ abstract class AppTest {
     protected fun ComposeUiTest.waitForTag(tag: String) {
         waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
+    }
+
+    /** Only then can a test seek: a stream that was just opened has no length yet, and nothing of it is recorded. */
+    protected fun ComposeUiTest.waitUntilPlaying() {
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
+            engines
+                .lastOrNull()
+                ?.state
+                ?.value
+                ?.isMoving == true
+        }
     }
 
     protected fun ComposeUiTest.waitUntilFocused(tag: String) {

@@ -20,7 +20,9 @@ class TestWindow : PlatformUi {
     var askedForNotifications = false
         private set
 
-    override suspend fun allowHomeNetwork() = true
+    var allowsHomeNetwork = true
+
+    override suspend fun allowHomeNetwork() = allowsHomeNetwork
 
     override suspend fun askForNotifications() {
         askedForNotifications = true

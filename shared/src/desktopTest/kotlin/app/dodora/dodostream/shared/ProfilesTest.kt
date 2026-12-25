@@ -275,6 +275,46 @@ class ProfilesTest : AppTest() {
             assertEquals(requests.distinct(), requests)
         }
 
+    @Test
+    fun `the setup shows the places of add-ons, and its help opens over the page`() {
+        runApp(Tv, people = emptyList()) {
+            waitForTag("profile-form")
+            field("profile-form-name").performTextInput("Mia")
+            press("profile-form-confirm")
+            waitForTag("setup-addon")
+            waitForTag("addon-places")
+            waitForText("Titles")
+            waitForText("Needed")
+            waitForText("Optional")
+            useRemote()
+            waitUntilFocused("setup-addon-address")
+            field("setup-addon-address").performTextInput("main.test/manifest.json")
+            move(FocusDirection.Down)
+            waitUntilFocused("setup-addon-add")
+            move(FocusDirection.Right)
+            waitUntilFocused("setup-addon-skip")
+            move(FocusDirection.Down)
+            waitUntilFocused("addon-help-open")
+            pressKey(Key.Enter)
+            waitForTag("addon-help")
+            waitUntilFocused("addon-help-done")
+            pressBack()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("addon-help")).fetchSemanticsNodes().isEmpty() }
+            waitForIdle()
+            waitUntilFocused("addon-help-open")
+        }
+        forgetEverything()
+        runApp(Phone, people = emptyList()) {
+            openAddonPage()
+            waitForTag("addon-places")
+            press("addon-help-open")
+            waitForTag("addon-help")
+            press("addon-help-done")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("addon-help")).fetchSemanticsNodes().isEmpty() }
+            waitForIdle()
+        }
+    }
+
     private fun ComposeUiTest.openAddonPage() {
         waitForTag("profile-form")
         field("profile-form-name").performTextInput("Mia")

@@ -184,7 +184,7 @@ internal suspend fun ProfileStore.chooseTheme(
     theme: String,
 ) = setTheme(profile.id, theme.takeUnless { it == DodoThemePresets.DEFAULT_ID })
 
-private fun themeName(id: String): StringResource? =
+internal fun themeName(id: String): StringResource? =
     when (id) {
         "emerald" -> Res.string.preset_emerald
         "sapphire" -> Res.string.preset_sapphire
@@ -194,7 +194,7 @@ private fun themeName(id: String): StringResource? =
     }
 
 /** A language is called what its speakers call it, so everybody finds their own. */
-private val AppLanguage?.label: StringResource
+internal val AppLanguage?.label: StringResource
     get() =
         when (this) {
             null -> Res.string.settings_playback_device_language

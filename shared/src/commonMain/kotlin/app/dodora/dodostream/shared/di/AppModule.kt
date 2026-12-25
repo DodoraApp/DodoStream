@@ -1,5 +1,6 @@
 package app.dodora.dodostream.shared.di
 
+import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.cache.ResponseCache
 import app.dodora.dodostream.core.data.catalog.CatalogStore
@@ -24,6 +25,8 @@ import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.playback.PlaybackReporter
 import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.data.remote.RemoteAccess
+import app.dodora.dodostream.core.data.remote.RemoteServer
 import app.dodora.dodostream.core.data.request.RequestLayer
 import app.dodora.dodostream.core.data.search.SearchStore
 import app.dodora.dodostream.core.data.settings.SettingsStore
@@ -61,6 +64,10 @@ import app.dodora.dodostream.shared.feature.player.PlayerEngineFactory
 import app.dodora.dodostream.shared.feature.player.PlayerViewModel
 import app.dodora.dodostream.shared.feature.player.TrackSources
 import app.dodora.dodostream.shared.feature.player.VideoWindow
+import app.dodora.dodostream.shared.feature.remote.RemoteAddons
+import app.dodora.dodostream.shared.feature.remote.RemoteName
+import app.dodora.dodostream.shared.feature.remote.RemotePageContent
+import app.dodora.dodostream.shared.feature.remote.RemoteProfiles
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
 import app.dodora.dodostream.shared.feature.streams.StreamsViewModel
 import app.dodora.dodostream.shared.message.AppMessages
@@ -119,6 +126,13 @@ fun appModule(
     }
     single<PlaybackReporter> { ServiceReporter(get(), get(), io) }
     factory { (profile: ProfileId) -> ConnectionsViewModel(profile, get(), get(), nowMillis) }
+    single<RemoteAccess> {
+        val store = get<ProfileStore>()
+        val addons = RemoteAddons(environment.deviceName, get(), store.profiles)
+        val profilePages = RemoteProfiles(environment.deviceName, store, get())
+        val content = RemotePageContent(store.profiles, RemoteName(environment.deviceName, store), addons, profilePages)
+        RemoteServer(connectivity.homeAddress, platformUi::allowHomeNetwork, elapsedMillis, io, content)
+    }
     single { httpClient }
     single { playerEngineFactory }
     single { RequestLayer(get(), connectivity.online, nowMillis, io) }
@@ -126,6 +140,7 @@ fun appModule(
     single { ResponseCache(databaseDrivers, get(), connectivity.online, nowMillis, io) }
     single { TitleStore(get(), nowMillis) }
     single { AddonStore(get(), get(), get(), platformUi::allowHomeNetwork, nowMillis) }
+    single { AddonLinks() }
     single<TitleRepository> { get<TitleStore>() }
     single<ListRepository> { ListStore(get(), nowMillis) }
     single<JournalRepository> { JournalStore(get(), nowMillis) }
@@ -146,7 +161,7 @@ fun appModule(
     single { DownloadQuestions(get(), get(), get()) }
     factory { (profile: ProfileId) -> DownloadsViewModel(profile, get(), get(), io) }
     factory { (profile: ProfileId, title: ShownTitle) -> DetailsViewModel(profile, title, get(), get(), get(), get(), get(), nowMillis) }
-    factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get()) }
+    factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get()) }
     single { TrackSources(SubtitleStore(get(), get()), SubtitleFiles(get(), io), TrackChoiceStore(get()), get()) }
     single { IntroStore(get(), get()) }
     single { Downloads(get(), get(), get(), get(), connectivity, downloadHost, nowMillis, elapsedMillis, io) } onClose { it?.close() }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -24,23 +25,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import app.dodora.dodostream.core.data.addons.FoundAddon
-import app.dodora.dodostream.core.data.request.RequestError
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
 import app.dodora.dodostream.core.designsystem.component.DodoTextField
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.addons_help
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
 import app.dodora.dodostream.core.designsystem.resources.addons_website
-import app.dodora.dodostream.core.designsystem.resources.setup_addon_failed
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_field
-import app.dodora.dodostream.core.designsystem.resources.setup_addon_home_network
-import app.dodora.dodostream.core.designsystem.resources.setup_addon_needs_setup
-import app.dodora.dodostream.core.designsystem.resources.setup_addon_offline
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_skip
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
-import app.dodora.dodostream.core.model.setupPage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -68,6 +64,7 @@ internal fun AddonAddressForm(
     var check by remember { mutableStateOf<Job?>(null) }
     var error by remember { mutableStateOf<StringResource?>(null) }
     var page by remember { mutableStateOf<String?>(null) }
+    var isHelpOpen by rememberSaveable { mutableStateOf(false) }
     // Typing takes the error away and gives up on the old address.
     LaunchedEffect(field) {
         snapshotFlow { field.text.toString() }.drop(1).collect {
@@ -81,18 +78,16 @@ internal fun AddonAddressForm(
             error = null
             check =
                 scope.launch {
-                    try {
-                        val addon = find(field.text.toString())
-                        if (addon.needsSetup) {
-                            error = Res.string.setup_addon_needs_setup
-                            page = setupPage(addon.url)
-                            check = null
-                        } else {
-                            onFind(addon)
+                    when (val answer = searchAddon(field.text.toString(), find)) {
+                        is AddonSearch.Found -> {
+                            onFind(answer.addon)
                         }
-                    } catch (failure: RequestError) {
-                        error = failure.text
-                        check = null
+
+                        is AddonSearch.Problem -> {
+                            error = answer.text
+                            answer.setupPage?.let { page = it }
+                            check = null
+                        }
                     }
                 }
         }
@@ -165,13 +160,12 @@ internal fun AddonAddressForm(
                 }
             }
         }
+        DodoButton(
+            text = stringResource(Res.string.addons_help),
+            onClick = { isHelpOpen = true },
+            variant = DodoButtonVariant.Tertiary,
+            modifier = Modifier.fillMaxWidth().screenFocus("help").testTag("addon-help-open"),
+        )
     }
+    if (isHelpOpen) AddonHelpPanel(onClose = { isHelpOpen = false })
 }
-
-private val RequestError.text
-    get() =
-        when (reason) {
-            RequestError.Reason.Offline -> Res.string.setup_addon_offline
-            RequestError.Reason.HomeNetworkForbidden -> Res.string.setup_addon_home_network
-            else -> Res.string.setup_addon_failed
-        }

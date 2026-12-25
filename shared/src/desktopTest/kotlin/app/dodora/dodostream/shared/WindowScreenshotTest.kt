@@ -75,6 +75,7 @@ abstract class WindowScreenshotTest : AppTest() {
     protected var withDownloads = false
 
     override suspend fun prepare() {
+        useScriptedPhone()
         if (!withCinema) return
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")

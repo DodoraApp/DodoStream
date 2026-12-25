@@ -26,7 +26,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.dodora.dodostream.core.data.platform.AppChannel
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -216,7 +215,7 @@ class AppNavigationTest : AppTest() {
     @Test
     fun `the selected tab and the open pages survive process death`() {
         startApp(AppChannel.Dev)
-        runSkikoComposeUiTest(Phone) {
+        runWindowTest(Phone) {
             var registry by mutableStateOf<SaveableStateRegistry?>(SaveableStateRegistry(null) { true })
             setContent {
                 registry?.let { current ->

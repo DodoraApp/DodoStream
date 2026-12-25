@@ -4,7 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Add-ons in the home network. Asked for when somebody installs one, from Android 17 on. -->
+    <!-- Add-ons in the home network, and the page for the phone. Asked for with the first of them, from Android 17 on. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- How far downloads are. Asked for with the first one, from Android 13 on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -45,6 +45,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- "Install" on the website of an add-on. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stremio" />
             </intent-filter>
         </activity>
 

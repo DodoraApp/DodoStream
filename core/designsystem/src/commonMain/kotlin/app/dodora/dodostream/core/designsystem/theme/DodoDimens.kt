@@ -255,6 +255,11 @@ object DodoDimens {
         val userOptionWidth: Dp = 76.dp
         val userCheck: Dp = 22.dp
         val userCheckIcon: Dp = 14.dp
+
+        /** The place for an add-on of one kind, with a dashed edge while it is empty. */
+        val place: Dp = 56.dp
+        val placeEdge: Dp = 2.dp
+        val placeDash: Dp = 5.dp
     }
 
     /**

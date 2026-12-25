@@ -20,6 +20,8 @@ import androidx.navigation3.runtime.NavKey
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.data.remote.RemoteAccess
+import app.dodora.dodostream.core.data.remote.RemotePhone
 import app.dodora.dodostream.core.data.sync.Connections
 import app.dodora.dodostream.core.data.update.AppUpdates
 import app.dodora.dodostream.core.data.update.UpdateState
@@ -36,6 +38,8 @@ import app.dodora.dodostream.core.designsystem.resources.downloads_title
 import app.dodora.dodostream.core.designsystem.resources.navigation_home
 import app.dodora.dodostream.core.designsystem.resources.navigation_profile
 import app.dodora.dodostream.core.designsystem.resources.navigation_settings
+import app.dodora.dodostream.core.designsystem.resources.remote_connected
+import app.dodora.dodostream.core.designsystem.resources.remote_title
 import app.dodora.dodostream.core.designsystem.resources.settings_about_title
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_title
 import app.dodora.dodostream.core.designsystem.resources.settings_subtitles_title
@@ -54,6 +58,7 @@ import app.dodora.dodostream.shared.navigation.EditHomeRoute
 import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
 import app.dodora.dodostream.shared.navigation.ProfileSettingsRoute
 import app.dodora.dodostream.shared.navigation.ProfilesRoute
+import app.dodora.dodostream.shared.navigation.RemoteRoute
 import app.dodora.dodostream.shared.navigation.SubtitleSettingsRoute
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.CircleUserRound
@@ -64,6 +69,7 @@ import com.composables.icons.lucide.Link
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Puzzle
+import com.composables.icons.lucide.Smartphone
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -153,6 +159,17 @@ internal fun SettingsScreen(
                 leading = { DodoIcon(Lucide.Link, contentDescription = null) },
                 trailing = if (needsUser) ({ DodoNewsDot() }) else null,
                 modifier = Modifier.screenFocus("connections").testTag("settings-connections"),
+            )
+        }
+        // A phone types well itself.
+        if (DodoTheme.windowSizeClass.usesNavRail) {
+            val phone by koinInject<RemoteAccess>().phone.collectAsStateWithLifecycle(RemotePhone.None)
+            DodoListItem(
+                title = stringResource(Res.string.remote_title),
+                description = if (phone == RemotePhone.Connected) stringResource(Res.string.remote_connected) else null,
+                onClick = { onOpen(RemoteRoute) },
+                leading = { DodoIcon(Lucide.Smartphone, contentDescription = null) },
+                modifier = Modifier.screenFocus("remote").testTag("settings-remote"),
             )
         }
         val update by koinInject<AppUpdates>().state.collectAsStateWithLifecycle()

@@ -66,7 +66,7 @@ class DownloadsTest : AppTest() {
             val asked = requests.size
 
             press("details-action")
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
+            waitUntilPlaying()
             assertEquals("file://${downloads.directory / downloads.files.single()}", engines.last().opened.single().url)
             assertEquals(asked, requests.size)
             engines.last().seekTo(1_800_000)
@@ -342,7 +342,7 @@ class DownloadsTest : AppTest() {
         choose("Lantern\n1080p")
         waitForDownload(1)
         press("details-action")
-        waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.isNotEmpty() && engines.last().opened.isNotEmpty() }
+        waitUntilPlaying()
         engines.last().seekTo(WATCHED_MILLIS)
         waitForIdle()
         pressBack()

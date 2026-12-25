@@ -7,7 +7,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import app.dodora.dodostream.core.data.legacy.LegacyContent
 import app.dodora.dodostream.core.data.legacy.TakenProfile
@@ -104,7 +103,7 @@ class TakeoverTest : AppTest() {
 
     @Test
     fun `the longer German texts fit on a TV`() =
-        runSkikoComposeUiTest(Tv * 2f, Density(2f)) {
+        runWindowTest(Tv * 2f, Density(2f)) {
             val people = List(10) { TakenProfile("Maximilian ${it + 1}", "cat:green", pinShortened = true) }
             val names = List(12) { "Quite a long add-on ${it + 1}" }
             setContent {

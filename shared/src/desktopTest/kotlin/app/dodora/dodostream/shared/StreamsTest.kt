@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class StreamsTest : AppTest() {
     private var cinemaHasStreams = true
-    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { cinemaHasStreams })) + StreamAddons.all())
+    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { cinemaHasStreams }), Cinema.shelf()) + StreamAddons.all())
     private var installed = listOf("cinema", "lantern", "harbor")
 
     override suspend fun prepare() {
@@ -84,6 +84,18 @@ class StreamsTest : AppTest() {
         onStreams {
             waitForText("No streams found")
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
+            press("streams-nothing")
+            waitForTag("addons")
+        }
+    }
+
+    @Test
+    fun `with no stream add-on at all it says so and offers to install one`() {
+        installed = listOf("shelf")
+        onStreams {
+            waitForText("You have no add-on for streams yet")
+            waitForText("Install add-on")
+            waitUntilFocused("streams-nothing")
             press("streams-nothing")
             waitForTag("addons")
         }

@@ -37,6 +37,7 @@ import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.rememberListFocus
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.addons_install
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
 import app.dodora.dodostream.core.designsystem.resources.addons_title
 import app.dodora.dodostream.core.designsystem.resources.download_cannot
@@ -49,6 +50,7 @@ import app.dodora.dodostream.core.designsystem.resources.streams_failed
 import app.dodora.dodostream.core.designsystem.resources.streams_filtered
 import app.dodora.dodostream.core.designsystem.resources.streams_last_used
 import app.dodora.dodostream.core.designsystem.resources.streams_no_addon
+import app.dodora.dodostream.core.designsystem.resources.streams_no_stream_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_none
 import app.dodora.dodostream.core.designsystem.resources.streams_not_specified
 import app.dodora.dodostream.core.designsystem.resources.streams_resolution
@@ -290,6 +292,7 @@ private fun NothingThere(
     val title =
         when {
             state.isFilteredOut -> Res.string.streams_filtered
+            !state.hasStreamAddon -> Res.string.streams_no_stream_addon
             hasNoAddon -> Res.string.streams_no_addon
             else -> Res.string.streams_none
         }
@@ -299,7 +302,14 @@ private fun NothingThere(
             title = stringResource(title),
             action = {
                 DodoButton(
-                    text = stringResource(if (state.isFilteredOut) Res.string.streams_clear_filters else Res.string.addons_title),
+                    text =
+                        stringResource(
+                            when {
+                                state.isFilteredOut -> Res.string.streams_clear_filters
+                                !state.hasStreamAddon -> Res.string.addons_install
+                                else -> Res.string.addons_title
+                            },
+                        ),
                     onClick = if (state.isFilteredOut) onClear else onOpenAddons,
                     modifier = Modifier.screenFocus("nothing", initial = true).testTag("streams-nothing"),
                 )

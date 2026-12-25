@@ -49,7 +49,7 @@ dodo.simklClientId=…
 | `core/designsystem` | Theme, components, strings, fonts                                                                                        |
 | `core/data`         | Add-ons, database, sync                                                                                                  |
 | `core/model`        | Types and rules without a platform                                                                                       |
-| `packages`          | Test add-ons and the page for the remote control (TypeScript)                                                            |
+| `packages`          | Test add-ons (TypeScript)                                                                                                |
 | `docs`              | [Blueprint](docs/architecture/blueprint.md), [data architecture](docs/architecture/data-architecture.md), roadmap, plans |
 
 ## Rules

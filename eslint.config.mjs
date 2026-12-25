@@ -34,7 +34,7 @@ export default tseslint.config(
     languageOptions: { sourceType: 'commonjs' },
   },
   {
-    files: ['packages/remote-ui/src/**'],
+    files: ['core/designsystem/src/commonMain/composeResources/files/remote/**'],
     languageOptions: { globals: globals.browser },
   }
 );

@@ -3,7 +3,9 @@ package app.dodora.dodostream.shared.feature.setup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +25,7 @@ import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 
 /**
  * A page that asks for one thing, centered in the window: [picture], the question and the controls in [content], which
- * share one width. The on-screen keyboard makes the page smaller; it then scrolls to the field.
+ * share one width. [beside] is another way to the same end, in the other half of a wide window. The on-screen keyboard makes the page smaller; it then scrolls to the field.
  */
 @Composable
 internal fun FormPage(
@@ -31,34 +33,38 @@ internal fun FormPage(
     picture: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     step: String? = null,
+    beside: (@Composable (Modifier) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = DodoDimens.spacing
     val colors = DodoTheme.colors
     val typography = DodoTheme.typography
     ProvideFocusScrollMargin {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .safeDrawingPadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(spacing.l),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            picture()
-            Spacer(Modifier.height(spacing.l))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                if (step != null) DodoText(text = step, style = typography.bodySmall, color = colors.onSurfaceVariant)
-                DodoText(text = title, style = typography.headline.copy(textAlign = TextAlign.Center))
-            }
-            Spacer(Modifier.height(spacing.l))
+        Row(modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
-                modifier = Modifier.widthIn(max = DodoDimens.profiles.formWidth).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(spacing.m),
-                content = content,
-            )
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(spacing.l),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                picture()
+                Spacer(Modifier.height(spacing.l))
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    if (step != null) DodoText(text = step, style = typography.bodySmall, color = colors.onSurfaceVariant)
+                    DodoText(text = title, style = typography.headline.copy(textAlign = TextAlign.Center))
+                }
+                Spacer(Modifier.height(spacing.l))
+                Column(
+                    modifier = Modifier.widthIn(max = DodoDimens.profiles.formWidth).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(spacing.m),
+                    content = content,
+                )
+            }
+            beside?.invoke(Modifier.weight(1f).fillMaxHeight().padding(spacing.l))
         }
     }
 }

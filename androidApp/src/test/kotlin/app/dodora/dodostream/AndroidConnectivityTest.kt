@@ -2,6 +2,8 @@ package app.dodora.dodostream
 
 import android.app.Application
 import android.net.ConnectivityManager
+import android.net.LinkAddress
+import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
@@ -16,7 +18,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
+import org.robolectric.util.ReflectionHelpers
+import java.net.InetAddress
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -67,5 +72,39 @@ class AndroidConnectivityTest {
             assertEquals(listOf(true, false, true), values)
             job.cancel()
             assertTrue(shadowOf(manager).networkCallbacks.isEmpty())
+        }
+
+    @Test
+    fun `the address at home follows the networks of the house`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val values = mutableListOf<String?>()
+            val job = launch { AndroidConnectivity(RuntimeEnvironment.getApplication()).homeAddress.toList(values) }
+            val wifi = ShadowNetwork.newInstance(1)
+            val cable = ShadowNetwork.newInstance(2)
+            shadowOf(manager).networkCallbacks.forEach {
+                it.onLinkPropertiesChanged(wifi, links("fe80::1", "192.168.0.24"))
+                it.onLinkPropertiesChanged(cable, links("10.0.0.7"))
+                it.onLost(wifi)
+                // An address of the internet is none at home.
+                it.onLinkPropertiesChanged(cable, links("203.0.113.5"))
+            }
+
+            assertEquals(listOf(null, "192.168.0.24", "10.0.0.7", null), values)
+            job.cancel()
+            assertTrue(shadowOf(manager).networkCallbacks.isEmpty())
+        }
+
+    /** Android offers no public way to make a [LinkAddress]. */
+    private fun links(vararg addresses: String) =
+        LinkProperties().apply {
+            setLinkAddresses(
+                addresses.map {
+                    ReflectionHelpers.callConstructor(
+                        LinkAddress::class.java,
+                        ReflectionHelpers.ClassParameter.from(InetAddress::class.java, InetAddress.getByName(it)),
+                        ReflectionHelpers.ClassParameter.from(Int::class.javaPrimitiveType, 24),
+                    )
+                },
+            )
         }
 }

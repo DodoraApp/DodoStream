@@ -43,6 +43,7 @@ android {
     defaultConfig {
         // The ID of the versions up to 0.12 as well: a release installs as their update and takes over what it finds.
         applicationId = "app.dodora.dodostream"
+        proguardFile("proguard-rules.pro")
         buildConfigField("long", "CHANGED_AT", "${changedAt.get()}L")
         buildConfigField("String", "TRAKT_CLIENT_ID", "\"${traktClientId.getOrElse("")}\"")
         buildConfigField("String", "SIMKL_CLIENT_ID", "\"${simklClientId.getOrElse("")}\"")

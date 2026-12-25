@@ -78,6 +78,10 @@ internal data class ConnectionRoute(
     val service: String,
 ) : NavKey
 
+/** The code that lets a phone set up this device. */
+@Serializable
+data object RemoteRoute : NavKey
+
 @Serializable
 data object AboutRoute : NavKey
 
@@ -175,6 +179,7 @@ internal val RouteStateConfiguration =
                     subclass(SubtitleSettingsRoute::class)
                     subclass(ConnectionsRoute::class)
                     subclass(ConnectionRoute::class)
+                    subclass(RemoteRoute::class)
                     subclass(AboutRoute::class)
                     subclass(LicensesRoute::class)
                     subclass(DetailsRoute::class)

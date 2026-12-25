@@ -111,6 +111,21 @@ class ProfileStoreTest : DatabaseTest() {
     }
 
     @Test
+    fun `a profile can be added without changing who is watching`() {
+        session {
+            it.profiles.load()
+            val mia = it.profiles.create("Mia", cat)
+            val jonas = it.profiles.create("Jonas", rocket, makeActive = false)
+            assertEquals("Mia", it.active)
+            assertNotEquals(mia, jonas)
+            assertTrue(it.profiles.choose(jonas))
+            it.profiles.create("Lena", cat, makeActive = false)
+            assertEquals("Jonas", it.active)
+            assertEquals(listOf("Mia", "Jonas", "Lena"), it.names)
+        }
+    }
+
+    @Test
     fun `with several profiles somebody has to choose, and the last one is known`() {
         session {
             it.profiles.load()

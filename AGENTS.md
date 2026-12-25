@@ -32,7 +32,7 @@ DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin 
 
 KMP modules target Android and `jvm("desktop")`. The desktop target exists only so that `commonTest` runs headless and fast as `desktopTest`; there is no desktop app. The live UI is verified on an Android emulator or device through agent-device.
 
-Beside the app, `packages/` holds TypeScript: `test-addons` (local add-ons for tests) and `remote-ui` (the page for the remote control). `scripts/` holds the repository checks.
+Beside the app, `packages/test-addons` holds local add-ons for tests (TypeScript). The page of the remote control is plain HTML, CSS and JavaScript in `core/designsystem/src/commonMain/composeResources/files/remote`: it only draws what `:shared` describes, and decides nothing itself. `scripts/` holds the repository checks.
 
 ## Rules
 

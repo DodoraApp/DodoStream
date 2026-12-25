@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DodoStream</title>
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <script type="module" src="/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <form id="pair" hidden>
+        <div id="pair-icon"></div>
+        <label for="code" data-text="enter"></label>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
+        <p id="pair-error" class="error" role="alert"></p>
+        <button class="main" data-text="connect"></button>
+      </form>
+      <div id="setup" hidden>
+        <header>
+          <h1 id="title"></h1>
+          <details id="device">
+            <summary></summary>
+            <button id="leave" type="button"></button>
+          </details>
+        </header>
+        <p id="intro" hidden></p>
+        <form id="field">
+          <div id="field-icon"></div>
+          <input
+            id="value"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            required />
+          <button id="send" class="main"></button>
+        </form>
+        <p id="problem" class="error" role="alert"></p>
+        <div id="help" hidden></div>
+        <details id="addons-help" hidden>
+          <summary></summary>
+          <p id="addons-help-need"></p>
+          <div id="addons-help-steps"></div>
+          <p id="addons-help-note"></p>
+        </details>
+        <div id="profiles" hidden></div>
+        <ul id="rows"></ul>
+        <nav id="tabs" hidden></nav>
+      </div>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <p id="unreachable" role="alert" hidden></p>
+  </body>
+</html>

@@ -10,10 +10,12 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
+import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.testing.AddonReply
@@ -33,13 +35,30 @@ import kotlin.test.assertEquals
 /** Installing add-ons for everybody, and choosing who uses them. */
 @OptIn(ExperimentalTestApi::class)
 class AddonsTest : AppTest() {
-    override val addons = ScriptedAddons(listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), tunable()))
+    override val addons =
+        ScriptedAddons(listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), tunable(), bare(), pending()))
 
     private fun tunable(): ScriptedAddon {
         val manifest =
             """{"id":"test.tunable","version":"1.0.0","name":"tunable","description":"","types":["movie"],"catalogs":[],
             "resources":["stream"],"idPrefixes":["tt"],"behaviorHints":{"configurable":true}}"""
         return ScriptedAddon("tunable", DodoJson.parseToJsonElement(manifest).jsonObject) { AddonReply.Json(manifest) }
+    }
+
+    /** It refuses to work before it has been set up on its own website. */
+    private fun bare(): ScriptedAddon {
+        val manifest =
+            """{"id":"test.bare","version":"1.0.0","name":"bare","description":"","types":["movie"],"catalogs":[],
+            "resources":["stream"],"behaviorHints":{"configurationRequired":true}}"""
+        return ScriptedAddon("bare", DodoJson.parseToJsonElement(manifest).jsonObject) { AddonReply.Json(manifest) }
+    }
+
+    /** The manifest never answers, so the question of a link stays busy. */
+    private fun pending(): ScriptedAddon {
+        val manifest =
+            """{"id":"test.pending","version":"1.0.0","name":"pending","description":"","types":["movie"],"catalogs":[],
+            "resources":["stream"]}"""
+        return ScriptedAddon("pending", DodoJson.parseToJsonElement(manifest).jsonObject) { AddonReply.Silence }
     }
 
     private val store get() = GlobalContext.get().get<AddonStore>()
@@ -203,7 +222,7 @@ class AddonsTest : AppTest() {
             waitForText("Off")
             assertEquals(listOf("main" to emptySet(), "overlap" to setOf(mia)), installed())
             press("addon-remove")
-            waitForText("main removed")
+            waitForText("main uninstalled")
             assertEquals(listOf("overlap"), installed().map { it.first })
             pressBack()
             onNode(hasText("Undo")).performSemanticsAction(SemanticsActions.OnClick)
@@ -240,4 +259,86 @@ class AddonsTest : AppTest() {
         val _ = GlobalContext.get().get<ProfileStore>().choose(profile)
         waitForTag("nav-profile")
     }
+
+    @Test
+    fun `the page shows what is missing and hides the places once titles and streams are there`() =
+        runApp(Tv) {
+            install(mia, "streams")
+            openPage()
+            waitForTag("addon-places")
+            waitForText("Titles")
+            waitForText("Streams")
+            waitForText("Subtitles")
+            onNodeWithText("Optional").assertExists()
+            waitForText("Needed")
+            install(mia, "main")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasTestTag("addon-places")).fetchSemanticsNodes().isEmpty() }
+            waitForIdle()
+        }
+
+    @Test
+    fun `the help opens over the new add-on panel, and back closes only the help`() =
+        runApp(Tv) {
+            useRemote()
+            openPage()
+            waitUntilFocused("addon-new")
+            pressKey(Key.Enter)
+            waitUntilFocused("setup-addon-address")
+            onNodeWithTag("addon-help-open").requestFocus()
+            waitUntilFocused("addon-help-open")
+            pressKey(Key.Enter)
+            waitForTag("addon-help")
+            waitUntilFocused("addon-help-done")
+            pressBack()
+            waitForGone("addon-help")
+            waitUntilFocused("addon-help-open")
+            onNodeWithTag("addon-panel").assertExists()
+        }
+
+    @Test
+    fun `a website link keeps the focus on install while the manifest loads, and can be cancelled`() =
+        runApp(Tv) {
+            useRemote()
+            waitForTag("nav-home")
+            val links = GlobalContext.get().get<AddonLinks>()
+            links.open("stremio://pending.test/manifest.json")
+            waitForTag("addon-link")
+            waitUntilFocused("addon-link-install")
+            assertEquals(emptyList<Pair<String, Set<ProfileId>>>(), installed())
+            press("addon-link-cancel")
+            waitForGone("addon-link")
+            assertEquals(emptyList<Pair<String, Set<ProfileId>>>(), installed())
+        }
+
+    @Test
+    fun `a website link asks before installing, and another kind of link only opens the app`() =
+        runApp(Tv) {
+            useRemote()
+            waitForTag("nav-home")
+            val links = GlobalContext.get().get<AddonLinks>()
+            links.open("stremio://main.test/tt123")
+            waitForIdle()
+            onNodeWithTag("addon-link").assertDoesNotExist()
+            links.open("stremio://main.test/manifest.json")
+            waitForTag("addon-link")
+            waitForText("Install main?")
+            waitUntilFocused("addon-link-install")
+            press("addon-link-install")
+            waitForGone("addon-link")
+            waitForText("main installed")
+            waitForInstalled("main" to setOf(mia))
+        }
+
+    @Test
+    fun `a website link that needs setup offers its page, with the focus on it`() =
+        runApp(Tv) {
+            useRemote()
+            waitForTag("nav-home")
+            GlobalContext.get().get<AddonLinks>().open("stremio://bare.test/manifest.json")
+            waitForTag("addon-link")
+            waitForText("on its website first", substring = true)
+            waitUntilFocused("addon-website")
+            press("addon-link-cancel")
+            waitForGone("addon-link")
+        }
 }

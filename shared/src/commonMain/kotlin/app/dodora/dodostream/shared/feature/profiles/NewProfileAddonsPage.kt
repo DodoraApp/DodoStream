@@ -24,7 +24,7 @@ import app.dodora.dodostream.core.designsystem.resources.avatar_done
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.profile.Avatar
-import app.dodora.dodostream.shared.feature.addons.offerText
+import app.dodora.dodostream.shared.feature.addons.offerStatus
 import app.dodora.dodostream.shared.feature.setup.FormPage
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -68,7 +68,7 @@ internal fun NewProfileAddonsPage(
             val id = addon.id.value
             DodoSwitchRow(
                 title = addon.manifest.name,
-                description = addon.manifest.offerText().ifEmpty { null },
+                description = addon.manifest.offerStatus().text(),
                 checked = addon.id in used,
                 onCheckedChange = { changed = if (id in changed) changed - id else changed + id },
                 leading = { DodoAddonLogo(addon.manifest.logo) },

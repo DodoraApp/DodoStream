@@ -8,7 +8,7 @@ How the app works and how it is built. Binding until it is changed here. The rea
 - **Routes:** Tabs → Details → Player. A channel starts from its card. Catalog grid, the pages of the settings and profile editing are pushed. Stream selection is a panel over its origin (sheet on compact windows), not a page.
 - **Continue Watching starts playback directly.** Details opens from the "…" menu.
 - **Leaving the player** returns to where playback started, with the same card focused.
-- **Links:** `stremio://` installs an add-on after a confirmation. Other deep links are not part of the first version.
+- **Links:** A `stremio://` link whose path ends in `/manifest.json` is the install button of a website; it asks "Install …?" once a profile is active and installs the add-on. Other deep links only open the app.
 
 ### Back
 
@@ -49,7 +49,8 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 ### Start and setup
 
 - The first frame needs only the active profile, its theme and stored rows. Everything else loads behind it. Damaged settings fall back to defaults and say so.
-- Setup is two steps: name, then an add-on by URL. The add-on can be skipped; Home then offers it.
+- Setup is two steps: the first profile, then an add-on by URL. The add-on can be skipped; Home then offers it. The add-on step shows three places (titles, streams, subtitles) that fill from the manifests, and a quiet link opens "What are add-ons?".
+- Where a remote would have to type, both steps show the code for the [phone](#phone-remote-about-update) beside the question. The phone creates the profile, which ends the setup on the TV, and goes on with the add-ons. A phone that connects at the second step takes the typed name along. The code is left out where a finger can type and without a home network.
 - Language follows the device. Sync, playback and Home need no setup.
 
 ### Profiles
@@ -66,6 +67,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - **Installed once for everybody, used per profile.** A new add-on is used by whoever adds it; the avatars of the others are one press away. A new profile chooses from the installed ones and starts with those of its creator. With a single profile there is only a switch.
 - Visible: who uses it, order, configure, remove for everybody (with undo), and a health line ("Offline for 2 h").
 - **One order counts everywhere and for every profile:** Home, streams, metadata and search.
+- **At a glance:** three places for titles, streams and subtitles fill with the logos of the add-ons from their manifests and disappear once titles and streams exist. They stand in the setup, on the empty Home, on the add-ons page for whoever is watching, and on the profiles page of the phone for every profile. "What are add-ons?" sits behind a quiet link beside the address field: it names the needed kinds (one add-on for titles, one for streams, subtitles optional), shows three short steps with pictures and the search term "Stremio add-ons", and says that DodoStream has no content of its own.
 - `stremio://`, `https://` and URLs with a query are accepted. An add-on is identified by its URL, so two configurations of the same add-on can coexist.
 - Manifest URLs can contain personal keys. They never appear in logs, errors or the remote page.
 
@@ -239,7 +241,8 @@ Computed from the journal, the positions and the stored episodes. It is not a st
 | Subtitles   | Preset and size with preview; font, colours and position under "Advanced"                                                                         |
 | Home        | Hero, order, names and visibility of the rows, removed titles, reset                                                                              |
 | Add-ons     | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove |
-| Connections | Trakt, Simkl, phone remote                                                                                                                        |
+| Connections | Trakt, Simkl                                                                                                                                      |
+| Phone       | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
 | Downloads   | Storage used, what happens after watching (compact and medium windows only)                                                                       |
 | Advanced    | Audio passthrough, clear caches                                                                                                                   |
 | About       | Version, update, licences, attributions                                                                                                           |
@@ -264,7 +267,7 @@ The language panel lists the chosen languages with their numbers; a press moves 
 
 ### Phone remote, About, update
 
-- **Phone remote** ([plan](../plan/feature-remote-control.md)): it runs only while it is switched on. Each pairing creates a new secret, expires, and blocks after five wrong attempts. First version: manage add-ons and type text.
+- **Phone remote** ([plan](../plan/feature-remote-control.md)): the TV shows a QR code, and the browser of any phone opens a page to set it up: add-ons, profiles and Home. The app delivers the page and its API itself, only while a page with the code is open or a phone is connected, and the app is in front. A code lets one phone in, expires after five minutes, and five wrong ones end the invitation. Both devices show the connection. The phone opens on the profiles page. That page adds profiles, changes name and avatar, and shows for each profile which of titles, streams and subtitles are still missing. The add-ons page installs add-ons and switches them on for each profile, with the same short guide to add-ons, folded away; a new add-on starts for nobody until somebody is switched on. A profile with a PIN asks for it before its name and avatar change. A new profile starts without add-ons and does not change who is watching; the phone never changes who is watching. On the TV the add-ons page shows the places for whoever is watching. Theme, language, PIN settings and deleting stay on the TV.
 - An update asks once when the app opens: "Open settings" leads to it, "Later" asks again a day later. A dot on Settings stays until it is installed. It never appears over a film.
 - About carries the attributions Trakt and Simkl require.
 
