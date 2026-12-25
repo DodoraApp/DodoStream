@@ -105,9 +105,8 @@ class DownloadsScreenshotTest : WindowScreenshotTest() {
             waitForTag("hero-action")
             useTouch()
             openPage("home-continue-ferry")
-            val before = engines.size
             press("details-action")
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.size > before && engines.last().opened.isNotEmpty() }
+            waitUntilPlaying()
             engines.last().seekTo(7_000_000)
             waitForIdle()
             pressBack()

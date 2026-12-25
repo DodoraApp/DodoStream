@@ -28,7 +28,7 @@ A failing phase prints its output and stops the run. Successful phases print onl
 | Database schema or migration              | `./gradlew :core:data:verifySqlDelightMigration` and the database tests                                   |
 | Colors, sizes, strings, module boundaries | `conventions`                                                                                             |
 | Documentation or configuration            | `format`                                                                                                  |
-| TypeScript                                | `lint`, then `test-addons-types,test-addons` or `remote-ui`                                               |
+| TypeScript                                | `lint`, then `test-addons-types,test-addons`                                                              |
 | Repository scripts                        | `tools`                                                                                                   |
 | Workflows                                 | `pnpm verify:workflows`                                                                                   |
 | Everything of the app                     | `app` (`./gradlew dodoVerify`)                                                                            |

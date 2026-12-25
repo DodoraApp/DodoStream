@@ -3,7 +3,7 @@ package app.dodora.dodostream.shared.feature.player
 import app.dodora.dodostream.core.data.platform.PlatformUi
 
 /**
- * The window during a film. Two players are there for a moment when another stream is chosen, and the one that leaves must
+ * The window during a film, or while a phone sets up the device. Two players are there for a moment when another stream is chosen, and the one that leaves must
  * not take the whole screen away from the one that comes. So each counts, and only the last one gives it back.
  */
 internal class VideoWindow(

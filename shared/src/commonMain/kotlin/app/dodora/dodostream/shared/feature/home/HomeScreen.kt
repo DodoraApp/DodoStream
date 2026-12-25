@@ -57,6 +57,8 @@ import app.dodora.dodostream.core.designsystem.resources.title_resume_episode
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.MetaDetail
+import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.shared.feature.addons.AddonPlaces
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
@@ -66,7 +68,6 @@ import app.dodora.dodostream.shared.title.episodeText
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.timeLeft
 import app.dodora.dodostream.shared.title.toStageTitle
-import com.composables.icons.lucide.Blocks
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.EyeOff
 import com.composables.icons.lucide.Info
@@ -82,6 +83,7 @@ import org.koin.compose.koinInject
 @Composable
 internal fun HomeScreen(
     viewModel: HomeViewModel,
+    profile: ProfileId,
     onOpen: (ShownTitle) -> Unit,
     onPlay: (PlayTarget) -> Unit,
     onShowAll: (catalog: String, title: String) -> Unit,
@@ -125,7 +127,7 @@ internal fun HomeScreen(
                 return@DodoLoadContent
             }
             DodoMessageState(
-                icon = Lucide.Blocks,
+                picture = { AddonPlaces(profile) },
                 title = stringResource(Res.string.home_empty),
                 action = {
                     DodoButton(

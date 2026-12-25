@@ -46,7 +46,6 @@ import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.rememberListFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_install
-import app.dodora.dodostream.core.designsystem.resources.addons_off
 import app.dodora.dodostream.core.designsystem.resources.addons_title
 import app.dodora.dodostream.core.designsystem.resources.addons_users_count
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
@@ -102,6 +101,7 @@ internal fun AddonsPage(
                 .testTag("addons"),
         ) {
             DodoTopBar(title = stringResource(Res.string.addons_title), onBack = onBack)
+            AddonPlaces(profiles.active?.id, Modifier.padding(top = DodoDimens.spacing.m))
             LazyColumn(
                 state = list,
                 modifier = Modifier.weight(1f).dodoReorderable(reorder),
@@ -167,16 +167,11 @@ private fun AddonRow(
     modifier: Modifier = Modifier,
     end: @Composable () -> Unit,
 ) {
-    val silence = store.silence(addon)
+    val status = addon.status(store.silence(addon))
     DodoListItem(
         title = addon.manifest.name,
-        description =
-            when {
-                addon.users.isEmpty() -> stringResource(Res.string.addons_off)
-                silence != null -> silence.silenceText()
-                else -> addon.manifest.offerText().ifEmpty { null }
-            },
-        descriptionIsError = silence != null && addon.users.isNotEmpty(),
+        description = status.text(),
+        descriptionIsError = status.isProblem,
         onClick = onClick,
         leading = { DodoAddonLogo(addon.manifest.logo) },
         trailing = {

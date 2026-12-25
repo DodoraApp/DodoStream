@@ -74,4 +74,43 @@ class ManifestTest {
             assertEquals("https://addon.test/configure", setupPage("https://addon.test/$settings/manifest.json"))
         }
     }
+
+    @Test
+    fun `titles, streams and subtitles are met by what the manifest offers`() {
+        val titles = manifest("\"catalog\"").copy(catalogs = listOf(ManifestCatalog(type = "movie", id = "top")))
+        assertTrue(titles.meets(AddonNeed.Titles))
+        assertFalse(titles.meets(AddonNeed.Streams))
+        assertFalse(titles.meets(AddonNeed.Subtitles))
+        assertTrue(manifest("\"stream\"").meets(AddonNeed.Streams))
+        assertFalse(manifest("\"stream\"").meets(AddonNeed.Titles))
+        assertTrue(manifest("\"subtitles\"").meets(AddonNeed.Subtitles))
+        assertTrue(Manifest(catalogs = listOf(ManifestCatalog(type = "tv", id = "live"))).meets(AddonNeed.Titles))
+        assertFalse(Manifest().meets(AddonNeed.Titles))
+        assertFalse(Manifest().meets(AddonNeed.Streams))
+        assertFalse(Manifest().meets(AddonNeed.Subtitles))
+    }
+
+    @Test
+    fun `only a link whose path ends in a manifest is an install link`() {
+        for (link in listOf(
+            "stremio://addon.test/manifest.json",
+            "STREMIO://addon.test/manifest.json",
+            "stremio://addon.test/manifest.json?key=1",
+            "stremio://addon.test/configured/manifest.json#and-more",
+        )) {
+            assertTrue(isInstallLink(link), link)
+        }
+        for (link in listOf(
+            "stremio://addon.test/configure",
+            "stremio://addon.test/configured",
+            "stremio://addon.test/tt123",
+            "stremio://addon.test/search?query=/manifest.json",
+            "stremio://addon.test/manifest.json/",
+            "https://addon.test/manifest.json",
+            "stremio://",
+            "stremio:///manifest.json",
+        )) {
+            assertFalse(isInstallLink(link), link)
+        }
+    }
 }
