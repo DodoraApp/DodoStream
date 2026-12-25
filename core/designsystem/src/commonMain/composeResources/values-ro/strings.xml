@@ -19,7 +19,6 @@
     <string name="navigation_search">Căutare</string>
     <string name="navigation_library">Bibliotecă</string>
     <string name="navigation_settings">Setări</string>
-    <string name="navigation_gallery">Galerie</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Bine ai venit în noul DodoStream</string>
@@ -552,133 +551,24 @@
     <string name="downloads_ask">Întreabă</string>
     <string name="downloads_after_watching">După vizionare</string>
     <string name="downloads_used">Spațiu folosit: %1$s</string>
-    <string name="gallery_title">Galerie de kit UI</string>
-    <string name="gallery_window_info">Fereastră %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Temă predefinită</string>
-    <string name="gallery_section_colors">Culori</string>
-    <string name="gallery_section_typography">Tipografie</string>
-    <string name="gallery_section_spacing">Spațiere și raze</string>
-    <string name="gallery_section_buttons">Butoane</string>
-    <string name="gallery_section_selection">Etichete și segmente</string>
-    <string name="gallery_section_settings">Rânduri de setări</string>
-    <string name="gallery_section_fields">Câmpuri de text</string>
-    <string name="gallery_section_lists">Rânduri de listă</string>
-    <string name="gallery_section_cards">Carduri</string>
-    <string name="gallery_section_feedback">Progres și încărcare</string>
-    <string name="gallery_section_overlays">Suprapuneri</string>
-    <string name="gallery_section_chrome">Elemente de navigare</string>
-    <string name="gallery_section_backdrop">Fundal și straturi de estompare</string>
-    <string name="gallery_section_transitions">Tranziții între ecrane</string>
 
     <string name="preset_emerald">Smarald</string>
     <string name="preset_sapphire">Safir</string>
     <string name="preset_amethyst">Ametist</string>
     <string name="preset_ember">Jar</string>
 
-    <string name="gallery_type_sample">Dodo-ul brun și rapid sare peste stream-ul leneș</string>
 
-    <string name="gallery_button_primary">Primar</string>
-    <string name="gallery_button_secondary">Secundar</string>
-    <string name="gallery_button_tertiary">Terțiar</string>
-    <string name="gallery_button_destructive">Distructiv</string>
-    <string name="gallery_button_disabled">Dezactivat</string>
-    <string name="gallery_menu_first">Prima acțiune</string>
-    <string name="gallery_menu_second">A doua acțiune</string>
-    <string name="gallery_menu_destructive">Acțiune distructivă</string>
 
-    <string name="gallery_chip_static">Etichetă statică</string>
-    <string name="gallery_chip_selected">Selectat</string>
-    <string name="gallery_chip_unselected">Neselectat</string>
-    <string name="gallery_chip_disabled">Dezactivat</string>
-    <string name="gallery_segment_first">Primul</string>
-    <string name="gallery_segment_second">Al doilea</string>
-    <string name="gallery_segment_third">Al treilea</string>
 
-    <string name="gallery_switch_title">Rând cu comutator</string>
-    <string name="gallery_switch_description">Text de suport sub titlu</string>
-    <string name="gallery_switch_disabled">Rând cu comutator dezactivat</string>
-    <string name="gallery_slider_title">Rând cu glisor</string>
-    <string name="gallery_slider_value">Valoarea %1$s</string>
 
-    <string name="gallery_field_plain">Câmp de text</string>
-    <string name="gallery_field_search">Câmp cu pictogramă</string>
-    <string name="gallery_field_error">Câmp în stare de eroare</string>
-    <string name="gallery_field_error_hint">Textul de suport explică problema</string>
 
-    <string name="gallery_list_row">Rând de listă</string>
-    <string name="gallery_list_supporting">Text de suport</string>
-    <string name="gallery_list_selected">Rând selectat</string>
-    <string name="gallery_list_disabled">Rând dezactivat</string>
-    <string name="gallery_list_overflow">Rând cu meniu de opțiuni</string>
 
-    <string name="gallery_name_alpha">Alpha</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Card cu poster</string>
-    <string name="gallery_card_landscape">Card peisaj</string>
-    <string name="gallery_card_continue">Card Continuă vizionarea</string>
-    <string name="gallery_card_subtitle">Linie de subtitrare</string>
 
-    <string name="gallery_feedback_linear">Progres liniar</string>
-    <string name="gallery_feedback_indeterminate">Nedeterminat</string>
-    <string name="gallery_feedback_loading">Indicator și marcaj de încărcare</string>
-    <string name="gallery_feedback_skeleton">Scheletele au aceeași pulsație</string>
 
-    <string name="gallery_open_dialog">Dialog</string>
-    <string name="gallery_open_destructive">Dialog distructiv</string>
-    <string name="gallery_open_picker">Selector</string>
-    <string name="gallery_open_sheet">Foaie inferioară</string>
-    <string name="gallery_open_panel">Panou</string>
-    <string name="gallery_panel_title">Panou</string>
-    <string name="gallery_panel_text">Un panou lateral pe ferestrele late și o foaie inferioară pe celelalte. Pagina din spate își păstrează locul.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Toast de eroare</string>
-    <string name="gallery_dialog_title">Dialog</string>
-    <string name="gallery_dialog_text">Un dialog Material 3 standard cu acțiuni Dodo.</string>
-    <string name="gallery_dialog_confirm">Confirmă</string>
-    <string name="gallery_destructive_title">Dialog distructiv</string>
-    <string name="gallery_destructive_text">Anulează primește focusul inițial, astfel încât o selectare accidentală nu schimbă nimic.</string>
-    <string name="gallery_destructive_confirm">Șterge</string>
-    <string name="gallery_picker_title">Selector</string>
-    <string name="gallery_option_a">Opțiunea A</string>
-    <string name="gallery_option_b">Opțiunea B</string>
-    <string name="gallery_option_c">Opțiunea C</string>
-    <string name="gallery_sheet_title">Foaie inferioară</string>
-    <string name="gallery_sheet_text">O foaie modală, mereu complet extinsă, ca fiecare rând să poată fi accesat cu tastele direcționale.</string>
-    <string name="gallery_toast_message">Mesaj toast</string>
-    <string name="gallery_toast_error">Mesaj de eroare toast</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV și tabletă peisaj</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefon și tabletă portret</string>
 
-    <string name="gallery_open_pushed">Deschide un ecran</string>
     <string name="pushed_title">Ecran deschis</string>
     <string name="pushed_text">Validează tranzițiile între ecrane și restaurarea focusului: Înapoi readuce focusul la butonul care l-a deschis.</string>
 
-    <string name="gallery_section_media_rows">Rânduri media</string>
-    <string name="gallery_section_states">Stări goale și de eroare</string>
-    <string name="gallery_button_icon">Cu pictogramă</string>
-    <string name="gallery_button_loading">Se încarcă</string>
-    <string name="gallery_button_toggle">Comutator</string>
-    <string name="gallery_chip_season">Sezonul %1$s</string>
-    <string name="gallery_fact_runtime">2 h 14 min</string>
-    <string name="gallery_fact_genre">Gen</string>
-    <string name="gallery_value_title">Rând de valoare</string>
-    <string name="gallery_card_badge">Nou</string>
-    <string name="gallery_empty_title">Nimic aici deocamdată</string>
-    <string name="gallery_empty_text">O stare goală spune ce aparține aici și cum se adaugă.</string>
-    <string name="gallery_empty_action">Adaugă ceva</string>
-    <string name="gallery_error_title">Nu a funcționat</string>
-    <string name="gallery_error_text">O stare de eroare spune ce nu a mers și oferă o altă încercare.</string>
-    <string name="gallery_error_action">Încearcă din nou</string>
-    <string name="gallery_hero_title">Titlu pe fundal</string>
-    <string name="gallery_hero_text">O prezentare scurtă în două sau trei rânduri, ca stratul de estompare să poată fi judecat cu text real peste imagine.</string>
-    <string name="gallery_card_removed">%1$s eliminat</string>
-    <string name="gallery_notice">Un add-on nu răspunde.</string>
 </resources>

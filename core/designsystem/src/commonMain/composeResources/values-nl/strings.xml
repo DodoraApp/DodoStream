@@ -19,7 +19,6 @@
     <string name="navigation_search">Zoeken</string>
     <string name="navigation_library">Bibliotheek</string>
     <string name="navigation_settings">Instellingen</string>
-    <string name="navigation_gallery">Galerij</string>
     <string name="navigation_profile">Profiel</string>
 
     <string name="takeover_title">Welkom bij de nieuwe DodoStream</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Vragen</string>
     <string name="downloads_after_watching">Na het kijken</string>
     <string name="downloads_used">%1$s gebruikt</string>
-    <string name="gallery_title">Galerij voor UI-kit</string>
-    <string name="gallery_window_info">Venster %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Themavoorinstelling</string>
-    <string name="gallery_section_colors">Kleuren</string>
-    <string name="gallery_section_typography">Typografie</string>
-    <string name="gallery_section_spacing">Tussenruimte en hoeken</string>
-    <string name="gallery_section_buttons">Knoppen</string>
-    <string name="gallery_section_selection">Chips en segmenten</string>
-    <string name="gallery_section_settings">Instellingsrijen</string>
-    <string name="gallery_section_fields">Tekstvelden</string>
-    <string name="gallery_section_lists">Lijstrijen</string>
-    <string name="gallery_section_cards">Kaarten</string>
-    <string name="gallery_section_feedback">Voortgang en laden</string>
-    <string name="gallery_section_overlays">Overlays</string>
-    <string name="gallery_section_chrome">Navigatie-elementen</string>
-    <string name="gallery_section_backdrop">Achtergrond en scrims</string>
-    <string name="gallery_section_transitions">Schermovergangen</string>
 
     <string name="preset_emerald">Smaragd</string>
     <string name="preset_sapphire">Saffier</string>
     <string name="preset_amethyst">Amethist</string>
     <string name="preset_ember">Gloed</string>
 
-    <string name="gallery_type_sample">De snelle bruine dodo springt over de luie stream</string>
 
-    <string name="gallery_button_primary">Primair</string>
-    <string name="gallery_button_secondary">Secundair</string>
-    <string name="gallery_button_tertiary">Tertiair</string>
-    <string name="gallery_button_destructive">Destructief</string>
-    <string name="gallery_button_disabled">Uitgeschakeld</string>
-    <string name="gallery_menu_first">Eerste actie</string>
-    <string name="gallery_menu_second">Tweede actie</string>
-    <string name="gallery_menu_destructive">Destructieve actie</string>
 
-    <string name="gallery_chip_static">Statisch label</string>
-    <string name="gallery_chip_selected">Geselecteerd</string>
-    <string name="gallery_chip_unselected">Niet geselecteerd</string>
-    <string name="gallery_chip_disabled">Uitgeschakeld</string>
-    <string name="gallery_segment_first">Eerste</string>
-    <string name="gallery_segment_second">Tweede</string>
-    <string name="gallery_segment_third">Derde</string>
 
-    <string name="gallery_switch_title">Schakelrij</string>
-    <string name="gallery_switch_description">Ondersteunende tekst onder de titel</string>
-    <string name="gallery_switch_disabled">Uitgeschakelde schakelrij</string>
-    <string name="gallery_slider_title">Schuifrij</string>
-    <string name="gallery_slider_value">Waarde %1$s</string>
 
-    <string name="gallery_field_plain">Tekstveld</string>
-    <string name="gallery_field_search">Veld met pictogram</string>
-    <string name="gallery_field_error">Veld in foutstatus</string>
-    <string name="gallery_field_error_hint">Ondersteunende tekst legt het probleem uit</string>
 
-    <string name="gallery_list_row">Lijstrij</string>
-    <string name="gallery_list_supporting">Ondersteunende tekst</string>
-    <string name="gallery_list_selected">Geselecteerde rij</string>
-    <string name="gallery_list_disabled">Uitgeschakelde rij</string>
-    <string name="gallery_list_overflow">Rij met overloopmenu</string>
 
-    <string name="gallery_name_alpha">Alpha</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Posterkaart</string>
-    <string name="gallery_card_landscape">Liggende kaart</string>
-    <string name="gallery_card_continue">Kaart voor Verder kijken</string>
-    <string name="gallery_card_subtitle">Ondertitelregel</string>
 
-    <string name="gallery_feedback_linear">Lineaire voortgang</string>
-    <string name="gallery_feedback_indeterminate">Onbepaald</string>
-    <string name="gallery_feedback_loading">Spinner en laadmarkering</string>
-    <string name="gallery_feedback_skeleton">Skeletons delen één puls</string>
 
-    <string name="gallery_open_dialog">Dialoogvenster</string>
-    <string name="gallery_open_destructive">Destructief dialoogvenster</string>
-    <string name="gallery_open_picker">Kiezer</string>
-    <string name="gallery_open_sheet">Blad onderaan</string>
-    <string name="gallery_open_panel">Paneel</string>
-    <string name="gallery_panel_title">Paneel</string>
-    <string name="gallery_panel_text">Een zijpaneel in brede vensters, een blad onderaan in de andere. De pagina erachter blijft op zijn plaats.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Fouttoast</string>
-    <string name="gallery_dialog_title">Dialoogvenster</string>
-    <string name="gallery_dialog_text">Een standaard Material 3-dialoogvenster met Dodo-acties.</string>
-    <string name="gallery_dialog_confirm">Bevestigen</string>
-    <string name="gallery_destructive_title">Destructief dialoogvenster</string>
-    <string name="gallery_destructive_text">Annuleren krijgt eerst de focus, zodat een onbedoelde selectie niets verandert.</string>
-    <string name="gallery_destructive_confirm">Verwijderen</string>
-    <string name="gallery_picker_title">Kiezer</string>
-    <string name="gallery_option_a">Optie A</string>
-    <string name="gallery_option_b">Optie B</string>
-    <string name="gallery_option_c">Optie C</string>
-    <string name="gallery_sheet_title">Blad onderaan</string>
-    <string name="gallery_sheet_text">Een modaal blad, altijd volledig uitgeklapt zodat elke rij met de D-pad bereikbaar is.</string>
-    <string name="gallery_toast_message">Toastbericht</string>
-    <string name="gallery_toast_error">Fouttoastbericht</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · tv en tablet in liggende stand</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefoon en tablet in staande stand</string>
 
-    <string name="gallery_open_pushed">Scherm openen</string>
     <string name="pushed_title">Nieuw scherm</string>
     <string name="pushed_text">Controleert schermovergangen en focusherstel: Terug brengt de focus terug naar de knop waarmee je het opende.</string>
 
-    <string name="gallery_section_media_rows">Mediarijen</string>
-    <string name="gallery_section_states">Lege en foutstatussen</string>
-    <string name="gallery_button_icon">Met pictogram</string>
-    <string name="gallery_button_loading">Laden</string>
-    <string name="gallery_button_toggle">Schakelen</string>
-    <string name="gallery_chip_season">Seizoen %1$s</string>
-    <string name="gallery_fact_runtime">2 u 14 min</string>
-    <string name="gallery_fact_genre">Genre</string>
-    <string name="gallery_value_title">Waarderij</string>
-    <string name="gallery_card_badge">Nieuw</string>
-    <string name="gallery_empty_title">Hier is nog niets</string>
-    <string name="gallery_empty_text">Als er niets is, zie je wat hier hoort en hoe je het toevoegt.</string>
-    <string name="gallery_empty_action">Iets toevoegen</string>
-    <string name="gallery_error_title">Dat is niet gelukt</string>
-    <string name="gallery_error_text">Bij een fout zie je wat er misging en kun je het opnieuw proberen.</string>
-    <string name="gallery_error_action">Opnieuw proberen</string>
-    <string name="gallery_hero_title">Achtergrondtitel</string>
-    <string name="gallery_hero_text">Een kort overzicht in twee of drie regels, zodat je de scrim met echte tekst over de afbeelding kunt beoordelen.</string>
-    <string name="gallery_card_removed">%1$s verwijderd</string>
-    <string name="gallery_notice">Eén add-on reageert niet.</string>
 </resources>

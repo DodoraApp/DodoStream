@@ -19,7 +19,6 @@
     <string name="navigation_search">Recherche</string>
     <string name="navigation_library">Bibliothèque</string>
     <string name="navigation_settings">Réglages</string>
-    <string name="navigation_gallery">Galerie</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Bienvenue dans le nouveau DodoStream</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Demander</string>
     <string name="downloads_after_watching">Après le visionnage</string>
     <string name="downloads_used">Espace utilisé : %1$s</string>
-    <string name="gallery_title">Galerie du kit d'interface</string>
-    <string name="gallery_window_info">Fenêtre %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Préréglage de thème</string>
-    <string name="gallery_section_colors">Couleurs</string>
-    <string name="gallery_section_typography">Typographie</string>
-    <string name="gallery_section_spacing">Espacements et rayons</string>
-    <string name="gallery_section_buttons">Boutons</string>
-    <string name="gallery_section_selection">Puces et segments</string>
-    <string name="gallery_section_settings">Rangées de réglages</string>
-    <string name="gallery_section_fields">Champs de texte</string>
-    <string name="gallery_section_lists">Rangées de liste</string>
-    <string name="gallery_section_cards">Cartes</string>
-    <string name="gallery_section_feedback">Progression et chargement</string>
-    <string name="gallery_section_overlays">Superpositions</string>
-    <string name="gallery_section_chrome">Éléments de navigation</string>
-    <string name="gallery_section_backdrop">Arrière-plan et voiles</string>
-    <string name="gallery_section_transitions">Transitions entre écrans</string>
 
     <string name="preset_emerald">Émeraude</string>
     <string name="preset_sapphire">Saphir</string>
     <string name="preset_amethyst">Améthyste</string>
     <string name="preset_ember">Braise</string>
 
-    <string name="gallery_type_sample">Le dodo brun et rapide saute par-dessus le stream paresseux</string>
 
-    <string name="gallery_button_primary">Primaire</string>
-    <string name="gallery_button_secondary">Secondaire</string>
-    <string name="gallery_button_tertiary">Tertiaire</string>
-    <string name="gallery_button_destructive">Destructif</string>
-    <string name="gallery_button_disabled">Désactivé</string>
-    <string name="gallery_menu_first">Première action</string>
-    <string name="gallery_menu_second">Deuxième action</string>
-    <string name="gallery_menu_destructive">Action destructive</string>
 
-    <string name="gallery_chip_static">Libellé statique</string>
-    <string name="gallery_chip_selected">Sélectionné</string>
-    <string name="gallery_chip_unselected">Non sélectionné</string>
-    <string name="gallery_chip_disabled">Désactivé</string>
-    <string name="gallery_segment_first">Premier</string>
-    <string name="gallery_segment_second">Deuxième</string>
-    <string name="gallery_segment_third">Troisième</string>
 
-    <string name="gallery_switch_title">Rangée avec interrupteur</string>
-    <string name="gallery_switch_description">Texte d'aide sous le titre</string>
-    <string name="gallery_switch_disabled">Rangée avec interrupteur désactivé</string>
-    <string name="gallery_slider_title">Rangée avec curseur</string>
-    <string name="gallery_slider_value">Valeur %1$s</string>
 
-    <string name="gallery_field_plain">Champ de texte</string>
-    <string name="gallery_field_search">Champ avec icône</string>
-    <string name="gallery_field_error">Champ en erreur</string>
-    <string name="gallery_field_error_hint">Le texte d'aide explique le problème</string>
 
-    <string name="gallery_list_row">Rangée de liste</string>
-    <string name="gallery_list_supporting">Texte d'aide</string>
-    <string name="gallery_list_selected">Rangée sélectionnée</string>
-    <string name="gallery_list_disabled">Rangée désactivée</string>
-    <string name="gallery_list_overflow">Rangée avec menu d'options</string>
 
-    <string name="gallery_name_alpha">Alpha</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Écho</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Carte d'affiche</string>
-    <string name="gallery_card_landscape">Carte paysage</string>
-    <string name="gallery_card_continue">Carte Reprendre la lecture</string>
-    <string name="gallery_card_subtitle">Ligne de sous-titre</string>
 
-    <string name="gallery_feedback_linear">Progression linéaire</string>
-    <string name="gallery_feedback_indeterminate">Indéterminée</string>
-    <string name="gallery_feedback_loading">Indicateur et symbole de chargement</string>
-    <string name="gallery_feedback_skeleton">Les squelettes partagent une même pulsation</string>
 
-    <string name="gallery_open_dialog">Boîte de dialogue</string>
-    <string name="gallery_open_destructive">Boîte de dialogue destructive</string>
-    <string name="gallery_open_picker">Sélecteur</string>
-    <string name="gallery_open_sheet">Feuille inférieure</string>
-    <string name="gallery_open_panel">Panneau</string>
-    <string name="gallery_panel_title">Panneau</string>
-    <string name="gallery_panel_text">Un panneau latéral sur les fenêtres larges, une feuille inférieure sur les autres. La page derrière conserve sa position.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Toast d'erreur</string>
-    <string name="gallery_dialog_title">Boîte de dialogue</string>
-    <string name="gallery_dialog_text">Une boîte de dialogue Material 3 standard avec des actions Dodo.</string>
-    <string name="gallery_dialog_confirm">Confirmer</string>
-    <string name="gallery_destructive_title">Boîte de dialogue destructive</string>
-    <string name="gallery_destructive_text">Annuler reçoit le focus initial, donc une sélection accidentelle ne change rien.</string>
-    <string name="gallery_destructive_confirm">Supprimer</string>
-    <string name="gallery_picker_title">Sélecteur</string>
-    <string name="gallery_option_a">Option A</string>
-    <string name="gallery_option_b">Option B</string>
-    <string name="gallery_option_c">Option C</string>
-    <string name="gallery_sheet_title">Feuille inférieure</string>
-    <string name="gallery_sheet_text">Une feuille modale, toujours entièrement déployée pour que chaque rangée soit accessible avec la croix directionnelle.</string>
-    <string name="gallery_toast_message">Message du toast</string>
-    <string name="gallery_toast_error">Message d'erreur du toast</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV et tablette en paysage</string>
-    <string name="gallery_chrome_tab_caption">TabBar · téléphone et tablette en portrait</string>
 
-    <string name="gallery_open_pushed">Ouvrir un écran</string>
     <string name="pushed_title">Écran ouvert</string>
     <string name="pushed_text">Valide les transitions et la restauration du focus : Retour ramène le focus au bouton qui l'a ouvert.</string>
 
-    <string name="gallery_section_media_rows">Rangées de médias</string>
-    <string name="gallery_section_states">États vides et d'erreur</string>
-    <string name="gallery_button_icon">Avec icône</string>
-    <string name="gallery_button_loading">Chargement</string>
-    <string name="gallery_button_toggle">Interrupteur</string>
-    <string name="gallery_chip_season">Saison %1$s</string>
-    <string name="gallery_fact_runtime">2 h 14 min</string>
-    <string name="gallery_fact_genre">Genre</string>
-    <string name="gallery_value_title">Rangée de valeur</string>
-    <string name="gallery_card_badge">Nouveau</string>
-    <string name="gallery_empty_title">Rien ici pour le moment</string>
-    <string name="gallery_empty_text">Un état vide indique ce qui appartient ici et comment l'ajouter.</string>
-    <string name="gallery_empty_action">Ajouter quelque chose</string>
-    <string name="gallery_error_title">Cela n'a pas fonctionné</string>
-    <string name="gallery_error_text">Un état d'erreur explique le problème et propose de réessayer.</string>
-    <string name="gallery_error_action">Réessayer</string>
-    <string name="gallery_hero_title">Titre sur l'arrière-plan</string>
-    <string name="gallery_hero_text">Un court résumé en deux ou trois lignes pour juger le voile avec du vrai texte sur l'illustration.</string>
-    <string name="gallery_card_removed">%1$s retiré</string>
-    <string name="gallery_notice">Un add-on ne répond pas.</string>
 </resources>

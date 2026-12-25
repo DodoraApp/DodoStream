@@ -20,33 +20,9 @@ import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
-import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.gallery_chrome_rail
-import app.dodora.dodostream.core.designsystem.resources.gallery_chrome_tab_bar
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_pushed
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_backdrop
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_buttons
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_cards
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_chrome
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_colors
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_feedback
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_fields
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_lists
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_media_rows
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_overlays
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_selection
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_settings
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_spacing
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_states
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_theme
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_transitions
-import app.dodora.dodostream.core.designsystem.resources.gallery_section_typography
-import app.dodora.dodostream.core.designsystem.resources.gallery_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_window_info
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.shared.message.AppMessages
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /**
@@ -65,7 +41,7 @@ internal fun DevGalleryScreen(
 ) {
     val messages = koinInject<AppMessages>()
     val windowSizeClass = DodoTheme.windowSizeClass
-    val chrome = stringResource(if (windowSizeClass.usesNavRail) Res.string.gallery_chrome_rail else Res.string.gallery_chrome_tab_bar)
+    val chrome = if (windowSizeClass.usesNavRail) "NavRail" else "TabBar"
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().focusRestorer().testTag("gallery-list"),
@@ -81,61 +57,56 @@ internal fun DevGalleryScreen(
                     Modifier.padding(contentPadding.horizontal()),
                     verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
                 ) {
-                    DodoText(text = stringResource(Res.string.gallery_title), style = DodoTheme.typography.headline, maxLines = 1)
+                    DodoText(text = "UI kit gallery", style = DodoTheme.typography.headline, maxLines = 1)
                     DodoText(
                         text =
-                            stringResource(
-                                Res.string.gallery_window_info,
-                                windowSizeClass.width.name,
-                                windowSizeClass.height.name,
-                                chrome,
-                            ),
+                            "Window ${windowSizeClass.width.name} × ${windowSizeClass.height.name} · $chrome",
                         style = DodoTheme.typography.bodySmall,
                         color = DodoTheme.colors.onSurfaceVariant,
                     )
                 }
             }
-            section(contentPadding, key = "theme", title = { stringResource(Res.string.gallery_section_theme) }) {
+            section(contentPadding, key = "theme", title = { "Theme preset" }) {
                 PresetPicker(presetId = presetId, onPresetChange = onPresetChange)
             }
-            section(contentPadding, key = "colors", title = { stringResource(Res.string.gallery_section_colors) }) { ColorSwatches() }
+            section(contentPadding, key = "colors", title = { "Colors" }) { ColorSwatches() }
             section(
                 contentPadding,
                 key = "typography",
-                title = { stringResource(Res.string.gallery_section_typography) },
+                title = { "Typography" },
             ) { TypographySamples() }
-            section(contentPadding, key = "spacing", title = { stringResource(Res.string.gallery_section_spacing) }) { SpacingAndRadii() }
-            section(contentPadding, key = "buttons", title = { stringResource(Res.string.gallery_section_buttons) }) { ButtonSamples() }
+            section(contentPadding, key = "spacing", title = { "Spacing and radii" }) { SpacingAndRadii() }
+            section(contentPadding, key = "buttons", title = { "Buttons" }) { ButtonSamples() }
             section(contentPadding, key = "selection", title = {
-                stringResource(Res.string.gallery_section_selection)
+                "Chips and segments"
             }, bleed = true) { SelectionSamples(contentPadding.horizontal()) }
             section(
                 contentPadding,
                 key = "settings",
-                title = { stringResource(Res.string.gallery_section_settings) },
+                title = { "Setting rows" },
             ) { SettingRowSamples() }
-            section(contentPadding, key = "fields", title = { stringResource(Res.string.gallery_section_fields) }) { FieldSamples() }
+            section(contentPadding, key = "fields", title = { "Text fields" }) { FieldSamples() }
             section(
                 contentPadding,
                 key = "media-rows",
-                title = { stringResource(Res.string.gallery_section_media_rows) },
+                title = { "Media rows" },
             ) { MediaRowSamples() }
-            section(contentPadding, key = "lists", title = { stringResource(Res.string.gallery_section_lists) }) { ListSamples() }
+            section(contentPadding, key = "lists", title = { "List rows" }) { ListSamples() }
             section(contentPadding, key = "cards", title = {
-                stringResource(Res.string.gallery_section_cards)
+                "Cards"
             }, bleed = true) { CardSamples(contentPadding.horizontal(), onMessage = messages::show) }
             section(contentPadding, key = "feedback", title = {
-                stringResource(Res.string.gallery_section_feedback)
+                "Progress and loading"
             }, bleed = true) { FeedbackSamples(contentPadding.horizontal()) }
-            section(contentPadding, key = "states", title = { stringResource(Res.string.gallery_section_states) }) { StateSamples() }
-            section(contentPadding, key = "overlays", title = { stringResource(Res.string.gallery_section_overlays) }) {
+            section(contentPadding, key = "states", title = { "Empty and error states" }) { StateSamples() }
+            section(contentPadding, key = "overlays", title = { "Overlays" }) {
                 OverlaySamples(onMessage = messages::show, onOpenPanel = onOpenPanel)
             }
-            section(contentPadding, key = "chrome", title = { stringResource(Res.string.gallery_section_chrome) }) { ChromePreviews() }
-            section(contentPadding, key = "backdrop", title = { stringResource(Res.string.gallery_section_backdrop) }) { BackdropSamples() }
-            section(contentPadding, key = "transitions", title = { stringResource(Res.string.gallery_section_transitions) }) {
+            section(contentPadding, key = "chrome", title = { "Navigation chrome" }) { ChromePreviews() }
+            section(contentPadding, key = "backdrop", title = { "Backdrop and scrims" }) { BackdropSamples() }
+            section(contentPadding, key = "transitions", title = { "Screen transitions" }) {
                 DodoButton(
-                    text = stringResource(Res.string.gallery_open_pushed),
+                    text = "Push a screen",
                     onClick = onOpenPushedScreen,
                     modifier = Modifier.testTag("gallery-open-pushed").screenFocus("push"),
                 )

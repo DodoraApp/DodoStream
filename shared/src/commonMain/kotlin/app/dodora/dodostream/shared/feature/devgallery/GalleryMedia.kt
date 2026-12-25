@@ -40,27 +40,6 @@ import app.dodora.dodostream.core.designsystem.component.MediaCard
 import app.dodora.dodostream.core.designsystem.component.MediaCardSize
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_more_options
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_primary
-import app.dodora.dodostream.core.designsystem.resources.gallery_button_toggle
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_badge
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_continue
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_landscape
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_poster
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_removed
-import app.dodora.dodostream.core.designsystem.resources.gallery_card_subtitle
-import app.dodora.dodostream.core.designsystem.resources.gallery_empty_action
-import app.dodora.dodostream.core.designsystem.resources.gallery_empty_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_empty_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_error_action
-import app.dodora.dodostream.core.designsystem.resources.gallery_error_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_error_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_fact_genre
-import app.dodora.dodostream.core.designsystem.resources.gallery_fact_runtime
-import app.dodora.dodostream.core.designsystem.resources.gallery_hero_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_hero_title
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_destructive
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_first
-import app.dodora.dodostream.core.designsystem.resources.gallery_notice
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
@@ -86,12 +65,12 @@ internal fun CardSamples(
     onMessage: (AppMessage) -> Unit,
 ) {
     var hidden by remember { mutableStateOf(emptySet<Int>()) }
-    val names = GalleryNames.map { stringResource(it) }
+    val names = GalleryNames
     val cards = names.withIndex().toList()
-    val new = stringResource(Res.string.gallery_card_badge)
+    val new = "New"
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
         DodoMediaRail(
-            title = stringResource(Res.string.gallery_card_poster),
+            title = "Poster card",
             items = cards,
             key = { it.index },
             contentPadding = contentPadding,
@@ -107,7 +86,7 @@ internal fun CardSamples(
             )
         }
         DodoMediaRail(
-            title = stringResource(Res.string.gallery_card_landscape),
+            title = "Landscape card",
             items = cards,
             key = { it.index },
             cardSize = MediaCardSize.Landscape,
@@ -122,7 +101,7 @@ internal fun CardSamples(
             )
         }
         DodoMediaRail(
-            title = stringResource(Res.string.gallery_card_continue),
+            title = "Continue Watching card",
             items = remember(cards, hidden) { cards.filterNot { it.index in hidden } },
             key = { it.index },
             cardSize = MediaCardSize.Landscape,
@@ -131,7 +110,7 @@ internal fun CardSamples(
         ) { (index, name) ->
             ContinueSample(index, name) {
                 hidden = hidden + index
-                onMessage(AppMessage(Res.string.gallery_card_removed, name, undo = { hidden = hidden - index }))
+                onMessage(AppMessage("$name removed", undo = { hidden = hidden - index }))
             }
         }
     }
@@ -147,7 +126,7 @@ private fun ContinueSample(
         ContinueWatchingCard(
             imageUrl = null,
             title = name,
-            subtitle = stringResource(Res.string.gallery_card_subtitle),
+            subtitle = "Subtitle line",
             progress = PROGRESS_BASE + PROGRESS_STEP * index,
             onClick = {},
             onLongClick = openMenu,
@@ -159,9 +138,9 @@ private fun ContinueSample(
 @Composable
 private fun sampleActions(onRemove: () -> Unit = {}): List<DodoMenuItem> =
     listOf(
-        DodoMenuItem(label = stringResource(Res.string.gallery_menu_first), onClick = {}, icon = Lucide.Play),
+        DodoMenuItem(label = "First action", onClick = {}, icon = Lucide.Play),
         DodoMenuItem(
-            label = stringResource(Res.string.gallery_menu_destructive),
+            label = "Destructive action",
             onClick = onRemove,
             icon = Lucide.Trash2,
             destructive = true,
@@ -175,13 +154,13 @@ internal fun MediaRowSamples() {
         GalleryNames.take(MEDIA_ROWS).forEachIndexed { index, name ->
             DodoMediaListItem(
                 imageUrl = null,
-                title = stringResource(name),
-                meta = stringResource(Res.string.gallery_card_subtitle),
-                description = stringResource(Res.string.gallery_hero_text),
+                title = name,
+                meta = "Subtitle line",
+                description = "A short overview in two or three lines, so the scrim can be judged with real text over the artwork.",
                 onClick = {},
                 progress = PROGRESS_BASE.takeIf { index == 0 },
                 watched = index == 1,
-                badge = stringResource(Res.string.gallery_card_badge).takeIf { index == 2 },
+                badge = "New".takeIf { index == 2 },
                 action = { DodoOverflowMenu(items = sampleActions(), contentDescription = stringResource(Res.string.common_more_options)) },
                 modifier = Modifier.testTag("gallery-media-row-$index"),
             )
@@ -201,19 +180,19 @@ internal fun StateSamples() {
     ) {
         DodoMessageState(
             icon = Lucide.Puzzle,
-            title = stringResource(Res.string.gallery_empty_title),
-            message = stringResource(Res.string.gallery_empty_text),
-            action = { DodoButton(text = stringResource(Res.string.gallery_empty_action), onClick = {}, icon = Lucide.Plus) },
+            title = "Nothing here yet",
+            message = "An empty state says what belongs here and how to add it.",
+            action = { DodoButton(text = "Add something", onClick = {}, icon = Lucide.Plus) },
             modifier = Modifier.weight(1f, fill = false),
         )
         DodoMessageState(
             icon = Lucide.CloudOff,
-            title = stringResource(Res.string.gallery_error_title),
-            message = stringResource(Res.string.gallery_error_text),
+            title = "That did not work",
+            message = "An error state says what went wrong and offers another try.",
             isError = true,
             action = {
                 DodoButton(
-                    text = stringResource(Res.string.gallery_error_action),
+                    text = "Try again",
                     onClick = {},
                     variant = DodoButtonVariant.Secondary,
                     icon = Lucide.RotateCcw,
@@ -222,7 +201,7 @@ internal fun StateSamples() {
             modifier = Modifier.weight(1f, fill = false),
         )
     }
-    DodoNotice(text = stringResource(Res.string.gallery_notice), onRetry = {})
+    DodoNotice(text = "One add-on does not answer.", onRetry = {})
 }
 
 /**
@@ -249,16 +228,16 @@ internal fun BackdropSamples() {
                 verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
             ) {
                 DodoText(
-                    text = stringResource(Res.string.gallery_hero_title),
+                    text = "Backdrop title",
                     style = if (compact) DodoTheme.typography.headline else DodoTheme.typography.display,
                     maxLines = 2,
                 )
                 DodoMetaRow(
-                    facts = listOf("2024", stringResource(Res.string.gallery_fact_runtime), stringResource(Res.string.gallery_fact_genre)),
+                    facts = listOf("2024", "2 h 14 min", "Genre"),
                     badges = listOf("4K"),
                 )
                 DodoText(
-                    text = stringResource(Res.string.gallery_hero_text),
+                    text = "A short overview in two or three lines, so the scrim can be judged with real text over the artwork.",
                     style = DodoTheme.typography.body,
                     color = DodoTheme.colors.onSurfaceVariant,
                     maxLines = 3,
@@ -268,10 +247,10 @@ internal fun BackdropSamples() {
                     horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
                     verticalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
                 ) {
-                    DodoButton(text = stringResource(Res.string.gallery_button_primary), onClick = {}, icon = Lucide.Play)
+                    DodoButton(text = "Primary", onClick = {}, icon = Lucide.Play)
                     DodoIconButton(
                         icon = Lucide.Bookmark,
-                        contentDescription = stringResource(Res.string.gallery_button_toggle),
+                        contentDescription = "Toggle",
                         onClick = {},
                         variant = DodoIconButtonVariant.Tonal,
                     )

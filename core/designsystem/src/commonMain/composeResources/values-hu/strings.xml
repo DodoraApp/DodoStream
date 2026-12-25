@@ -19,7 +19,6 @@
     <string name="navigation_search">Keresés</string>
     <string name="navigation_library">Könyvtár</string>
     <string name="navigation_settings">Beállítások</string>
-    <string name="navigation_gallery">Galéria</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Üdvözöl az új DodoStream</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Rákérdezés</string>
     <string name="downloads_after_watching">Megnézés után</string>
     <string name="downloads_used">%1$s felhasználva</string>
-    <string name="gallery_title">Felületkészlet-galéria</string>
-    <string name="gallery_window_info">Ablak: %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Témasablon</string>
-    <string name="gallery_section_colors">Színek</string>
-    <string name="gallery_section_typography">Tipográfia</string>
-    <string name="gallery_section_spacing">Térközök és lekerekítések</string>
-    <string name="gallery_section_buttons">Gombok</string>
-    <string name="gallery_section_selection">Lapkák és szegmensek</string>
-    <string name="gallery_section_settings">Beállítássorok</string>
-    <string name="gallery_section_fields">Szövegmezők</string>
-    <string name="gallery_section_lists">Listasorok</string>
-    <string name="gallery_section_cards">Kártyák</string>
-    <string name="gallery_section_feedback">Folyamatjelzés és betöltés</string>
-    <string name="gallery_section_overlays">Rétegek</string>
-    <string name="gallery_section_chrome">Navigációs felület</string>
-    <string name="gallery_section_backdrop">Háttérkép és árnyékolások</string>
-    <string name="gallery_section_transitions">Képernyőátmenetek</string>
 
     <string name="preset_emerald">Smaragd</string>
     <string name="preset_sapphire">Zafír</string>
     <string name="preset_amethyst">Ametiszt</string>
     <string name="preset_ember">Parázs</string>
 
-    <string name="gallery_type_sample">A gyors barna dodo átugorja a lusta streamet</string>
 
-    <string name="gallery_button_primary">Elsődleges</string>
-    <string name="gallery_button_secondary">Másodlagos</string>
-    <string name="gallery_button_tertiary">Harmadlagos</string>
-    <string name="gallery_button_destructive">Romboló</string>
-    <string name="gallery_button_disabled">Letiltott</string>
-    <string name="gallery_menu_first">Első művelet</string>
-    <string name="gallery_menu_second">Második művelet</string>
-    <string name="gallery_menu_destructive">Romboló művelet</string>
 
-    <string name="gallery_chip_static">Statikus felirat</string>
-    <string name="gallery_chip_selected">Kiválasztott</string>
-    <string name="gallery_chip_unselected">Nem kiválasztott</string>
-    <string name="gallery_chip_disabled">Letiltott</string>
-    <string name="gallery_segment_first">Első</string>
-    <string name="gallery_segment_second">Második</string>
-    <string name="gallery_segment_third">Harmadik</string>
 
-    <string name="gallery_switch_title">Kapcsolósor</string>
-    <string name="gallery_switch_description">A cím alatti kiegészítő szöveg</string>
-    <string name="gallery_switch_disabled">Letiltott kapcsolósor</string>
-    <string name="gallery_slider_title">Csúszkasor</string>
-    <string name="gallery_slider_value">Érték: %1$s</string>
 
-    <string name="gallery_field_plain">Szövegmező</string>
-    <string name="gallery_field_search">Ikonos mező</string>
-    <string name="gallery_field_error">Hibás állapotú mező</string>
-    <string name="gallery_field_error_hint">A kiegészítő szöveg megmagyarázza a problémát</string>
 
-    <string name="gallery_list_row">Listasor</string>
-    <string name="gallery_list_supporting">Kiegészítő szöveg</string>
-    <string name="gallery_list_selected">Kiválasztott sor</string>
-    <string name="gallery_list_disabled">Letiltott sor</string>
-    <string name="gallery_list_overflow">További menüvel ellátott sor</string>
 
-    <string name="gallery_name_alpha">Alfa</string>
-    <string name="gallery_name_bravo">Brávó</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Plakátkártya</string>
-    <string name="gallery_card_landscape">Fekvő kártya</string>
-    <string name="gallery_card_continue">Folytatáskártya</string>
-    <string name="gallery_card_subtitle">Feliratsor</string>
 
-    <string name="gallery_feedback_linear">Lineáris folyamatjelző</string>
-    <string name="gallery_feedback_indeterminate">Határozatlan</string>
-    <string name="gallery_feedback_loading">Forgó jelző és betöltési jel</string>
-    <string name="gallery_feedback_skeleton">A csontvázak közös pulzálást használnak</string>
 
-    <string name="gallery_open_dialog">Párbeszédpanel</string>
-    <string name="gallery_open_destructive">Romboló párbeszédpanel</string>
-    <string name="gallery_open_picker">Választó</string>
-    <string name="gallery_open_sheet">Alsó lap</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">Széles ablakokban oldalsó panel, a többiben alsó lap. A panel mögötti oldal megőrzi a helyét.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Hibatoast</string>
-    <string name="gallery_dialog_title">Párbeszédpanel</string>
-    <string name="gallery_dialog_text">Alap Material 3 párbeszédpanel Dodo-műveletekkel.</string>
-    <string name="gallery_dialog_confirm">Megerősítés</string>
-    <string name="gallery_destructive_title">Romboló párbeszédpanel</string>
-    <string name="gallery_destructive_text">A Mégse kapja az első fókuszt, így egy véletlen kiválasztás nem változtat semmit.</string>
-    <string name="gallery_destructive_confirm">Törlés</string>
-    <string name="gallery_picker_title">Választó</string>
-    <string name="gallery_option_a">A lehetőség</string>
-    <string name="gallery_option_b">B lehetőség</string>
-    <string name="gallery_option_c">C lehetőség</string>
-    <string name="gallery_sheet_title">Alsó lap</string>
-    <string name="gallery_sheet_text">Modális lap, mindig teljesen kibontva, hogy minden sor elérhető legyen a D-paddel.</string>
-    <string name="gallery_toast_message">Toastüzenet</string>
-    <string name="gallery_toast_error">Hibatoast-üzenet</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · tévé és fekvő tablet</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefon és álló tablet</string>
 
-    <string name="gallery_open_pushed">Képernyő megnyitása</string>
     <string name="pushed_title">Megnyitott képernyő</string>
     <string name="pushed_text">A képernyőátmeneteket és a fókusz visszaállítását ellenőrzi: a Vissza a megnyitó gombra állítja vissza a fókuszt.</string>
 
-    <string name="gallery_section_media_rows">Médiasorok</string>
-    <string name="gallery_section_states">Üres és hibás állapotok</string>
-    <string name="gallery_button_icon">Ikonnal</string>
-    <string name="gallery_button_loading">Betöltés</string>
-    <string name="gallery_button_toggle">Váltógomb</string>
-    <string name="gallery_chip_season">%1$s. évad</string>
-    <string name="gallery_fact_runtime">2 óra 14 perc</string>
-    <string name="gallery_fact_genre">Műfaj</string>
-    <string name="gallery_value_title">Értéksor</string>
-    <string name="gallery_card_badge">Új</string>
-    <string name="gallery_empty_title">Itt még nincs semmi</string>
-    <string name="gallery_empty_text">Az üres állapot megmondja, mi tartozik ide, és hogyan adható hozzá.</string>
-    <string name="gallery_empty_action">Valami hozzáadása</string>
-    <string name="gallery_error_title">Ez nem sikerült</string>
-    <string name="gallery_error_text">A hibás állapot megmondja, mi ment félre, és új próbálkozást kínál.</string>
-    <string name="gallery_error_action">Próbáld újra</string>
-    <string name="gallery_hero_title">Háttérkép címe</string>
-    <string name="gallery_hero_text">Két-három soros rövid áttekintés, hogy az árnyékolás valódi szöveggel ellenőrizhető legyen a képen.</string>
-    <string name="gallery_card_removed">%1$s eltávolítva</string>
-    <string name="gallery_notice">Egy bővítmény nem válaszol.</string>
 </resources>
