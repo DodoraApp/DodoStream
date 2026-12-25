@@ -40,9 +40,23 @@ import app.dodora.dodostream.core.designsystem.resources.profile_delete_title
 import app.dodora.dodostream.core.designsystem.resources.profile_deleted
 import app.dodora.dodostream.core.designsystem.resources.profile_edit
 import app.dodora.dodostream.core.designsystem.resources.profile_language
+import app.dodora.dodostream.core.designsystem.resources.profile_language_czech
+import app.dodora.dodostream.core.designsystem.resources.profile_language_danish
+import app.dodora.dodostream.core.designsystem.resources.profile_language_dutch
 import app.dodora.dodostream.core.designsystem.resources.profile_language_english
+import app.dodora.dodostream.core.designsystem.resources.profile_language_finnish
+import app.dodora.dodostream.core.designsystem.resources.profile_language_french
 import app.dodora.dodostream.core.designsystem.resources.profile_language_german
+import app.dodora.dodostream.core.designsystem.resources.profile_language_hungarian
+import app.dodora.dodostream.core.designsystem.resources.profile_language_indonesian
+import app.dodora.dodostream.core.designsystem.resources.profile_language_italian
+import app.dodora.dodostream.core.designsystem.resources.profile_language_norwegian
+import app.dodora.dodostream.core.designsystem.resources.profile_language_polish
 import app.dodora.dodostream.core.designsystem.resources.profile_language_portuguese
+import app.dodora.dodostream.core.designsystem.resources.profile_language_romanian
+import app.dodora.dodostream.core.designsystem.resources.profile_language_spanish
+import app.dodora.dodostream.core.designsystem.resources.profile_language_swedish
+import app.dodora.dodostream.core.designsystem.resources.profile_language_turkish
 import app.dodora.dodostream.core.designsystem.resources.profile_pin
 import app.dodora.dodostream.core.designsystem.resources.profile_pin_off
 import app.dodora.dodostream.core.designsystem.resources.profile_pin_on
@@ -201,4 +215,18 @@ internal val AppLanguage?.label: StringResource
             AppLanguage.English -> Res.string.profile_language_english
             AppLanguage.German -> Res.string.profile_language_german
             AppLanguage.Portuguese -> Res.string.profile_language_portuguese
+            AppLanguage.Spanish -> Res.string.profile_language_spanish
+            AppLanguage.French -> Res.string.profile_language_french
+            AppLanguage.Italian -> Res.string.profile_language_italian
+            AppLanguage.Dutch -> Res.string.profile_language_dutch
+            AppLanguage.Polish -> Res.string.profile_language_polish
+            AppLanguage.Turkish -> Res.string.profile_language_turkish
+            AppLanguage.Romanian -> Res.string.profile_language_romanian
+            AppLanguage.Czech -> Res.string.profile_language_czech
+            AppLanguage.Hungarian -> Res.string.profile_language_hungarian
+            AppLanguage.Swedish -> Res.string.profile_language_swedish
+            AppLanguage.Danish -> Res.string.profile_language_danish
+            AppLanguage.Norwegian -> Res.string.profile_language_norwegian
+            AppLanguage.Finnish -> Res.string.profile_language_finnish
+            AppLanguage.Indonesian -> Res.string.profile_language_indonesian
         }

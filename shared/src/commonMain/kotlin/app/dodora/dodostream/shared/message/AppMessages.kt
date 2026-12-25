@@ -4,18 +4,38 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 
 /**
  * One line about something that happened. With [undo] it offers to take that back. A decision the user has to make
  * does not belong here, it stays on its screen.
  */
-class AppMessage(
-    val text: StringResource,
-    vararg val args: Any,
-    val isError: Boolean = false,
-    val undo: (suspend () -> Unit)? = null,
-)
+class AppMessage
+    private constructor(
+        val text: StringResource?,
+        val plural: PluralStringResource?,
+        val count: Int,
+        val args: Array<out Any>,
+        val isError: Boolean,
+        val undo: (suspend () -> Unit)?,
+    ) {
+        constructor(
+            text: StringResource,
+            vararg args: Any,
+            isError: Boolean = false,
+            undo: (suspend () -> Unit)? = null,
+        ) : this(text, null, 0, args, isError, undo)
+
+        /** A line whose word forms follow [count], such as "1 title removed" and "5 titles removed". */
+        constructor(
+            plural: PluralStringResource,
+            count: Int,
+            vararg args: Any,
+            isError: Boolean = false,
+            undo: (suspend () -> Unit)? = null,
+        ) : this(null, plural, count, args, isError, undo)
+    }
 
 /** The one place every feature reports to. The newest message replaces the one on screen, so none is ever outdated. */
 class AppMessages {

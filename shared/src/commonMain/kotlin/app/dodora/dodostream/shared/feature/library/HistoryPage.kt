@@ -75,6 +75,7 @@ import com.composables.icons.lucide.Trash2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -330,7 +331,7 @@ private fun GroupRow(
         DodoMediaListItem(
             imageUrl = row.imageUrl,
             title = row.title.name,
-            meta = stringResource(Res.string.library_episodes, row.entries.size),
+            meta = pluralStringResource(Res.plurals.library_episodes, row.entries.size, row.entries.size),
             time = time(row.entries.first().playedAt),
             isOpen = row.isOpen,
             onClick = { actions.toggle(row) },
