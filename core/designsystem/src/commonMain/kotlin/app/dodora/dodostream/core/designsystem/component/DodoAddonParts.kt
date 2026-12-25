@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -30,6 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import app.dodora.dodostream.core.designsystem.focus.DodoFocusIndication
 import app.dodora.dodostream.core.designsystem.theme.DodoAvatarTone
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
@@ -46,11 +56,12 @@ import com.composables.icons.lucide.Puzzle
 fun DodoAddonLogo(
     url: String?,
     modifier: Modifier = Modifier,
+    size: Dp = DodoDimens.addons.logo,
 ) {
     var loaded by remember(url) { mutableStateOf(false) }
     Box(
         modifier
-            .size(DodoDimens.addons.logo)
+            .size(size)
             .clip(RoundedCornerShape(DodoDimens.borderRadii.s))
             .background(DodoTheme.colors.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
@@ -65,6 +76,87 @@ fun DodoAddonLogo(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+    }
+}
+
+/** The place for an add-on of one kind, such as streams. [logo] counts only when [isFilled]. */
+@Immutable
+data class DodoAddonPlace(
+    val label: String,
+    /** The name of the add-on, or whether one is needed. */
+    val note: String,
+    val icon: ImageVector,
+    val isFilled: Boolean,
+    val logo: String? = null,
+)
+
+/** Shows at a glance which kinds of add-ons are there and which are missing. It never takes focus. */
+@Composable
+fun DodoAddonPlaces(
+    places: List<DodoAddonPlace>,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
+        places.forEach { place ->
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PlaceDisc(place)
+                Spacer(Modifier.height(DodoDimens.spacing.s))
+                DodoText(text = place.label, style = DodoTheme.typography.label, maxLines = 1)
+                DodoText(
+                    text = place.note,
+                    style = DodoTheme.typography.bodySmall.copy(textAlign = TextAlign.Center),
+                    color = DodoTheme.colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceDisc(place: DodoAddonPlace) {
+    val colors = DodoTheme.colors
+    val dimens = DodoDimens.addons
+    if (place.isFilled) {
+        Box {
+            DodoAddonLogo(place.logo, size = dimens.place)
+            Check(Modifier.align(Alignment.BottomEnd))
+        }
+    } else {
+        Box(
+            Modifier.size(dimens.place).drawBehind {
+                val edge = dimens.placeEdge.toPx()
+                val dash = dimens.placeDash.toPx()
+                drawRoundRect(
+                    color = colors.outline,
+                    topLeft = Offset(edge / 2, edge / 2),
+                    size = Size(size.width - edge, size.height - edge),
+                    cornerRadius = CornerRadius(DodoDimens.borderRadii.m.toPx()),
+                    style = Stroke(edge, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+                )
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            DodoIcon(place.icon, contentDescription = null, tint = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** Lies over the lower corner of what is there. */
+@Composable
+private fun Check(modifier: Modifier = Modifier) {
+    val dimens = DodoDimens.addons
+    Box(
+        modifier
+            .offset(x = DodoDimens.spacing.xs, y = DodoDimens.spacing.xs)
+            .size(dimens.userCheck)
+            .background(DodoTheme.colors.primary, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        DodoIcon(Lucide.Check, contentDescription = null, tint = DodoTheme.colors.onPrimary, size = dimens.userCheckIcon)
     }
 }
 
@@ -135,18 +227,7 @@ fun DodoUserToggle(
                         ),
             )
             // Beside the disc and not in it, so that the focus ring runs under the check.
-            if (checked) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = DodoDimens.spacing.xs, y = DodoDimens.spacing.xs)
-                        .size(dimens.userCheck)
-                        .background(colors.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    DodoIcon(Lucide.Check, contentDescription = null, tint = colors.onPrimary, size = dimens.userCheckIcon)
-                }
-            }
+            if (checked) Check(Modifier.align(Alignment.BottomEnd))
         }
         DodoText(
             text = name,

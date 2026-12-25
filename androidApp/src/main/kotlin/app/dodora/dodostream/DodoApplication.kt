@@ -1,6 +1,8 @@
 package app.dodora.dodostream
 
 import android.app.Application
+import android.os.Build
+import android.provider.Settings
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.network.createDodoHttpClient
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
@@ -35,6 +37,7 @@ class DodoApplication :
                 releasesUrl = BuildConfig.RELEASES_URL.takeIf { it.isNotEmpty() },
                 traktClientId = BuildConfig.TRAKT_CLIENT_ID.takeIf { it.isNotEmpty() },
                 simklClientId = BuildConfig.SIMKL_CLIENT_ID.takeIf { it.isNotEmpty() },
+                deviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
             )
         val dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         // First, so it is read by the time the activity wants to draw.

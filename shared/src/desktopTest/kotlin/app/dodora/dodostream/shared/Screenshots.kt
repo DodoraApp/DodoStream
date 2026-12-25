@@ -1,13 +1,74 @@
 package app.dodora.dodostream.shared
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.IdlingResource
+import androidx.compose.ui.test.InternalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.unit.Density
+import org.jetbrains.skia.Rect
+import org.jetbrains.skia.Surface
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.test.fail
+
+/**
+ * Runs a test whose window is laid out and drawn as always, but whose pixels are only computed by [assertScreenshot].
+ *
+ * Compose paints the whole window for every 16 ms of the test clock, on the processor. That was three quarters of the
+ * time of the tests, for images nobody looks at.
+ *
+ * The window only counts as idle when [background] is, too.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun runWindowTest(
+    size: Size,
+    density: Density = Density(1f),
+    background: IdlingResource? = null,
+    block: suspend SkikoComposeUiTest.() -> Unit,
+) {
+    val test =
+        DesktopComposeUiTest(
+            width = size.width.roundToInt(),
+            height = size.height.roundToInt(),
+            density = density,
+            useStandardTestDispatcherForComposition = true,
+        )
+    background?.let(test::registerIdlingResource)
+    test.runTest {
+        // Everything still draws, so nothing behaves differently; Skia only skips what lies outside of the clip.
+        surface.canvas.clipRect(Rect.makeWH(0f, 0f))
+        block()
+    }
+}
+
+/** What the window shows now. */
+@OptIn(ExperimentalTestApi::class, InternalTestApi::class, InternalComposeUiApi::class)
+private fun SkikoComposeUiTest.paint(): ImageBitmap =
+    runOnUiThread {
+        Surface.makeRasterN32Premul(surface.width, surface.height).use { picture ->
+            scene.draw(picture.canvas.asComposeCanvas())
+            picture.makeImageSnapshot().toComposeImageBitmap()
+        }
+    }
+
+/** Compose offers no way to it. If an update renames it, the tests fail here and not by becoming slow. */
+@OptIn(ExperimentalTestApi::class)
+private val SkikoComposeUiTest.surface: Surface
+    get() =
+        SkikoComposeUiTest::class.java
+            .getDeclaredMethod("getSurface")
+            .apply { isAccessible = true }
+            .invoke(this) as Surface
 
 /**
  * Compares the whole window, dialogs included, with the reviewed image [name]. A missing or different image fails and
@@ -19,7 +80,7 @@ import kotlin.test.fail
 @OptIn(ExperimentalTestApi::class)
 internal fun SkikoComposeUiTest.assertScreenshot(name: String) {
     waitForIdle()
-    val actual = captureToImage().toAwtImage()
+    val actual = paint().toAwtImage()
     val expectedFile = File(System.getProperty("dodo.screenshotDir"), "$name.png")
     if (System.getProperty("dodo.recordScreenshots").toBoolean()) {
         check(onMac) { "Record on macOS: the letters of other systems differ from the rest of the images." }

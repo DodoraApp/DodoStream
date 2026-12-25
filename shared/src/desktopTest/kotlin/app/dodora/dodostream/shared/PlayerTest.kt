@@ -517,17 +517,6 @@ class PlayerTest : AppTest() {
         click(text)
     }
 
-    private fun SkikoComposeUiTest.waitUntilPlaying() {
-        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
-            engines
-                .lastOrNull()
-                ?.state
-                ?.value
-                ?.isMoving == true
-        }
-        waitForTag("player-picture")
-    }
-
     private fun onDetails(block: suspend SkikoComposeUiTest.() -> Unit) =
         runApp(Tv) {
             waitForTag("hero-action")

@@ -13,6 +13,8 @@ data class PlatformEnvironment(
     val traktClientId: String? = null,
     /** The same for Simkl. */
     val simklClientId: String? = null,
+    /** What the owner calls the device, such as "Living room". */
+    val deviceName: String = "DodoStream",
 )
 
 /** Release channel, picked by the build type. */
