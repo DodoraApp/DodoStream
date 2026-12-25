@@ -14,6 +14,7 @@ Right after 1.0:
 
 - **What's New:** a mark for news after an update, not a dialog. A new installation shows no old entries.
 - **"More like this"** in the details, from Trakt first; without a result the row is absent. The `similar` links of add-ons carry only names, no titles to open.
+- **A log for bug reports:** a user can hand one over, without addresses or tokens. Version and device are filled in by the app already.
 
 ## Later
 
