@@ -28,11 +28,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.dodora.dodostream.core.data.platform.AppChannel
-import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.gallery_menu_destructive
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
-import org.jetbrains.compose.resources.getString
 import org.koin.core.context.stopKoin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -271,7 +268,7 @@ class AppNavigationTest : AppTest() {
             onNode(hasAnyAncestor(hasTestTag("gallery-continue-0")) and hasRequestFocusAction())
                 .performSemanticsAction(SemanticsActions.OnLongClick)
             waitForIdle()
-            onNodeWithText(getString(Res.string.gallery_menu_destructive)).performSemanticsAction(SemanticsActions.OnClick)
+            onNodeWithText("Destructive action").performSemanticsAction(SemanticsActions.OnClick)
             waitForIdle()
             onNodeWithTag("gallery-continue-0").assertDoesNotExist()
 
@@ -340,7 +337,7 @@ class AppNavigationTest : AppTest() {
         card.requestFocus()
         card.performSemanticsAction(SemanticsActions.OnLongClick)
         waitForIdle()
-        onNodeWithText(getString(Res.string.gallery_menu_destructive)).performSemanticsAction(SemanticsActions.OnClick)
+        onNodeWithText("Destructive action").performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private companion object {

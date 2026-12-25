@@ -19,7 +19,6 @@
     <string name="navigation_search">Sök</string>
     <string name="navigation_library">Bibliotek</string>
     <string name="navigation_settings">Inställningar</string>
-    <string name="navigation_gallery">Galleri</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Välkommen till nya DodoStream</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Fråga</string>
     <string name="downloads_after_watching">Efter visning</string>
     <string name="downloads_used">%1$s använt</string>
-    <string name="gallery_title">Galleri för UI-kit</string>
-    <string name="gallery_window_info">Fönster %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Förinställt tema</string>
-    <string name="gallery_section_colors">Färger</string>
-    <string name="gallery_section_typography">Typografi</string>
-    <string name="gallery_section_spacing">Avstånd och radier</string>
-    <string name="gallery_section_buttons">Knappar</string>
-    <string name="gallery_section_selection">Marker och segment</string>
-    <string name="gallery_section_settings">Inställningsrader</string>
-    <string name="gallery_section_fields">Textfält</string>
-    <string name="gallery_section_lists">Listrader</string>
-    <string name="gallery_section_cards">Kort</string>
-    <string name="gallery_section_feedback">Förlopp och inläsning</string>
-    <string name="gallery_section_overlays">Överlägg</string>
-    <string name="gallery_section_chrome">Navigeringsfält</string>
-    <string name="gallery_section_backdrop">Bakgrund och toningar</string>
-    <string name="gallery_section_transitions">Skärmövergångar</string>
 
     <string name="preset_emerald">Smaragd</string>
     <string name="preset_sapphire">Safir</string>
     <string name="preset_amethyst">Ametist</string>
     <string name="preset_ember">Glöd</string>
 
-    <string name="gallery_type_sample">Den snabba bruna dodon hoppar över den lata streamen</string>
 
-    <string name="gallery_button_primary">Primär</string>
-    <string name="gallery_button_secondary">Sekundär</string>
-    <string name="gallery_button_tertiary">Tertiär</string>
-    <string name="gallery_button_destructive">Destruktiv</string>
-    <string name="gallery_button_disabled">Inaktiverad</string>
-    <string name="gallery_menu_first">Första åtgärden</string>
-    <string name="gallery_menu_second">Andra åtgärden</string>
-    <string name="gallery_menu_destructive">Destruktiv åtgärd</string>
 
-    <string name="gallery_chip_static">Statisk etikett</string>
-    <string name="gallery_chip_selected">Markerad</string>
-    <string name="gallery_chip_unselected">Ej markerad</string>
-    <string name="gallery_chip_disabled">Inaktiverad</string>
-    <string name="gallery_segment_first">Första</string>
-    <string name="gallery_segment_second">Andra</string>
-    <string name="gallery_segment_third">Tredje</string>
 
-    <string name="gallery_switch_title">Växlarrad</string>
-    <string name="gallery_switch_description">Stödtext under rubriken</string>
-    <string name="gallery_switch_disabled">Inaktiverad växlarrad</string>
-    <string name="gallery_slider_title">Rad med skjutreglage</string>
-    <string name="gallery_slider_value">Värde %1$s</string>
 
-    <string name="gallery_field_plain">Textfält</string>
-    <string name="gallery_field_search">Fält med ikon</string>
-    <string name="gallery_field_error">Fält i felläge</string>
-    <string name="gallery_field_error_hint">Stödtexten förklarar problemet</string>
 
-    <string name="gallery_list_row">Listrad</string>
-    <string name="gallery_list_supporting">Stödtext</string>
-    <string name="gallery_list_selected">Markerad rad</string>
-    <string name="gallery_list_disabled">Inaktiverad rad</string>
-    <string name="gallery_list_overflow">Rad med överflödesmeny</string>
 
-    <string name="gallery_name_alpha">Alpha</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Charlie</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Echo</string>
-    <string name="gallery_name_foxtrot">Foxtrot</string>
-    <string name="gallery_card_poster">Affischkort</string>
-    <string name="gallery_card_landscape">Liggande kort</string>
-    <string name="gallery_card_continue">Kort för Fortsätt titta</string>
-    <string name="gallery_card_subtitle">Undertextsrad</string>
 
-    <string name="gallery_feedback_linear">Linjärt förlopp</string>
-    <string name="gallery_feedback_indeterminate">Obestämd</string>
-    <string name="gallery_feedback_loading">Snurrande markör och inläsningsmarkör</string>
-    <string name="gallery_feedback_skeleton">Skelett delar en puls</string>
 
-    <string name="gallery_open_dialog">Dialogruta</string>
-    <string name="gallery_open_destructive">Destruktiv dialogruta</string>
-    <string name="gallery_open_picker">Väljare</string>
-    <string name="gallery_open_sheet">Nedre panel</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">En sidopanel på breda fönster och en nedre panel på övriga. Sidan bakom behåller sin plats.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Feltoast</string>
-    <string name="gallery_dialog_title">Dialogruta</string>
-    <string name="gallery_dialog_text">En standarddialogruta från Material 3 med Dodo-åtgärder.</string>
-    <string name="gallery_dialog_confirm">Bekräfta</string>
-    <string name="gallery_destructive_title">Destruktiv dialogruta</string>
-    <string name="gallery_destructive_text">Avbryt får fokus först, så att ett oavsiktligt val inte ändrar något.</string>
-    <string name="gallery_destructive_confirm">Ta bort</string>
-    <string name="gallery_picker_title">Väljare</string>
-    <string name="gallery_option_a">Alternativ A</string>
-    <string name="gallery_option_b">Alternativ B</string>
-    <string name="gallery_option_c">Alternativ C</string>
-    <string name="gallery_sheet_title">Nedre panel</string>
-    <string name="gallery_sheet_text">En modal panel som alltid är helt utfälld så att varje rad kan nås med D-pad.</string>
-    <string name="gallery_toast_message">Toastmeddelande</string>
-    <string name="gallery_toast_error">Toastmeddelande om fel</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV och liggande surfplatta</string>
-    <string name="gallery_chrome_tab_caption">TabBar · stående telefon och surfplatta</string>
 
-    <string name="gallery_open_pushed">Öppna en skärm</string>
     <string name="pushed_title">Öppnad skärm</string>
     <string name="pushed_text">Validerar skärmövergångar och fokusåterställning: Tillbaka återför fokus till knappen som öppnade den.</string>
 
-    <string name="gallery_section_media_rows">Medierader</string>
-    <string name="gallery_section_states">Tomma lägen och fellägen</string>
-    <string name="gallery_button_icon">Med ikon</string>
-    <string name="gallery_button_loading">Läser in</string>
-    <string name="gallery_button_toggle">Växla</string>
-    <string name="gallery_chip_season">Säsong %1$s</string>
-    <string name="gallery_fact_runtime">2 h 14 min</string>
-    <string name="gallery_fact_genre">Genre</string>
-    <string name="gallery_value_title">Rad med värde</string>
-    <string name="gallery_card_badge">Nytt</string>
-    <string name="gallery_empty_title">Inget här ännu</string>
-    <string name="gallery_empty_text">Ett tomt läge visar vad som hör hit och hur du lägger till det.</string>
-    <string name="gallery_empty_action">Lägg till något</string>
-    <string name="gallery_error_title">Det gick inte</string>
-    <string name="gallery_error_text">Ett felläge visar vad som gick fel och erbjuder ett nytt försök.</string>
-    <string name="gallery_error_action">Försök igen</string>
-    <string name="gallery_hero_title">Bakgrundstitel</string>
-    <string name="gallery_hero_text">En kort översikt på två eller tre rader så att toningen kan bedömas med riktig text över bilden.</string>
-    <string name="gallery_card_removed">%1$s togs bort</string>
-    <string name="gallery_notice">Ett tillägg svarar inte.</string>
 </resources>
