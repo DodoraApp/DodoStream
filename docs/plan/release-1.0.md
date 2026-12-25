@@ -11,7 +11,7 @@ The order of the last stretch: the string keys, then the languages. The complete
 - [x] [Remote control](feature-remote-control.md), done as planned; the rows of Home left the plan.
 - [ ] Every key in the string resources is used, or removed.
 - [ ] [Languages](feature-languages.md), once all texts are final. The settings get a picker for the app language, too.
-- [ ] The page of a channel that is a recording (`isLive: false`) says "Watch live". It should say what a film says.
+- [x] The page of a channel that is a recording (`isLive: false`) says "Watch live". It should say what a film says.
 - [ ] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
 
 **Proof**
