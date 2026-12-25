@@ -28,7 +28,7 @@
 
 <p align="center">
   <a href="https://github.com/DodoraApp/DodoStream/releases/latest">Download</a> ·
-  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.md">Report a bug</a> ·
+  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml">Report a bug</a> ·
   <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.md">Request a feature</a> ·
   <a href="https://discord.gg/fMSNVmxKfN">Discord</a>
 </p>
@@ -41,7 +41,7 @@
 
 - A modern, fast media hub that feels right with a remote and with a finger.
 - It just works: good defaults instead of endless settings.
-- Privacy first: no account, no tracking, no ads. Your profiles, lists and history stay on your device.
+- Privacy first: no account, no tracking, no ads. Your profiles, lists and history stay on your device. [What the app keeps and what it asks others for](PRIVACY.md).
 
 ## Features
 
@@ -99,6 +99,7 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other
 - [SECURITY.md](SECURITY.md): reporting a security problem
 - [SUPPORT.md](SUPPORT.md): help and questions
+- [PRIVACY.md](PRIVACY.md): what stays on the device and what does not
 - [User survey](https://forms.gle/8errZef3y24t9rgd6): five minutes that help us decide what comes next
 
 ## Thanks

@@ -184,6 +184,8 @@
     <string name="about_bug">Laporkan masalah</string>
     <string name="about_feature">Sarankan fitur</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Privasi</string>
+    <string name="about_code">Kode QR: %1$s</string>
     <string name="about_licenses">Lisensi</string>
     <string name="about_simkl">Data film, TV, dan anime dari Simkl</string>
     <string name="about_trakt">DodoStream menggunakan Trakt tetapi tidak didukung atau disertifikasi oleh Trakt.</string>

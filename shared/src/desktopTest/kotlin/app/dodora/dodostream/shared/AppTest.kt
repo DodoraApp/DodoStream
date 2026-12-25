@@ -329,6 +329,7 @@ abstract class AppTest {
                         PlatformEnvironment(
                             appVersion = "0.0.1",
                             deviceName = "Living room",
+                            deviceModel = "Dodo Box & Co, Android 14",
                             commit = "0dd0c0de",
                             channel = channel,
                             releasesUrl = releasesUrl,

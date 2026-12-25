@@ -38,6 +38,7 @@ class DodoApplication :
                 traktClientId = BuildConfig.TRAKT_CLIENT_ID.takeIf { it.isNotEmpty() },
                 simklClientId = BuildConfig.SIMKL_CLIENT_ID.takeIf { it.isNotEmpty() },
                 deviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
+                deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
             )
         val dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         // First, so it is read by the time the activity wants to draw.

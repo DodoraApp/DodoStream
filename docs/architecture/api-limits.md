@@ -42,7 +42,9 @@ The questions left open in the plan are answered by the contracts and guides in 
 | Images              | Must be cached; hotlinking is blocked.                                                                                                                                                                                                                                                    | Prefer add-on artwork.                                                                                            |
 | Registration        | Deleted after 30 days without use.                                                                                                                                                                                                                                                        | Register the native client only when the feature starts.                                                          |
 
-Rules for use: standard access is free, also commercially. The app must state "[App name] uses Trakt but is not endorsed or certified by Trakt" in the app and in its store description. Copying the catalog is forbidden.
+Every app needs a GitHub account linked in the developer portal from January 1, 2027, or its users are signed out. From February 1, 2027 the sign-in works only at `auth.trakt.tv`, which the app already uses. A free account can connect two community apps at a time, and DodoStream counts as one ([announcement](https://github.com/trakt/trakt-api/discussions/1031), [limit](https://github.com/trakt/trakt-api/discussions/943)).
+
+Rules for use, read again on 2026-12-25 in the [current policy](https://developer.trakt.tv/docs/api-use-policy): standard access is free, also commercially, and needs no approval; a media player that reports playback is named as a permitted use. The app needs privacy information of its own: what it collects, why, for how long, and how to disconnect and delete. The app must state "[App name] uses Trakt but is not endorsed or certified by Trakt" in the app and in its store description. Copying the catalog is forbidden.
 
 DodoStream ships no content. The app, its texts and its screenshots show only test content or content that may be shown.
 
@@ -69,7 +71,7 @@ Sources, read at commit `d228bb3`: [rate limits](https://github.com/trakt/trakt-
 | Commercial use  | Free below 150 dollars of revenue per month.                                                                                                                                                              | Record in the release checklist.                                                                                                                                 |
 | Attribution     | Name Simkl and link to the title page.                                                                                                                                                                    | Part of the settings page and of Simkl-based content.                                                                                                            |
 
-Sources: [API rules](https://api.simkl.org/api-rules.md), [sync guide](https://api.simkl.org/guides/sync.md), [scrobble guide](https://api.simkl.org/guides/scrobble.md), [rate limits](https://api.simkl.org/resources/rate-limits.md). The general Simkl terms were not read.
+Sources: [API rules](https://api.simkl.org/api-rules.md), [sync guide](https://api.simkl.org/guides/sync.md), [scrobble guide](https://api.simkl.org/guides/scrobble.md), [rate limits](https://api.simkl.org/resources/rate-limits.md). The [general terms](https://simkl.com/about/policies/terms/), read on 2026-12-25, add nothing for the app beyond these rules.
 
 ## IntroDB
 
