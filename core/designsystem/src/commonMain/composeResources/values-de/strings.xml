@@ -28,7 +28,7 @@
     <string name="takeover_history">Verlauf und Weiterschauen</string>
     <string name="takeover_sign_ins">Anmeldungen bei Trakt und Simkl</string>
     <string name="takeover_addons_damaged">Beschädigte Add-ons</string>
-    <string name="takeover_services">Verbinde Trakt oder Simkl erneut, um dort Gespeichertes zurückzuholen.</string>
+    <string name="takeover_services">Verbinde Trakt oder Simkl in den Einstellungen, um dort Gespeichertes zurückzuholen.</string>
     <string name="takeover_pin">PINs haben jetzt 4 Ziffern. Nimm die ersten 4 der alten PIN: %1$s</string>
     <string name="takeover_failed_title">Deine alten Daten sind nicht lesbar</string>
     <string name="takeover_failed_text">Bitte richte DodoStream neu ein.</string>
@@ -104,8 +104,8 @@
     <string name="pin_repeat">Wiederhole die PIN</string>
     <string name="pin_note">Die PIN hält andere von deinem Profil fern. Sie verschlüsselt deine Daten nicht.</string>
     <string name="pin_wrong">Falsche PIN</string>
-    <string name="pin_different">Die PINs sind verschieden. Noch einmal.</string>
-    <string name="pin_pause">Zu viele Versuche. Noch einmal in %1$s.</string>
+    <string name="pin_different">Die PINs stimmen nicht überein. Wähle sie noch einmal.</string>
+    <string name="pin_pause">Zu viele Versuche. Versuch es in %1$s erneut.</string>
     <string name="pin_change">PIN ändern</string>
     <string name="pin_remove">PIN entfernen</string>
     <string name="pin_delete_digit">Ziffer löschen</string>
@@ -177,7 +177,7 @@
     <string name="connections_title">Verbindungen</string>
     <string name="connections_none">Nicht verbunden</string>
     <string name="connections_connect">Mit %1$s verbinden</string>
-    <string name="connections_about">Dein Verlauf und Meine Liste werden mit %1$s zusammengeführt und bleiben danach gleich. Beim Verbinden wird nichts gelöscht.</string>
+    <string name="connections_about">Dein Verlauf und Meine Liste werden mit %1$s zusammengeführt und bleiben danach synchron. Beim Verbinden wird nichts gelöscht.</string>
     <string name="connections_open">%1$s öffnen</string>
     <string name="connections_connected">%1$s verbunden als %2$s</string>
     <string name="connections_declined">Die Anfrage wurde abgelehnt</string>
@@ -399,7 +399,7 @@
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Nächste</string>
     <string name="player_label_more">Mehr</string>
-    <string name="player_label_play">Play</string>
+    <string name="player_label_play">Abspielen</string>
     <string name="player_label_back">-%1$ss</string>
     <string name="player_label_forward">+%1$ss</string>
     <string name="statistics_title">Statistik</string>
