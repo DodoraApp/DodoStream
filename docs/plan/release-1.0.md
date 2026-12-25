@@ -4,13 +4,13 @@
 
 ## Before 0.99.0
 
-The order of the last stretch: the string keys, then the languages. The complete pass on a real TV, a phone and a tablet is second to last; the two small fixes and everything the pass turns up are last.
+The order of the last stretch: the string keys, then the languages. The complete pass on a real TV, a phone and a tablet is second to last; the remaining small fix and everything the pass turns up are last.
 
 **In the app**
 
 - [x] [Remote control](feature-remote-control.md), done as planned; the rows of Home left the plan.
 - [ ] Every key in the string resources is used, or removed.
-- [ ] [Languages](feature-languages.md), once all texts are final. The settings get a picker for the app language, too.
+- [ ] [Languages](feature-languages.md), once all texts are final.
 - [x] The page of a channel that is a recording (`isLive: false`) says "Watch live". It should say what a film says.
 - [ ] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
 
