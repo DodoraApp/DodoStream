@@ -212,6 +212,7 @@ internal fun NavItemContent(
             color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            autoSize = DodoTheme.typography.label.shrinking(),
         )
     }
 }

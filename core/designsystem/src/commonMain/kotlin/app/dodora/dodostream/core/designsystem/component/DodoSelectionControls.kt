@@ -158,7 +158,15 @@ fun DodoSegmentedControl(
                         ),
                     border = BorderStroke(0.dp, Color.Transparent),
                     icon = {},
-                    label = { Text(text = label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            text = label,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = MaterialTheme.typography.labelLarge.shrinking(),
+                        )
+                    },
                     interactionSource = interactionSource,
                 )
             }
