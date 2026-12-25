@@ -184,6 +184,8 @@
     <string name="about_bug">Sorun bildir</string>
     <string name="about_feature">Özellik öner</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Gizlilik</string>
+    <string name="about_code">QR kodu: %1$s</string>
     <string name="about_licenses">Lisanslar</string>
     <string name="about_simkl">Simkl'den film, TV ve anime verileri</string>
     <string name="about_trakt">DodoStream Trakt kullanır ancak Trakt tarafından onaylanmaz veya sertifikalandırılmaz.</string>

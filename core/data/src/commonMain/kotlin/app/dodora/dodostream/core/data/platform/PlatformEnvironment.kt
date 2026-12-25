@@ -15,6 +15,8 @@ data class PlatformEnvironment(
     val simklClientId: String? = null,
     /** What the owner calls the device, such as "Living room". */
     val deviceName: String = "DodoStream",
+    /** Maker, model and version of the system, for a report about a problem. Nothing in it is personal. */
+    val deviceModel: String = "",
 )
 
 /** Release channel, picked by the build type. */

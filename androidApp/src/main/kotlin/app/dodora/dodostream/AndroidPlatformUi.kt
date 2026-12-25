@@ -1,6 +1,7 @@
 package app.dodora.dodostream
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -8,6 +9,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -55,6 +57,13 @@ class AndroidPlatformUi : PlatformUi {
         }
     }
 
+    override fun hasBrowser(): Boolean {
+        val packages = activityRef?.get()?.packageManager ?: return false
+        val page = Intent(Intent.ACTION_VIEW, "https://example.com".toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+        val browser = packages.resolveActivity(page, PackageManager.MATCH_DEFAULT_ONLY) ?: return false
+        return !browser.activityInfo.packageName.endsWith(PLACEHOLDER)
+    }
+
     override suspend fun allowHomeNetwork(): Boolean {
         // Older versions of Android do not guard it.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) return true
@@ -80,5 +89,10 @@ class AndroidPlatformUi : PlatformUi {
             answer.invokeOnCancellation { launcher.unregister() }
             launcher.launch(permission)
         }
+    }
+
+    private companion object {
+        /** Android TV answers for a missing browser with a package of this name, which only shows a message. */
+        const val PLACEHOLDER = ".frameworkpackagestubs"
     }
 }

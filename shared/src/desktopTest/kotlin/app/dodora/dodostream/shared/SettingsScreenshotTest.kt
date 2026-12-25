@@ -127,7 +127,7 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
         // A finger opens the browser instead.
         onEveryWindow("about-code", touch = false) { window ->
             openSettings(window, "about")
-            press("about-Bug")
+            press("about-Bug-code")
             waitForTag("qr-panel")
         }
 

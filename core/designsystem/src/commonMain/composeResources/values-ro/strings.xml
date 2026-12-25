@@ -184,6 +184,8 @@
     <string name="about_bug">Raportează o problemă</string>
     <string name="about_feature">Sugerează o funcție</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Confidențialitate</string>
+    <string name="about_code">Cod QR: %1$s</string>
     <string name="about_licenses">Licențe</string>
     <string name="about_simkl">Date despre filme, TV și anime de la Simkl</string>
     <string name="about_trakt">DodoStream folosește Trakt, dar nu este susținut sau certificat de Trakt.</string>

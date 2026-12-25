@@ -184,6 +184,8 @@
     <string name="about_bug">Ilmoita ongelmasta</string>
     <string name="about_feature">Ehdota ominaisuutta</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Tietosuoja</string>
+    <string name="about_code">QR-koodi: %1$s</string>
     <string name="about_licenses">Lisenssit</string>
     <string name="about_simkl">Elokuva-, TV- ja animetiedot Simkl:stä</string>
     <string name="about_trakt">DodoStream käyttää Traktia, mutta Trakt ei tue tai sertifioi sitä.</string>

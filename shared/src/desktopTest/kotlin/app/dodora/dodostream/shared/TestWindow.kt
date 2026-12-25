@@ -20,6 +20,10 @@ class TestWindow : PlatformUi {
     var askedForNotifications = false
         private set
 
+    var hasBrowser = true
+
+    override fun hasBrowser() = hasBrowser
+
     var allowsHomeNetwork = true
 
     override suspend fun allowHomeNetwork() = allowsHomeNetwork
