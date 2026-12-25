@@ -32,8 +32,9 @@ fun mainAction(
     releasedAt: Long?,
     journal: TitleJournal,
     now: Long,
+    isLive: Boolean? = null,
 ): MainAction {
-    if (kind == TitleKind.Channel) return MainAction.WatchLive
+    if (kind == TitleKind.Channel && isLive != false) return MainAction.WatchLive
     journal.next?.let { return MainAction.Play(it.episode, it.position) }
     if (kind == TitleKind.Movie || journal.episodes.isEmpty()) {
         val isAhead = releasedAt != null && releasedAt > now

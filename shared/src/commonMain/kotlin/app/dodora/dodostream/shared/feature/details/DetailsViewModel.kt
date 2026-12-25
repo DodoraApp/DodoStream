@@ -142,7 +142,8 @@ internal class DetailsViewModel(
         val mayHaveEpisodes = shown.kind == TitleKind.Series && known.journal.episodes.isEmpty() && known.journal.next == null
         // A series is played as a whole only if everybody said that it has no episodes.
         if (mayHaveEpisodes && !(answers.settled && answers.everyAddonAnswered)) return null
-        return mainAction(shown.kind, known.releasedAt, known.journal, nowMillis())
+        val title = answers.merged?.let { shown.filledWith(it) } ?: shown
+        return mainAction(title.kind, known.releasedAt, known.journal, nowMillis(), title.isLive)
     }
 
     private fun state(

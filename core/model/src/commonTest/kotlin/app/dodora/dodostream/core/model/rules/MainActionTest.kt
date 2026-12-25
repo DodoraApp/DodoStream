@@ -38,6 +38,18 @@ class MainActionTest {
                 Case("a movie without a day", Movie, TitleJournal(), Wait(), releasedAt = NOT_RELEASED_YET),
                 Case("a started movie with a wrong day", Movie, next(null, position), Play(position = position), releasedAt = 2_000),
                 Case("a channel", Channel, TitleJournal(), WatchLive),
+                Case("a channel that says it is live", Channel, TitleJournal(), WatchLive, isLive = true),
+                Case("a channel that is a recording", Channel, TitleJournal(), Play(), isLive = false),
+                Case("a started channel that is a recording", Channel, next(null, position), Play(position = position), isLive = false),
+                Case(
+                    "a channel recording that comes out later",
+                    Channel,
+                    TitleJournal(),
+                    Wait(at = 2_000),
+                    releasedAt = 2_000,
+                    isLive = false,
+                ),
+                Case("a movie that says it is live", Movie, TitleJournal(), Play(), isLive = true),
                 Case("a new series", Series, series(first, second, soon, special), Play(first)),
                 Case("a series somebody is in the middle of", Series, next(second, position), Play(second, position)),
                 Case("the next episode", Series, next(second, null), Play(second)),
@@ -55,7 +67,9 @@ class MainActionTest {
                 Case("only specials", Series, series(special), Play(special)),
                 Case("a series without a list", Series, TitleJournal(), Play()),
             )
-        cases.forEach { assertEquals(it.expected, mainAction(it.kind, it.releasedAt, it.journal, now), it.name) }
+        cases.forEach {
+            assertEquals(it.expected, mainAction(it.kind, it.releasedAt, it.journal, now, it.isLive), it.name)
+        }
     }
 
     private class Case(
@@ -64,6 +78,7 @@ class MainActionTest {
         val journal: TitleJournal,
         val expected: MainAction,
         val releasedAt: Long? = null,
+        val isLive: Boolean? = null,
     )
 
     private fun episode(
