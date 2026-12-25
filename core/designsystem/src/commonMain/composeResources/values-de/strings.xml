@@ -221,7 +221,6 @@
     <string name="remote_wrong_code">Dieser Code funktioniert nicht.</string>
     <string name="remote_too_many">Zu viele falsche Codes. Öffne die Seite mit dem Code noch einmal.</string>
     <string name="remote_unreachable">DodoStream antwortet nicht. Lass es auf dem anderen Gerät geöffnet.</string>
-    <string name="remote_nobody">Wähle zuerst auf dem anderen Gerät ein Profil.</string>
     <string name="remote_pin_four">Gib vier Ziffern ein.</string>
     <string name="remote_edit_profile">Profil bearbeiten</string>
     <string name="remote_name_required">Gib einen Namen ein.</string>
@@ -281,7 +280,6 @@
     <string name="title_play">Abspielen</string>
     <string name="title_resume_episode">Weiter mit S%1$d E%2$d</string>
     <string name="home_new_episode">Neue Folge</string>
-    <string name="home_new">Neu</string>
     <string name="title_details">Details</string>
     <string name="title_my_list_add">Zu Meine Liste hinzufügen</string>
     <string name="title_my_list_remove">Aus Meine Liste entfernen</string>
