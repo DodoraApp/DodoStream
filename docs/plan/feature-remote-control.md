@@ -1,6 +1,6 @@
 # Feature: Remote control
 
-**Status:** slices 1 to 6 done. Part of 1.0.0.
+**Status:** done as planned; the rows of Home left the plan. Part of 1.0.0.
 
 **Goal:** Set up the TV from any phone, without installing anything on it.
 
@@ -9,7 +9,7 @@ Binding: [blueprint](../architecture/blueprint.md#phone-remote-about-update) and
 ## What the user gets
 
 1. The TV shows a QR code. The camera of any phone, iPhone included, opens a page in the browser.
-2. The page has the add-ons, the profiles and the rows of Home, laid out for the phone. What is changed there changes on the TV at once. Text is typed on the phone, so the TV needs no text field of its own for it.
+2. The page has the add-ons and the profiles, laid out for the phone. What is changed there changes on the TV at once. Text is typed on the phone, so the TV needs no text field of its own for it.
 3. The first start of a TV offers the code right away, beside the first profile. Later it is in the settings under "Remote setup".
 4. The page always says which TV it is connected to ("Connected to Living room"). In place of the code the TV then says that a phone is connected, and can disconnect it. The list of settings says so, too.
 
@@ -21,9 +21,8 @@ The picture of the TV is not mirrored: it costs weak devices too much, and a TV 
 
 - Add-ons: find, install, use per profile, order, uninstall
 - Profiles: add and change name and avatar; what is missing for each profile
-- Order and names of the rows on Home
 
-**Not in this feature:** the other settings, because most are switches that are easy to reach with the remote; starting or controlling playback from the phone ([roadmap](../roadmap.md)), access from outside the home network, syncing two devices.
+**Not in this feature:** the other settings, because most are switches that are easy to reach with the remote; starting or controlling playback from the phone ([roadmap](../roadmap.md)), the order and names of the rows on Home, access from outside the home network, syncing two devices.
 
 ## How it works
 
@@ -67,6 +66,5 @@ Each is one commit with its own proof.
 4. The page for add-ons, after the trial with Compose
 5. The first start: the code beside the setup, and the first profile on the phone
 6. Profiles
-7. Home
 
-**Proof:** Wrong, expired and reused secrets are refused. No answer and no log holds the full address of an add-on. Live on a TV with an Android phone and an iPhone.
+**Proof:** Wrong, expired and reused secrets are refused. No answer and no log holds the full address of an add-on. Live on a TV with an Android phone and an iPhone, as part of the complete pass before the release ([Way to 1.0](release-1.0.md)).
