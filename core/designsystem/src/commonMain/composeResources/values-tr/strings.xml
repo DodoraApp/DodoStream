@@ -19,7 +19,6 @@
     <string name="navigation_search">Ara</string>
     <string name="navigation_library">Kitaplık</string>
     <string name="navigation_settings">Ayarlar</string>
-    <string name="navigation_gallery">Galeri</string>
     <string name="navigation_profile">Profil</string>
 
     <string name="takeover_title">Yeni DodoStream'e hoş geldin</string>
@@ -548,133 +547,24 @@
     <string name="downloads_ask">Sor</string>
     <string name="downloads_after_watching">İzledikten sonra</string>
     <string name="downloads_used">%1$s kullanıldı</string>
-    <string name="gallery_title">Kullanıcı arayüzü kiti galerisi</string>
-    <string name="gallery_window_info">Pencere %1$s × %2$s · %3$s</string>
-    <string name="gallery_chrome_rail">NavRail</string>
-    <string name="gallery_chrome_tab_bar">TabBar</string>
 
-    <string name="gallery_section_theme">Tema hazır ayarı</string>
-    <string name="gallery_section_colors">Renkler</string>
-    <string name="gallery_section_typography">Tipografi</string>
-    <string name="gallery_section_spacing">Aralıklar ve köşe yarıçapları</string>
-    <string name="gallery_section_buttons">Düğmeler</string>
-    <string name="gallery_section_selection">Çipler ve bölümler</string>
-    <string name="gallery_section_settings">Ayar satırları</string>
-    <string name="gallery_section_fields">Metin alanları</string>
-    <string name="gallery_section_lists">Liste satırları</string>
-    <string name="gallery_section_cards">Kartlar</string>
-    <string name="gallery_section_feedback">İlerleme ve yükleme</string>
-    <string name="gallery_section_overlays">Katmanlar</string>
-    <string name="gallery_section_chrome">Gezinme çubuğu</string>
-    <string name="gallery_section_backdrop">Arka plan ve karartmalar</string>
-    <string name="gallery_section_transitions">Ekran geçişleri</string>
 
     <string name="preset_emerald">Zümrüt</string>
     <string name="preset_sapphire">Safir</string>
     <string name="preset_amethyst">Ametist</string>
     <string name="preset_ember">Kor</string>
 
-    <string name="gallery_type_sample">Hızlı kahverengi dodo, tembel akışın üzerinden atlar</string>
 
-    <string name="gallery_button_primary">Birincil</string>
-    <string name="gallery_button_secondary">İkincil</string>
-    <string name="gallery_button_tertiary">Üçüncül</string>
-    <string name="gallery_button_destructive">Yıkıcı</string>
-    <string name="gallery_button_disabled">Devre dışı</string>
-    <string name="gallery_menu_first">Birinci eylem</string>
-    <string name="gallery_menu_second">İkinci eylem</string>
-    <string name="gallery_menu_destructive">Yıkıcı eylem</string>
 
-    <string name="gallery_chip_static">Statik etiket</string>
-    <string name="gallery_chip_selected">Seçili</string>
-    <string name="gallery_chip_unselected">Seçili değil</string>
-    <string name="gallery_chip_disabled">Devre dışı</string>
-    <string name="gallery_segment_first">Birinci</string>
-    <string name="gallery_segment_second">İkinci</string>
-    <string name="gallery_segment_third">Üçüncü</string>
 
-    <string name="gallery_switch_title">Anahtar satırı</string>
-    <string name="gallery_switch_description">Başlığın altındaki destekleyici metin</string>
-    <string name="gallery_switch_disabled">Devre dışı anahtar satırı</string>
-    <string name="gallery_slider_title">Kaydırıcı satırı</string>
-    <string name="gallery_slider_value">Değer %1$s</string>
 
-    <string name="gallery_field_plain">Metin alanı</string>
-    <string name="gallery_field_search">Simgeyi alan</string>
-    <string name="gallery_field_error">Hata durumundaki alan</string>
-    <string name="gallery_field_error_hint">Destekleyici metin sorunu açıklar</string>
 
-    <string name="gallery_list_row">Liste satırı</string>
-    <string name="gallery_list_supporting">Destekleyici metin</string>
-    <string name="gallery_list_selected">Seçili satır</string>
-    <string name="gallery_list_disabled">Devre dışı satır</string>
-    <string name="gallery_list_overflow">Taşma menülü satır</string>
 
-    <string name="gallery_name_alpha">Alfa</string>
-    <string name="gallery_name_bravo">Bravo</string>
-    <string name="gallery_name_charlie">Çarli</string>
-    <string name="gallery_name_delta">Delta</string>
-    <string name="gallery_name_echo">Eko</string>
-    <string name="gallery_name_foxtrot">Fokstrot</string>
-    <string name="gallery_card_poster">Poster kartı</string>
-    <string name="gallery_card_landscape">Yatay kart</string>
-    <string name="gallery_card_continue">İzlemeye Devam Et kartı</string>
-    <string name="gallery_card_subtitle">Altyazı satırı</string>
 
-    <string name="gallery_feedback_linear">Doğrusal ilerleme</string>
-    <string name="gallery_feedback_indeterminate">Belirsiz</string>
-    <string name="gallery_feedback_loading">Dönen gösterge ve yükleme işareti</string>
-    <string name="gallery_feedback_skeleton">İskelet ekranları aynı nabız animasyonunu kullanır</string>
 
-    <string name="gallery_open_dialog">İletişim kutusu</string>
-    <string name="gallery_open_destructive">Yıkıcı iletişim kutusu</string>
-    <string name="gallery_open_picker">Seçici</string>
-    <string name="gallery_open_sheet">Alt sayfa</string>
-    <string name="gallery_open_panel">Panel</string>
-    <string name="gallery_panel_title">Panel</string>
-    <string name="gallery_panel_text">Geniş pencerelerde yan panel, diğerlerinde alt sayfa. Arkadaki sayfa yerini korur.</string>
-    <string name="gallery_show_toast">Toast</string>
-    <string name="gallery_show_error_toast">Hata toast'ı</string>
-    <string name="gallery_dialog_title">İletişim kutusu</string>
-    <string name="gallery_dialog_text">Dodo eylemleri içeren standart bir Material 3 iletişim kutusu.</string>
-    <string name="gallery_dialog_confirm">Onayla</string>
-    <string name="gallery_destructive_title">Yıkıcı iletişim kutusu</string>
-    <string name="gallery_destructive_text">Vazgeç başlangıçta odaklanır, böylece yanlışlıkla yapılan bir seçim hiçbir şeyi değiştirmez.</string>
-    <string name="gallery_destructive_confirm">Sil</string>
-    <string name="gallery_picker_title">Seçici</string>
-    <string name="gallery_option_a">Seçenek A</string>
-    <string name="gallery_option_b">Seçenek B</string>
-    <string name="gallery_option_c">Seçenek C</string>
-    <string name="gallery_sheet_title">Alt sayfa</string>
-    <string name="gallery_sheet_text">Her satıra D-pad ile ulaşılabilmesi için her zaman tamamen açık olan modal bir alt sayfa.</string>
-    <string name="gallery_toast_message">Toast mesajı</string>
-    <string name="gallery_toast_error">Hata toast mesajı</string>
 
-    <string name="gallery_chrome_rail_caption">NavRail · TV ve tablet yatay</string>
-    <string name="gallery_chrome_tab_caption">TabBar · telefon ve tablet dikey</string>
 
-    <string name="gallery_open_pushed">Bir ekran aç</string>
     <string name="pushed_title">Açılan ekran</string>
     <string name="pushed_text">Ekran geçişlerini ve odak geri yüklemeyi doğrular: Geri, odağı onu açan düğmeye döndürür.</string>
 
-    <string name="gallery_section_media_rows">Medya satırları</string>
-    <string name="gallery_section_states">Boş ve hata durumları</string>
-    <string name="gallery_button_icon">Simgeyle</string>
-    <string name="gallery_button_loading">Yükleniyor</string>
-    <string name="gallery_button_toggle">Aç/kapat</string>
-    <string name="gallery_chip_season">Sezon %1$s</string>
-    <string name="gallery_fact_runtime">2 sa 14 dk</string>
-    <string name="gallery_fact_genre">Tür</string>
-    <string name="gallery_value_title">Değer satırı</string>
-    <string name="gallery_card_badge">Yeni</string>
-    <string name="gallery_empty_title">Henüz burada bir şey yok</string>
-    <string name="gallery_empty_text">Boş durum, buraya neyin ait olduğunu ve nasıl ekleneceğini söyler.</string>
-    <string name="gallery_empty_action">Bir şey ekle</string>
-    <string name="gallery_error_title">Bu çalışmadı</string>
-    <string name="gallery_error_text">Hata durumu neyin yanlış gittiğini söyler ve yeniden deneme sunar.</string>
-    <string name="gallery_error_action">Tekrar dene</string>
-    <string name="gallery_hero_title">Arka plan başlığı</string>
-    <string name="gallery_hero_text">Sanat eserinin üzerindeki karartmayı gerçek metinle değerlendirmek için iki veya üç satırlık kısa bir genel bakış.</string>
-    <string name="gallery_card_removed">%1$s kaldırıldı</string>
-    <string name="gallery_notice">Bir eklenti yanıt vermiyor.</string>
 </resources>

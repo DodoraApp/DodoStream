@@ -19,7 +19,6 @@ import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.connections_attention
-import app.dodora.dodostream.core.designsystem.resources.navigation_gallery
 import app.dodora.dodostream.core.designsystem.resources.navigation_home
 import app.dodora.dodostream.core.designsystem.resources.navigation_library
 import app.dodora.dodostream.core.designsystem.resources.navigation_search
@@ -62,7 +61,7 @@ internal fun TabsScaffold(
     val searchLabel = stringResource(Res.string.navigation_search)
     val libraryLabel = stringResource(Res.string.navigation_library)
     val settingsLabel = stringResource(Res.string.navigation_settings)
-    val galleryLabel = stringResource(Res.string.navigation_gallery)
+    val galleryLabel = "Gallery"
     val updateLabel = stringResource(Res.string.settings_update_available)
     val hasUpdate = koinInject<AppUpdates>().state.collectAsStateWithLifecycle().value !is UpdateState.None
     val active = koinInject<ProfileStore>().profiles.collectAsStateWithLifecycle().value?.active?.id

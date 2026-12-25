@@ -9,9 +9,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoPanelContent
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_back
-import app.dodora.dodostream.core.designsystem.resources.gallery_open_pushed
-import app.dodora.dodostream.core.designsystem.resources.gallery_panel_text
-import app.dodora.dodostream.core.designsystem.resources.gallery_panel_title
 import org.jetbrains.compose.resources.stringResource
 
 /** The content of the neutral panel route: it can open a page above itself, and Back returns to it. */
@@ -22,12 +19,12 @@ internal fun GalleryPanel(
     modifier: Modifier = Modifier,
 ) {
     DodoPanelContent(
-        title = stringResource(Res.string.gallery_panel_title),
-        text = stringResource(Res.string.gallery_panel_text),
+        title = "Panel",
+        text = "A side panel on wide windows, a bottom sheet on the others. The page behind it keeps its place.",
         modifier = modifier,
     ) {
         DodoButton(
-            text = stringResource(Res.string.gallery_open_pushed),
+            text = "Push a screen",
             onClick = onOpenPushedScreen,
             modifier = Modifier.screenFocus("push", initial = true).testTag("gallery-panel-push"),
         )
