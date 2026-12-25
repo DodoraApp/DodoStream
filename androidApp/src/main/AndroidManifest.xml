@@ -14,6 +14,15 @@
     <!-- An update of the app itself, after the user asked for it. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Whether there is a browser, or only the code for a phone helps. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <!-- One APK serves phone, tablet, and TV. -->
     <uses-feature
         android:name="android.software.leanback"

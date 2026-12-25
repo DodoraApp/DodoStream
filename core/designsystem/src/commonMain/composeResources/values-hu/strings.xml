@@ -184,6 +184,8 @@
     <string name="about_bug">Probléma jelentése</string>
     <string name="about_feature">Funkció javaslása</string>
     <string name="about_discord">Discord</string>
+    <string name="about_privacy">Adatvédelem</string>
+    <string name="about_code">QR-kód: %1$s</string>
     <string name="about_licenses">Licencek</string>
     <string name="about_simkl">Film-, tévé- és animeadatok a Simkltől</string>
     <string name="about_trakt">A DodoStream a Traktot használja, de a Trakt nem támogatja és nem tanúsítja.</string>
