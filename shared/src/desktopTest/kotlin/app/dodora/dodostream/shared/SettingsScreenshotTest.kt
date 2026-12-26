@@ -191,6 +191,8 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
 
     /** Of three add-ons, one does not answer and one is for a single person. */
     private suspend fun SkikoComposeUiTest.openAddons(window: Window) {
+        // The page shows for how many hours the add-on has been offline, and on a slow computer the clock runs ahead.
+        stoppedAt = NOW_MILLIS
         onNode(hasAnyAncestor(hasTestTag("profile-3")) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
         waitForTag("${window.chrome}-home")
         val store = GlobalContext.get().get<AddonStore>()

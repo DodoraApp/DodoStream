@@ -6,7 +6,7 @@ DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin 
 
 - **Product principle:** DodoStream is opinionated and just works with sensible defaults; it is not maximally configurable. Check every feature against the [product principles](docs/product-principles.md).
 - The [blueprint](docs/architecture/blueprint.md) and the [data architecture](docs/architecture/data-architecture.md) are binding. Where a change departs from them, change the document in the same commit.
-- Open plans are in [docs/plan/](docs/plan/), ideas for later in the [roadmap](docs/roadmap.md). A new idea goes to the roadmap, not into the code.
+- The plan of a larger feature is in `docs/plan/` until it is finished, ideas for later in the [roadmap](docs/roadmap.md). A new idea goes to the roadmap, not into the code.
 - All content in this repository is public. Sample titles, artwork and add-ons are our own inventions. Names of others appear only where the app works with them, and in credits that are owed.
 
 ## Checkout and permission boundary

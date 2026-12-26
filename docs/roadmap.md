@@ -4,7 +4,7 @@ What comes next for DodoStream, and ideas for later. An idea has to meet the [pr
 
 ## Next
 
-**1.0.0** is the first release of the new app, see the [way to 1.0](plan/release-1.0.md). Right after it:
+**1.0.0** is the first release of the new app. Right after it:
 
 - **Corrections** from the first weeks, also of the translations by native speakers.
 - **What's New:** a mark for news after an update, not a dialog.
@@ -53,6 +53,9 @@ No order and no promise.
 - **Continue Watching on the home screen** of Android TV.
 - **MDBList** beside Trakt and Simkl.
 - **Backup and restore** of profiles, add-ons and settings ([#29](https://github.com/DodoraApp/DodoStream/issues/29)).
+- **Other places to install from,** such as Obtainium or IzzyOnDroid.
+- **Android developer verification:** decide whether to register. Google plans to check apps installed by hand on all certified devices in 2027. So far it names only phones and tablets, not TVs. See [Google's guide](https://developer.android.com/developer-verification/guides).
+- **Volume of the sound:** [measure it](volume-measurement.md) on a weak TV device.
 
 **Look**
 
