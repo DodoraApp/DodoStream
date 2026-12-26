@@ -1,6 +1,7 @@
 package app.dodora.dodostream.shared
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,9 +28,18 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.model.ProfileId
+import coil3.EventListener
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
+import coil3.decode.DataSource
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import org.koin.core.context.GlobalContext
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -321,6 +331,65 @@ class HomeTest : AppTest() {
                 onNodeWithContentDescription("Add to My List").performTouchInput { click() }
                 waitForIdle()
                 onNodeWithContentDescription("Remove from My List").assertIsDisplayed()
+            }
+            forgetEverything()
+        }
+
+    @OptIn(DelicateCoilApi::class)
+    @Test
+    fun `the logo of the next title is there before the hero turns to it`() =
+        listOf(Tv, TabletLandscape, PhoneLandscape, Phone).forEach { size ->
+            val loaded = CopyOnWriteArrayList<Pair<String, DataSource>>()
+            val shared = SingletonImageLoader.get(PlatformContext.INSTANCE)
+            shared.memoryCache?.clear()
+            SingletonImageLoader.setUnsafe(
+                shared
+                    .newBuilder()
+                    .eventListener(
+                        object : EventListener() {
+                            override fun onSuccess(
+                                request: ImageRequest,
+                                result: SuccessResult,
+                            ) {
+                                loaded += request.data.toString() to result.dataSource
+                            }
+                        },
+                    ).build(),
+            )
+            val logo = { loaded.filter { (url) -> "logo" in url && "kite" in url }.map { it.second } }
+            runApp(size) {
+                waitForTag("hero-action")
+                if (size == Tv) useRemote() else useTouch()
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { logo().isNotEmpty() }
+                val before = logo().size
+                if (size == Tv) {
+                    waitUntilFocused("hero-action")
+                    press(Key.DirectionRight)
+                    press(Key.DirectionRight)
+                    press(Key.DirectionDown)
+                } else {
+                    onNodeWithTag("stage-touch-hero").performTouchInput { swipeLeft() }
+                }
+                waitForTag("hero-title-movie/kite")
+                val shown = logo().drop(before)
+                assertTrue(shown.isNotEmpty() && shown.all { it == DataSource.MEMORY_CACHE }, "$size: $shown")
+            }
+            forgetEverything()
+        }
+
+    @Test
+    fun `the buttons of the hero keep their height in a low window`() =
+        listOf(Size(1024f, 600f), Size(960f, 540f), PhoneLandscape).forEach { size ->
+            runApp(size) {
+                waitForTag("hero-action")
+                useTouch()
+                listOf("hero-action", "hero-action-0", "hero-action-1").forEach { tag ->
+                    val bounds = onNodeWithTag(tag).getUnclippedBoundsInRoot()
+                    assertEquals(DodoDimens.components.buttonHeight, bounds.bottom - bounds.top, "$tag at $size")
+                }
+                val title = onNodeWithTag("hero-title-series/salt").getUnclippedBoundsInRoot()
+                val room = if (size == PhoneLandscape) 0.dp else 24.dp
+                assertTrue(title.top >= room, "the text starts too high at $size: ${title.top}")
             }
             forgetEverything()
         }
