@@ -20,18 +20,18 @@
 **Repository**
 
 - [x] **Docs:** all documents read, outdated and finished parts removed.
-- [ ] The release pull request says 1.0.0. If not, a commit with the footer `Release-As: 1.0.0` corrects it.
-- [ ] The CI is green on the last commit before the merge, including the screenshots.
+- [x] The release pull request says 1.0.0. If not, a commit with the footer `Release-As: 1.0.0` corrects it.
+- [x] The CI is green on the last commit before the merge, including the screenshots.
 - [x] A signed file for testers, built on the maintainer's computer, passes `scripts/release-files.mjs`, installs and runs.
 
 **Around it**
 
 - [ ] **README:** the pictures are in, from the [media kit](../../media/README.md), only with our own sample titles. Still open: videos, short description and announcement, which advertise the languages.
-- [ ] **Discord:** descriptions, pinned messages, rules and links, how to install and update, supported devices, where to report bugs.
+- [x] **Discord:** descriptions, pinned messages, rules and links, how to install and update, supported devices, where to report bugs.
 
 ## With 1.0.0
 
-- [ ] An update inside the app, from a signed 0.98.0 to the published 1.0.0.
+- [x] An update inside the app, from a signed 0.98.0 to the published 1.0.0.
 - [ ] From now on every change of stored data needs a migration and a test from the released version.
 
 ## Clearing up after 1.0.0

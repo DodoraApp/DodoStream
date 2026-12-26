@@ -1,6 +1,6 @@
 # Release notes of 1.0.0
 
-**Status:** draft. Title: `DodoStream 1.0: the new app`
+**Status:** published on 2026-12-26. Title: `DodoStream 1.0: the new app`
 
 The versions up to 0.12 show the notes of the latest GitHub release in their update dialog, before anything is downloaded. On a TV the focus stays on the three buttons below, so nobody can scroll there: **the first lines have to say everything important**. No tables, short lines. Everything after the warning is about the new app. Later versions keep a short form of the warning, see [old names](../releases.md#old-names).
 
@@ -55,4 +55,4 @@ The versions up to 0.12 show the notes of the latest GitHub release in their upd
 
 ## Before 1.0.0 is published
 
-- [ ] The dialog of the old app shows the whole warning on a TV without scrolling.
+- [x] The dialog of the old app shows the whole warning on a TV without scrolling.

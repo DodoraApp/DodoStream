@@ -175,7 +175,6 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 - [SECURITY.md](SECURITY.md): reporting a security problem
 - [SUPPORT.md](SUPPORT.md): help and questions
 - [PRIVACY.md](PRIVACY.md): what stays on the device and what does not
-- [User survey](https://forms.gle/8errZef3y24t9rgd6): five minutes that help us decide what comes next
 
 ## Thanks
 
