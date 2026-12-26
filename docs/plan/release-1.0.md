@@ -47,7 +47,7 @@ Only once 1.0.0 is out, and installs over 0.12.3.
 ## Later
 
 - [ ] **Android developer verification:** decide whether to register. Nothing changes for 1.0.0: files installed by hand are not checked yet. The check comes to all certified devices in 2027, no date given. Registering costs 25 dollars and needs an ID, a proof of address and a signed file; without it, people have to allow such apps once in a setup that takes a day. So far only phones and tablets are named, not TVs. See [Google's guide](https://developer.android.com/developer-verification/guides).
-- [ ] **Licence:** reconsider it, with an iPad app after 1.0.0 in mind. GPL 3 and the terms of Apple's App Store and TestFlight do not fit together without an exception. Choose: keep GPL 3, add an exception for app stores, or change the licence. Check what the parts of others allow (FFmpeg through `nextlib` is GPL 3 and keeps the Android app there) and who else has code in the app.
+- [x] **Licence:** GPL 3 only, with an [exception for app stores](../../APP-STORE-EXCEPTION.md). An iPad app also needs a player without parts under the GPL, because the exception does not cover the code of others (`nextlib`, which brings FFmpeg to the Android app, is GPL 3).
 - [ ] The [volume measurement](../volume-measurement.md) on a Chromecast HD.
 - [ ] Check other places to install from, such as Obtainium or IzzyOnDroid.
 - [ ] The corrections of native speakers.
