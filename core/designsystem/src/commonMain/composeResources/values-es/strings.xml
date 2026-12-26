@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Se perderán Mi lista, Historial, los títulos empezados, las búsquedas recientes, los ajustes y todos los add-ons, y la app empezará desde el principio. No se puede deshacer.</string>
     <string name="profile_deleted">%1$s eliminado</string>
     <string name="profile_delete_confirm">Eliminar</string>
+    <string name="settings_device">Este dispositivo</string>
     <string name="settings_playback_title">Reproducción</string>
     <string name="settings_playback_frame_rate">Ajustar frecuencia de imagen</string>
     <string name="settings_playback_frame_rate_about">Cambia la pantalla a la frecuencia de imagen de la película para que el movimiento se vea uniforme. La pantalla puede ponerse negra un momento.</string>

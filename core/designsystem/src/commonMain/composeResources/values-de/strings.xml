@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Meine Liste, Verlauf, angefangene Titel, letzte Suchen, Einstellungen und alle Add-ons gehen verloren, und die App beginnt von vorn. Das lässt sich nicht rückgängig machen.</string>
     <string name="profile_deleted">%1$s gelöscht</string>
     <string name="profile_delete_confirm">Löschen</string>
+    <string name="settings_device">Dieses Gerät</string>
     <string name="settings_playback_title">Wiedergabe</string>
     <string name="settings_playback_frame_rate">Bildrate anpassen</string>
     <string name="settings_playback_frame_rate_about">Stellt den Bildschirm auf die Bildrate des Films um, damit Bewegungen gleichmäßig aussehen. Das Bild kann dabei kurz schwarz werden.</string>

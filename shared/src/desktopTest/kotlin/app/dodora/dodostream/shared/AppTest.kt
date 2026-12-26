@@ -318,7 +318,7 @@ abstract class AppTest {
         val userStore = UserStore(databaseDrivers, databaseThreads).also { this.userStore = it }
         val scope = CoroutineScope(storeJob + Dispatchers.Unconfined)
         val startSettings = StartSettingsRepository(startFile, scope)
-        runBlocking { seed(people, ProfileStore(userStore, startSettings) { NOW_MILLIS }, startSettings) }
+        runBlocking { seed(people, ProfileStore(userStore, startSettings) { NOW_MILLIS }, startSettings, userStore) }
         // On the clock of the test, where the eight seconds of a slow add-on cost nothing.
         val io = StandardTestDispatcher().also { scheduler = it.scheduler }
         downloads.begin(io)
@@ -335,6 +335,8 @@ abstract class AppTest {
                             releasesUrl = releasesUrl,
                             traktClientId = traktClientId,
                             simklClientId = simklClientId,
+                            // Android says whether a device is a TV; here it is the one that cannot be touched.
+                            isTelevision = !downloads.isSupported,
                         ),
                     platformUi = window,
                     connectivity =
@@ -366,6 +368,9 @@ abstract class AppTest {
         }
     }
 
+    /** The default of the app. Most tests are about the list of streams and what follows from a choice, so they switch it off. */
+    protected open val startsFirstStream = false
+
     /** Fills the database of a test before its app appears. The profiles exist, and the wiring of the app is there. */
     protected open suspend fun prepare() = Unit
 
@@ -373,10 +378,12 @@ abstract class AppTest {
         people: List<String>,
         profiles: ProfileStore,
         startSettings: StartSettingsRepository,
+        userStore: UserStore,
     ) {
         if (people.isEmpty()) return
         profiles.load()
-        if (profiles.profiles.value?.all.orEmpty().isEmpty()) {
+        val isNew = profiles.profiles.value?.all.orEmpty().isEmpty()
+        if (isNew) {
             people.forEachIndexed { index, name ->
                 profiles.create(
                     name,
@@ -391,6 +398,10 @@ abstract class AppTest {
             }
         }
         startSettings.settings.first { it?.profiles?.isNotEmpty() == true }
+        if (!isNew || startsFirstStream) return
+        profiles.profiles.value?.all.orEmpty().forEach { profile ->
+            userStore.write { settingQueriesQueries.setProfileSetting(profile.id.value, "starts_first_stream", "false") }
+        }
     }
 
     /** Installs scripted add-ons by name, without the page for it and without a request. */

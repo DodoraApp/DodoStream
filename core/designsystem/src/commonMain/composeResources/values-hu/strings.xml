@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">A Saját lista, az előzmények, a megkezdett címek, a legutóbbi keresések, a beállítások és az összes bővítmény elveszik, az alkalmazás pedig újra az elejéről indul. Ez nem vonható vissza.</string>
     <string name="profile_deleted">%1$s törölve</string>
     <string name="profile_delete_confirm">Törlés</string>
+    <string name="settings_device">Ez az eszköz</string>
     <string name="settings_playback_title">Lejátszás</string>
     <string name="settings_playback_frame_rate">Képkockasebesség igazítása</string>
     <string name="settings_playback_frame_rate_about">A képernyő a film képkockasebességére vált, így a mozgás egyenletesebb lesz. A képernyő rövid időre elsötétülhet.</string>

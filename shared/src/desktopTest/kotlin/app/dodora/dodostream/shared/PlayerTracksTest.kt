@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class PlayerTracksTest : AppTest() {
     override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false }), StreamAddons.lantern(), StreamAddons.chorus()))
-    private var settings = PlaybackSettings(audioLanguages = listOf("de"), subtitleLanguages = listOf("de"))
+    private var settings = PlaybackSettings(startsFirstStream = false, audioLanguages = listOf("de"), subtitleLanguages = listOf("de"))
 
     private val askedForSubtitles get() = requests.filter { "chorus.test/subtitles" in it }
 

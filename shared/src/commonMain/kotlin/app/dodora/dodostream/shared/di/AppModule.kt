@@ -116,7 +116,7 @@ fun appModule(
     single { userStore }
     single { LegacyTakeover(legacyStorage, get(), get(), nowMillis, io) }
     single { ProfileStore(get(), get(), nowMillis) }
-    single { SettingsStore(get(), get()) }
+    single { SettingsStore(get(), get(), get()) }
     single { AppUpdates(get(), environment, installer, elapsedMillis, io) }
     single { UpdateReminder(get(), get(), nowMillis) }
     single { AppMessages() }

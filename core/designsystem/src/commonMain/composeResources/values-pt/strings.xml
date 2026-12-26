@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">A Minha Lista, o histórico, os títulos começados, as pesquisas recentes, as definições e todos os add-ons serão perdidos, e a app recomeça do início. Não é possível anular.</string>
     <string name="profile_deleted">%1$s eliminado</string>
     <string name="profile_delete_confirm">Eliminar</string>
+    <string name="settings_device">Este dispositivo</string>
     <string name="settings_playback_title">Reprodução</string>
     <string name="settings_playback_frame_rate">Adaptar a taxa de fotogramas</string>
     <string name="settings_playback_frame_rate_about">Muda o ecrã para a taxa de fotogramas do filme, para que os movimentos pareçam uniformes. O ecrã pode ficar preto por um momento.</string>

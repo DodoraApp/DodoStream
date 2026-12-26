@@ -17,11 +17,13 @@ data class PlatformEnvironment(
     val deviceName: String = "DodoStream",
     /** Maker, model and version of the system, for a report about a problem. Nothing in it is personal. */
     val deviceModel: String = "",
+    /** Only for defaults that depend on the screen, such as the frame rate. The layout follows the window, never this. */
+    val isTelevision: Boolean = false,
 )
 
 /** Release channel, picked by the build type. */
 enum class AppChannel {
-    /** `debug` and `e2e` builds: debug-signed, with the UI kit gallery. */
+    /** `debug` builds, with the UI kit gallery. */
     Dev,
 
     /** `release` builds: DodoStream, `app.dodora.dodostream`. */

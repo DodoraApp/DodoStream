@@ -23,15 +23,9 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_audio
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_device_language
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_first_stream
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_frame_rate
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_frame_rate_about
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_introdb
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_introdb_about
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_off
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_subtitles
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_title
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_tunnel
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_tunnel_about
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.shared.language.languageName
 import kotlinx.coroutines.launch
@@ -49,11 +43,7 @@ internal fun PlaybackPage(
     val store = koinInject<SettingsStore>()
     val scope = rememberCoroutineScope()
     val stored by store.playback.collectAsStateWithLifecycle(null)
-    val matchesFrameRate by store.matchesFrameRate.collectAsStateWithLifecycle(null)
-    val tunnelsVideo by store.tunnelsVideo.collectAsStateWithLifecycle(null)
     val settings = stored ?: return
-    val matches = matchesFrameRate ?: return
-    val tunnels = tunnelsVideo ?: return
     var choosing by rememberSaveable { mutableStateOf<LanguageChoice?>(null) }
     SettingsPage(stringResource(Res.string.settings_playback_title), onBack, modifier.testTag("settings-playback-page")) {
         Column(
@@ -77,27 +67,6 @@ internal fun PlaybackPage(
                 description = settings.subtitleLanguages.summary(),
                 onClick = { choosing = LanguageChoice.Subtitles },
                 modifier = Modifier.screenFocus("subtitles").testTag("playback-subtitles"),
-            )
-            DodoSwitchRow(
-                title = stringResource(Res.string.settings_playback_frame_rate),
-                description = stringResource(Res.string.settings_playback_frame_rate_about),
-                checked = matches,
-                onCheckedChange = { scope.launch { store.setMatchesFrameRate(it) } },
-                modifier = Modifier.screenFocus("frame-rate").testTag("playback-frame-rate"),
-            )
-            DodoSwitchRow(
-                title = stringResource(Res.string.settings_playback_tunnel),
-                description = stringResource(Res.string.settings_playback_tunnel_about),
-                checked = tunnels,
-                onCheckedChange = { scope.launch { store.setTunnelsVideo(it) } },
-                modifier = Modifier.screenFocus("tunnel").testTag("playback-tunnel"),
-            )
-            DodoSwitchRow(
-                title = stringResource(Res.string.settings_playback_introdb),
-                description = stringResource(Res.string.settings_playback_introdb_about),
-                checked = settings.asksIntroDb,
-                onCheckedChange = { asks -> scope.launch { store.changePlayback { it.copy(asksIntroDb = asks) } } },
-                modifier = Modifier.screenFocus("introdb").testTag("playback-introdb"),
             )
         }
     }

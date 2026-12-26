@@ -65,6 +65,10 @@ data object EditProfileRoute : NavKey
 @Serializable
 data object PlaybackSettingsRoute : NavKey
 
+/** Playback on this device, whoever watches. */
+@Serializable
+data object DevicePlaybackRoute : NavKey
+
 /** Only on a device that offers downloads. */
 @Serializable
 data object DownloadSettingsRoute : NavKey
@@ -175,6 +179,7 @@ internal val RouteStateConfiguration =
                     subclass(ProfileSettingsRoute::class)
                     subclass(EditProfileRoute::class)
                     subclass(PlaybackSettingsRoute::class)
+                    subclass(DevicePlaybackRoute::class)
                     subclass(DownloadSettingsRoute::class)
                     subclass(SubtitleSettingsRoute::class)
                     subclass(ConnectionsRoute::class)

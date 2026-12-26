@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Min lista, Historik, påbörjade titlar, senaste sökningar, inställningar och alla tillägg går förlorade, och appen börjar om från början. Det går inte att ångra.</string>
     <string name="profile_deleted">%1$s togs bort</string>
     <string name="profile_delete_confirm">Ta bort</string>
+    <string name="settings_device">Den här enheten</string>
     <string name="settings_playback_title">Uppspelning</string>
     <string name="settings_playback_frame_rate">Anpassa bildfrekvens</string>
     <string name="settings_playback_frame_rate_about">Växlar skärmen till filmens bildfrekvens så att rörelser ser jämna ut. Skärmen kan bli svart en kort stund.</string>

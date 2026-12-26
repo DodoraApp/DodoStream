@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Moja lista, historia, rozpoczęte tytuły, ostatnie wyszukiwania, ustawienia i wszystkie dodatki zostaną usunięte, a aplikacja zacznie od początku. Tej operacji nie można cofnąć.</string>
     <string name="profile_deleted">%1$s: usunięto</string>
     <string name="profile_delete_confirm">Usuń</string>
+    <string name="settings_device">To urządzenie</string>
     <string name="settings_playback_title">Odtwarzanie</string>
     <string name="settings_playback_frame_rate">Dopasuj liczbę klatek na sekundę</string>
     <string name="settings_playback_frame_rate_about">Przełącza ekran na liczbę klatek filmu, dzięki czemu ruch wygląda płynnie. Ekran może na chwilę stać się czarny.</string>

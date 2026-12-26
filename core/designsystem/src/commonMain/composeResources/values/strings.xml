@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">My List, History, started titles, recent searches, settings and all add-ons will be lost, and the app starts from the beginning. This cannot be undone.</string>
     <string name="profile_deleted">%1$s deleted</string>
     <string name="profile_delete_confirm">Delete</string>
+    <string name="settings_device">This device</string>
     <string name="settings_playback_title">Playback</string>
     <string name="settings_playback_frame_rate">Match frame rate</string>
     <string name="settings_playback_frame_rate_about">Switches the screen to the frame rate of the film, so movement looks even. The screen may go black for a moment.</string>

@@ -1,6 +1,7 @@
 package app.dodora.dodostream
 
 import android.app.Application
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import app.dodora.dodostream.core.data.db.UserStore
@@ -39,6 +40,7 @@ class DodoApplication :
                 simklClientId = BuildConfig.SIMKL_CLIENT_ID.takeIf { it.isNotEmpty() },
                 deviceName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
                 deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
+                isTelevision = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK),
             )
         val dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         // First, so it is read by the time the activity wants to draw.

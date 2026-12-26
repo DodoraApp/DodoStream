@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithTag
-import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
@@ -35,9 +34,8 @@ class IntroTest : AppTest() {
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema", "lantern", "harbor")
         Cinema.watch(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
-        // Off until somebody wants it. Settings belong to the active profile, which the app has not loaded yet.
-        koin.get<ProfileStore>().load()
-        koin.get<SettingsStore>().changePlayback { it.copy(asksIntroDb = true) }
+        // Off until somebody wants it.
+        koin.get<SettingsStore>().setAsksIntroDb(true)
     }
 
     @Test
@@ -74,7 +72,7 @@ class IntroTest : AppTest() {
 
     @Test
     fun `without the switch nothing is asked`() =
-        onEpisode(prepared = { GlobalContext.get().get<SettingsStore>().changePlayback { it.copy(asksIntroDb = false) } }) {
+        onEpisode(prepared = { GlobalContext.get().get<SettingsStore>().setAsksIntroDb(false) }) {
             engines.single().pause()
             engines.single().seekTo(70_000)
             mainClock.advanceTimeBy(5_000)

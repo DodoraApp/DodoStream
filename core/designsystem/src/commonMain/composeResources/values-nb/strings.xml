@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Min liste, Historikk, startede titler, nylige søk, innstillinger og alle tillegg går tapt, og appen starter fra begynnelsen. Dette kan ikke angres.</string>
     <string name="profile_deleted">%1$s ble slettet</string>
     <string name="profile_delete_confirm">Slett</string>
+    <string name="settings_device">Denne enheten</string>
     <string name="settings_playback_title">Avspilling</string>
     <string name="settings_playback_frame_rate">Tilpass bildefrekvens</string>
     <string name="settings_playback_frame_rate_about">Bytter skjermen til filmens bildefrekvens, slik at bevegelser ser jevne ut. Skjermen kan bli svart et øyeblikk.</string>

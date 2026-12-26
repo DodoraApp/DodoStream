@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Daftar Saya, Riwayat, judul yang dimulai, pencarian terbaru, setelan, dan semua add-on akan hilang, dan aplikasi dimulai dari awal. Tindakan ini tidak dapat diurungkan.</string>
     <string name="profile_deleted">%1$s dihapus</string>
     <string name="profile_delete_confirm">Hapus</string>
+    <string name="settings_device">Perangkat ini</string>
     <string name="settings_playback_title">Pemutaran</string>
     <string name="settings_playback_frame_rate">Sesuaikan frame rate</string>
     <string name="settings_playback_frame_rate_about">Mengalihkan layar ke frame rate film agar gerakan tampak halus. Layar mungkin menjadi hitam sebentar.</string>

@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Min liste, Historik, påbegyndte titler, seneste søgninger, indstillinger og alle add-ons går tabt, og appen starter forfra. Det kan ikke fortrydes.</string>
     <string name="profile_deleted">%1$s slettet</string>
     <string name="profile_delete_confirm">Slet</string>
+    <string name="settings_device">Denne enhed</string>
     <string name="settings_playback_title">Afspilning</string>
     <string name="settings_playback_frame_rate">Tilpas billedfrekvens</string>
     <string name="settings_playback_frame_rate_about">Skifter skærmen til filmens billedfrekvens, så bevægelse ser jævn ud. Skærmen kan blive sort et øjeblik.</string>

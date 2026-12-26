@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Listem, Geçmiş, başlatılmış içerikler, son aramalar, ayarlar ve tüm eklentiler silinecek; uygulama baştan başlar. Bu işlem geri alınamaz.</string>
     <string name="profile_deleted">%1$s silindi</string>
     <string name="profile_delete_confirm">Sil</string>
+    <string name="settings_device">Bu cihaz</string>
     <string name="settings_playback_title">Oynatma</string>
     <string name="settings_playback_frame_rate">Kare hızını eşleştir</string>
     <string name="settings_playback_frame_rate_about">Ekranı filmin kare hızına geçirir, böylece hareketler daha akıcı görünür. Ekran bir an siyah olabilir.</string>
