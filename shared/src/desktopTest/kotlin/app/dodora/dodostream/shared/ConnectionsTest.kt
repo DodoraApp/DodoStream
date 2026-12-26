@@ -34,6 +34,7 @@ import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Connecting an account, living with it and leaving it. How the library is brought in step has tests of its own. */
@@ -311,14 +312,12 @@ class ConnectionsTest : AppTest() {
         }
 
     @Test
-    fun `About names both services and links Simkl`() =
+    fun `About names Trakt and does not link Simkl`() =
         runApp(Tv) {
             press("nav-settings")
             waitForTag("settings-about")
             press("settings-about")
             waitForTag("about-trakt")
-            useTouch()
-            press("about-simkl")
-            assertEquals(listOf("https://simkl.com"), opened)
+            assertFalse(isThere("about-simkl"))
         }
 }
