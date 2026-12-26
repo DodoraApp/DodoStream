@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Podrobnosti</string>
     <string name="addons_offer_streams">Streamy</string>
     <string name="addons_offer_subtitles">Titulky</string>
+    <string name="addons_p2p">Nabízí peer-to-peer streamy</string>
+    <string name="addons_p2p_warning">DodoStream nepoužívá peer-to-peer. Torrenty a magnetické odkazy se odmítají, takže tyto streamy se nepřehrají. Odinstalujte doplněk, pokud ho tu nechcete.</string>
+    <string name="addons_p2p_install">Tento doplněk nabízí peer-to-peer streamy (torrenty a magnetické odkazy), které DodoStream nepřehraje. Nainstalujte ho jen, pokud vám to nevadí.</string>
     <string name="addons_place_titles">Tituly</string>
     <string name="addons_place_needed">Povinné</string>
     <string name="addons_place_optional">Nepovinné</string>
@@ -372,7 +375,8 @@
     <string name="streams_all">Všechny</string>
     <string name="streams_up_to">Až %1$d GB</string>
     <string name="streams_external">Otevře se v jiné aplikaci</string>
-    <string name="streams_unsupported">DodoStream neumí přehrávat torrenty.</string>
+    <string name="streams_p2p">Peer-to-peer</string>
+    <string name="streams_unsupported">Tento stream je torrent nebo magnetický odkaz. DodoStream nepoužívá peer-to-peer — vyberte jiný stream.</string>
 
     <string name="tracks_audio">Zvuk</string>
     <string name="tracks_subtitles">Titulky</string>

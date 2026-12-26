@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Detalii</string>
     <string name="addons_offer_streams">Stream-uri</string>
     <string name="addons_offer_subtitles">Subtitrări</string>
+    <string name="addons_p2p">Oferă streamuri peer-to-peer</string>
+    <string name="addons_p2p_warning">DodoStream nu folosește peer-to-peer. Torrentele și linkurile magnet sunt refuzate, deci aceste streamuri nu se redau. Dezinstalează add-on-ul dacă nu îl vrei aici.</string>
+    <string name="addons_p2p_install">Acest add-on oferă streamuri peer-to-peer (torrente și linkuri magnet) pe care DodoStream nu le redă. Instalează-l doar dacă ți se pare în regulă.</string>
     <string name="addons_place_titles">Titluri</string>
     <string name="addons_place_needed">Necesar</string>
     <string name="addons_place_optional">Opțional</string>
@@ -372,7 +375,8 @@
     <string name="streams_all">Toate</string>
     <string name="streams_up_to">Până la %1$d GB</string>
     <string name="streams_external">Se deschide în altă aplicație</string>
-    <string name="streams_unsupported">DodoStream nu poate reda torrenturi.</string>
+    <string name="streams_p2p">Peer-to-peer</string>
+    <string name="streams_unsupported">Acest stream este un torrent sau un link magnet. DodoStream nu folosește peer-to-peer — alege alt stream.</string>
 
     <string name="tracks_audio">Audio</string>
     <string name="tracks_subtitles">Subtitrări</string>

@@ -36,7 +36,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class AddonsTest : AppTest() {
     override val addons =
-        ScriptedAddons(listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), tunable(), bare(), pending()))
+        ScriptedAddons(listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), tunable(), bare(), pending(), p2p()))
 
     private fun tunable(): ScriptedAddon {
         val manifest =
@@ -59,6 +59,14 @@ class AddonsTest : AppTest() {
             """{"id":"test.pending","version":"1.0.0","name":"pending","description":"","types":["movie"],"catalogs":[],
             "resources":["stream"]}"""
         return ScriptedAddon("pending", DodoJson.parseToJsonElement(manifest).jsonObject) { AddonReply.Silence }
+    }
+
+    /** The manifest says it offers peer-to-peer streams, which the app refuses and warns about. */
+    private fun p2p(): ScriptedAddon {
+        val manifest =
+            """{"id":"test.p2p","version":"1.0.0","name":"p2p","description":"","types":["movie"],"catalogs":[],
+            "resources":["stream"],"behaviorHints":{"p2p":true}}"""
+        return ScriptedAddon("p2p", DodoJson.parseToJsonElement(manifest).jsonObject) { AddonReply.Json(manifest) }
     }
 
     private val store get() = GlobalContext.get().get<AddonStore>()
@@ -327,6 +335,39 @@ class AddonsTest : AppTest() {
             waitForGone("addon-link")
             waitForText("main installed")
             waitForInstalled("main" to setOf(mia))
+        }
+
+    @Test
+    fun `an add-on that offers peer-to-peer streams is marked on the page and warns in its panel`() =
+        runApp(Phone) {
+            useTouch()
+            install(mia, "p2p")
+            openPage()
+            waitForText("Offers peer-to-peer streams")
+            press("addon-1")
+            waitForTag("addon-remove")
+            waitForText(
+                "DodoStream does not use peer-to-peer. Torrents and magnet links are refused, so these streams will not play. " +
+                    "Uninstall the add-on if you do not want it here.",
+            )
+        }
+
+    @Test
+    fun `a website link warns before installing an add-on that offers peer-to-peer streams`() =
+        runApp(Tv) {
+            useRemote()
+            waitForTag("nav-home")
+            val links = GlobalContext.get().get<AddonLinks>()
+            links.open("stremio://p2p.test/manifest.json")
+            waitForTag("addon-link")
+            waitForText(
+                "This add-on offers peer-to-peer streams (torrents and magnet links), which DodoStream will not play. " +
+                    "Install it only if that is fine for you.",
+            )
+            waitUntilFocused("addon-link-install")
+            press("addon-link-cancel")
+            waitForGone("addon-link")
+            assertEquals(emptyList<Pair<String, Set<ProfileId>>>(), installed())
         }
 
     @Test

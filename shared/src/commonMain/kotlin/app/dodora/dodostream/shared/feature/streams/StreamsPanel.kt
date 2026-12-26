@@ -54,6 +54,7 @@ import app.dodora.dodostream.core.designsystem.resources.streams_no_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_no_stream_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_none
 import app.dodora.dodostream.core.designsystem.resources.streams_not_specified
+import app.dodora.dodostream.core.designsystem.resources.streams_p2p
 import app.dodora.dodostream.core.designsystem.resources.streams_resolution
 import app.dodora.dodostream.core.designsystem.resources.streams_size
 import app.dodora.dodostream.core.designsystem.resources.streams_unsupported
@@ -65,6 +66,7 @@ import app.dodora.dodostream.core.model.download.isPlaylist
 import app.dodora.dodostream.core.model.streams.GIGABYTE
 import app.dodora.dodostream.core.model.streams.ListedStream
 import app.dodora.dodostream.core.model.streams.StreamFilter
+import app.dodora.dodostream.core.model.streams.isPeerToPeer
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -258,6 +260,7 @@ private fun StreamRow(
     val stream = entry.listed.stream
     val name = stream.name.lines()
     val text = listOf(stream.title.lines(), stream.description.lines()).filter { it.isNotEmpty() }.distinct()
+    val p2p = stream.isPeerToPeer
     DodoStreamRow(
         name = name.ifEmpty { text.firstOrNull() ?: stream.behaviorHints?.filename.orEmpty() },
         text = text.drop(if (name.isEmpty()) 1 else 0).joinToString("\n").ifEmpty { null },
@@ -265,10 +268,11 @@ private fun StreamRow(
         badge =
             when {
                 entry.hasFailed -> stringResource(Res.string.streams_failed)
+                p2p -> stringResource(Res.string.streams_p2p)
                 entry.isLastUsed -> stringResource(Res.string.streams_last_used)
                 else -> null
             },
-        badgeTone = if (entry.hasFailed) DodoBadgeTone.Neutral else DodoBadgeTone.Accent,
+        badgeTone = if (entry.isLastUsed && !entry.hasFailed && !p2p) DodoBadgeTone.Accent else DodoBadgeTone.Neutral,
         icon = if (entry.listed.externalAddress != null) Lucide.ExternalLink else null,
         iconDescription = stringResource(Res.string.streams_external),
         modifier = modifier,

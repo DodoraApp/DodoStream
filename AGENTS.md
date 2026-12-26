@@ -50,6 +50,7 @@ Beside the app, `packages/test-addons` holds local add-ons for tests (TypeScript
 - Generated files are never edited by hand.
 - Tests use `kotlin.test` in `commonTest` with backtick names; Compose UI tests use `androidx.compose.ui.test.v2.runComposeUiTest`.
 - Prefer the solution closest to the platform with the least custom code: a Compose, Android or Kotlin API first, then a maintained library from the catalog, custom code only when neither fits.
+- DodoStream never handles peer-to-peer: no BitTorrent engine, no magnet links, no torrent dependencies. `Stream.isPeerToPeer` in `:core:model` decides and the app refuses such streams; the add-on warning follows `ManifestBehaviorHints.p2p`. `pnpm verify --only conventions` guards this.
 - No app-wide `isTv` or device-class flag. Layout follows the window size class; TV specifics live only in the Android integration or the design system.
 - Stored data survives every update: a change of `user.db` needs a migration with a committed snapshot, see [data format](docs/architecture/data-format.md#36-migrations).
 - No address of an add-on or stream, no token and no user name in logs, tests, evidence or screenshots.

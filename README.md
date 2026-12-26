@@ -38,6 +38,7 @@
 
 - Ready to use with a profile and an add-on. Settings are optional.
 - No account, no tracking, no ads. [More about privacy](PRIVACY.md).
+- No peer-to-peer: torrents and magnet links never run in the app; such streams are refused.
 - Free and open source.
 
 ## Features
@@ -52,7 +53,7 @@
     <td width="50%" valign="top">
       <img src="media/features/add-ons.jpg" alt="The list of streams on a TV and a phone" />
       <h3>Add-ons</h3>
-      Works with Stremio add-ons. If a stream does not play, the app tries the next one.
+      Works with Stremio add-ons. If a stream does not play, the app tries the next one. Torrents and magnet links are refused.
     </td>
   </tr>
   <tr>
@@ -193,6 +194,8 @@ DodoStream is an independent, community-driven project and is **not affiliated w
 DodoStream uses Trakt but is not endorsed or certified by Trakt. It is not affiliated with [Simkl](https://simkl.com) either.
 
 DodoStream does **not** host, provide, sell, or distribute any media content, and it comes without add-ons. It is an application that can talk to third-party add-ons and services which the user sets up.
+
+DodoStream contains no peer-to-peer or BitTorrent code and never opens magnet links. When an add-on offers torrent streams, the app refuses them with a reason and marks the add-on.
 
 You are responsible for complying with the laws in your jurisdiction and for only accessing content you have the rights to access.
 

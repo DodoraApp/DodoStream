@@ -16,10 +16,13 @@ data class ListedStream(
 ) {
     val key: StreamKey get() = option.key
 
-    /** Opens in another app or a browser, and only by hand. */
+    /**
+     * Opens in another app or a browser, and only by hand. Nothing of a peer-to-peer stream is ever opened, whatever
+     * its addresses are.
+     */
     val externalAddress: String?
         get() =
-            if (option.link != null) {
+            if (option.link != null || stream.isPeerToPeer) {
                 null
             } else {
                 stream.ytId?.takeIf { it.isNotBlank() }?.let { "https://www.youtube.com/watch?v=$it" }
@@ -60,7 +63,9 @@ private fun Stream.toOption(
     passesFilters = fit != StreamFilter.Fit.Hidden,
 )
 
-private fun isPlayable(url: String) = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+/** Only the web, and never a torrent file. */
+private fun isPlayable(url: String) =
+    (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) && !isPeerToPeerAddress(url)
 
 /** Is stored for good, so an address, which may hold a personal key, goes in as a number only. */
 private fun Stream.keyValue(): String =

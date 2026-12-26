@@ -66,6 +66,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Installing is enough. Catalogs, streams, metadata and subtitles follow from the manifest.
 - **Installed once for everybody, used per profile.** A new add-on is used by whoever adds it; the avatars of the others are one press away. A new profile chooses from the installed ones and starts with those of its creator. With a single profile there is only a switch.
 - Visible: who uses it, order, configure, remove for everybody (with undo), and a health line ("Offline for 2 h").
+- **No peer-to-peer.** An add-on that offers peer-to-peer streams (`behaviorHints.p2p`) is marked in the list, in its panel and before installing it from a website. Torrents and magnet links are refused wherever they appear.
 - **One order counts everywhere and for every profile:** Home, streams, metadata and search.
 - **At a glance:** three places for titles, streams and subtitles fill with the logos of the add-ons from their manifests and disappear once titles and streams exist. They stand in the setup, on the empty Home, on the add-ons page for whoever is watching, and on the profiles page of the phone for every profile. "What are add-ons?" sits behind a quiet link beside the address field: it names the needed kinds (one add-on for titles, one for streams, subtitles optional), shows three short steps with pictures and the search term "Stremio add-ons", and says that DodoStream has no content of its own. The app names no add-on, links to none and does not say which streams to look for.
 - `stremio://`, `https://` and URLs with a query are accepted. An add-on is identified by its URL, so two configurations of the same add-on can coexist.
@@ -114,6 +115,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Streams keep the add-ons' order and text. Add-ons are sections in the user's order; each section shows its own loading state, so a late add-on fills its own place.
 - Filters: add-on, resolution, maximum size. They stay for the series. Streams without a readable value stay visible in their own group "Not specified".
 - The remembered stream has the badge "Last used".
+- Torrents, magnet links and torrent files are peer-to-peer. They stay in the list with the badge "Peer-to-peer"; a press says why and asks for another stream, and nothing of such a stream is ever opened. Streams an add-on serves over http(s) play like any other, whatever their origin.
 
 #### Starting a stream
 
@@ -145,7 +147,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - The loading screen says which attempt it is. It has the shape of the player controls: a loading line across the whole width, and below it "Choose stream" as a round button with its name at the right edge. It has the focus; Back stops.
 - After the last attempt the list opens. Failed streams carry a mark for this session, and focus is on the first untried one.
 - Only a stream that really played becomes the remembered one. An attempt alone writes neither History nor progress.
-- Links that open another app or website are never opened automatically.
+- Links that open another app or website are never opened automatically, and a peer-to-peer stream opens nothing at all.
 
 ### Player
 

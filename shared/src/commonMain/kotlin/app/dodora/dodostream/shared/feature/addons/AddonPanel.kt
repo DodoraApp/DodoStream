@@ -26,6 +26,7 @@ import app.dodora.dodostream.core.data.request.RequestError
 import app.dodora.dodostream.core.designsystem.component.DodoAddonLogo
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
 import app.dodora.dodostream.core.designsystem.component.DodoListItem
+import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoPanel
 import app.dodora.dodostream.core.designsystem.component.DodoPanelState
 import app.dodora.dodostream.core.designsystem.component.DodoSwitchRow
@@ -37,12 +38,14 @@ import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_active
 import app.dodora.dodostream.core.designsystem.resources.addons_install
+import app.dodora.dodostream.core.designsystem.resources.addons_p2p_warning
 import app.dodora.dodostream.core.designsystem.resources.addons_users
 import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_install
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.AddonId
+import app.dodora.dodostream.core.model.offersP2p
 import app.dodora.dodostream.core.model.profile.Profiles
 import app.dodora.dodostream.shared.feature.profiles.icon
 import app.dodora.dodostream.shared.feature.profiles.tone
@@ -105,6 +108,9 @@ internal fun AddonPanel(
 
                             else -> {
                                 Header(addon, store)
+                                if (addon.manifest.offersP2p) {
+                                    DodoNotice(text = stringResource(Res.string.addons_p2p_warning))
+                                }
                                 Users(addon, profiles, store)
                                 Actions(
                                     addon = addon,

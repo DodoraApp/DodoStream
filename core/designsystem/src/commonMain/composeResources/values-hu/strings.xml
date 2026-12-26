@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Részletek</string>
     <string name="addons_offer_streams">Streamek</string>
     <string name="addons_offer_subtitles">Feliratok</string>
+    <string name="addons_p2p">Peer-to-peer streameket kínál</string>
+    <string name="addons_p2p_warning">A DodoStream nem használ peer-to-peer hálózatot. A torrentek és a magnet linkek elutasításra kerülnek, ezek a streamek tehát nem játszódnak le. Távolítsd el a bővítményt, ha nem akarod itt.</string>
+    <string name="addons_p2p_install">Ez a bővítmény peer-to-peer streameket kínál (torrenteket és magnet linkeket), amelyeket a DodoStream nem játszik le. Csak akkor telepítsd, ha ez számodra megfelelő.</string>
     <string name="addons_place_titles">Címek</string>
     <string name="addons_place_needed">Szükséges</string>
     <string name="addons_place_optional">Nem kötelező</string>
@@ -372,7 +375,8 @@
     <string name="streams_all">Összes</string>
     <string name="streams_up_to">Legfeljebb %1$d GB</string>
     <string name="streams_external">Másik alkalmazásban nyílik meg</string>
-    <string name="streams_unsupported">A DodoStream nem tud torrenteket lejátszani.</string>
+    <string name="streams_p2p">Peer-to-peer</string>
+    <string name="streams_unsupported">Ez a stream egy torrent vagy magnet link. A DodoStream nem használ peer-to-peer hálózatot — válassz másik streamet.</string>
 
     <string name="tracks_audio">Hang</string>
     <string name="tracks_subtitles">Feliratok</string>

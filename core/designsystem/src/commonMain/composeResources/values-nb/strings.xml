@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Detaljer</string>
     <string name="addons_offer_streams">Strømmer</string>
     <string name="addons_offer_subtitles">Undertekster</string>
+    <string name="addons_p2p">Tilbyr peer-to-peer-strømmer</string>
+    <string name="addons_p2p_warning">DodoStream bruker ikke peer-to-peer. Torrenter og magnetlenker avvises, så disse strømmene spilles ikke. Avinstaller tillegget hvis du ikke vil ha det her.</string>
+    <string name="addons_p2p_install">Dette tillegget tilbyr peer-to-peer-strømmer (torrenter og magnetlenker) som DodoStream ikke spiller. Installer det bare hvis det er greit for deg.</string>
     <string name="addons_place_titles">Titler</string>
     <string name="addons_place_needed">Påkrevd</string>
     <string name="addons_place_optional">Valgfritt</string>
@@ -372,7 +375,8 @@
     <string name="streams_all">Alle</string>
     <string name="streams_up_to">Opptil %1$d GB</string>
     <string name="streams_external">Åpnes i en annen app</string>
-    <string name="streams_unsupported">DodoStream kan ikke spille av torrenter.</string>
+    <string name="streams_p2p">Peer-to-peer</string>
+    <string name="streams_unsupported">Denne strømmen er en torrent eller magnetlenke. DodoStream bruker ikke peer-to-peer — velg en annen strøm.</string>
 
     <string name="tracks_audio">Lyd</string>
     <string name="tracks_subtitles">Undertekster</string>
