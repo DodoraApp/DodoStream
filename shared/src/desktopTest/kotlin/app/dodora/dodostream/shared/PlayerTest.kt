@@ -174,6 +174,20 @@ class PlayerTest : AppTest() {
     }
 
     @Test
+    fun `without a network there are no other streams to choose from`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            waitForTag("player-streams")
+            online.value = false
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("player-streams").fetchSemanticsNodes().isEmpty() }
+            online.value = true
+            waitForTag("player-streams")
+        }
+
+    @Test
     fun `without a network no stream is blamed, and playback goes on by hand`() {
         onDetails {
             press("details-action")
