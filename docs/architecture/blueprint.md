@@ -67,7 +67,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - **Installed once for everybody, used per profile.** A new add-on is used by whoever adds it; the avatars of the others are one press away. A new profile chooses from the installed ones and starts with those of its creator. With a single profile there is only a switch.
 - Visible: who uses it, order, configure, remove for everybody (with undo), and a health line ("Offline for 2 h").
 - **One order counts everywhere and for every profile:** Home, streams, metadata and search.
-- **At a glance:** three places for titles, streams and subtitles fill with the logos of the add-ons from their manifests and disappear once titles and streams exist. They stand in the setup, on the empty Home, on the add-ons page for whoever is watching, and on the profiles page of the phone for every profile. "What are add-ons?" sits behind a quiet link beside the address field: it names the needed kinds (one add-on for titles, one for streams, subtitles optional), shows three short steps with pictures and the search term "Stremio add-ons", and says that DodoStream has no content of its own.
+- **At a glance:** three places for titles, streams and subtitles fill with the logos of the add-ons from their manifests and disappear once titles and streams exist. They stand in the setup, on the empty Home, on the add-ons page for whoever is watching, and on the profiles page of the phone for every profile. "What are add-ons?" sits behind a quiet link beside the address field: it names the needed kinds (one add-on for titles, one for streams, subtitles optional), shows three short steps with pictures and the search term "Stremio add-ons", and says that DodoStream has no content of its own. The app names no add-on, links to none and does not say which streams to look for.
 - `stremio://`, `https://` and URLs with a query are accepted. An add-on is identified by its URL, so two configurations of the same add-on can coexist.
 - Manifest URLs can contain personal keys. They never appear in logs, errors or the remote page.
 
@@ -272,7 +272,7 @@ The panel for audio and subtitle languages lists the chosen languages with their
 
 ### Phone remote, About, update
 
-- **Phone remote** ([plan](../plan/feature-remote-control.md)): the TV shows a QR code, and the browser of any phone opens a page to set it up: add-ons, profiles and Home. The app delivers the page and its API itself, only while a page with the code is open or a phone is connected, and the app is in front. A code lets one phone in, expires after five minutes, and five wrong ones end the invitation. Both devices show the connection. The phone opens on the profiles page. That page adds profiles, changes name and avatar, and shows for each profile which of titles, streams and subtitles are still missing. The add-ons page installs add-ons and switches them on for each profile, with the same short guide to add-ons, folded away; a new add-on starts for nobody until somebody is switched on. A profile with a PIN asks for it before its name and avatar change. A new profile starts without add-ons and does not change who is watching; the phone never changes who is watching. On the TV the add-ons page shows the places for whoever is watching. Theme, language, PIN settings and deleting stay on the TV.
+- **Phone remote** ([how it works](remote-control.md)): the TV shows a QR code, and the browser of any phone opens a page to set it up: add-ons, profiles and Home. The app delivers the page and its API itself, only while a page with the code is open or a phone is connected, and the app is in front. A code lets one phone in, expires after five minutes, and five wrong ones end the invitation. Both devices show the connection. The phone opens on the profiles page. That page adds profiles, changes name and avatar, and shows for each profile which of titles, streams and subtitles are still missing. The add-ons page installs add-ons and switches them on for each profile, with the same short guide to add-ons, folded away; a new add-on starts for nobody until somebody is switched on. A profile with a PIN asks for it before its name and avatar change. A new profile starts without add-ons and does not change who is watching; the phone never changes who is watching. On the TV the add-ons page shows the places for whoever is watching. Theme, language, PIN settings and deleting stay on the TV.
 - An update asks once when the app opens: "Open settings" leads to it, "Later" asks again a day later. A dot on Settings stays until it is installed. It never appears over a film.
 - About carries the attribution Trakt requires, and links to help, source code and [privacy](../../PRIVACY.md). With a remote, each link has a button beside it that shows its QR code; without a browser the link itself does that, too. A report about a problem starts with the version, the device and the Android version, never with the name of the device or an add-on.
 
@@ -294,7 +294,7 @@ A wrong automatic decision is worse than a setting. Each rule therefore has a si
 
 ## Data, loading and sync
 
-Designed from scratch in [data-architecture.md](data-architecture.md), which is part of this blueprint and equally binding. In short:
+Described in [data-architecture.md](data-architecture.md), which is part of this blueprint and equally binding. In short:
 
 - Screens read only from the database; requests write to it.
 - `user.db` holds everything personal, `cache.db` can be deleted at any time. The library owns its names, artwork and episode data.
@@ -307,7 +307,7 @@ Designed from scratch in [data-architecture.md](data-architecture.md), which is 
 
 ### Modules
 
-The five modules stay. `:core:data` is divided into packages: `request`, `cache`, `source`, `library`, `playback`, `sync`, `download`, `profile`. Splitting further is justified only by measured build times.
+There are five modules, see [AGENTS.md](../../AGENTS.md#modules). `:core:data` is divided into packages: `request`, `cache`, `source`, `library`, `playback`, `sync`, `download`, `profile`. Splitting further is justified only by measured build times.
 
 - Screen → ViewModel → repository → database. Repositories expose `Flow`.
 - A ViewModel holds one immutable state. Navigation events are callbacks.
@@ -352,7 +352,7 @@ Reference is the Chromecast HD. First stored content within two seconds of a col
 
 ### Language, access and messages
 
-- All copy in English, German and Portuguese, in everyday words. Nothing is conveyed by colour alone; the font scale of the device is respected.
+- All copy in 17 [languages](languages.md), in everyday words. Nothing is conveyed by colour alone; the font scale of the device is respected.
 - A toast reports something that happened, with undo where possible. With a remote, "Undo" takes focus for as long as it is offered; any direction returns to the exact item on the page. Errors that need a decision stay on the screen.
 - Logs never contain tokens, manifest URLs or stream URLs.
 - The app ships no content and does not name or advertise sources. This also applies to screenshots and the store text.

@@ -8,18 +8,18 @@
 
 **In the app**
 
-- [x] [Languages](feature-languages.md), once all texts are final.
+- [x] [Languages](../architecture/languages.md).
 - [x] The state layer of a focused item in a "…" menu sticks out a little beyond the corners of its ring.
 
 **Proof**
 
-- [x] A complete pass on a real TV, a phone and a tablet, with the [explanation of add-ons](feature-addon-introduction.md). It includes the [real run](../test-setup.md#the-real-run) with the test accounts of Trakt and Simkl, and an evening with the `living room` accounts. New since the last live check: the links under About. On a TV with and without a browser, the link, the QR button beside it and the way back; on a phone, that the report about a problem opens filled in.
+- [x] A complete pass on a real TV, a phone and a tablet, with the explanation of add-ons. It includes the [real run](../test-setup.md#the-real-run) with the test accounts of Trakt and Simkl, and an evening with the `living room` accounts. New since the last live check: the links under About. On a TV with and without a browser, the link, the QR button beside it and the way back; on a phone, that the report about a problem opens filled in.
 - [x] Weak devices: start, scrolling, memory and long playback on a Chromecast HD and an armeabi-v7a box, with the signed file.
 - [x] The update over an untouched 0.12.3 with the release key, on TV and phone, see [takeover](../architecture/takeover.md).
 
 **Repository**
 
-- [ ] **Docs:** sweep and clean all documents, such as `docs/`, the README and the other Markdown files at the top: remove what is outdated, finished or said twice, fix links, and describe the app as it is. Everything is written for strangers.
+- [x] **Docs:** all documents read, outdated and finished parts removed.
 - [ ] The release pull request says 1.0.0. If not, a commit with the footer `Release-As: 1.0.0` corrects it.
 - [ ] The CI is green on the last commit before the merge, including the screenshots.
 - [x] A signed file for testers, built on the maintainer's computer, passes `scripts/release-files.mjs`, installs and runs.

@@ -96,7 +96,7 @@ To correct a text, change it there and open a pull request. To add a language, p
 5. Keep it short: buttons and menus have little room, above all on a phone.
 6. Run `./gradlew :core:designsystem:desktopTest --tests '*StringResourcesTest*'`.
 
-Languages with an alphabet the fonts lack (such as Greek, Cyrillic or Japanese) or written from right to left need some preparation in the app; we do that together with you. See the [plan](docs/plan/feature-languages.md).
+Languages with an alphabet the fonts lack (such as Greek, Cyrillic or Japanese) or written from right to left need some preparation in the app; we do that together with you. See [languages](docs/architecture/languages.md).
 
 ## Submitting changes
 

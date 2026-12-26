@@ -37,24 +37,26 @@ Player, user actions ──► user.db ────────────┘
 
 ### `user.db`
 
-| Table                                 | Content                                                           | Key                        |
-| ------------------------------------- | ----------------------------------------------------------------- | -------------------------- |
-| `profile`, `profile_setting`          | Name, avatar, PIN hash; typed settings                            | `id`; profile + name       |
-| `addon`, `profile_addon`              | URL, manifest, health; one shared order, use per profile          | `id`; profile + add-on     |
-| `title`                               | Type, name, year, artwork, the ID the add-ons use                 | `id`                       |
-| `title_alias`                         | Other IDs of the same title: IMDb, TMDB, TVDB, Trakt, Simkl       | source + value             |
-| `episode`                             | Video ID, season, number, name, release date, image, runtime      | title + video ID           |
-| `play`                                | The journal                                                       | `id`                       |
-| `position`                            | Where playback stopped, runtime, time of change                   | profile + title + video ID |
-| `stream_choice`                       | The stream that played, its `bingeGroup`, add-on, end of validity | profile + title + video ID |
-| `series_choice`                       | Languages, subtitle delay, picture fit, filters                   | profile + title            |
-| `list`, `list_item`                   | My List; several lists possible later                             | `id`; list + title         |
-| `cw_hidden`                           | When a title was hidden from Continue Watching                    | profile + title            |
-| `channel_visit`                       | Live channel and time of the last visit; no position              | profile + title            |
-| `home_row`                            | Only rows the user changed                                        | profile + row              |
-| `recent_search`                       | Text, time                                                        | profile + text             |
-| `outbox`, `remote_item`, `sync_state` | See [Sync](#sync)                                                 |                            |
-| `download`                            | Source, file, state, bytes                                        | `id`                       |
+| Table                                 | Content                                                                         | Key                        |
+| ------------------------------------- | ------------------------------------------------------------------------------- | -------------------------- |
+| `profile`, `profile_setting`          | Name, avatar, PIN hash; typed settings                                          | `id`; profile + name       |
+| `device_setting`                      | Settings of the device, the same for every profile                              | name                       |
+| `addon`, `profile_addon`              | URL, manifest, health; one shared order, use per profile                        | `id`; profile + add-on     |
+| `title`                               | Type, name, year, artwork, the ID the add-ons use                               | `id`                       |
+| `title_alias`                         | Other IDs of the same title: IMDb, TMDB, TVDB, Trakt, Simkl                     | source + value             |
+| `episode`                             | Video ID, season, number, name, release date, image, runtime                    | title + video ID           |
+| `episode_ref`                         | The same episode in the numbering of IMDb, TMDB and TVDB, see [anime](anime.md) | title + episode + source   |
+| `play`                                | The journal                                                                     | `id`                       |
+| `position`                            | Where playback stopped, runtime, time of change                                 | profile + title + video ID |
+| `stream_choice`                       | The stream that played, its `bingeGroup`, add-on, end of validity               | profile + title + video ID |
+| `series_choice`                       | Languages, subtitle delay, picture fit, filters                                 | profile + title            |
+| `user_list`, `user_list_item`         | My List; several lists possible later                                           | `id`; list + title         |
+| `cw_hidden`                           | When a title was hidden from Continue Watching                                  | profile + title            |
+| `channel_visit`                       | Live channel and time of the last visit; no position                            | profile + title            |
+| `home_row`                            | Only rows the user changed                                                      | profile + row              |
+| `recent_search`                       | Text, time                                                                      | profile + text             |
+| `outbox`, `remote_item`, `sync_state` | See [Sync](#sync)                                                               |                            |
+| `download`                            | Source, file, state, bytes                                                      | `id`                       |
 
 `title` and `episode` hold **only titles the library knows**: those with an entry in a list, the journal, the positions or the downloads. They are written when a title enters the library and refreshed later. Catalog titles stay in the cache.
 
@@ -262,7 +264,7 @@ An entry that was removed here and is back at one service is shown again, but no
 - **Brake:** if a run would remove more than 20 entries and more than 10 % of the library, it stops and asks (_start values_). An empty answer can never empty the library.
 - **Disconnecting:** the journal stays. Only links, tokens and the outbox of that service go.
 - Runs are jobs with stored state: waiting, running, done, failed with a reason. A run interrupted by the app closing starts again and arrives at the same result.
-- Triggers: start, return and pull to refresh, at most every 20 minutes, plus own changes. No timers, nothing during playback except the playback events.
+- Triggers: start and return, at most every 20 minutes, own changes, and "Sync now" in the settings. No timers, nothing during playback except the playback events.
 
 ## Tests
 

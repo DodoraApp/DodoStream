@@ -1,6 +1,6 @@
 # Test setup: several add-ons, real Trakt and Simkl accounts
 
-How features that depend on foreign servers are tested. Limits come from [api-limits.md](architecture/api-limits.md), rules from [data-architecture.md](architecture/data-architecture.md).
+How features that depend on servers of others are tested. Limits come from [api-limits.md](architecture/api-limits.md), rules from [data-architecture.md](architecture/data-architecture.md).
 
 ## Three levels
 
@@ -46,7 +46,7 @@ Checks for every line-up: the first content does not wait for the slowest add-on
 
 ### Building it
 
-- **Scripted:** `AppTest` gets a list of test add-ons instead of the one `answer` function. Each has its own host, such as `slow.test`, and delays on the test clock, so eight seconds cost nothing.
+- **Scripted:** `AppTest` works with a list of test add-ons. Each has its own host, such as `slow.test`, and delays on the test clock, so eight seconds cost nothing.
 - **Local:** [`packages/test-addons`](../packages/test-addons/README.md) starts a line-up with one command, on ports 8770 to 8781. Every add-on gets **its own port**, because our limit of parallel requests counts per host and port; paths on one port would share it. The `/manifest.json` of each add-on is its only readiness probe. A refused connection is tested by installing `down` and restarting with `--without down`.
 - **Installing on a device** uses the normal `stremio://` link, opened through agent-device. No test-only entrance in the app.
 - **Real add-ons:** the maintainer keeps their list in `test-accounts.local.json` at the top of the repository. It is git-ignored, and names and URLs never appear in the repository, logs, evidence or screenshots.

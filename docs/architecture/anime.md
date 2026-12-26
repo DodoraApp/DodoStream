@@ -1,6 +1,6 @@
 # Anime: seasons and episode numbers
 
-**Status:** researched on 2026-12-22, approved with the [data format](data-format.md). Occasion: feedback from users that anime seasons need special treatment because providers maintain them oddly or wrongly.
+Why anime needs rules of its own, and which ones. The examples were read on 2026-12-22.
 
 ## The problem
 
@@ -27,17 +27,17 @@ The AniBridge list still maps Jujutsu Kaisen on TMDB both as one long season (25
 
 ## What the sources offer
 
-| Source       | Helpful                                                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kitsu add-on | Names `imdb_id`, `imdbSeason`, `imdbEpisode` and `absoluteEpisode` for each episode. Not part of the Stremio protocol, so optional.                                                                                 |
-| Cinemeta     | Names a `tvdb_id` for each episode; present for all 1,795 regular episodes of the six series checked.                                                                                                               |
-| Simkl        | Translates on its side: `use_tvdb_anime_seasons` or `use_tmdb_seasons` when writing, `extended=full_anime_seasons` when reading. With a Kitsu or MAL ID it takes plain episode numbers without a season.            |
-| Trakt        | Its public API contract accepts episode IDs for playback events and names `number_abs`. How it cuts anime seasons is known only from forum posts that can no longer be opened. **Unproven until the test account.** |
-| Open lists   | AniBridge (MIT, 9 MB, episode ranges), Fribb (ODbL, 7.5 MB), Anime-Lists (no licence found by GitHub).                                                                                                              |
+| Source       | Helpful                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kitsu add-on | Names `imdb_id`, `imdbSeason`, `imdbEpisode` and `absoluteEpisode` for each episode. Not part of the Stremio protocol, so optional.                                                                      |
+| Cinemeta     | Names a `tvdb_id` for each episode; present for all 1,795 regular episodes of the six series checked.                                                                                                    |
+| Simkl        | Translates on its side: `use_tvdb_anime_seasons` or `use_tmdb_seasons` when writing, `extended=full_anime_seasons` when reading. With a Kitsu or MAL ID it takes plain episode numbers without a season. |
+| Trakt        | Its public API contract accepts episode IDs for playback events and names `number_abs`. How it cuts anime seasons is known only from forum posts that can no longer be opened. **Not proven.**           |
+| Open lists   | AniBridge (MIT, 9 MB, episode ranges), Fribb (ODbL, 7.5 MB), Anime-Lists (no licence found by GitHub).                                                                                                   |
 
-## What it broke in the proposed data format
+## Why shared IDs are not enough
 
-"Two IDs belong to one title if one answer names both" is wrong for anime. Every block of Attack on Titan names `tt2560140`. All of them would have been merged into one title, and because each starts at S1 E1, watching S3 E13 would have ticked S1 E1.
+"Two IDs belong to one title if one answer names both" is wrong for anime. Every block of Attack on Titan names `tt2560140`. All of them would become one title, and because each starts at S1 E1, watching S3 E13 would tick S1 E1.
 
 ## Rules
 
@@ -65,7 +65,7 @@ Films and extras often carry the IDs of their show. They are never treated as a 
 
 - If a new season is a title of its own (Kitsu), the app does not know that it follows. Continue Watching ends with the block. That needs a relation from an add-on or a mapping list.
 - An anime title without per-episode references is not connected to its show. Nothing is wrong then, only separate.
-- No mapping list ships with the first version. It would be large, ages quickly, and the lists contradict each other.
+- The app ships no mapping list. It would be large, ages quickly, and the lists contradict each other.
 
 ## Test cases
 
