@@ -9,11 +9,12 @@ DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin 
 - Open plans are in [docs/plan/](docs/plan/), ideas for later in the [roadmap](docs/roadmap.md). A new idea goes to the roadmap, not into the code.
 - All content in this repository is public. Sample titles, artwork and add-ons are our own inventions. Names of others appear only where the app works with them, and in credits that are owed.
 
-## Worktree and permission boundary
+## Checkout and permission boundary
 
-- Work only in the assigned Git worktree. Do not stage, modify, or use another worktree's files or processes.
+- Work in the main checkout, on the branch that is checked out there. Create a worktree only when the user asks for one, and then stay inside it.
+- Several sessions may share the checkout. Leave open changes and processes that are not yours alone, and stage only your own files.
 - Every change of the interface or of what the user can do needs a live check through the `agent-device` MCP server; tests supplement it but do not replace it.
-- Use `agent-device` only through its MCP server: no direct CLI calls, no raw `adb`, no other tool that boots or drives an emulator. Keep one named session per worktree and release it after the check.
+- Use `agent-device` only through its MCP server: no direct CLI calls, no raw `adb`, no other tool that boots or drives an emulator. Keep one named session per checkout and release it after the check.
 - If no session is active, or another agent uses the target, ask the user before acquiring, booting or reusing a device.
 - Never claim a command, device observation, CI result or screenshot that was not actually run or observed.
 - `github` is the read-only GitHub MCP server, `github-write` the one that can write. Never write (labels, comments, issues, pull requests), push or merge without the user's explicit approval of exactly that action. Both servers read `GITHUB_MCP_PAT`; if it is unset, tell the user.

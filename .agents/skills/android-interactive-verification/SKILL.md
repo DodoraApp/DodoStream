@@ -9,7 +9,7 @@ Use this only when the expectation crosses a boundary the desktop tests cannot o
 
 ## Permission and ownership
 
-Confirm that the task requires device evidence or that the user authorized it. If no agent-device session is active or another agent uses the target, ask before acquiring, booting or reusing one. All interaction goes through the `agent-device` MCP server, never its CLI or raw `adb`. Keep exactly one session per worktree and release it with `close`, also after a failure.
+Confirm that the task requires device evidence or that the user authorized it. If no agent-device session is active or another agent uses the target, ask before acquiring, booting or reusing one. All interaction goes through the `agent-device` MCP server, never its CLI or raw `adb`. Keep exactly one session per checkout and release it with `close`, also after a failure.
 
 ## Before starting, record
 

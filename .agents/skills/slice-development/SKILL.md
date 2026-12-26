@@ -33,7 +33,7 @@ Checkpoint: <Conventional Commit subject, or “single-slice final commit”>
 
 ## State loop
 
-1. **INTAKE** — confirm the outcome, affected platforms, number of behavioral slices, assigned worktree, and permission boundary.
+1. **INTAKE** — confirm the outcome, affected platforms, number of behavioral slices, checkout and branch, and permission boundary.
 2. **SLICE_PLAN** — record the selected slice and its existing callers, owner, RED expectation, proof path, and checkpoint subject.
 3. **DEFINE_EXPECTATION** — state the exact observable behavior before changing code.
 4. **ESTABLISH_RED** — use a focused failing `desktopTest` for logic, data, focus and flows. For behavior only a device shows, use a repeatable interaction and expected hierarchy, screenshot, or log evidence; never invent a low-value unit test.
