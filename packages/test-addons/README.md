@@ -88,24 +88,24 @@ Clips need `ffmpeg` (with `libx264`; `libx265` for the 4K clip). Without it the 
 
 Every clip shows its title, format and a clock with tenths of a second, so a seek can be checked by eye. There is no speech: **the beeps per second name the language**. English 1, German 2, Spanish 3, Japanese 4, French 5, Portuguese 6, Arabic 7. Beep and white flash belong together, which shows whether sound and picture are in step.
 
-| Test                                         | Stream, on any released title                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------ |
-| Full length, seeking, progress, "watched"    | Lantern Row **Auto** (HLS)                                               |
-| Change of resolution, sound and subtitles    | Lantern Row **Auto**: 3 sizes, 3 sound tracks, 3 text tracks             |
-| MKV: AAC, AC-3, E-AC-3, Opus, DTS            | Back Channel **1080p** `.mkv`, with commentary and Arabic subtitles      |
-| Subtitles that are pictures (PGS)            | Back Channel **1080p** `.mkv`, French                                    |
-| Chapters: skip the intro, credits            | Back Channel **1080p** `.mkv`, 90 seconds                                |
-| 4K HEVC                                      | Back Channel **4K** (13 seconds; not actually HDR)                       |
-| Request headers (`proxyHeaders`)             | Back Channel **🔒**: MP4 and HLS                                         |
-| Redirect                                     | Back Channel **480p**                                                    |
-| Subtitles from add-ons, odd language names   | Any stream; one file is Latin-1, one says "English (SDH)"                |
-| Dozens of subtitles for one language         | `streams`: every language eight times, one with "(forced)"               |
-| Subtitle files that are hard to read         | `streams`: German no. 9 is damaged, French no. 9 is UTF-16               |
-| Subtitle files that do not load              | `streams`: Italian 404, Dutch silent, Polish is a web page               |
-| Subtitles matched by file fingerprint        | **Sample 360p** (`videoHash`): the exact match comes first               |
-| Bad sources: 404, silent, web page, cut, 403 | Back Channel **⚠️**                                                      |
-| A notice instead of the film                 | Back Channel **⚠️** "Too short": 13 seconds                              |
-| Torrent and website sources                  | Back Channel **Unsupported** (forty zeros, no real torrent), **Website** |
+| Test                                         | Stream, on any released title                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Full length, seeking, progress, "watched"    | Lantern Row **Auto** (HLS)                                                                                                |
+| Change of resolution, sound and subtitles    | Lantern Row **Auto**: 3 sizes, 3 sound tracks, 3 text tracks                                                              |
+| MKV: AAC, AC-3, E-AC-3, Opus, DTS            | Back Channel **1080p** `.mkv`, with commentary and Arabic subtitles                                                       |
+| Subtitles that are pictures (PGS)            | Back Channel **1080p** `.mkv`, French                                                                                     |
+| Chapters: skip the intro, credits            | Back Channel **1080p** `.mkv`, 90 seconds                                                                                 |
+| 4K HEVC                                      | Back Channel **4K** (13 seconds; not actually HDR)                                                                        |
+| Request headers (`proxyHeaders`)             | Back Channel **🔒**: MP4 and HLS                                                                                          |
+| Redirect                                     | Back Channel **480p**                                                                                                     |
+| Subtitles from add-ons, odd language names   | Any stream; one file is Latin-1, one says "English (SDH)"                                                                 |
+| Dozens of subtitles for one language         | `streams`: every language eight times, one with "(forced)"                                                                |
+| Subtitle files that are hard to read         | `streams`: German no. 9 is damaged, French no. 9 is UTF-16                                                                |
+| Subtitle files that do not load              | `streams`: Italian 404, Dutch silent, Polish is a web page                                                                |
+| Subtitles matched by file fingerprint        | **Sample 360p** (`videoHash`): the exact match comes first                                                                |
+| Bad sources: 404, silent, web page, cut, 403 | Back Channel **⚠️**                                                                                                       |
+| A notice instead of the film                 | Back Channel **⚠️** "Too short": 13 seconds                                                                               |
+| Torrent, magnet and website sources          | Back Channel **Unsupported** (forty zeros and a magnet link, no real torrent), **Website**; the manifest says `p2p: true` |
 
 ### Live TV
 

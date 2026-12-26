@@ -14,6 +14,7 @@ import app.dodora.dodostream.core.designsystem.resources.addons_offer_search
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_series
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_streams
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_subtitles
+import app.dodora.dodostream.core.designsystem.resources.addons_p2p
 import app.dodora.dodostream.core.designsystem.resources.addons_silent_days
 import app.dodora.dodostream.core.designsystem.resources.addons_silent_hours
 import app.dodora.dodostream.core.designsystem.resources.addons_silent_minutes
@@ -23,6 +24,7 @@ import app.dodora.dodostream.core.model.AddonOffer
 import app.dodora.dodostream.core.model.Manifest
 import app.dodora.dodostream.core.model.isConfigurable
 import app.dodora.dodostream.core.model.offers
+import app.dodora.dodostream.core.model.offersP2p
 import com.composables.icons.lucide.ArrowUpDown
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.Clapperboard
@@ -62,8 +64,11 @@ internal fun InstalledAddon.status(silence: Duration?): AddonStatus =
     when {
         users.isEmpty() -> AddonStatus(listOf(Res.string.addons_off))
         silence != null -> silence.silenceStatus()
-        else -> manifest.offerStatus()
+        else -> manifest.status()
     }
+
+/** What the add-on brings, or the warning that it offers peer-to-peer streams, which the app refuses. */
+internal fun Manifest.status() = if (offersP2p) AddonStatus(listOf(Res.string.addons_p2p), isProblem = true) else offerStatus()
 
 /** What the add-on brings, such as "Movies, Series, Subtitles". */
 internal fun Manifest.offerStatus() = AddonStatus(offers().map { it.label })

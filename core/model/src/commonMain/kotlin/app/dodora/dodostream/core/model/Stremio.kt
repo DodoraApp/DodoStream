@@ -35,6 +35,8 @@ data class Manifest(
 data class ManifestBehaviorHints(
     val configurable: Boolean? = null,
     val configurationRequired: Boolean? = null,
+    /** The add-on offers peer-to-peer content such as BitTorrent; DodoStream refuses those streams and warns about it. */
+    val p2p: Boolean? = null,
 )
 
 @Serializable

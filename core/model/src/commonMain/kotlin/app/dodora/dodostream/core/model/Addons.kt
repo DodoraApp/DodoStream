@@ -65,6 +65,9 @@ fun setupPage(manifestUrl: String): String = manifestUrl.substringBefore('?').re
 /** Only what the add-on says itself: a guess leads to pages that do not exist. */
 val Manifest.isConfigurable: Boolean get() = behaviorHints?.configurable == true
 
+/** Whether the add-on says it offers peer-to-peer streams (see `ManifestBehaviorHints.p2p`). */
+val Manifest.offersP2p: Boolean get() = behaviorHints?.p2p == true
+
 private val settings = Regex("""/(\{|%7B)[^/]*$""", RegexOption.IGNORE_CASE)
 
 private const val MANIFEST = "/manifest.json"

@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Ayrıntılar</string>
     <string name="addons_offer_streams">Akışlar</string>
     <string name="addons_offer_subtitles">Altyazılar</string>
+    <string name="addons_p2p">Peer-to-peer akışlar sunar</string>
+    <string name="addons_p2p_warning">DodoStream peer-to-peer kullanmaz. Torrentler ve magnet bağlantıları reddedilir, bu yüzden bu akışlar oynatılmaz.</string>
+    <string name="addons_p2p_install">Bu eklenti, DodoStream'in oynatmadığı peer-to-peer akışlar (torrentler ve magnet bağlantıları) sunar. Sana uygunsa kur.</string>
     <string name="addons_place_titles">İçerikler</string>
     <string name="addons_place_needed">Gerekli</string>
     <string name="addons_place_optional">İsteğe bağlı</string>
@@ -375,7 +378,11 @@
     <string name="streams_all">Tümü</string>
     <string name="streams_up_to">En fazla %1$d GB</string>
     <string name="streams_external">Başka bir uygulamada açılır</string>
-    <string name="streams_unsupported">DodoStream torrent oynatamaz.</string>
+    <string name="streams_unsupported">Bu akış bir torrent veya magnet bağlantısı. DodoStream peer-to-peer kullanmaz — başka bir akış seç.</string>
+    <plurals name="streams_p2p_hidden">
+        <item quantity="one">%1$d peer-to-peer akış desteklenmiyor</item>
+        <item quantity="other">%1$d peer-to-peer akış desteklenmiyor</item>
+    </plurals>
 
     <string name="tracks_audio">Ses</string>
     <string name="tracks_subtitles">Altyazılar</string>

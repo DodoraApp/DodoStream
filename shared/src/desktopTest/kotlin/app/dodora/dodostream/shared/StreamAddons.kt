@@ -77,6 +77,11 @@ object StreamAddons {
                     put("title", "2.4 GB")
                     put("infoHash", "00112233445566778899aabbccddeeff00112233")
                 },
+                buildJsonObject {
+                    put("name", "Harbor Magnet")
+                    put("description", "Not a real magnet link")
+                    put("url", "magnet:?xt=urn:btih:00112233445566778899aabbccddeeff00112233")
+                },
             )
         }
 

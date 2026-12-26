@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Tiedot</string>
     <string name="addons_offer_streams">Striimit</string>
     <string name="addons_offer_subtitles">Tekstitykset</string>
+    <string name="addons_p2p">Tarjoaa vertaisverkkostriimejä</string>
+    <string name="addons_p2p_warning">DodoStream ei käytä vertaisverkkoa. Torrentit ja magnetlinkit hylätään, joten näitä striimejä ei toisteta.</string>
+    <string name="addons_p2p_install">Tämä lisäosa tarjoaa vertaisverkkostriimejä (torrenteja ja magnetlinkkejä), joita DodoStream ei toista. Asenna se vain, jos se sopii sinulle.</string>
     <string name="addons_place_titles">Nimikkeet</string>
     <string name="addons_place_needed">Tarpeen</string>
     <string name="addons_place_optional">Valinnainen</string>
@@ -375,7 +378,11 @@
     <string name="streams_all">Kaikki</string>
     <string name="streams_up_to">Enintään %1$d Gt</string>
     <string name="streams_external">Avautuu toisessa sovelluksessa</string>
-    <string name="streams_unsupported">DodoStream ei voi toistaa torrentteja.</string>
+    <string name="streams_unsupported">Tämä striimi on torrent- tai magnetlinkki. DodoStream ei käytä vertaisverkkoa — valitse toinen striimi.</string>
+    <plurals name="streams_p2p_hidden">
+        <item quantity="one">%1$d vertaisverkkostriimi ei tueta</item>
+        <item quantity="other">%1$d vertaisverkkostriimiä ei tueta</item>
+    </plurals>
 
     <string name="tracks_audio">Ääni</string>
     <string name="tracks_subtitles">Tekstitykset</string>

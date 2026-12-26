@@ -9,6 +9,7 @@ import app.dodora.dodostream.core.model.streams.ListedStream
 import app.dodora.dodostream.core.model.streams.StreamFilter
 import app.dodora.dodostream.core.model.streams.StreamFilterChoices
 import app.dodora.dodostream.core.model.streams.filterChoices
+import app.dodora.dodostream.core.model.streams.isPeerToPeer
 import app.dodora.dodostream.core.model.streams.listStreams
 
 /** One line of the list, so that focus and scrolling know every place. */
@@ -41,6 +42,14 @@ internal sealed interface StreamsEntry {
         val name: String,
     ) : StreamsEntry {
         override val key get() = "failed-${addon.value}"
+    }
+
+    /** Peer-to-peer streams are not listed; this counts the ones of one add-on. */
+    data class P2p(
+        val addon: AddonId,
+        val count: Int,
+    ) : StreamsEntry {
+        override val key get() = "p2p-${addon.value}"
     }
 
     data class Item(
@@ -100,12 +109,15 @@ internal fun streamsState(
 
                 is Cached.Found -> {
                     val visible = listed.getValue(section.addon).filter { it.fit != StreamFilter.Fit.Hidden }
-                    val (matching, unspecified) = visible.partition { it.fit == StreamFilter.Fit.Matches }
+                    // Peer-to-peer streams never show; one notice counts them.
+                    val (p2p, playable) = visible.partition { it.stream.isPeerToPeer }
+                    val (matching, unspecified) = playable.partition { it.fit == StreamFilter.Fit.Matches }
                     buildList {
                         if (visible.isNotEmpty()) add(heading)
                         matching.forEach { add(item(it)) }
                         if (unspecified.isNotEmpty()) add(StreamsEntry.NotSpecified(section.addon))
                         unspecified.forEach { add(item(it)) }
+                        if (p2p.isNotEmpty()) add(StreamsEntry.P2p(section.addon, p2p.size))
                     }
                 }
             }

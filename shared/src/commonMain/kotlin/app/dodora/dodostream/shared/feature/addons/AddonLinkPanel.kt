@@ -22,6 +22,7 @@ import app.dodora.dodostream.core.data.addons.FoundAddon
 import app.dodora.dodostream.core.designsystem.component.DodoAddonLogo
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
+import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoPanel
 import app.dodora.dodostream.core.designsystem.component.DodoPanelState
 import app.dodora.dodostream.core.designsystem.component.DodoText
@@ -31,11 +32,13 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_install
 import app.dodora.dodostream.core.designsystem.resources.addons_link_title
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
+import app.dodora.dodostream.core.designsystem.resources.addons_p2p_install
 import app.dodora.dodostream.core.designsystem.resources.addons_website
 import app.dodora.dodostream.core.designsystem.resources.common_cancel
 import app.dodora.dodostream.core.designsystem.resources.setup_addon_install
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.model.offersP2p
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -73,6 +76,9 @@ internal fun AddonLinkPanel(
                     verticalArrangement = Arrangement.spacedBy(spacing.m),
                 ) {
                     if (problem == null) Question(found) else Refusal(problem)
+                    if (problem == null && found != null && found.manifest.offersP2p) {
+                        DodoNotice(text = stringResource(Res.string.addons_p2p_install))
+                    }
                     if (problem == null) {
                         DodoButton(
                             text = stringResource(Res.string.setup_addon_install),

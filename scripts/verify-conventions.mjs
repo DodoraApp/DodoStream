@@ -84,6 +84,31 @@ export const RULES = [
     pattern:
       /^import\s+(?:androidx\.media3\.|org\.videolan\.|androidx\.work\.|android\.content\.Context\b|android\.app\.UiModeManager\b)/,
   },
+  // Magnet addresses are recognised only to be refused or redacted from a log.
+  {
+    id: 'magnet-handling',
+    message:
+      'Peer-to-peer is refused in PeerToPeer.kt and redacted in BugLog.kt; no other code may mention magnet links.',
+    applies: (path) =>
+      isKotlin(path) &&
+      !inTests(path) &&
+      path !==
+        'core/model/src/commonMain/kotlin/app/dodora/dodostream/core/model/streams/PeerToPeer.kt' &&
+      path !== 'core/data/src/commonMain/kotlin/app/dodora/dodostream/core/data/log/BugLog.kt',
+    pattern: /\bmagnet:/i,
+  },
+  {
+    id: 'magnet-scheme',
+    message: 'The app never registers a magnet handler; magnet links are refused, not opened.',
+    applies: (path) => path.endsWith('.xml'),
+    pattern: /android:scheme\s*=\s*"magnet"/i,
+  },
+  {
+    id: 'torrent-dependency',
+    message: 'The app contains no BitTorrent engine; torrent libraries never enter the build.',
+    applies: (path) => path.endsWith('.toml') || path.endsWith('.gradle.kts'),
+    pattern: /\b(?:bittorrent|libtorrent|torrent4j|jlibtorrent|webtorrent|anitorrent)\b/i,
+  },
   {
     id: 'version-literal',
     message: 'Versions live only in gradle/libs.versions.toml.',

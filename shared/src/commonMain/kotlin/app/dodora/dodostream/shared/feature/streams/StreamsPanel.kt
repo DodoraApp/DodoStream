@@ -54,6 +54,7 @@ import app.dodora.dodostream.core.designsystem.resources.streams_no_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_no_stream_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_none
 import app.dodora.dodostream.core.designsystem.resources.streams_not_specified
+import app.dodora.dodostream.core.designsystem.resources.streams_p2p_hidden
 import app.dodora.dodostream.core.designsystem.resources.streams_resolution
 import app.dodora.dodostream.core.designsystem.resources.streams_size
 import app.dodora.dodostream.core.designsystem.resources.streams_unsupported
@@ -73,6 +74,7 @@ import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.ListFilter
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.SearchX
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -236,6 +238,14 @@ private fun StreamList(
                         DodoNotice(
                             text = stringResource(Res.string.home_silent, entry.name),
                             onRetry = { onRetry(entry.addon) },
+                            modifier = Modifier.testTag("streams-${entry.key}"),
+                        )
+                    }
+
+                    is StreamsEntry.P2p -> {
+                        DodoNotice(
+                            text = pluralStringResource(Res.plurals.streams_p2p_hidden, entry.count, entry.count),
+                            error = true,
                             modifier = Modifier.testTag("streams-${entry.key}"),
                         )
                     }

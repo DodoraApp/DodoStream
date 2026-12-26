@@ -10,6 +10,9 @@ const COMPONENT =
   'core/designsystem/src/commonMain/kotlin/app/dodora/dodostream/core/designsystem/component/Hero.kt';
 const TEST = 'shared/src/commonTest/kotlin/app/dodora/dodostream/feature/home/HomeTest.kt';
 const DESIGN_SYSTEM_BUILD = 'core/designsystem/build.gradle.kts';
+const PEER_TO_PEER =
+  'core/model/src/commonMain/kotlin/app/dodora/dodostream/core/model/streams/PeerToPeer.kt';
+const BUG_LOG = 'core/data/src/commonMain/kotlin/app/dodora/dodostream/core/data/log/BugLog.kt';
 
 const rules = (path, content) => checkFile(path, content).map(({ rule }) => rule);
 
@@ -81,6 +84,36 @@ test('rejects Android-only APIs in KMP androidMain source sets', () => {
   );
   assert.deepEqual(
     rules('androidApp/src/main/kotlin/Player.kt', 'import androidx.media3.exoplayer.ExoPlayer'),
+    []
+  );
+});
+
+test('allows magnet addresses only in tests, the refusal helper and the log redaction', () => {
+  assert.deepEqual(rules(FEATURE, 'val url = "magnet:?xt=urn:btih:example"'), ['magnet-handling']);
+  assert.deepEqual(rules(FEATURE, 'val scheme = "magnet"'), []);
+  assert.deepEqual(rules(TEST, 'val url = "magnet:?xt=urn:btih:example"'), []);
+  assert.deepEqual(rules(PEER_TO_PEER, 'val url = "magnet:?xt=urn:btih:example"'), []);
+  assert.deepEqual(rules(BUG_LOG, 'val pattern = Regex("magnet:?\\\\S+")'), []);
+});
+
+test('rejects magnet handlers in XML', () => {
+  assert.deepEqual(
+    rules('androidApp/src/main/AndroidManifest.xml', '<data android:scheme="magnet" />'),
+    ['magnet-scheme']
+  );
+  assert.deepEqual(
+    rules('androidApp/src/main/AndroidManifest.xml', '<data android:scheme="https" />'),
+    []
+  );
+});
+
+test('rejects torrent dependencies', () => {
+  assert.deepEqual(
+    rules('gradle/libs.versions.toml', 'bittorrent = { module = "org.example:bittorrent:1.0.0" }'),
+    ['torrent-dependency']
+  );
+  assert.deepEqual(
+    rules('gradle/libs.versions.toml', 'client = { module = "org.example:torrents:1.0.0" }'),
     []
   );
 });

@@ -76,6 +76,19 @@ class ManifestTest {
     }
 
     @Test
+    fun `an add-on offers peer-to-peer streams if it says so in its hints`() {
+        assertFalse(Manifest().offersP2p)
+        assertFalse(Manifest(behaviorHints = ManifestBehaviorHints(p2p = false)).offersP2p)
+        assertTrue(Manifest(behaviorHints = ManifestBehaviorHints(p2p = true)).offersP2p)
+        val decoded =
+            DodoJson.decodeFromString(
+                Manifest.serializer(),
+                """{"id":"a","behaviorHints":{"configurable":true,"p2p":true}}""",
+            )
+        assertTrue(decoded.offersP2p)
+    }
+
+    @Test
     fun `titles, streams and subtitles are met by what the manifest offers`() {
         val titles = manifest("\"catalog\"").copy(catalogs = listOf(ManifestCatalog(type = "movie", id = "top")))
         assertTrue(titles.meets(AddonNeed.Titles))

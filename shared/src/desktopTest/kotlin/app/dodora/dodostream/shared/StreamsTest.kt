@@ -50,6 +50,15 @@ class StreamsTest : AppTest() {
         }
 
     @Test
+    fun `torrents and magnet links are not listed and a red notice counts them`() =
+        onStreams {
+            show("Harbor Direct")
+            waitForText("2 peer-to-peer streams unsupported")
+            onAllNodes(hasText("Not a real torrent")).assertCountEquals(0)
+            onAllNodes(hasText("Not a real magnet link")).assertCountEquals(0)
+        }
+
+    @Test
     fun `an add-on that is slow or fails keeps nobody waiting`() {
         installed = listOf("cinema", "breakwater", "pier", "lantern")
         onStreams {
