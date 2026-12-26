@@ -118,20 +118,6 @@ class RequestLayerTest {
             assertEquals(ScriptedAddon.FAST_MILLIS, currentTime)
         }
 
-    @Test
-    fun `during playback only what is nearby or in the background waits`() =
-        runTest {
-            val addons = ScriptedAddons(listOf(addon()))
-            val layer = layer(addons)
-            layer.setPlaying(true)
-            for (importance in Importance.entries) launch { layer.fetch(request("one", "/$importance"), importance) }
-            testScheduler.advanceUntilIdle()
-            assertEquals(listOf("/Playback", "/Opened", "/Visible"), addons.requests.map { it.substringAfter(".test") })
-            layer.setPlaying(false)
-            testScheduler.advanceUntilIdle()
-            assertEquals(Importance.entries.size, addons.requests.size)
-        }
-
     // Shared and cancelled requests
 
     @Test

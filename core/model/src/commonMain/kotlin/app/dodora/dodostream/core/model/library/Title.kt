@@ -59,11 +59,9 @@ sealed interface TitleSource {
     /**
      * The add-ons were asked. [answers] are in the user's order of add-ons. Without [everyAddonAnswered] nothing stored
      * is replaced, only gaps are filled. An add-on that knows nothing about the title has answered.
-     * Without [asked] all answers were stored ones, and no add-on had to do anything.
      */
     data class Loaded(
         override val answers: List<TitleAnswer>,
         val everyAddonAnswered: Boolean,
-        val asked: Boolean = true,
     ) : TitleSource
 }

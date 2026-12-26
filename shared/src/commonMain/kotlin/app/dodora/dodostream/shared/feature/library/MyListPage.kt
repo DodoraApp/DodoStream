@@ -55,6 +55,7 @@ import app.dodora.dodostream.core.designsystem.resources.title_resume
 import app.dodora.dodostream.core.model.rules.ListFilter
 import app.dodora.dodostream.core.model.rules.ListOrder
 import app.dodora.dodostream.core.model.rules.ListProgress
+import app.dodora.dodostream.shared.library.FillWhileShown
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -248,6 +249,7 @@ private fun TitleCard(
     actions: MyListActions,
 ) {
     val listed = card.listed
+    FillWhileShown(listed.id)
     DodoMenuAnchor(items = menu(card, actions)) { openMenu ->
         DodoGridCard(
             imageUrl = card.title.posterUrl,
