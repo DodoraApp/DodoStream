@@ -4,7 +4,7 @@ import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.library.JournalEpisode
 import app.dodora.dodostream.core.model.library.MarkScope
 
-private const val MIN_POSITION_MS = 2 * 60_000L
+private const val MIN_POSITION_MS = 30_000L
 private const val MIN_POSITION_PERCENT = 3
 private const val WATCHED_PERCENT = 90
 private const val EARLIEST_CREDITS_PERCENT = 80
@@ -20,7 +20,7 @@ fun watchedMarkMs(
     creditsAtMs?.takeIf { it > durationMs.percent(EARLIEST_CREDITS_PERCENT) && it < durationMs }
         ?: durationMs.percent(WATCHED_PERCENT)
 
-/** A position below two minutes and below 3 % is only a look inside and is not saved. */
+/** A position below 30 seconds and below 3 % is only a look inside and is not saved. */
 fun isWorthResuming(
     positionMs: Long,
     durationMs: Long,
