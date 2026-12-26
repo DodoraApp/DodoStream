@@ -3,6 +3,7 @@ package app.dodora.dodostream.core.data.settings
 import app.cash.sqldelight.Query
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.db.user.UserDatabase
+import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.download.AfterWatching
@@ -25,6 +26,7 @@ import kotlinx.coroutines.withContext
 class SettingsStore(
     private val store: UserStore,
     private val profiles: ProfileStore,
+    private val environment: PlatformEnvironment,
 ) {
     private val stored: Flow<StoredSettings> =
         profiles.active.filterNotNull().flatMapLatest { profile ->
@@ -36,13 +38,16 @@ class SettingsStore(
     val subtitleStyle: Flow<SubtitleStyle> = stored.map { it.toSubtitleStyle() }.distinctUntilChanged()
 
     /** Whether the screen takes on the frame rate of the video. A fact about the TV, so it is the same for every profile. */
-    val matchesFrameRate: Flow<Boolean> = deviceSwitch(MATCHES_FRAME_RATE)
+    val matchesFrameRate: Flow<Boolean> = deviceSwitch(MATCHES_FRAME_RATE, default = environment.isTelevision)
 
     /** Whether decoder and sound output of the TV pass the picture on between themselves. Some TVs need it, others fail with it. */
     val tunnelsVideo: Flow<Boolean> = deviceSwitch(TUNNELS_VIDEO)
 
-    /** What happens to a download once it was watched. */
-    val afterWatching: Flow<AfterWatching> = stored.map { it.toAfterWatching() }.distinctUntilChanged()
+    /** Whether introdb.app is asked when the intro of an episode plays, if the file does not say it. Off until somebody wants it. */
+    val asksIntroDb: Flow<Boolean> = deviceSwitch(ASKS_INTRODB)
+
+    /** What happens to a download once it was watched. It is about the space on the device. */
+    val afterWatching: Flow<AfterWatching> = deviceSetting(AFTER_WATCHING).map { it.toAfterWatching() }.distinctUntilChanged()
 
     /** Whether downloads may also use a network that costs. A fact about the contract of the device. */
     val downloadsAnywhere: Flow<Boolean> = deviceSwitch(DOWNLOADS_ANYWHERE)
@@ -51,25 +56,34 @@ class SettingsStore(
 
     suspend fun changeSubtitleStyle(change: (SubtitleStyle) -> SubtitleStyle) = change { change(it.toSubtitleStyle()).toStored() }
 
-    suspend fun setAfterWatching(choice: AfterWatching) = change { choice.toStored() }
+    suspend fun setAfterWatching(choice: AfterWatching) = setDeviceSetting(AFTER_WATCHING, choice.stored())
+
+    suspend fun setAsksIntroDb(asks: Boolean) = setDeviceSwitch(ASKS_INTRODB, asks)
 
     suspend fun setDownloadsAnywhere(anywhere: Boolean) = setDeviceSwitch(DOWNLOADS_ANYWHERE, anywhere)
 
-    suspend fun setMatchesFrameRate(matches: Boolean) = setDeviceSwitch(MATCHES_FRAME_RATE, matches)
+    suspend fun setMatchesFrameRate(matches: Boolean) = setDeviceSwitch(MATCHES_FRAME_RATE, matches, default = environment.isTelevision)
 
     suspend fun setTunnelsVideo(tunnels: Boolean) = setDeviceSwitch(TUNNELS_VIDEO, tunnels)
 
-    private fun deviceSwitch(name: String): Flow<Boolean> =
-        store
-            .observe { settingQueriesQueries.deviceSetting(name) }
-            .map { it.firstOrNull().toSwitch() }
-            .distinctUntilChanged()
+    private fun deviceSetting(name: String): Flow<String?> =
+        store.observe { settingQueriesQueries.deviceSetting(name) }.map { it.firstOrNull() }
+
+    private fun deviceSwitch(
+        name: String,
+        default: Boolean = false,
+    ): Flow<Boolean> = deviceSetting(name).map { it.toSwitch(default) }.distinctUntilChanged()
 
     private suspend fun setDeviceSwitch(
         name: String,
         isOn: Boolean,
+        default: Boolean = false,
+    ) = setDeviceSetting(name, isOn.stored(default))
+
+    private suspend fun setDeviceSetting(
+        name: String,
+        value: String?,
     ) = write {
-        val value = isOn.stored()
         if (value == null) settingQueriesQueries.deleteDeviceSetting(name) else settingQueriesQueries.setDeviceSetting(name, value)
     }
 
@@ -99,6 +113,8 @@ class SettingsStore(
     private companion object {
         const val MATCHES_FRAME_RATE = "matches_frame_rate"
         const val DOWNLOADS_ANYWHERE = "downloads_anywhere"
+        const val ASKS_INTRODB = "asks_introdb"
+        const val AFTER_WATCHING = "after_watching"
         const val TUNNELS_VIDEO = "tunnels_video"
     }
 }

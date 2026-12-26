@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Ma liste, l'historique, les titres commencés, les recherches récentes, les réglages et tous les add-ons seront perdus, et l'application repartira du début. Action irréversible.</string>
     <string name="profile_deleted">%1$s supprimé</string>
     <string name="profile_delete_confirm">Supprimer</string>
+    <string name="settings_device">Cet appareil</string>
     <string name="settings_playback_title">Lecture</string>
     <string name="settings_playback_frame_rate">Adapter la fréquence d'images</string>
     <string name="settings_playback_frame_rate_about">Règle l'écran sur la fréquence d'images du film pour des mouvements plus fluides. L'écran peut devenir noir un instant.</string>

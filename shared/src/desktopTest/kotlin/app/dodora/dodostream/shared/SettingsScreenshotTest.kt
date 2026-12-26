@@ -59,6 +59,14 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
         }
 
     @Test
+    fun `the settings of playback on the device`() =
+        onEveryWindow("settings-device-playback") { window ->
+            openSettings(window, "device-playback")
+            GlobalContext.get().get<SettingsStore>().setMatchesFrameRate(true)
+            rest()
+        }
+
+    @Test
     fun `the choice of languages`() =
         onEveryWindow("settings-languages") { window ->
             openSettings(window, "playback")

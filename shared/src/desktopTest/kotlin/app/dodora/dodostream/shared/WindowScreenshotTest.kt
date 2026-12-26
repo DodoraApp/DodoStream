@@ -83,7 +83,9 @@ abstract class WindowScreenshotTest : AppTest() {
         if (withSubtitles) {
             install(ProfileId(1), "chorus")
             koin.get<ProfileStore>().load()
-            koin.get<SettingsStore>().changePlayback { PlaybackSettings(audioLanguages = listOf("en"), subtitleLanguages = listOf("en")) }
+            koin.get<SettingsStore>().changePlayback {
+                PlaybackSettings(startsFirstStream = false, audioLanguages = listOf("en"), subtitleLanguages = listOf("en"))
+            }
         }
         if (withDownloads) Cinema.fillDownloads(ProfileId(1), koin.get(), koin.get(), downloads.directory)
         if (withHistory) {

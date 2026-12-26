@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Můj seznam, historie, započaté tituly, nedávná hledání, nastavení a všechny doplňky budou ztraceny a aplikace začne od začátku. Nelze to vrátit zpět.</string>
     <string name="profile_deleted">%1$s: odstraněno</string>
     <string name="profile_delete_confirm">Odstranit</string>
+    <string name="settings_device">Toto zařízení</string>
     <string name="settings_playback_title">Přehrávání</string>
     <string name="settings_playback_frame_rate">Přizpůsobit snímkovou frekvenci</string>
     <string name="settings_playback_frame_rate_about">Přepne obrazovku na snímkovou frekvenci filmu, aby pohyb vypadal plynule. Obrazovka může na chvíli zčernat.</string>
