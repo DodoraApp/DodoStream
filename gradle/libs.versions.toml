@@ -53,7 +53,7 @@ junit = "4.13.2"
 robolectric = "4.18.1"
 ktlint = "1.8.0"
 # 0.7.x targets ktlint 2 (io.github.ktlint), which Spotless 8.12 does not run yet; 0.6.10 targets ktlint 1.8.
-compose-rules = "0.6.10"
+compose-rules = "0.7.0"
 spotless = "8.12.0"
 
 [libraries]
