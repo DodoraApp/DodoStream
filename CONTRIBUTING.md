@@ -106,3 +106,5 @@ Languages with an alphabet the fonts lack (such as Greek, Cyrillic or Japanese) 
 4. Open a pull request that says what changed, why, and how you tested it. Add a screenshot if it can be seen.
 
 The title follows [Conventional Commits](https://www.conventionalcommits.org), such as `feat: remember the subtitle size` or `fix: keep the focus after deleting an entry`. It becomes a line in the release notes.
+
+Your contribution is licensed like the rest of DodoStream: under the [GPL 3.0 only](LICENSE), with the [exception for app stores](APP-STORE-EXCEPTION.md). By opening a pull request you agree to this, and confirm that you have the right to contribute the code under these terms. You keep the copyright to your work.
