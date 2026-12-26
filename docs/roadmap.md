@@ -9,7 +9,6 @@ What comes next for DodoStream, and ideas for later. An idea has to meet the [pr
 - **Corrections** from the first weeks, also of the translations by native speakers.
 - **What's New:** a mark for news after an update, not a dialog.
 - **More like this:** similar titles on the details page, from Trakt first.
-- **A log for bug reports** that you can hand over, without addresses or tokens.
 
 ## Later
 

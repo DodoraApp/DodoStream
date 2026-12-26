@@ -37,4 +37,4 @@ body:
     id: evidence
     attributes:
       label: Logs, screenshots, videos
-      description: 'Remove addresses of add-ons first: they can contain personal keys.'
+      description: 'Attach the log from Settings → About → Share bug report log. Addresses and keys are already taken out of it. Remove add-on addresses from anything else by hand: they can contain personal keys.'

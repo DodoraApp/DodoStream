@@ -20,6 +20,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import app.dodora.dodostream.core.data.log.BugLog
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.sync.Connections
@@ -38,6 +39,7 @@ import app.dodora.dodostream.core.designsystem.resources.about_discord
 import app.dodora.dodostream.core.designsystem.resources.about_feature
 import app.dodora.dodostream.core.designsystem.resources.about_legal
 import app.dodora.dodostream.core.designsystem.resources.about_licenses
+import app.dodora.dodostream.core.designsystem.resources.about_log
 import app.dodora.dodostream.core.designsystem.resources.about_privacy
 import app.dodora.dodostream.core.designsystem.resources.about_source
 import app.dodora.dodostream.core.designsystem.resources.about_trakt
@@ -52,6 +54,7 @@ import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import com.composables.icons.lucide.Bug
 import com.composables.icons.lucide.Code
+import com.composables.icons.lucide.FileText
 import com.composables.icons.lucide.Lightbulb
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MessagesSquare
@@ -141,6 +144,14 @@ internal fun AboutPage(
                 onClick = onLicenses,
                 leading = { DodoIcon(Lucide.Scale, contentDescription = null) },
                 modifier = Modifier.screenFocus("licenses").testTag("about-licenses"),
+            )
+            val bugLog = koinInject<BugLog>()
+            val shareLog = stringResource(Res.string.about_log)
+            DodoListItem(
+                title = shareLog,
+                onClick = { platform.shareText(bugLog.report(), shareLog) },
+                leading = { DodoIcon(Lucide.FileText, contentDescription = null) },
+                modifier = Modifier.screenFocus("buglog").testTag("about-buglog"),
             )
         }
     }
