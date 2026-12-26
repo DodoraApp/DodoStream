@@ -190,7 +190,6 @@
     <string name="about_privacy">Gizlilik</string>
     <string name="about_code">QR kodu: %1$s</string>
     <string name="about_licenses">Lisanslar</string>
-    <string name="about_simkl">Simkl'den film, TV ve anime verileri</string>
     <string name="about_trakt">DodoStream Trakt kullanır ancak Trakt tarafından onaylanmaz veya sertifikalandırılmaz.</string>
     <string name="connections_title">Bağlantılar</string>
     <string name="connections_none">Bağlı değil</string>

@@ -39,7 +39,6 @@ import app.dodora.dodostream.core.designsystem.resources.about_feature
 import app.dodora.dodostream.core.designsystem.resources.about_legal
 import app.dodora.dodostream.core.designsystem.resources.about_licenses
 import app.dodora.dodostream.core.designsystem.resources.about_privacy
-import app.dodora.dodostream.core.designsystem.resources.about_simkl
 import app.dodora.dodostream.core.designsystem.resources.about_source
 import app.dodora.dodostream.core.designsystem.resources.about_trakt
 import app.dodora.dodostream.core.designsystem.resources.about_version
@@ -48,7 +47,6 @@ import app.dodora.dodostream.core.designsystem.resources.settings_about_title
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.sync.TrackingService
-import app.dodora.dodostream.shared.feature.connections.ServiceLogo
 import app.dodora.dodostream.shared.feature.settings.SettingsPage
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
@@ -66,9 +64,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 private const val REPOSITORY = "https://github.com/DodoraApp/DodoStream"
-
-/** Simkl asks to be named and linked by whoever uses it. */
-private const val SIMKL = "https://simkl.com"
 
 private enum class AboutLink(
     val title: StringResource,
@@ -123,7 +118,6 @@ internal fun AboutPage(
     }
     val showCode: ((Page) -> Unit)? = if (withRemote) ({ code = it }) else null
     val updates = koinInject<AppUpdates>()
-    val services = koinInject<Connections>().services
     val about = stringResource(Res.string.settings_about_title)
     SettingsPage(about, onBack, modifier.testTag("settings-about-page")) {
         Column(
@@ -140,15 +134,6 @@ internal fun AboutPage(
                     onShowCode = showCode,
                     initial = link.ordinal == 0 && !updates.isSupported,
                     leading = { DodoIcon(link.icon, contentDescription = null) },
-                )
-            }
-            if (TrackingService.Simkl in services) {
-                LinkRow(
-                    page = Page(stringResource(Res.string.about_simkl), SIMKL),
-                    id = "simkl",
-                    onOpen = open,
-                    onShowCode = showCode,
-                    leading = { ServiceLogo(TrackingService.Simkl) },
                 )
             }
             DodoListItem(
