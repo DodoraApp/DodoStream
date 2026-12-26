@@ -97,7 +97,7 @@ class HomeTest : AppTest() {
         onTv {
             focusDots()
             press(Key.DirectionUp)
-            onNodeWithTag("hero-title-movie/neon").assertIsDisplayed()
+            onNodeWithTag("hero-title-movie/glasshouse").assertIsDisplayed()
             press(Key.DirectionDown)
             onNodeWithTag("hero-title-series/salt").assertIsDisplayed()
         }
@@ -312,7 +312,7 @@ class HomeTest : AppTest() {
                 onNodeWithTag("stage-touch-hero").performTouchInput { swipeRight() }
                 waitForIdle()
                 // Endless, like the arrows.
-                onNodeWithTag("hero-title-movie/neon").assertIsDisplayed()
+                onNodeWithTag("hero-title-movie/glasshouse").assertIsDisplayed()
                 onNodeWithTag("stage-touch-hero").performTouchInput { swipeLeft() }
                 waitForIdle()
 

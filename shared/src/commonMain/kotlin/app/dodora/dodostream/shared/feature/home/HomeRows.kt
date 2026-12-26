@@ -9,6 +9,7 @@ import app.dodora.dodostream.core.model.rules.HomeRowId
 import app.dodora.dodostream.core.model.rules.HomeRowKeys
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.toShownTitle
+import kotlin.random.Random
 
 internal typealias CatalogAnswer = Cached<List<MetaPreview>>
 
@@ -130,25 +131,32 @@ internal fun rowNames(catalogs: List<Catalog>): Map<String, HomeRowName> =
         }.toMap()
 
 /**
- * The titles of the hero, from the first two [rows] in turn, those with a wide picture first. What was [shown] stays in
- * its place as long as its row has it: the hero never changes under the eyes of the user.
+ * The titles of the hero, picked by [random] from the front of the first [rows], one row after the other so that none
+ * dominates, and those with a wide picture first. What was [shown] stays in its place as long as its row has it: the hero
+ * never changes under the eyes of the user.
  */
 internal fun chooseHeroes(
     shown: List<ShownTitle>,
     rows: List<HomeRow>,
+    random: Random,
 ): List<ShownTitle> {
     val sources = rows.filter { !it.titles.isNullOrEmpty() }.take(HERO_ROWS)
-    val offers =
-        sources.map { row ->
-            row.titles.orEmpty().sortedBy { it.backdropUrl == null }.take(HEROES_PER_ROW)
-        }
-    val inTurn = (0..<HEROES_PER_ROW).flatMap { place -> offers.mapNotNull { it.getOrNull(place) } }
     val available = sources.flatMap { it.titles.orEmpty() }.associateBy { it.key }
     val stay = shown.mapNotNull { available[it.key] }
-    return (stay + inTurn).distinctBy { it.key }.take(HERO_ROWS * HEROES_PER_ROW)
+    if (stay.size >= HEROES) return stay
+    val offers =
+        sources.shuffled(random).map { row ->
+            row.titles
+                .orEmpty()
+                .take(CARDS_BEFORE_ALL)
+                .shuffled(random)
+                .sortedBy { it.backdropUrl == null }
+        }
+    val inTurn = (0..<CARDS_BEFORE_ALL).flatMap { place -> offers.mapNotNull { it.getOrNull(place) } }
+    return (stay + inTurn).distinctBy { it.key }.take(HEROES)
 }
 
-internal const val HERO_ROWS = 2
-private const val HEROES_PER_ROW = 4
+internal const val HERO_ROWS = 5
+private const val HEROES = 8
 private const val SHORTEST_PAGE = 10
 private const val CARDS_BEFORE_ALL = 20
