@@ -2,6 +2,7 @@ package app.dodora.dodostream.core.data.stremio
 
 import app.dodora.dodostream.core.data.cache.AddonQuery
 import app.dodora.dodostream.core.data.cache.CachePolicy
+import app.dodora.dodostream.core.data.cache.Look
 import app.dodora.dodostream.core.data.request.AddonRequest
 import app.dodora.dodostream.core.data.request.RequestKind
 import app.dodora.dodostream.core.model.DodoJson
@@ -10,12 +11,15 @@ import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.MetaVideo
 import app.dodora.dodostream.core.model.Stream
 import app.dodora.dodostream.core.model.Subtitle
+import app.dodora.dodostream.core.model.library.externalIdOf
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
@@ -50,6 +54,7 @@ object StremioQueries {
             request = request(manifestUrl, RequestKind.Meta, "meta", type, id),
             policy = ::policyOf,
             nothingFound = 1.hours,
+            look = { meta -> lookOf(meta, id) },
         ) { answer ->
             val meta = answer["meta"]
             when {
@@ -63,6 +68,8 @@ object StremioQueries {
                 }
 
                 else -> {
+                    val answered = (meta["id"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                    if (isAnotherTitle(id, answered)) throw SerializationException("The metadata is about another title")
                     val videos = if (meta["videos"] is JsonArray) meta.entries("videos", MetaVideo.serializer()) else null
                     val detail = decodeWhatFits(MetaDetail.serializer(), JsonObject(meta - "videos"))
                     detail.copy(
@@ -104,6 +111,24 @@ object StremioQueries {
             nothingFound = CachePolicy.Subtitles.fresh,
             onDisk = false,
         ) { answer -> answer.entries("subtitles", Subtitle.serializer()).filter { it.url.isNotBlank() } }
+
+    /** Only IDs of the same database can be compared: an add-on may answer with the ID of another one. */
+    private fun isAnotherTitle(
+        asked: String,
+        answered: String,
+    ): Boolean {
+        val one = externalIdOf(asked) ?: return false
+        val other = externalIdOf(answered) ?: return false
+        return one.source == other.source && one.value != other.value
+    }
+
+    /** Null for an answer with the ID of another database: several seasons of an anime may be one show there. */
+    private fun lookOf(
+        meta: MetaDetail,
+        asked: String,
+    ): Look? =
+        Look(meta.name, meta.description, meta.poster)
+            .takeIf { meta.name.isNotBlank() && (meta.id == asked || externalIdOf(meta.id) == null) }
 
     private fun policyOf(meta: MetaDetail): CachePolicy =
         when {

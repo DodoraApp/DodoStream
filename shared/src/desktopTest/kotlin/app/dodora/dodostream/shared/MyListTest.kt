@@ -10,17 +10,25 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import app.dodora.dodostream.core.data.library.ListRepository
+import app.dodora.dodostream.core.data.library.TitleRepository
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.library.TitleAnswer
+import app.dodora.dodostream.core.model.library.TitleFields
+import app.dodora.dodostream.core.model.library.TitleKind
+import app.dodora.dodostream.core.model.library.TitleSource
 import org.koin.core.context.GlobalContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,10 +39,17 @@ class MyListTest : AppTest() {
     override val addons = ScriptedAddons(listOf(Cinema.addon()))
     private var isFilled = true
 
+    /** Titles above the others that nobody knows more about than their name. */
+    private var imported = 0
+
     override suspend fun prepare() {
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")
         if (isFilled) Cinema.fillMyList(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
+        repeat(imported) { index ->
+            val hint = TitleAnswer(TitleKind.Movie, "movie", "imported-$index", fields = TitleFields(name = "Imported $index"))
+            koin.get<ListRepository>().add(koin.get<TitleRepository>().ensure(ProfileId(1), TitleSource.Hint(hint)))
+        }
     }
 
     @Test
@@ -184,6 +199,24 @@ class MyListTest : AppTest() {
             onNode(clickable("salt")).performSemanticsAction(SemanticsActions.OnClick)
             waitForTag("details-action")
         }
+
+    @Test
+    fun `a title far down is loaded as soon as its card appears`() {
+        imported = 80
+        runApp(Phone) {
+            fun isAsked(id: Int) = requests.any { it.endsWith("/meta/movie/imported-$id.json") }
+            waitForTag("tab-library")
+            useTouch()
+            press("tab-library")
+            waitForTag("my-list-imported-79")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { (76..79).all(::isAsked) }
+            waitForIdle()
+            assertEquals(false, isAsked(10))
+            onNode(hasScrollToNodeAction()).performScrollToNode(card("imported-10"))
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { isAsked(10) }
+            assertEquals(false, isAsked(35))
+        }
+    }
 
     @Test
     fun `an empty list leads to the titles of home`() {

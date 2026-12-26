@@ -27,6 +27,9 @@ UPDATE response SET used_at = :now WHERE source = :source AND kind = :kind AND r
 expire:
 UPDATE response SET fresh_until = 0 WHERE source = :source;
 
+forget:
+DELETE FROM response WHERE source = ? AND kind = ? AND request = ?;
+
 totalSize:
 SELECT coalesce(sum(size), 0) FROM response;
 

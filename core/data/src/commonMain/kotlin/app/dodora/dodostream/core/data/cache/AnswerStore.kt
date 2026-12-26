@@ -90,6 +90,10 @@ internal class AnswerStore(
         withContext(writer) { attempt { queries.expire(source(manifestUrl)) } }
     }
 
+    suspend fun forget(request: AddonRequest) {
+        withContext(writer) { attempt { queries.forget(source(request), request.kind.key, request.path) } }
+    }
+
     suspend fun close() {
         withContext(writer) { if (lazyDriver.isInitialized()) lazyDriver.value.close() }
     }

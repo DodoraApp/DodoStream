@@ -46,7 +46,7 @@ class VolumeMeasurementTest {
 
         val report = runBlocking { VolumeMeasurement(context) { library.inputStream() }.report() }
 
-        listOf("Continue Watching: 1 /", "History, first page: 1 /", "Season: 2 /", "Title: 1 /", "Titles to fill: 1 /").forEach {
+        listOf("Continue Watching: 1 /", "History, first page: 1 /", "Season: 2 /", "Title: 1 /", "Filling, History: 1 /").forEach {
             assertTrue("$it is missing in\n$report", it in report)
         }
         AndroidDatabaseDrivers(context).openUser().driver.run {

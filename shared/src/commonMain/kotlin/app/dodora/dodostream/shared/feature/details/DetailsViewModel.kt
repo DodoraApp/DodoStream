@@ -93,17 +93,14 @@ internal class DetailsViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), emptyMap())
 
     private suspend fun askAddons() {
-        var asked = false
         library.value = library.value ?: titles.ensure(profile, TitleSource.Hint(shown.toAnswer()))
         details.details(profile, shown.type, shown.id, Importance.Opened).collect { news ->
             val found = news.answers.map { (addon, meta) -> meta.toTitleAnswer(shown.kind, addon) }
             if (news.settled) {
-                store(TitleSource.Loaded(found, news.everyAddonAnswered, asked))
-                asked = false
+                store(TitleSource.Loaded(found, news.everyAddonAnswered))
             } else {
                 // While others are still on their way, an answer only fills gaps.
                 found.forEach { store(TitleSource.Hint(it)) }
-                asked = true
             }
             // Only now, when the library knows it too.
             answers.value = news

@@ -1,6 +1,7 @@
 package app.dodora.dodostream.shared.feature.home
 
 import androidx.compose.runtime.Immutable
+import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.library.ContinueItem
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.rules.HomeRowId
@@ -61,11 +62,11 @@ internal sealed interface HomeSection {
     }
 
     data class MyList(
-        val titles: List<ShownTitle>,
+        val cards: List<HomeListCard>,
         override val givenName: String? = null,
     ) : HomeSection {
         override val id = HomeRowId(HomeRowKeys.MY_LIST)
-        override val hasTitles = titles.isNotEmpty()
+        override val hasTitles = cards.isNotEmpty()
     }
 
     data class Titles(
@@ -105,6 +106,13 @@ internal data class HomeResumeCard(
     val episode: HomeEpisode? = null,
     val minutesLeft: Int? = null,
     val isNew: Boolean = false,
+)
+
+/** A title of My List with its [id] in the library. */
+@Immutable
+internal data class HomeListCard(
+    val id: TitleId,
+    val title: ShownTitle,
 )
 
 /** The add-on's name of a row, and what tells it apart from another row of the same name. */

@@ -79,6 +79,12 @@ class StremioQueriesTest {
     }
 
     @Test
+    fun `metadata with another ID of the same database is about another title`() {
+        val _ = assertFailsWith<SerializationException> { meta.parse("""{"meta":{"id":"tt2","name":"Other"}}""") }
+        for (id in listOf("tt1", "tmdb:5", "own.1")) assertEquals("Same", meta.parse("""{"meta":{"id":"$id","name":"Same"}}""")?.name)
+    }
+
+    @Test
     fun `metadata is kept as long as it is likely to stay the same`() {
         fun policy(
             type: String,

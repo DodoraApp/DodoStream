@@ -58,7 +58,9 @@ import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.shared.feature.addons.AddonPlaces
+import app.dodora.dodostream.shared.library.FillWhileShown
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
@@ -241,7 +243,7 @@ private fun HomeRows(
                 val rail = RailContext(name, menu, touch, stage, inMyList, actions)
                 when (section) {
                     is HomeSection.Continue -> ContinueRail(section.cards, rail)
-                    is HomeSection.MyList -> TitleRail(key, section.titles, isLandscape = false, rail)
+                    is HomeSection.MyList -> MyListRail(key, section.cards, rail)
                     is HomeSection.Titles -> CatalogRail(section.row, rail, onShowAll = { onShowAll(key, name) })
                 }
             }
@@ -290,7 +292,7 @@ private fun HomeSkeleton(contentPadding: PaddingValues) {
 /** Where a title is in several places, the hero and the library know most about it and come last. */
 private fun HomeContent.allTitles(): List<ShownTitle> {
     val catalogs = sections.filterIsInstance<HomeSection.Titles>().flatMap { it.row.titles.orEmpty() }
-    val myList = sections.filterIsInstance<HomeSection.MyList>().flatMap { it.titles }
+    val myList = sections.filterIsInstance<HomeSection.MyList>().flatMap { row -> row.cards.map { it.title } }
     return catalogs + myList + continueWatching.map { it.title } + heroes.map { it.title }
 }
 
@@ -341,6 +343,7 @@ private fun ContinueRail(
         focusId = "home-continue",
         menu = rail.titleMenu,
     ) { card ->
+        FillWhileShown(card.item.title.id)
         val stageTitle = card.title.toStageTitle()
         val items =
             titleActions(card.title, inMyList = card.title.key in rail.myList, actions = actions) +
@@ -362,12 +365,24 @@ private fun ContinueRail(
 }
 
 @Composable
+private fun MyListRail(
+    key: String,
+    cards: List<HomeListCard>,
+    rail: RailContext,
+) {
+    val ids = remember(cards) { cards.associate { it.title.key to it.id } }
+    TitleRail(key, cards.map { it.title }, isLandscape = false, rail, idOf = { ids[it.key] })
+}
+
+/** [idOf] names the title in the library if the row comes from there. */
+@Composable
 private fun TitleRail(
     key: String,
     titles: List<ShownTitle>,
     isLandscape: Boolean,
     rail: RailContext,
     onShowAll: (() -> Unit)? = null,
+    idOf: (ShownTitle) -> TitleId? = { null },
 ) {
     val actions = rail.actions
     val size = if (isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
@@ -381,6 +396,7 @@ private fun TitleRail(
         onShowAll = onShowAll,
         menu = rail.titleMenu,
     ) { title ->
+        idOf(title)?.let { FillWhileShown(it) }
         val stageTitle = title.toStageTitle()
         val items = titleActions(title, inMyList = title.key in rail.myList, actions = actions)
         DodoMenuAnchor(items = rail.cardMenu(items)) { openMenu ->

@@ -97,7 +97,7 @@ internal fun homeSections(
     catalogs: List<Catalog>,
     rows: List<HomeRow>,
     watching: List<HomeResumeCard>,
-    myList: List<ShownTitle>,
+    myList: List<HomeListCard>,
     layout: HomeLayout,
     hasRemoved: Boolean = false,
 ): List<HomeSection> {

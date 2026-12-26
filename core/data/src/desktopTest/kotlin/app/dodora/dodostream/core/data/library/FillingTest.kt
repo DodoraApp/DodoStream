@@ -43,6 +43,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** Real files, scripted add-ons and the clock of the test. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,10 +59,11 @@ class FillingTest : LibraryTest() {
         private val clock = { NOW_MILLIS + test.currentTime }
         val db = UserStore(watchedDrivers, dispatcher)
         val titles = TitleStore(db, clock)
+        private val lists = ListStore(db, clock)
         private val requests = RequestLayer(createDodoHttpClient(addons.engine(dispatcher)), online, clock, dispatcher)
         private val cache = ResponseCache(drivers, requests, online, clock, dispatcher)
         val addonStore = AddonStore(db, StremioClient(requests), requests, now = clock)
-        private val filling = Filling(db, titles, addonStore, cache, online, clock)
+        val filling = Filling(db, titles, addonStore, cache, online, clock)
 
         suspend fun install(vararg addons: ScriptedAddon) =
             addons.forEach { addon ->
@@ -69,11 +71,27 @@ class FillingTest : LibraryTest() {
                 val _ = addonStore.install(ada, FoundAddon(addon.manifestUrl, addon.manifest, json))
             }
 
+        /** Adds a title, to My List as well unless [isListed] is false. */
         suspend fun import(
             id: String,
             kind: TitleKind = TitleKind.Movie,
             ids: List<ExternalId> = emptyList(),
-        ): TitleId = titles.ensure(ada, TitleSource.Hint(TitleAnswer(kind, kind.key, id, ids, TitleFields(name = "Imported $id"))))
+            isListed: Boolean = true,
+        ): TitleId {
+            val title = titles.ensure(ada, TitleSource.Hint(TitleAnswer(kind, kind.key, id, ids, TitleFields(name = "Imported $id"))))
+            if (isListed) lists.add(title)
+            return title
+        }
+
+        suspend fun play(
+            title: TitleId,
+            at: Long,
+        ) = db.sql(
+            "INSERT INTO play(profile_id,title_id,episode_key,played_at,time_kind,origin,created_at) " +
+                "VALUES(1,${title.value},'',$at,'exact','trakt',1)",
+        )
+
+        suspend fun position(title: TitleId) = db.sql("INSERT INTO position VALUES(${title.value},'',5,10,1)")
 
         suspend fun order() = addonStore.installed.first().map { it.id }
 
@@ -94,19 +112,131 @@ class FillingTest : LibraryTest() {
     }
 
     @Test
-    fun `100 imported titles become complete, two at a time`() {
+    fun `everything is loaded once and slowly, and a card that appears does not wait for it`() {
         val addons = ScriptedAddons(listOf(LineUps.main()))
         fill(addons) {
             install(addons.addons.single())
-            (1..98).forEach { import(LineUps.movieId(it)) }
-            (1..2).forEach { import(LineUps.seriesId(it), TitleKind.Series) }
+            val all = (1..100).map { import(LineUps.movieId(it)) }
             start()
             test.advanceTimeBy(1.minutes)
+            assertTrue(addons.requests.size in 25..31, "${addons.requests.size} requests in a minute")
 
+            filling.show(all[6])
+            filling.show(all[2])
+            filling.show(all[6])
+            test.advanceTimeBy(2.seconds)
+            assertEquals(listOf(7, 3).map { LineUps.movieId(it) }, addons.requests.takeLast(2).map { it.contentId() })
+
+            test.advanceTimeBy(10.minutes)
             assertEquals(emptyList(), incomplete())
-            assertEquals(listOf("14"), db.rows("SELECT count(*) FROM episode"))
+            assertEquals(1, addons.mostAtOnce)
+            filling.hide(all[6])
+            filling.hide(all[6])
+            filling.hide(all[2])
+            test.advanceTimeBy(30.days)
             assertEquals(100, addons.requests.size)
-            assertEquals(Filling.AT_ONCE, addons.mostAtOnce)
+        }
+    }
+
+    @Test
+    fun `titles that fail do not keep the others waiting, and are tried again`() {
+        val broken = (1..30).map { LineUps.movieId(it) }
+        var fails = true
+        val main = LineUps.main()
+        val addon =
+            ScriptedAddon("main", manifest(main)) { if (fails && it.id in broken) AddonReply.Status(403) else main.reply(it) }
+        val addons = ScriptedAddons(listOf(addon))
+        fill(addons) {
+            install(addon)
+            // My List begins with the latest.
+            (40 downTo 1).forEach { import(LineUps.movieId(it)) }
+            start()
+            test.advanceTimeBy(1.days)
+            assertEquals(broken.toSet(), incomplete().toSet())
+            fails = false
+            test.advanceTimeBy(2.days)
+            assertEquals(emptyList(), incomplete())
+        }
+    }
+
+    @Test
+    fun `the screen comes first, then what is half watched, My List and the latest in History`() {
+        val addons = ScriptedAddons(listOf(LineUps.main()))
+        fill(addons) {
+            install(addons.addons.single())
+            val _ = import(LineUps.movieId(1), isListed = false)
+            play(import(LineUps.movieId(2), isListed = false), at = 1)
+            play(import(LineUps.movieId(3), isListed = false), at = 2)
+            val _ = import(LineUps.movieId(4))
+            position(import(LineUps.movieId(5), isListed = false))
+            val gone = import(LineUps.movieId(6), isListed = false)
+            filling.show(gone)
+            filling.hide(gone)
+            filling.show(import(LineUps.movieId(7), isListed = false))
+            start()
+            test.advanceTimeBy(1.minutes)
+            assertEquals(listOf(7, 5, 4, 3, 2).map { LineUps.movieId(it) }, addons.requests.map { it.contentId() })
+        }
+    }
+
+    @Test
+    fun `a running series stays current for Continue Watching, one from long ago does not`() {
+        val addons = ScriptedAddons(listOf(LineUps.main()))
+        fill(addons) {
+            install(addons.addons.single())
+            play(import(LineUps.seriesId(1), TitleKind.Series, isListed = false), at = NOW_MILLIS - 300.days.inWholeMilliseconds)
+            play(import(LineUps.seriesId(2), TitleKind.Series, isListed = false), at = NOW_MILLIS - 400.days.inWholeMilliseconds)
+            start()
+            test.advanceTimeBy(1.minutes)
+            assertEquals(listOf(1, 2).map { LineUps.seriesId(it) }, addons.requests.map { it.contentId() })
+            test.advanceTimeBy(1.days)
+            assertEquals(LineUps.seriesId(1), addons.requests.drop(2).single().contentId())
+        }
+    }
+
+    @Test
+    fun `it slows down while requests fail`() {
+        var fails = true
+        val main = LineUps.main()
+        val addon = ScriptedAddon("main", manifest(main)) { if (fails) AddonReply.Status(403) else main.reply(it) }
+        val addons = ScriptedAddons(listOf(addon))
+        fill(addons) {
+            install(addon)
+            (1..20).forEach { filling.show(import(LineUps.movieId(it))) }
+            start()
+            test.advanceTimeBy(20.seconds)
+            val slow = addons.requests.size
+            assertTrue(slow in 4..8, "$slow requests in 20 seconds")
+            fails = false
+            test.advanceTimeBy(12.seconds)
+            assertTrue(addons.requests.size > slow + 6, "${addons.requests.size - slow} requests in 12 seconds")
+        }
+    }
+
+    @Test
+    fun `the same answer for several titles is taken back, and they are asked for again`() {
+        var isLimited = true
+        val main = LineUps.main()
+        val notice = { id: String ->
+            """{"meta":{"id":"error.$id","type":"movie","name":"Rate limit exceeded","poster":"https://main.test/error.jpg"}}"""
+        }
+        val addon =
+            ScriptedAddon("main", manifest(main)) { if (isLimited) AddonReply.Json(notice(it.id)) else main.reply(it) }
+        val addons = ScriptedAddons(listOf(addon))
+        fill(addons) {
+            install(addon)
+            (1..10).forEach { import(LineUps.movieId(it)) }
+            start()
+            test.advanceTimeBy(5.minutes)
+            assertEquals(10, incomplete().size)
+            // Two were stored before anybody could know.
+            assertEquals(listOf("2"), db.rows("SELECT count(*) FROM title WHERE name LIKE 'Rate%'"))
+            assertTrue(addons.requests.size <= 13, "${addons.requests.size} requests in five minutes")
+
+            isLimited = false
+            test.advanceTimeBy(1.days)
+            assertEquals(emptyList(), incomplete())
+            assertEquals(listOf("0"), db.rows("SELECT count(*) FROM title WHERE name LIKE 'Rate%'"))
         }
     }
 
@@ -135,7 +265,7 @@ class FillingTest : LibraryTest() {
         val addons = ScriptedAddons(listOf(addon))
         fill(addons) {
             install(addon)
-            import(LineUps.seriesId(1), TitleKind.Series)
+            filling.show(import(LineUps.seriesId(1), TitleKind.Series))
             start()
             test.advanceTimeBy(1.minutes)
             val before = db.rows("SELECT name||poster||(SELECT count(*) FROM episode) FROM title")
@@ -150,22 +280,6 @@ class FillingTest : LibraryTest() {
             assertEquals(3, addons.requests.size)
             test.advanceTimeBy(1.hours)
             assertEquals(4, addons.requests.size)
-        }
-    }
-
-    @Test
-    fun `at most 200 titles in 24 hours`() {
-        val addon =
-            ScriptedAddon("any", manifest(LineUps.main())) { AddonReply.Json("""{"meta":{"id":"${it.id}","poster":"https://p"}}""") }
-        val addons = ScriptedAddons(listOf(addon))
-        fill(addons) {
-            install(addon)
-            (1..250).forEach { import("tt$it") }
-            start()
-            test.advanceTimeBy(23.hours)
-            assertEquals(50, incomplete().size)
-            test.advanceTimeBy(2.hours)
-            assertEquals(emptyList(), incomplete())
         }
     }
 
@@ -231,14 +345,11 @@ class FillingTest : LibraryTest() {
             val names = db.rows("SELECT name FROM title ORDER BY id")
             assertTrue(names.none { it.endsWith("retold") }, "$names")
             val asked = addons.requests.size
-            val tried = db.rows("SELECT tried_at FROM title ORDER BY id")
 
             addonStore.reorder(order().reversed())
             test.advanceTimeBy(1.minutes)
             assertEquals(names.map { "$it, retold" }, db.rows("SELECT name FROM title ORDER BY id"))
             assertEquals(asked, addons.requests.size)
-            // So the limit of the day is left for titles that need a request.
-            assertEquals(tried, db.rows("SELECT tried_at FROM title ORDER BY id"))
         }
     }
 
@@ -316,6 +427,9 @@ class FillingTest : LibraryTest() {
             assertEquals(emptyList(), incomplete())
         }
     }
+
+    /** The ID a request asked about. */
+    private fun String.contentId() = substringAfterLast('/').removeSuffix(".json")
 
     /** The manifest of [addon] as JSON again. */
     private fun manifest(addon: ScriptedAddon): JsonObject =

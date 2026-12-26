@@ -132,7 +132,15 @@ class VolumeTest : LibraryTest() {
         lists.caughtUp(profile).first()
         lists.isInMyList(TitleId(longest.id)).first()
         titleStore.title(TitleId(longest.id)).first()
-        titleStore.due(profile, limit = 20)
+        store.read {
+            with(fillingQueriesQueries) {
+                val _ = shownTitles(profile.value, listOf(longest.id)).executeAsList()
+                val _ = begunTitles(profile.value, 20).executeAsList()
+                val _ = listedTitles(profile.value, 20).executeAsList()
+                val _ = playedTitles(profile.value, 20).executeAsList()
+                val _ = runningSeries(profile.value, playedAfter = now - A_YEAR).executeAsList()
+            }
+        }
         val imdb = "tt${10_000_000 + longest.id}"
         val found = titleStore.ensure(profile, TitleSource.Hint(TitleAnswer(TitleKind.Series, "series", imdb)))
         assertEquals(longest.id, found.value)
@@ -198,7 +206,12 @@ class VolumeTest : LibraryTest() {
             "Title of an ID" to {
                 titleQueriesQueries.titleOfAlias(profile.value, "series", "imdb", "tt${10_000_000 + longest.id}").executeAsList().size
             },
-            "Titles to fill" to { titleQueriesQueries.dueTitles(profile.value, now, 20).executeAsList().size },
+            "Filling, on the screen" to
+                { fillingQueriesQueries.shownTitles(profile.value, titles.take(20).map { it.id }).executeAsList().size },
+            "Filling, begun" to { fillingQueriesQueries.begunTitles(profile.value, 20).executeAsList().size },
+            "Filling, My List" to { fillingQueriesQueries.listedTitles(profile.value, 20).executeAsList().size },
+            "Filling, History" to { fillingQueriesQueries.playedTitles(profile.value, 20).executeAsList().size },
+            "Filling, running series" to { fillingQueriesQueries.runningSeries(profile.value, now - A_YEAR).executeAsList().size },
         )
     }
 
@@ -212,6 +225,7 @@ class VolumeTest : LibraryTest() {
 
     private companion object {
         const val RUNS = 15
+        const val A_YEAR = 365 * 86_400_000L
         const val EIGHT_YEARS = 8 * 365 * 86_400_000L
         val TARGET = 50.milliseconds
 

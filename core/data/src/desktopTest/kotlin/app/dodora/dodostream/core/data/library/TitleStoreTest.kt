@@ -134,36 +134,6 @@ class TitleStoreTest : TitleTest() {
         }
 
     @Test
-    fun `half watched titles are loaded first, then My List`() =
-        test {
-            val plain = hint(series("tt1"))
-            val listed = hint(series("tt2"))
-            val started = hint(series("tt3"))
-            loaded(series("tt4"))
-            hint(series("tt5"), profile = ben)
-            db.run("INSERT INTO user_list(id,profile_id,kind) VALUES(1,1,'my_list')")
-            db.run("INSERT INTO user_list_item VALUES(1,1,${listed.value},1)")
-            position(started, "s1e1", at = 1)
-
-            assertEquals(listOf(started, listed, plain), titles.due(ada, limit = 20))
-            assertEquals(listOf(started), titles.due(ada, limit = 1))
-        }
-
-    @Test
-    fun `missing data comes before outdated data, the latest in History first`() =
-        test {
-            val outdated = loaded(series("tt1"))
-            val old = hint(series("tt2"))
-            val recent = hint(series("tt3"))
-            position(outdated, "s1e1", at = 1)
-            play(old, "s1e1", at = 1)
-            play(recent, "s1e1", at = 2)
-            db.run("UPDATE title SET refresh_at=1 WHERE id=${outdated.value}")
-
-            assertEquals(listOf(recent, old, outdated), titles.due(ada, limit = 20))
-        }
-
-    @Test
     fun `a new list keeps the names of episodes in use`() =
         test {
             val title = loaded(series("tt1", videos = listOf(video(1, 1, "Low Tide"), video(1, 2, "Fog"), video(1, 3, "Gale"))))

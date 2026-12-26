@@ -100,7 +100,8 @@ An update that arrives while the user is in a row changes entries in place and a
 One place for all sources.
 
 - **Importance:** playback, then what the user just opened, then visible, then nearby, then background. Something more important overtakes in the queue.
-- **During playback** nearby and background requests rest.
+- Nothing rests during playback: metadata is small.
+- **Metadata about another title is a failure:** an answer with a different ID of the same database, or the third title of an add-on with the same name, description and poster. The two answers before it are deleted, and their titles are due again. This finds notices that an add-on sends as metadata, without knowing their texts.
 - **The same request runs once.** It is cancelled only when nobody waits for it any more.
 - At most four at a time per host and eight in total (_start values_); each has a limit for the complete answer.
 - 429 and 503: `Retry-After`, else 1, 2, 4 seconds with jitter, three tries at most. Other 4xx are not repeated.
@@ -126,8 +127,9 @@ One place for all sources.
 - A title enters the library with everything known at that moment: from Details completely, from a catalog card with name and poster, from an import with name, year and alias.
 - **Season and number are part of the journal entry**, so the label "S2 E4" never waits for metadata.
 - `title` records which fields are missing. Missing **fields** put it on the filling list, not a missing name.
-- Filling runs as a background request: visible cards first, then Continue Watching, My List and recent History. Two at a time, 200 titles a day (_start values_). Failures are repeated after an hour, then after a day.
-- Running series are refreshed once a day, which also finds new episodes.
+- Filling runs as a background request and has two speeds. Cards on the screen come first and are renewed when they are due. Everything else is loaded once, however long that takes: what is half watched, My List, then History. Series watched within a year are kept current as well, because Continue Watching finds the next episode in their lists. It works only while the app is visible, also during playback. The rows of Home load by themselves when they come close and never wait for this.
+- One title at a time. Half a second between requests for the screen, two seconds for the rest; while requests fail they double, up to five seconds and one minute (_start values_). A change of the add-ons makes every title due once more, at the same speed; what is stored costs no request. An opened title is asked for at once, beside this. There is no limit per day and no rule for a certain add-on. Failures are repeated after an hour, then after a day.
+- Running series among them are refreshed once a day, which also finds new episodes.
 - **Merging:** the first add-on in the user's order wins per field, the next fills gaps. Episodes come from one source as a whole, since numbering differs. When the add-ons of a profile or their order change, its titles are merged anew, from stored answers where those are fresh.
 
 ## History

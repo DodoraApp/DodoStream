@@ -17,6 +17,7 @@ import java.io.FileNotFoundException
 import java.io.InputStream
 import java.util.Locale
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.DurationUnit
 import kotlin.time.measureTime
 
@@ -83,7 +84,11 @@ class VolumeMeasurement(
             val series = journal.history(profile, HistoryFilter(TitleKind.Series)).first().title.id
             add(line("Season") { journal.season(series, 1).first().size })
             add(line("Title") { listOfNotNull(titles.title(series).first()).size })
-            add(line("Titles to fill") { titles.due(profile, limit = 20).size })
+            add(line("Filling, begun") { store.read { fillingQueriesQueries.begunTitles(1, 20).executeAsList().size } })
+            add(line("Filling, My List") { store.read { fillingQueriesQueries.listedTitles(1, 20).executeAsList().size } })
+            add(line("Filling, History") { store.read { fillingQueriesQueries.playedTitles(1, 20).executeAsList().size } })
+            val yearAgo = LIBRARY_NOW - 365.days.inWholeMilliseconds
+            add(line("Filling, running series") { store.read { fillingQueriesQueries.runningSeries(1, yearAgo).executeAsList().size } })
         }
     }
 

@@ -70,12 +70,6 @@ class TitleStore(
         source: TitleSource,
     ): TitleId? = store.write { findTitle(title)?.let { applySource(title, source, now()) } }
 
-    /** The titles to load next, the most visible first. */
-    suspend fun due(
-        profile: ProfileId,
-        limit: Int,
-    ): List<TitleId> = store.read { titleQueriesQueries.dueTitles(profile.value, now(), limit.toLong()).executeAsList().map(::TitleId) }
-
     /** Runs once at start: removes what nobody needs any more. */
     suspend fun cleanUp() =
         store.write {
@@ -223,7 +217,7 @@ private fun UserDatabase.planRefresh(
         }
     titleQueriesQueries.updateRefresh(
         now + wait.inWholeMilliseconds,
-        triedAt = if (source.asked) now else title.tried_at,
+        triedAt = now,
         failures = failures,
         title = title.id,
     )

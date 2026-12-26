@@ -60,6 +60,7 @@ import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.CalendarDay
 import app.dodora.dodostream.core.model.PlayId
+import app.dodora.dodostream.shared.library.FillWhileShown
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.time.rememberTimeFormat
@@ -294,6 +295,7 @@ private fun EntryRow(
     row: HistoryRow.Single,
     actions: HistoryActions,
 ) {
+    FillWhileShown(row.entry.title.id)
     val time = rememberTimeFormat()
     val episode = row.entry.episode?.let { episodeText(it.season, it.number, it.name) }
     val menu =
@@ -321,6 +323,7 @@ private fun GroupRow(
     row: HistoryRow.Group,
     actions: HistoryActions,
 ) {
+    FillWhileShown(row.entries.first().title.id)
     val time = rememberTimeFormat()
     val menu =
         listOf(

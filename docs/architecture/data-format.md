@@ -352,7 +352,7 @@ Tested refusals: position or play for a channel; position with length 0 or NULL;
 - **New episode list:** in one transaction set all `ordinal` to NULL, write the new rows, then delete rows without `ordinal` that no play, position or download uses. An incomplete answer thus never removes a name from History. While an add-on failed, only the add-on of the stored list may replace it.
 - **Placeholders** get `released_at = 253402300799000` (year 9999), because NULL counts as released. The interface shows no date for it.
 - **Field merge:** if every metadata add-on answered, non-empty merged values replace the stored ones. If one failed, only NULL fields are filled. No origin per field is needed.
-- **`refresh_at`:** 0 for imports and catalog cards; +1 day for running series; +7 days for the rest; after failures +1 hour, then +1 day. A poster that does not exist therefore does not cause endless requests. The daily limit counts `tried_at` of the last 24 hours, for all profiles together.
+- **`refresh_at`:** 0 for imports and catalog cards; +1 day for running series; +7 days for the rest; after failures +1 hour, then +1 day. A poster that does not exist therefore does not cause endless requests. `tried_at` only says when the add-ons were asked last.
 - **Clean-up at start:**
   - titles older than a day without list, play, position, visit, download, outbox or remote link
   - plays removed more than 90 days ago without outbox or link
@@ -443,7 +443,7 @@ FROM user_list l JOIN user_list_item i ON i.list_id=l.id JOIN title t ON t.id=i.
 WHERE l.profile_id=:profile AND l.kind='my_list' ORDER BY i.added_at DESC;
 ```
 
-**Titles to fill:** `dueTitles` in `TitleQueries.sq`. Titles never loaded come before outdated ones; among them half watched ones, My List, then the latest in History.
+**Titles to fill:** `FillingQueries.sq`, one query per list, in this order: titles on the screen, half watched ones, running series, My List, History. Apart from the screen and running series, only titles never loaded or made due by a change of the add-ons.
 
 **The 50 ms target.** Measured with about 21,000 plays, 1,000 titles and 30,000 episodes, in memory on an M1 Pro:
 
