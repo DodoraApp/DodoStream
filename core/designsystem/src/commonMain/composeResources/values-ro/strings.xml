@@ -143,7 +143,7 @@
     <string name="settings_playback_first_stream">Pornește automat primul stream</string>
     <string name="settings_playback_audio">Limbi audio</string>
     <string name="settings_playback_subtitles">Limbi pentru subtitrări</string>
-    <string name="settings_playback_aniskip">Sari peste openingurile și endingurile anime cu AniSkip</string>
+    <string name="settings_playback_aniskip">Buton de omitere la anime cu AniSkip</string>
     <string name="settings_playback_aniskip_about">Trimite ID-ul anime-ului către arm.haglund.dev, iar ID-ul său MyAnimeList, numărul episodului și durata videoclipului către api.aniskip.com. Ambele îți văd adresa IP. AniSkip nu este destinat copiilor sub 13 ani.</string>
     <string name="settings_playback_introdb">Găsește introduceri cu IntroDB</string>
     <string name="settings_playback_introdb_about">Trimite ID-ul IMDb, sezonul și numărul episodului a ceea ce vizionezi către introdb.app, un proiect comunitar care îți vede și adresa IP. Nu cunoaștem nicio politică de confidențialitate. Termeni: introdb.app/docs/terms</string>
@@ -423,8 +423,8 @@
     <string name="player_skip_recap">Sari peste rezumat</string>
     <string name="player_skip_preview">Sari peste previzualizare</string>
     <string name="player_skip_credits">Sari peste generic</string>
-    <string name="aniskip_question">Sari peste openingurile și endingurile anime?</string>
-    <string name="aniskip_question_about">Pentru multe episoade, AniSkip știe când rulează. Playerul afișează atunci un buton pentru a sări peste ele. Poți schimba asta în setări.</string>
+    <string name="aniskip_question">Afișezi un buton de omitere la anime?</string>
+    <string name="aniskip_question_about">Pentru multe episoade, AniSkip știe când rulează openingul și endingul. Playerul afișează atunci un buton pentru a sări peste ele. Poți schimba asta în setări.</string>
     <string name="aniskip_question_yes">Activează AniSkip</string>
     <string name="aniskip_question_no">Lasă dezactivat</string>
     <string name="player_picture_fill">Umple ecranul</string>

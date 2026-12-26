@@ -143,7 +143,7 @@
     <string name="settings_playback_first_stream">Automaticky spustit první stream</string>
     <string name="settings_playback_audio">Jazyky zvuku</string>
     <string name="settings_playback_subtitles">Jazyky titulků</string>
-    <string name="settings_playback_aniskip">Přeskakovat úvodní a závěrečné znělky anime pomocí AniSkip</string>
+    <string name="settings_playback_aniskip">Tlačítko k přeskočení u anime pomocí AniSkip</string>
     <string name="settings_playback_aniskip_about">Odešle ID anime na arm.haglund.dev a jeho ID na MyAnimeList, číslo dílu a délku videa na api.aniskip.com. Oba vidí tvou IP adresu. AniSkip není určen dětem do 13 let.</string>
     <string name="settings_playback_introdb">Vyhledávat úvodní sekvence pomocí IntroDB</string>
     <string name="settings_playback_introdb_about">Odešle IMDb ID, číslo sezóny a dílu sledovaného obsahu na introdb.app, komunitní projekt, který vidí také tvou IP adresu. Zásady ochrany soukromí neznáme. Podmínky: introdb.app/docs/terms</string>
@@ -424,8 +424,8 @@
     <string name="player_skip_recap">Přeskočit rekapitulaci</string>
     <string name="player_skip_preview">Přeskočit ukázku</string>
     <string name="player_skip_credits">Přeskočit titulky</string>
-    <string name="aniskip_question">Přeskakovat úvodní a závěrečné znělky anime?</string>
-    <string name="aniskip_question_about">AniSkip u mnoha dílů ví, kdy běží. Přehrávač pak zobrazí tlačítko k přeskočení. Můžeš to změnit v nastavení.</string>
+    <string name="aniskip_question">Zobrazovat u anime tlačítko k přeskočení?</string>
+    <string name="aniskip_question_about">AniSkip u mnoha dílů ví, kdy běží úvodní a závěrečná znělka. Přehrávač pak zobrazí tlačítko k přeskočení. Můžeš to změnit v nastavení.</string>
     <string name="aniskip_question_yes">Zapnout AniSkip</string>
     <string name="aniskip_question_no">Nechat vypnuté</string>
     <string name="player_picture_fill">Vyplnit obrazovku</string>

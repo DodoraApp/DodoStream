@@ -143,7 +143,7 @@
     <string name="settings_playback_first_stream">Start første stream automatisk</string>
     <string name="settings_playback_audio">Sprog for lyd</string>
     <string name="settings_playback_subtitles">Sprog for undertekster</string>
-    <string name="settings_playback_aniskip">Spring intro og outro i anime over med AniSkip</string>
+    <string name="settings_playback_aniskip">Knap til at springe over i anime med AniSkip</string>
     <string name="settings_playback_aniskip_about">Sender animens id til arm.haglund.dev og dens MyAnimeList-id, afsnitsnummer og videolængde til api.aniskip.com. Begge kan se din IP-adresse. AniSkip er ikke beregnet til børn under 13 år.</string>
     <string name="settings_playback_introdb">Find introer med IntroDB</string>
     <string name="settings_playback_introdb_about">Sender IMDb-id, sæson og afsnitsnummer for det, du ser, til introdb.app, et fællesskabsprojekt, som også kan se din IP-adresse. Vi kender ingen privatlivspolitik. Vilkår: introdb.app/docs/terms</string>
@@ -422,8 +422,8 @@
     <string name="player_skip_recap">Spring resumé over</string>
     <string name="player_skip_preview">Spring forsmag over</string>
     <string name="player_skip_credits">Spring rulletekster over</string>
-    <string name="aniskip_question">Spring intro og outro i anime over?</string>
-    <string name="aniskip_question_about">AniSkip ved for mange afsnit, hvornår de afspilles. Afspilleren viser så en knap til at springe over. Du kan ændre det i indstillingerne.</string>
+    <string name="aniskip_question">Vis en knap til at springe over i anime?</string>
+    <string name="aniskip_question_about">AniSkip ved for mange afsnit, hvornår intro og outro afspilles. Afspilleren viser så en knap til at springe over. Du kan ændre det i indstillingerne.</string>
     <string name="aniskip_question_yes">Slå AniSkip til</string>
     <string name="aniskip_question_no">Lad det være slået fra</string>
     <string name="player_picture_fill">Udfyld skærmen</string>

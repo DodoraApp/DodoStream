@@ -143,7 +143,7 @@
     <string name="settings_playback_first_stream">Lancer automatiquement le premier stream</string>
     <string name="settings_playback_audio">Langues audio</string>
     <string name="settings_playback_subtitles">Langues des sous-titres</string>
-    <string name="settings_playback_aniskip">Passer les openings et endings des animes avec AniSkip</string>
+    <string name="settings_playback_aniskip">Bouton pour passer dans les animes avec AniSkip</string>
     <string name="settings_playback_aniskip_about">Envoie l'ID de l'anime à arm.haglund.dev, et son ID MyAnimeList, le numéro d'épisode et la durée de la vidéo à api.aniskip.com. Les deux voient ton adresse IP. AniSkip ne s'adresse pas aux enfants de moins de 13 ans.</string>
     <string name="settings_playback_introdb">Trouver les intros avec IntroDB</string>
     <string name="settings_playback_introdb_about">Envoie l'ID IMDb, la saison et le numéro d'épisode de ce que tu regardes à introdb.app, un projet communautaire qui voit aussi ton adresse IP. Nous ne connaissons aucune politique de confidentialité. Conditions : introdb.app/docs/terms</string>
@@ -422,8 +422,8 @@
     <string name="player_skip_recap">Passer le récapitulatif</string>
     <string name="player_skip_preview">Passer l'aperçu</string>
     <string name="player_skip_credits">Passer le générique</string>
-    <string name="aniskip_question">Passer les openings et endings des animes ?</string>
-    <string name="aniskip_question_about">Pour de nombreux épisodes, AniSkip sait quand ils passent. Le lecteur affiche alors un bouton pour les passer. Tu peux changer cela dans les paramètres.</string>
+    <string name="aniskip_question">Afficher un bouton pour passer dans les animes ?</string>
+    <string name="aniskip_question_about">AniSkip sait souvent quand passent l'opening et l'ending. Le lecteur affiche alors un bouton pour les passer. Tu peux changer cela dans les paramètres.</string>
     <string name="aniskip_question_yes">Activer AniSkip</string>
     <string name="aniskip_question_no">Laisser désactivé</string>
     <string name="player_picture_fill">Remplir l'écran</string>

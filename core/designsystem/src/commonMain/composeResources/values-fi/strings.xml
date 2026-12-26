@@ -143,7 +143,7 @@
     <string name="settings_playback_first_stream">Käynnistä ensimmäinen striimi automaattisesti</string>
     <string name="settings_playback_audio">Äänen kielet</string>
     <string name="settings_playback_subtitles">Tekstitysten kielet</string>
-    <string name="settings_playback_aniskip">Ohita animen alku- ja lopputunnukset AniSkipillä</string>
+    <string name="settings_playback_aniskip">Ohituspainike animeen AniSkipillä</string>
     <string name="settings_playback_aniskip_about">Lähettää animen tunnuksen osoitteeseen arm.haglund.dev sekä sen MyAnimeList-tunnuksen, jakson numeron ja videon pituuden osoitteeseen api.aniskip.com. Molemmat näkevät IP-osoitteen. AniSkipiä ei ole tarkoitettu alle 13-vuotiaille.</string>
     <string name="settings_playback_introdb">Etsi introja IntroDB:llä</string>
     <string name="settings_playback_introdb_about">Lähettää katsottavan sisällön IMDb-tunnuksen, kauden ja jakson numeron introdb.app-yhteisöprojektille, joka näkee myös IP-osoitteen. Tietosuojakäytännöstä ei ole tietoa. Ehdot: introdb.app/docs/terms</string>
@@ -422,8 +422,8 @@
     <string name="player_skip_recap">Ohita yhteenveto</string>
     <string name="player_skip_preview">Ohita esikatselu</string>
     <string name="player_skip_credits">Ohita lopputekstit</string>
-    <string name="aniskip_question">Ohitetaanko animen alku- ja lopputunnukset?</string>
-    <string name="aniskip_question_about">AniSkip tietää monista jaksoista, milloin ne alkavat. Soitin näyttää silloin ohituspainikkeen. Tämän voi muuttaa asetuksissa.</string>
+    <string name="aniskip_question">Näytetäänkö animessa ohituspainike?</string>
+    <string name="aniskip_question_about">AniSkip tietää monista jaksoista, milloin alku- ja lopputunnus alkavat. Soitin näyttää silloin ohituspainikkeen. Tämän voi muuttaa asetuksissa.</string>
     <string name="aniskip_question_yes">Ota AniSkip käyttöön</string>
     <string name="aniskip_question_no">Pidä pois päältä</string>
     <string name="player_picture_fill">Täytä näyttö</string>
