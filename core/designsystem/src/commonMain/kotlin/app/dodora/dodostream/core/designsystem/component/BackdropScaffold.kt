@@ -50,8 +50,8 @@ fun BackdropScaffold(
 }
 
 /**
- * Backdrop artwork from [imageUrl], or a flat tonal surface while there is none. Backdrops are the only images that
- * crossfade (over `motion.short`); rail cards never do.
+ * Backdrop artwork from [imageUrl], or a flat tonal surface while there is none. It crossfades from one
+ * title to the next; the picture of a card only fades in over its tile.
  */
 @Composable
 fun BackdropImage(

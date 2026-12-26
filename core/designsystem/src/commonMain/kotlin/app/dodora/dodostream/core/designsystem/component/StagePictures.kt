@@ -117,7 +117,7 @@ private fun StagePicture(
 ) {
     val backdrop = rememberArtwork(title.backdropUrl, maxPixels)
     val picture = backdrop.painter
-    val isField = backdrop.settled && picture == null
+    val isField = backdrop.settled && picture == null && title.isComplete
     val fieldColor = if (isField) rememberPosterColor(title.posterUrl) else FieldColor(null, settled = false)
     val settled = picture != null || fieldColor.settled
     val currentOnReady by rememberUpdatedState(onReady)

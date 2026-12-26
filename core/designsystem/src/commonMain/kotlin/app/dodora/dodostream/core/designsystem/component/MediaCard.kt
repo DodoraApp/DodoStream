@@ -24,7 +24,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +38,6 @@ import app.dodora.dodostream.core.designsystem.resources.common_watched
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
-import coil3.compose.AsyncImage
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import org.jetbrains.compose.resources.stringResource
@@ -258,14 +256,7 @@ internal fun CardArt(
 ) {
     Box(modifier.clip(shape)) {
         MissingArtTile(title = title, modifier = Modifier.fillMaxSize())
-        if (!imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        }
+        if (!imageUrl.isNullOrBlank()) ArrivingPicture(imageUrl)
         overlay()
     }
 }

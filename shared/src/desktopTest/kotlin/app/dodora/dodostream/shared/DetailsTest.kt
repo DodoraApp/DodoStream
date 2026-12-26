@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -142,6 +143,21 @@ class DetailsTest : AppTest() {
             onNode(hasText("Ola Brandvik") and hasText("Director")).assertExists()
             onAllNodesWithTag("details-episodes").assertCountEquals(0)
         }
+
+    @Test
+    fun `the buttons stay where they are when the details arrive`() {
+        hasWatched = false
+        runApp(Phone) {
+            waitForTag("hero-action")
+            useTouch()
+            addons.addons.single().delayMillis = 2_000
+            openCard("hero-action-1")
+            waitForTag("details-loading")
+            val before = onNodeWithTag("details-my-list").getUnclippedBoundsInRoot()
+            waitForTag("details-more")
+            assertEquals(before, onNodeWithTag("details-my-list").getUnclippedBoundsInRoot())
+        }
+    }
 
     @Test
     fun `a series nobody can describe says so and tries again`() {

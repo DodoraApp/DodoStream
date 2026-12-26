@@ -3,6 +3,7 @@ package app.dodora.dodostream.core.designsystem.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.dodora.dodostream.core.designsystem.focus.dodoFocusRing
@@ -106,7 +108,7 @@ data class DodoPerson(
     val photoUrl: String? = null,
 )
 
-/** The people of a title. */
+/** The people of a title. All are as high as one with a name of two lines, so the page keeps still while they scroll by. */
 @Composable
 fun DodoPeopleRail(
     title: String,
@@ -116,6 +118,9 @@ fun DodoPeopleRail(
     focusId: String? = null,
 ) {
     val portrait = DodoDimens.title.portrait
+    val nameStyle = DodoTheme.typography.label.copy(textAlign = TextAlign.Center)
+    val roleStyle = DodoTheme.typography.bodySmall.copy(textAlign = TextAlign.Center)
+    val hasRoles = remember(people) { people.any { it.role != null } }
     DodoMediaRail(
         title = title,
         items = people,
@@ -141,20 +146,21 @@ fun DodoPeopleRail(
                 shape = CircleShape,
                 modifier = Modifier.dodoFocusRing(interactionSource, CircleShape).size(portrait),
             )
-            DodoText(
-                text = person.name,
-                style = DodoTheme.typography.label.copy(textAlign = TextAlign.Center),
-                maxLines = 2,
-                modifier = Modifier.padding(top = DodoDimens.spacing.s),
-            )
-            person.role?.let {
-                DodoText(
-                    text = it,
-                    style = DodoTheme.typography.bodySmall.copy(textAlign = TextAlign.Center),
-                    color = DodoTheme.colors.onSurfaceVariant,
-                    maxLines = 1,
-                )
+            Box(Modifier.padding(top = DodoDimens.spacing.s), contentAlignment = Alignment.TopCenter) {
+                // The room of the longest text, measured as text so that it is exact.
+                Column(Modifier.clearAndSetSemantics {}) {
+                    DodoText(text = "", style = nameStyle, minLines = PERSON_NAME_LINES)
+                    if (hasRoles) DodoText(text = "", style = roleStyle)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    DodoText(text = person.name, style = nameStyle, maxLines = PERSON_NAME_LINES)
+                    person.role?.let {
+                        DodoText(text = it, style = roleStyle, color = DodoTheme.colors.onSurfaceVariant, maxLines = 1)
+                    }
+                }
             }
         }
     }
 }
+
+private const val PERSON_NAME_LINES = 2

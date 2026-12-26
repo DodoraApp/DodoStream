@@ -259,19 +259,30 @@ private fun touchHeroText(withDescription: Boolean) =
 internal fun NarrowHeroText(
     title: DodoStageTitle,
     modifier: Modifier = Modifier,
+    /** Placeholders for what is on its way, so nothing moves when it comes. */
+    keepsRoom: Boolean = false,
 ) {
     val logo = DodoDimens.stage.touchLogoNarrow
     val name = rememberStageName(title, logo)
     Column(modifier.testTag("hero-title-${title.id}"), horizontalAlignment = Alignment.CenterHorizontally) {
-        StageNameContent(
-            title = title,
-            name = name,
-            maxSize = logo,
-            textWidth = DodoDimens.stage.heroTitleWidth,
-            sizes = NarrowNameSizes,
-            centered = true,
-        )
-        StageFacts(title, Modifier.padding(top = 14.dp), centered = true)
+        val nameContent = @Composable {
+            StageNameContent(
+                title = title,
+                name = name,
+                maxSize = logo,
+                textWidth = DodoDimens.stage.heroTitleWidth,
+                sizes = NarrowNameSizes,
+                centered = true,
+            )
+        }
+        val factsModifier = Modifier.padding(top = 14.dp)
+        if (keepsRoom) {
+            StageNameRoom(title, name, logo, centered = true, content = nameContent)
+            StageFactsRoom(title, factsModifier, centered = true)
+        } else {
+            nameContent()
+            StageFacts(title, factsModifier, centered = true)
+        }
     }
 }
 

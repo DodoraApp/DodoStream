@@ -48,6 +48,12 @@ object DodoMotion {
     /** How long "Skip intro" stays over the picture without the controls. */
     const val PLAYER_SKIP_MILLIS = 10_000L
 
+    /** How long a page waits for the logo of a title. After that its name stays, also if a logo still comes. */
+    const val LOGO_PATIENCE_MILLIS = 2_000L
+
+    /** Placeholders stay invisible for this long, so what is there almost at once does not flicker. */
+    const val PLACEHOLDER_DELAY_MILLIS = 150L
+
     /** Horizontal travel of the phone/tablet screen slide. */
     val slideDistance: Dp = 24.dp
 

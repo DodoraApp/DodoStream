@@ -113,9 +113,11 @@ internal fun HeroText(
     modifier: Modifier = Modifier,
     source: String? = null,
     note: String? = null,
+    /** Placeholders for what is on its way, so nothing moves when it comes. */
+    keepsRoom: Boolean = false,
 ) {
     val name = rememberStageName(title, metrics.logo)
-    val own = name.logo == null
+    val own = name.logo == null && name.settled
     Column(modifier.testTag("hero-title-${title.id}")) {
         if (source != null || badge != null || note != null) {
             Row(
@@ -132,15 +134,25 @@ internal fun HeroText(
                 }
             }
         }
-        StageNameContent(
-            title = title,
-            name = name,
-            maxSize = metrics.logo,
-            textWidth = DodoDimens.stage.heroTitleWidth,
-            sizes = metrics.nameSizes,
-            modifier = Modifier.padding(top = if (own) DodoDimens.spacing.s else metrics.logoTop),
-        )
-        StageFacts(title, Modifier.padding(top = if (own) DodoDimens.spacing.s else metrics.logoBottom))
+        val nameModifier = Modifier.padding(top = if (own) DodoDimens.spacing.s else metrics.logoTop)
+        val factsModifier = Modifier.padding(top = if (own) DodoDimens.spacing.s else metrics.logoBottom)
+        val nameContent: @Composable (Modifier) -> Unit = {
+            StageNameContent(
+                title = title,
+                name = name,
+                maxSize = metrics.logo,
+                textWidth = DodoDimens.stage.heroTitleWidth,
+                sizes = metrics.nameSizes,
+                modifier = it,
+            )
+        }
+        if (keepsRoom) {
+            StageNameRoom(title, name, metrics.logo, nameModifier) { nameContent(Modifier) }
+            StageFactsRoom(title, factsModifier)
+        } else {
+            nameContent(nameModifier)
+            StageFacts(title, factsModifier)
+        }
         if (metrics.withDescription && title.description != null) {
             DodoText(
                 text = title.description,

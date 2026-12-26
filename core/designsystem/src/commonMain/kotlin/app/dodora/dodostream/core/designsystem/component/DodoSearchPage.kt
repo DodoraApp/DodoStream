@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
@@ -31,7 +30,6 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_back
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
-import coil3.compose.AsyncImage
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import org.jetbrains.compose.resources.stringResource
@@ -118,8 +116,6 @@ fun DodoPosterThumbnail(
         contentAlignment = Alignment.Center,
     ) {
         DodoText(text = title.trim().take(1).uppercase(), style = DodoTheme.typography.subtitle, color = colors.onSurfaceVariant)
-        if (!imageUrl.isNullOrBlank()) {
-            AsyncImage(model = imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        }
+        if (!imageUrl.isNullOrBlank()) ArrivingPicture(imageUrl)
     }
 }

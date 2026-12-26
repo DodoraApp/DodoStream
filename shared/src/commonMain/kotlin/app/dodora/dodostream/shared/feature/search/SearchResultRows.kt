@@ -18,12 +18,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
+import app.dodora.dodostream.core.designsystem.component.DodoLoadingFade
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRailSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoMessageState
 import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.MediaCardSize
-import app.dodora.dodostream.core.designsystem.component.ProvideSkeletonPulse
 import app.dodora.dodostream.core.designsystem.component.dpSize
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -70,23 +70,21 @@ private fun ResultRails(
 ) {
     val direction = LocalLayoutDirection.current
     val sides = PaddingValues(start = contentPadding.calculateStartPadding(direction), end = contentPadding.calculateEndPadding(direction))
-    ProvideSkeletonPulse {
-        LazyColumn(
-            state = rememberLazyListState(),
-            modifier = Modifier.fillMaxSize().testTag("search-results"),
-            contentPadding = PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
-        ) {
-            items(results.groups, key = { it.kind }, contentType = { "group" }) { group ->
-                if (group.titles.isEmpty()) {
-                    DodoMediaRailSkeleton(Modifier.testTag("search-waiting"), contentPadding = sides, captioned = true)
-                } else {
-                    ResultRail(group, inMyList, actions, sides)
-                }
-            }
-            if (results.silentAddons.isNotEmpty()) {
-                item(key = "silent", contentType = "notice") { SilentNotice(results, actions, Modifier.padding(sides)) }
-            }
+    LazyColumn(
+        state = rememberLazyListState(),
+        modifier = Modifier.fillMaxSize().testTag("search-results"),
+        contentPadding = PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding()),
+        verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
+    ) {
+        items(results.groups, key = { it.kind }, contentType = { "group" }) { group ->
+            DodoLoadingFade(
+                isLoading = group.titles.isEmpty(),
+                placeholder = { DodoMediaRailSkeleton(Modifier.testTag("search-waiting"), contentPadding = sides, captioned = true) },
+                waits = false,
+            ) { ResultRail(group, inMyList, actions, sides) }
+        }
+        if (results.silentAddons.isNotEmpty()) {
+            item(key = "silent", contentType = "notice") { SilentNotice(results, actions, Modifier.padding(sides)) }
         }
     }
 }

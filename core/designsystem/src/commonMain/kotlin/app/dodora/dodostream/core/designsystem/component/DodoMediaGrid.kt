@@ -71,7 +71,9 @@ fun <T> DodoMediaGrid(
         ) {
             if (header != null) item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
             itemsIndexed(items, key = { index, _ -> keys[index] }, contentType = { _, _ -> "card" }) { index, item ->
-                Box(focus.item(index, initial = initialFocus && index == 0).scrollsAsWhole()) { itemContent(item, artwork) }
+                Box(Modifier.fadesInPlace(this).then(focus.item(index, initial = initialFocus && index == 0)).scrollsAsWhole()) {
+                    itemContent(item, artwork)
+                }
             }
         }
     }

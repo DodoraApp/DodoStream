@@ -33,6 +33,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoStreamRowSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.ProvideSkeletonPulse
 import app.dodora.dodostream.core.designsystem.component.SectionLabel
+import app.dodora.dodostream.core.designsystem.component.fadesInPlace
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.rememberListFocus
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
@@ -228,7 +229,7 @@ private fun StreamList(
                     }
 
                     is StreamsEntry.Loading -> {
-                        DodoStreamRowSkeleton(Modifier.testTag("streams-${entry.key}"))
+                        DodoStreamRowSkeleton(Modifier.fadesInPlace(this).testTag("streams-${entry.key}"))
                     }
 
                     is StreamsEntry.Failed -> {
@@ -240,7 +241,7 @@ private fun StreamList(
                     }
 
                     is StreamsEntry.Item -> {
-                        StreamRow(entry, onChoose, target.testTag("streams-item-$index"))
+                        StreamRow(entry, onChoose, Modifier.fadesInPlace(this).then(target).testTag("streams-item-$index"))
                     }
                 }
             }

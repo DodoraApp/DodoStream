@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -45,8 +44,6 @@ import app.dodora.dodostream.core.designsystem.theme.DodoAvatarTone
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
-import coil3.compose.AsyncImage
-import coil3.compose.AsyncImagePainter
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Puzzle
@@ -58,7 +55,7 @@ fun DodoAddonLogo(
     modifier: Modifier = Modifier,
     size: Dp = DodoDimens.addons.logo,
 ) {
-    var loaded by remember(url) { mutableStateOf(false) }
+    val arrival = rememberPictureArrival(url)
     Box(
         modifier
             .size(size)
@@ -66,16 +63,14 @@ fun DodoAddonLogo(
             .background(DodoTheme.colors.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
-        if (!loaded) DodoIcon(Lucide.Puzzle, contentDescription = null, tint = DodoTheme.colors.onSurfaceVariant)
-        if (url != null) {
-            AsyncImage(
-                model = url,
-                contentDescription = null,
-                onState = { loaded = it is AsyncImagePainter.State.Success },
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        DodoIcon(
+            Lucide.Puzzle,
+            contentDescription = null,
+            tint = DodoTheme.colors.onSurfaceVariant,
+            // A logo may have holes.
+            modifier = Modifier.graphicsLayer { fadeTo(1f - arrival.progress) },
+        )
+        if (url != null) ArrivingPicture(url, ContentScale.Fit, arrival)
     }
 }
 

@@ -3,8 +3,10 @@ package app.dodora.dodostream.shared.feature.details
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -18,6 +20,7 @@ import androidx.lifecycle.viewModelScope
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
+import app.dodora.dodostream.core.designsystem.component.DodoLoadingFade
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRailSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoMenuAnchor
@@ -31,7 +34,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.DodoTitlePage
 import app.dodora.dodostream.core.designsystem.component.DodoVideoCard
 import app.dodora.dodostream.core.designsystem.component.MediaCardSize
-import app.dodora.dodostream.core.designsystem.component.ProvideSkeletonPulse
 import app.dodora.dodostream.core.designsystem.component.titlePageGutter
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -171,7 +173,7 @@ private fun DetailsPage(
 ) {
     val hasNothingToPlay = state.action is MainAction.Wait || (state.action == null && state.isIncomplete)
     DodoTitlePage(
-        title = state.title.toStageTitle(),
+        title = state.title.toStageTitle().copy(isComplete = !state.isLoading),
         badge = if (state.hasNewEpisode) stringResource(Res.string.home_new_episode) else null,
         onBack = onBack,
         mainAction = { width ->
@@ -191,6 +193,11 @@ private fun DetailsPage(
                 icon = if (state.isInMyList) Lucide.Check else Lucide.Plus,
                 modifier = Modifier.testTag("details-my-list").screenFocus("my-list", initial = hasNothingToPlay),
             )
+            if (state.action == null && state.isLoading) {
+                // The room of the buttons that follow, so the ones beside them stay where they are.
+                repeat(if (downloads != null) 2 else 1) { Spacer(Modifier.size(DodoDimens.components.buttonHeight)) }
+                return@DodoTitlePage
+            }
             if (downloads != null) DownloadButton(state, downloads)
             val playKey =
                 when (val action = state.action) {
@@ -220,17 +227,19 @@ private fun DetailsPage(
                 )
             }
         }
-        if (state.seasons != null) {
-            row("episodes") { Episodes(state.seasons, state.title.backdropUrl, actions, downloads, now) }
-        } else if (state.action == null && state.isLoading) {
+        if (state.seasons != null || (state.action == null && state.isLoading)) {
             row("episodes") {
-                ProvideSkeletonPulse {
-                    DodoMediaRailSkeleton(
-                        cardSize = MediaCardSize.Landscape,
-                        contentPadding = PaddingValues(horizontal = titlePageGutter()),
-                        modifier = Modifier.testTag("details-loading"),
-                    )
-                }
+                DodoLoadingFade(
+                    isLoading = state.seasons == null,
+                    placeholder = {
+                        DodoMediaRailSkeleton(
+                            cardSize = MediaCardSize.Landscape,
+                            contentPadding = PaddingValues(horizontal = titlePageGutter()),
+                            modifier = Modifier.testTag("details-loading"),
+                        )
+                    },
+                    waits = false,
+                ) { state.seasons?.let { Episodes(it, state.title.backdropUrl, actions, downloads, now) } }
             }
         }
         if (state.people.isNotEmpty()) row("people") { People(state.people, actions.searchPerson) }

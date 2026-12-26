@@ -33,6 +33,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoStreamRowSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.ProvideSkeletonPulse
+import app.dodora.dodostream.core.designsystem.component.fadesInPlace
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.rememberListFocus
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
@@ -126,7 +127,11 @@ internal fun TracksPanel(
                     modifier = Modifier.testTag("tracks-list"),
                 ) {
                     itemsIndexed(entries, key = { _, entry -> entry.key }, contentType = { _, entry -> entry::class }) { index, entry ->
-                        val target = focus.item(index, initial = entry.key == start).testTag("tracks-${entry.key}")
+                        val target =
+                            Modifier
+                                .fadesInPlace(this)
+                                .then(focus.item(index, initial = entry.key == start))
+                                .testTag("tracks-${entry.key}")
                         when (entry) {
                             is TracksEntry.Audio -> {
                                 AudioRow(entry, { onAudioChange(entry.track) }, target)
@@ -158,7 +163,7 @@ internal fun TracksPanel(
                             }
 
                             TracksEntry.Loading -> {
-                                DodoStreamRowSkeleton(Modifier.testTag("tracks-loading"))
+                                DodoStreamRowSkeleton(Modifier.fadesInPlace(this).testTag("tracks-loading"))
                             }
 
                             is TracksEntry.Failed -> {
