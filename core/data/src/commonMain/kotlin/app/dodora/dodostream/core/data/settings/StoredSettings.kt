@@ -21,16 +21,14 @@ private const val OFF = "off"
 
 internal fun PlaybackSettings.toStored(): StoredSettings =
     mapOf(
-        "starts_first_stream" to startsFirstStream.stored(),
-        "asks_introdb" to asksIntroDb.stored(),
+        "starts_first_stream" to startsFirstStream.stored(default = PlaybackSettings().startsFirstStream),
         "audio_languages" to audioLanguages.stored(),
         "subtitle_languages" to if (subtitleLanguages == null) OFF else subtitleLanguages.orEmpty().stored(),
     )
 
 internal fun StoredSettings.toPlaybackSettings() =
     PlaybackSettings(
-        startsFirstStream = this["starts_first_stream"].toSwitch(),
-        asksIntroDb = this["asks_introdb"].toSwitch(),
+        startsFirstStream = this["starts_first_stream"].toSwitch(default = PlaybackSettings().startsFirstStream),
         audioLanguages = languages("audio_languages"),
         subtitleLanguages = if (this["subtitle_languages"] == OFF) null else languages("subtitle_languages"),
     )
@@ -62,15 +60,13 @@ internal fun StoredSettings.toSubtitleStyle(): SubtitleStyle {
     )
 }
 
-internal fun AfterWatching.toStored(): StoredSettings = mapOf("after_watching" to key.takeIf { this != AfterWatching.Ask })
+internal fun AfterWatching.stored(): String? = key.takeIf { this != AfterWatching.Ask }
 
-internal fun StoredSettings.toAfterWatching(): AfterWatching =
-    choice("after_watching", AfterWatching.entries) { it.key } ?: AfterWatching.Ask
+internal fun String?.toAfterWatching(): AfterWatching = AfterWatching.entries.find { it.key == this } ?: AfterWatching.Ask
 
-/** For a switch that is off by default. */
-internal fun Boolean.stored(): String? = if (this) true.toString() else null
+internal fun Boolean.stored(default: Boolean): String? = toString().takeIf { this != default }
 
-internal fun String?.toSwitch(): Boolean = this == true.toString()
+internal fun String?.toSwitch(default: Boolean): Boolean = this?.toBooleanStrictOrNull() ?: default
 
 private fun List<String>.stored(): String? = joinToString(",").ifEmpty { null }
 

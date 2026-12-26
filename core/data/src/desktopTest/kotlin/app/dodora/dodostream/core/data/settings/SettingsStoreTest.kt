@@ -3,9 +3,12 @@ package app.dodora.dodostream.core.data.settings
 import app.dodora.dodostream.core.data.db.DatabaseTest
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.library.WatchedDrivers
+import app.dodora.dodostream.core.data.platform.AppChannel
+import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.download.AfterWatching
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.core.model.profile.AvatarColor
 import app.dodora.dodostream.core.model.profile.AvatarSymbol
@@ -35,6 +38,7 @@ class SettingsStoreTest : DatabaseTest() {
     private val watched = WatchedDrivers(drivers)
     private val mia = ProfileId(1)
     private val jonas = ProfileId(2)
+    private var environment = PlatformEnvironment("1.0.0", "0dd0c0de", AppChannel.Release)
 
     /** One run of the app with Mia and Jonas; Mia is watching. */
     private fun session(block: suspend CoroutineScope.(SettingsStore, ProfileStore) -> Unit) =
@@ -49,7 +53,7 @@ class SettingsStoreTest : DatabaseTest() {
                     listOf("Mia", "Jonas").forEach { profiles.create(it, Avatar(AvatarSymbol.Cat, AvatarColor.Green)) }
                 }
                 profiles.choose(mia)
-                withTimeout(10_000) { block(SettingsStore(store, profiles), profiles) }
+                withTimeout(10_000) { block(SettingsStore(store, profiles, environment), profiles) }
             } finally {
                 store.close()
                 job.cancelAndJoin()
@@ -72,12 +76,30 @@ class SettingsStoreTest : DatabaseTest() {
             settings.setMatchesFrameRate(false)
             assertFalse(settings.tunnelsVideo.first())
             settings.setTunnelsVideo(false)
+            assertFalse(settings.asksIntroDb.first())
+            settings.setAsksIntroDb(false)
+            assertEquals(AfterWatching.Ask, settings.afterWatching.first())
+            settings.setAfterWatching(AfterWatching.Ask)
             assertEquals(0, watched.user.count("profile_setting") + watched.user.count("device_setting"))
         }
 
     @Test
+    fun `a TV matches the frame rate until somebody switches it off`() {
+        environment = environment.copy(isTelevision = true)
+        session { settings, _ ->
+            assertTrue(settings.matchesFrameRate.first())
+            settings.setMatchesFrameRate(false)
+        }
+        session { settings, _ ->
+            assertFalse(settings.matchesFrameRate.first())
+            settings.setMatchesFrameRate(true)
+            assertEquals(0, watched.user.count("device_setting"))
+        }
+    }
+
+    @Test
     fun `every choice is there after a restart`() {
-        val playback = PlaybackSettings(true, asksIntroDb = true, listOf("ja", "de"), listOf("en"))
+        val playback = PlaybackSettings(false, listOf("ja", "de"), listOf("en"))
         val style =
             SubtitleStyle(
                 SubtitlePreset.Cinema,
@@ -118,23 +140,27 @@ class SettingsStoreTest : DatabaseTest() {
     @Test
     fun `each profile has its own settings, the device has one`() =
         session { settings, profiles ->
-            settings.changePlayback { it.copy(startsFirstStream = true) }
+            settings.changePlayback { it.copy(startsFirstStream = false) }
             settings.setMatchesFrameRate(true)
+            settings.setAsksIntroDb(true)
+            settings.setAfterWatching(AfterWatching.Delete)
             profiles.choose(jonas)
             assertEquals(PlaybackSettings(), settings.playback.first())
             assertTrue(settings.matchesFrameRate.first())
+            assertTrue(settings.asksIntroDb.first())
+            assertEquals(AfterWatching.Delete, settings.afterWatching.first())
             settings.changePlayback { it.copy(audioLanguages = listOf("fr")) }
             profiles.choose(mia)
-            assertEquals(PlaybackSettings(startsFirstStream = true), settings.playback.first())
+            assertEquals(PlaybackSettings(startsFirstStream = false), settings.playback.first())
         }
 
     @Test
     fun `someone who collects sees changes and the next profile`() =
         session { settings, profiles ->
-            val change = async(Dispatchers.Default) { settings.playback.first { it.startsFirstStream } }
-            settings.changePlayback { it.copy(startsFirstStream = true) }
+            val change = async(Dispatchers.Default) { settings.playback.first { !it.startsFirstStream } }
+            settings.changePlayback { it.copy(startsFirstStream = false) }
             change.await()
-            val next = async(Dispatchers.Default) { settings.playback.first { !it.startsFirstStream } }
+            val next = async(Dispatchers.Default) { settings.playback.first { it.startsFirstStream } }
             profiles.choose(jonas)
             assertEquals(PlaybackSettings(), next.await())
         }

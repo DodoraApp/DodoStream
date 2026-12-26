@@ -153,7 +153,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.
-- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB if somebody switched that on: off by default, because it learns the episode and the IP address. Nothing is skipped without a press.
+- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB if somebody switched that on for the device: off by default, because it learns the episode and the IP address. Nothing is skipped without a press.
 - **Next episode:** at the credits the picture shrinks and the next episode starts after a countdown that can be cancelled. Without a credits mark the offer appears 30 seconds before the end (_start value_). The session stays in the player.
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
@@ -234,18 +234,21 @@ Computed from the journal, the positions and the stored episodes. It is not a st
 
 ### Settings
 
-| Page        | Content                                                                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Profile     | Name, avatar, PIN, theme, language                                                                                                                |
-| Playback    | Start first stream automatically, audio and subtitle languages in order of preference, match frame rate, tunneling, IntroDB                       |
-| Subtitles   | Preset and size with preview; font, colours and position under "Advanced"                                                                         |
-| Home        | Hero, order, names and visibility of the rows, removed titles, reset                                                                              |
-| Add-ons     | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove |
-| Connections | Trakt, Simkl                                                                                                                                      |
-| Phone       | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
-| Downloads   | Storage used, what happens after watching (compact and medium windows only)                                                                       |
-| Advanced    | Audio passthrough, clear caches                                                                                                                   |
-| About       | Version, update, licences, attributions                                                                                                           |
+One page with two sections: what belongs to the active profile, under its name, and "This device" with Downloads, Remote setup, Playback and About.
+
+| Page             | Content                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile          | Name, avatar, PIN, theme, language                                                                                                                |
+| Playback         | Start first stream automatically (on by default), audio and subtitle languages in order of preference                                             |
+| Subtitles        | Preset and size with preview; font, colours and position under "Advanced"                                                                         |
+| Home             | Hero, order, names and visibility of the rows, removed titles, reset                                                                              |
+| Add-ons          | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove |
+| Connections      | Trakt, Simkl                                                                                                                                      |
+| Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
+| Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                       |
+| Playback, device | Match frame rate (on by default on a TV), tunneling, IntroDB                                                                                      |
+| Advanced         | Audio passthrough, clear caches                                                                                                                   |
+| About            | Version, update, licences, attributions                                                                                                           |
 
 Theme and language each are a row with the current choice; a press opens a panel with all of them, at the chosen one. A press there applies it and closes the panel.
 

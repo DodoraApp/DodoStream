@@ -102,6 +102,7 @@ import app.dodora.dodostream.shared.feature.remote.RunRemote
 import app.dodora.dodostream.shared.feature.remote.offersPhoneSetup
 import app.dodora.dodostream.shared.feature.search.SearchScreen
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
+import app.dodora.dodostream.shared.feature.settings.DevicePlaybackPage
 import app.dodora.dodostream.shared.feature.settings.DownloadsSettingsPage
 import app.dodora.dodostream.shared.feature.settings.PlaybackPage
 import app.dodora.dodostream.shared.feature.settings.SubtitlesPage
@@ -124,6 +125,7 @@ import app.dodora.dodostream.shared.navigation.CatalogRoute
 import app.dodora.dodostream.shared.navigation.ConnectionRoute
 import app.dodora.dodostream.shared.navigation.ConnectionsRoute
 import app.dodora.dodostream.shared.navigation.DetailsRoute
+import app.dodora.dodostream.shared.navigation.DevicePlaybackRoute
 import app.dodora.dodostream.shared.navigation.DownloadRoute
 import app.dodora.dodostream.shared.navigation.DownloadSettingsRoute
 import app.dodora.dodostream.shared.navigation.EditHomeRoute
@@ -526,6 +528,9 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<PlaybackSettingsRoute> {
                                 DodoScreenFocus { PlaybackPage(onBack = navigator::back) }
+                            }
+                            entry<DevicePlaybackRoute> {
+                                DodoScreenFocus { DevicePlaybackPage(onBack = navigator::back) }
                             }
                             entry<DownloadSettingsRoute> {
                                 DodoScreenFocus { DownloadsSettingsPage(onBack = navigator::back) }

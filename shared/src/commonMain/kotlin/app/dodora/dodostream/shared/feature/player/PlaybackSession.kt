@@ -564,7 +564,7 @@ internal class PlaybackSession(
         if (video.introJob != null || target.title.kind != TitleKind.Series) return
         video.introJob =
             video.scope.launch {
-                if (!sources.settings.playback.first().asksIntroDb) return@launch
+                if (!sources.settings.asksIntroDb.first()) return@launch
                 video.intro = intros.intro(target.library, target.episode, target.title.id, target.videoId)
             }
     }

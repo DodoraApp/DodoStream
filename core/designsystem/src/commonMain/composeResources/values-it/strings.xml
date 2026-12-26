@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Andranno persi La mia lista, Cronologia, i titoli iniziati, le ricerche recenti, le impostazioni e tutti gli add-on, e l'app ripartirà dall'inizio. L'operazione non può essere annullata.</string>
     <string name="profile_deleted">%1$s eliminato</string>
     <string name="profile_delete_confirm">Elimina</string>
+    <string name="settings_device">Questo dispositivo</string>
     <string name="settings_playback_title">Riproduzione</string>
     <string name="settings_playback_frame_rate">Adatta frequenza fotogrammi</string>
     <string name="settings_playback_frame_rate_about">Porta lo schermo alla frequenza fotogrammi del film, così il movimento appare fluido. Lo schermo potrebbe diventare nero per un momento.</string>

@@ -5,7 +5,9 @@ import app.dodora.dodostream.core.data.cache.ResponseCache
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.library.LibraryTest
 import app.dodora.dodostream.core.data.network.createDodoHttpClient
+import app.dodora.dodostream.core.data.platform.AppChannel
 import app.dodora.dodostream.core.data.platform.Connectivity
+import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.request.RequestLayer
 import app.dodora.dodostream.core.data.settings.SettingsStore
@@ -146,7 +148,7 @@ class DownloadsTest : LibraryTest() {
             val cache = ResponseCache(watchedDrivers, requests, online, { now }, dispatcher)
             val addons = AddonStore(db, StremioClient(requests), requests) { now }
             val _ = addons.install(ProfileId(1), addons.find("lantern.test"))
-            val settings = SettingsStore(db, profiles)
+            val settings = SettingsStore(db, profiles, PlatformEnvironment("1", "0dd0c0de", AppChannel.Dev))
             val connectivity =
                 object : Connectivity {
                     override val online = this@DownloadsTest.online

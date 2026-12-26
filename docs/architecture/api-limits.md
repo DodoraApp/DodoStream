@@ -75,7 +75,7 @@ Sources: [API rules](https://api.simkl.org/api-rules.md), [sync guide](https://a
 
 ## IntroDB
 
-`/intro` takes an IMDb ID, season and episode; 404 means that nothing is known. One request per episode, stored locally, including the negative answer for a limited time. Movies and titles without an IMDb ID have no data. The app asks only for a file without an intro chapter, once for each episode, keeps an answer for 30 days and "nothing known" for 3 days, and does not ask at all when the switch under Playback is off. The request holds the IMDb ID, season and episode, nothing else.
+`/intro` takes an IMDb ID, season and episode; 404 means that nothing is known. One request per episode, stored locally, including the negative answer for a limited time. Movies and titles without an IMDb ID have no data. The app asks only for a file without an intro chapter, once for each episode, keeps an answer for 30 days and "nothing known" for 3 days, and does not ask at all when the switch under Playback of the device is off. The request holds the IMDb ID, season and episode, nothing else.
 
 ## What this means for the product
 

@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Lista mea, istoricul, titlurile începute, căutările recente, setările și toate add-on-urile vor fi pierdute, iar aplicația o va lua de la început. Nu se poate anula.</string>
     <string name="profile_deleted">%1$s șters</string>
     <string name="profile_delete_confirm">Șterge</string>
+    <string name="settings_device">Acest dispozitiv</string>
     <string name="settings_playback_title">Redare</string>
     <string name="settings_playback_frame_rate">Potrivește frecvența cadrelor</string>
     <string name="settings_playback_frame_rate_about">Comută ecranul la frecvența cadrelor filmului, ca mișcarea să fie uniformă. Ecranul se poate face negru pentru o clipă.</string>
