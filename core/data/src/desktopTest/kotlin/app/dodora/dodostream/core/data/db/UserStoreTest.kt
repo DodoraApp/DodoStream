@@ -1,6 +1,7 @@
 package app.dodora.dodostream.core.data.db
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -84,5 +85,20 @@ class UserStoreTest : DatabaseTest() {
             val seen = async { store.observe { profilesQueries.profiles() }.first { it.isNotEmpty() }.map { it.name } }
             store.add("Ada")
             assertEquals(listOf("Ada"), seen.await())
+        }
+
+    @Test
+    fun `a new file takes a reader and a writer at once`() =
+        runBlocking(Dispatchers.IO) {
+            repeat(100) { number ->
+                val store = UserStore(JdbcDatabaseDrivers(directory / "$number"))
+                try {
+                    val seen = async { store.read { profilesQueries.profiles().executeAsList() } }
+                    store.add("Ada")
+                    seen.await()
+                } finally {
+                    store.close()
+                }
+            }
         }
 }
