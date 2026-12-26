@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Filmy</string>
     <string name="addons_offer_series">Seriály</string>
     <string name="addons_offer_live">Živé TV vysílání</string>
+    <string name="addons_offer_search">Vyhledávání</string>
+    <string name="addons_offer_details">Podrobnosti</string>
     <string name="addons_offer_streams">Streamy</string>
     <string name="addons_offer_subtitles">Titulky</string>
     <string name="addons_place_titles">Tituly</string>
