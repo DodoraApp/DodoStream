@@ -20,29 +20,25 @@ import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.text.TextRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegAudioRenderer
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegTextRenderer
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegVideoRenderer
-
-/** Whether the decoders of the device are left out for the picture. Written by the engine, read by the thread that plays. */
-class DecoderChoice {
-    @Volatile
-    var decodesItself = false
-}
 
 /**
  * The renderers of Media3 first, because the device decodes best. FFmpeg follows for what it cannot decode, such as
- * TrueHD and DTS. The one for text lives [delay] behind the picture, or ahead of it.
+ * TrueHD and DTS, and libass for subtitles with their own look. Subtitles come [delay] behind the picture, or ahead of it.
  */
 @OptIn(UnstableApi::class, ExperimentalApi::class)
 internal class DodoRenderersFactory(
     context: Context,
     private val delay: SubtitleDelay,
-    choice: DecoderChoice,
+    choice: FfmpegChoice,
+    private val area: PictureArea,
 ) : DefaultRenderersFactory(context) {
     init {
         val _ = setEnableDecoderFallback(true)
         val _ =
             setMediaCodecSelector { type, isSecure, isTunneling ->
-                if (choice.decodesItself && MimeTypes.isVideo(type)) {
+                if (choice.decodesPicture && MimeTypes.isVideo(type)) {
                     emptyList()
                 } else {
                     MediaCodecSelector.DEFAULT.getDecoderInfos(type, isSecure, isTunneling)
@@ -104,6 +100,9 @@ internal class DodoRenderersFactory(
         extensionRendererMode: Int,
         out: ArrayList<Renderer>,
     ) {
+        // Before the one of Media3, which would show these subtitles as plain text.
+        val styled = FfmpegTextRenderer(context, output, outputLooper)
+        out += StyledSubtitlesRenderer(styled, styled, delay, area)
         val text = TextRenderer(output, outputLooper)
         // The only way to unpack subtitles that are pictures when they are shown, see SubtitlesReadEarly.
         @Suppress("DEPRECATION")
@@ -112,31 +111,39 @@ internal class DodoRenderersFactory(
     }
 }
 
-/** A processor alone is too slow for 4K. Better no picture at once, so the next stream gets its chance. */
+/** Leaves out the formats it does not [take][takes], even if [renderer] could. */
 @OptIn(UnstableApi::class)
-internal class SmallPicturesRenderer(
+internal open class LimitedRenderer(
     renderer: Renderer,
+    takes: (Format) -> Boolean,
 ) : ForwardingRenderer(renderer) {
-    private val capabilities = SmallPictures(renderer.capabilities)
+    private val capabilities = Limited(renderer.capabilities, takes)
 
     override fun getCapabilities(): RendererCapabilities = capabilities
 
-    private class SmallPictures(
+    private class Limited(
         private val all: RendererCapabilities,
+        private val takes: (Format) -> Boolean,
     ) : RendererCapabilities by all {
-        override fun supportsFormat(format: Format): Int =
-            if (format.width.toLong() * format.height > MOST_PIXELS) {
-                RendererCapabilities.create(C.FORMAT_UNSUPPORTED_SUBTYPE)
-            } else {
-                all.supportsFormat(format)
-            }
+        override fun supportsFormat(format: Format): Int {
+            val support = all.supportsFormat(format)
+            // A format of another kind keeps its answer, or it would count as one of this renderer's.
+            val isOwnKind = RendererCapabilities.getFormatSupport(support) != C.FORMAT_UNSUPPORTED_TYPE
+            return if (isOwnKind && !takes(format)) RendererCapabilities.create(C.FORMAT_UNSUPPORTED_SUBTYPE) else support
+        }
 
         // Kotlin does not pass on what Java gives a default.
         override fun setListener(listener: RendererCapabilities.Listener) = all.setListener(listener)
 
         override fun clearListener() = all.clearListener()
     }
+}
 
+/** A processor alone is too slow for 4K. Better no picture at once, so the next stream gets its chance. */
+@OptIn(UnstableApi::class)
+internal class SmallPicturesRenderer(
+    renderer: Renderer,
+) : LimitedRenderer(renderer, { it.width.toLong() * it.height <= MOST_PIXELS }) {
     private companion object {
         const val MOST_PIXELS = 1920L * 1200
     }

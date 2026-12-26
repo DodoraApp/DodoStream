@@ -109,4 +109,21 @@ internal fun Tracks.withSubtitles(
     return builder.build()
 }
 
+/** The choices of [parameters] for the same file, read by another reader. The numbers of its tracks may differ. */
+@OptIn(UnstableApi::class)
+internal fun Tracks.withSameChoices(parameters: TrackSelectionParameters): TrackSelectionParameters {
+    val builder = parameters.buildUpon().clearOverrides()
+    for (before in parameters.overrides.keys) {
+        val sameLanguage = playable(before.type).filter { it.format.language == before.getFormat(0).language }
+        val same = sameLanguage.find { it.key() == before.id } ?: sameLanguage.firstOrNull()
+        if (same != null) {
+            builder.setOverrideForType(same.whole())
+        } else if (before.type == C.TRACK_TYPE_TEXT) {
+            // Better none than those of another language.
+            builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+        }
+    }
+    return builder.build()
+}
+
 private fun Tracks.Group.whole() = TrackSelectionOverride(mediaTrackGroup, (0 until length).filter { isTrackSupported(it) })

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -24,6 +25,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.Log
+import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -116,7 +118,8 @@ class Media3PlayerEngine(
     private val player: Player,
     private val connection: PlayerConnection,
     private val subtitleDelay: SubtitleDelay = SubtitleDelay(),
-    private val decoders: DecoderChoice = DecoderChoice(),
+    private val ffmpeg: FfmpegChoice = FfmpegChoice(),
+    private val area: PictureArea = PictureArea(),
     private val display: VideoDisplay = VideoDisplay { null },
     private val meter: PlaybackMeter? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -149,6 +152,9 @@ class Media3PlayerEngine(
     /** The picture of this stream cannot be shown. Its sound alone is not the film. */
     private var lacksDecoder = false
 
+    /** The file is read a second time, and what was chosen still belongs to the tracks of the first. */
+    private var choosesAgain = false
+
     /** Media3 also calls every file of unknown length live. Only the window of a live playlist moves on. */
     private val isLive get() = player.isCurrentMediaItemLive && player.isCurrentMediaItemDynamic
 
@@ -177,6 +183,10 @@ class Media3PlayerEngine(
                     player.stop()
                     return
                 }
+                if (choosesAgain) {
+                    choosesAgain = false
+                    player.trackSelectionParameters = tracks.withSameChoices(player.trackSelectionParameters)
+                }
                 _tracks.value = tracks.toPlayerTracks(request.id)
                 switchScreen(tracks.frameRate)
             }
@@ -192,6 +202,7 @@ class Media3PlayerEngine(
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                if (!ffmpeg.readsFile && error.isUnreadableFile && player.currentMediaItem?.isFile == true) readWithFfmpeg()
                 if (error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) return
                 // Paused for longer than the server keeps the channel: go on with what is on now.
                 joinLive()
@@ -220,7 +231,9 @@ class Media3PlayerEngine(
         hasLiveWindow = false
         joinLive()
         forgetTracks()
-        decoders.decodesItself = request.decodesItself
+        ffmpeg.decodesPicture = request.decodesItself
+        ffmpeg.readsFile = false
+        choosesAgain = false
         meter?.restart()
         // What was chosen in the last file means nothing in this one.
         player.trackSelectionParameters =
@@ -245,6 +258,16 @@ class Media3PlayerEngine(
         playsAfterSwitch = if (request.matchesFrameRate) true else null
         player.playWhenReady = !request.matchesFrameRate
         publish()
+    }
+
+    /** Once for each stream, and from where it stopped. The error disappears before anybody hears of it. */
+    private fun readWithFfmpeg() {
+        val item = player.currentMediaItem ?: return
+        ffmpeg.readsFile = true
+        choosesAgain = true
+        val positionMs = player.currentPosition.takeIf { it > 0 && !isLive } ?: C.TIME_UNSET
+        player.setMediaItem(item, positionMs)
+        player.prepare()
     }
 
     /** Before the first picture, because the screen is black for a moment. */
@@ -348,7 +371,7 @@ class Media3PlayerEngine(
         val isFilling = fit == PictureFit.Fill
         Box(modifier.clipToBounds(), contentAlignment = Alignment.Center) {
             val scale = if (isFilling) ContentScale.Crop else ContentScale.Fit
-            Box(Modifier.resizeWithContentScale(scale, presentation.videoSizeDp)) {
+            Box(Modifier.resizeWithContentScale(scale, presentation.videoSizeDp).onSizeChanged { area.size = Size(it.width, it.height) }) {
                 PlayerSurface(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_SURFACE_VIEW)
                 Canvas(Modifier.fillMaxSize()) { pictures.forEach(::drawCue) }
             }
@@ -447,15 +470,17 @@ class Media3PlayerEngineFactory(
         Log.setLogStackTraces(false)
         val connection = PlayerConnection(client)
         val delay = SubtitleDelay()
-        val decoders = DecoderChoice()
+        val ffmpeg = FfmpegChoice()
+        val area = PictureArea()
         val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
         val bufferBytes = bufferBytes(Runtime.getRuntime().maxMemory())
         val meter = PlaybackMeter(allocator, bufferBytes, display)
-        val media = DefaultMediaSourceFactory(connection.dataSources(context), VideoExtractorsFactory(), SubtitlesReadEarly)
+        val dataSources = connection.dataSources(context)
+        val media = DefaultMediaSourceFactory(dataSources, VideoExtractorsFactory(), SubtitlesReadEarly())
         val player =
             ExoPlayer
-                .Builder(context, DodoRenderersFactory(context, delay, decoders))
-                .setMediaSourceFactory(media.setLoadErrorHandlingPolicy(StreamRetries()))
+                .Builder(context, DodoRenderersFactory(context, delay, ffmpeg, area))
+                .setMediaSourceFactory(ReadingMediaSources(media.setLoadErrorHandlingPolicy(StreamRetries()), dataSources, ffmpeg))
                 .setLoadControl(
                     DefaultLoadControl
                         .Builder()
@@ -474,7 +499,7 @@ class Media3PlayerEngineFactory(
                 ).setHandleAudioBecomingNoisy(true)
                 .build()
         player.addAnalyticsListener(meter)
-        return Media3PlayerEngine(player, connection, delay, decoders, display, meter)
+        return Media3PlayerEngine(player, connection, delay, ffmpeg, area, display, meter)
     }
 
     private companion object {

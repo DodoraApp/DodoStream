@@ -94,6 +94,8 @@ Every clip shows its title, format and a clock with tenths of a second, so a see
 | Change of resolution, sound and subtitles    | Lantern Row **Auto**: 3 sizes, 3 sound tracks, 3 text tracks                                                              |
 | MKV: AAC, AC-3, E-AC-3, Opus, DTS            | Back Channel **1080p** `.mkv`, with commentary and Arabic subtitles                                                       |
 | Subtitles that are pictures (PGS)            | Back Channel **1080p** `.mkv`, French                                                                                     |
+| Subtitles with their own look (ASS) and font | Back Channel **1080p** "Styled", second English track                                                                     |
+| Files that only FFmpeg reads                 | Back Channel **720p** "Disc" (M2TS), **⚠️** "damaged in the middle"                                                       |
 | Chapters: skip the intro, credits            | Back Channel **1080p** `.mkv`, 90 seconds                                                                                 |
 | 4K HEVC                                      | Back Channel **4K** (13 seconds; not actually HDR)                                                                        |
 | Request headers (`proxyHeaders`)             | Back Channel **🔒**: MP4 and HLS                                                                                          |

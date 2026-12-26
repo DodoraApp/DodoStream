@@ -8,12 +8,16 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
+import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ForwardingRenderer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.test.utils.FakeRenderer
 import app.dodora.dodostream.core.model.tracks.AudioTrack
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.PlayerTracks
+import io.github.anilbeesetti.nextlib.media3ext.renderer.OffsetRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -96,6 +100,30 @@ class FileTracksTest {
     }
 
     @Test
+    fun `choices stay when another reader numbers the tracks differently`() {
+        val before =
+            file.withSubtitles(
+                file.withAudio(TrackSelectionParameters.DEFAULT, "2") ?: error("no sound"),
+                SubtitleOption.inFile("6", "en").key,
+            )
+        val again =
+            Tracks(
+                listOf(
+                    group("2", MimeTypes.AUDIO_AAC, "en"),
+                    group("3", MimeTypes.AUDIO_AAC, "de"),
+                    group("6", MimeTypes.APPLICATION_PGS, "en"),
+                ),
+            )
+        val same = again.withSameChoices(before)
+        assertEquals(setOf("3", "6"), same.overrides.keys.map { it.id }.toSet())
+        assertTrue(C.TRACK_TYPE_TEXT !in same.disabledTrackTypes)
+
+        val without = Tracks(listOf(group("3", MimeTypes.AUDIO_AAC, "de"))).withSameChoices(before)
+        assertEquals(setOf("3"), without.overrides.keys.map { it.id }.toSet())
+        assertTrue(C.TRACK_TYPE_TEXT in without.disabledTrackTypes)
+    }
+
+    @Test
     fun `a delay lets the text live behind the picture`() {
         val positions = mutableListOf<Long>()
         val text =
@@ -115,5 +143,60 @@ class FileTracksTest {
         delay.micros = -500_000
         renderer.render(10_000_000, 0)
         assertEquals(listOf(10_000_000L, 8_500_000L, 10_500_000L), positions)
+    }
+
+    @Test
+    fun `only subtitles with their own look are drawn as pictures`() {
+        val everything =
+            object : FakeRenderer(C.TRACK_TYPE_TEXT) {
+                override fun supportsFormat(format: Format) =
+                    RendererCapabilities.create(
+                        if (MimeTypes.isVideo(format.sampleMimeType)) C.FORMAT_UNSUPPORTED_TYPE else C.FORMAT_HANDLED,
+                    )
+            }
+        val renderer = StyledSubtitlesRenderer(everything, OffsetRenderer(), SubtitleDelay(), PictureArea())
+
+        fun support(type: String) =
+            RendererCapabilities.getFormatSupport(
+                renderer.capabilities.supportsFormat(Format.Builder().setSampleMimeType(type).build()),
+            )
+        assertEquals(C.FORMAT_HANDLED, support(MimeTypes.TEXT_SSA))
+        assertEquals(C.FORMAT_UNSUPPORTED_SUBTYPE, support(MimeTypes.APPLICATION_SUBRIP))
+        assertEquals(C.FORMAT_UNSUPPORTED_SUBTYPE, support(MimeTypes.APPLICATION_PGS))
+        assertEquals(C.FORMAT_UNSUPPORTED_TYPE, support(MimeTypes.VIDEO_H264))
+    }
+
+    @Test
+    fun `styled subtitles hear of the delay, and of the size of the picture once`() {
+        val sizes = mutableListOf<Any?>()
+        val positions = mutableListOf<Long>()
+        val drawing =
+            object : ForwardingRenderer(FakeRenderer(C.TRACK_TYPE_TEXT)) {
+                override fun render(
+                    positionUs: Long,
+                    elapsedRealtimeUs: Long,
+                ) {
+                    positions += positionUs
+                }
+
+                override fun handleMessage(
+                    messageType: Int,
+                    message: Any?,
+                ) {
+                    if (messageType == Renderer.MSG_SET_VIDEO_OUTPUT_RESOLUTION) sizes += message
+                }
+            }
+        val offset = OffsetRenderer()
+        val delay = SubtitleDelay()
+        val area = PictureArea()
+        val renderer = StyledSubtitlesRenderer(drawing, offset, delay, area)
+        renderer.render(10_000_000, 0)
+        area.size = Size(1920, 800)
+        delay.micros = 1_500_000
+        renderer.render(10_000_000, 0)
+        renderer.render(10_000_000, 0)
+        assertEquals(listOf<Any?>(Size(1920, 800)), sizes)
+        assertEquals(1_500L, offset.syncOffsetMilliseconds)
+        assertEquals(List(3) { 10_000_000L }, positions)
     }
 }

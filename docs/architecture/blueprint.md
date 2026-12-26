@@ -159,6 +159,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - **Next episode:** at the credits the picture shrinks and the next episode starts after a countdown that can be cancelled. Without a credits mark the offer appears 30 seconds before the end (_start value_). The session stays in the player.
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
+- **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. Those from add-ons are shown as plain text.
 - Subtitle add-ons receive `videoHash`, `videoSize` and `filename`. Results appear as they arrive.
 - Position and History are written by the [playback recorder](data-architecture.md#how-it-is-written).
 
@@ -171,8 +172,9 @@ Continuing with a remembered stream may use all four steps. The next episode use
 5. Loading, unpacking and saving never run on the interface thread. Hardware decoding first. Software decoding of 4K is not attempted on devices that cannot keep up; the next stream is tried instead.
 6. The statistics view shows slow frames of the interface, bitrate, buffer in seconds and bytes, dropped frames, decoder and stalls, so a complaint can be turned into numbers.
 7. **Two ways to decode:** Media3 with the decoders of the device, and FFmpeg inside Media3 after a decoder error, up to 1920×1200. The way changes only after a decoder error, never after a network error.
-8. Dolby Vision profile 7 plays as HDR10 if the device has no decoder for the profile.
-9. "Match frame rate" takes the exact rate or a multiple, never "the closest". Playback waits for the screen, which returns to its mode at the end.
+8. **Two ways to read a file:** if Media3 does not know the kind of file or gives up on a damaged place, FFmpeg reads the same stream once, from the same position. Playlists stay with Media3. If FFmpeg fails too, the next stream is tried.
+9. Dolby Vision profile 7 plays as HDR10 if the device has no decoder for the profile.
+10. "Match frame rate" takes the exact rate or a multiple, never "the closest". Playback waits for the screen, which returns to its mode at the end.
 
 **Check:** a fixed set of files (1080p at about 10 and 40 Mbit/s, 4K HEVC at about 60 and 80 Mbit/s) on a weak TV box and the Chromecast HD where it supports the format. **Reaction is measured during the largest file:** from key press to paused picture and to visible controls at most 100 ms each, the same as with a small file. Playback targets: first picture within three seconds after the server answers, no stall while the connection delivers 1.5 times the bitrate, less than 1 % dropped frames.
 

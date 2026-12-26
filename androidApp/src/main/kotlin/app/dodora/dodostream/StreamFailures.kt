@@ -8,7 +8,10 @@ import app.dodora.dodostream.core.model.attempts.StreamFailure
 
 /** What an error of Media3 means for the next attempt. Null if the player goes on by itself. */
 @OptIn(UnstableApi::class)
-internal fun PlaybackException.toStreamFailure(): StreamFailure? =
+internal fun PlaybackException.toStreamFailure(): StreamFailure? = if (hasBrokenReader) StreamFailure.Unreadable else failureOfCode()
+
+@OptIn(UnstableApi::class)
+private fun PlaybackException.failureOfCode(): StreamFailure? =
     when (errorCode) {
         PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
             null

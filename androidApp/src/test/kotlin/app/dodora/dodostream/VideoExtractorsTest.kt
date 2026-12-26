@@ -7,10 +7,14 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.metadata.Chapter
+import androidx.media3.extractor.metadata.id3.BinaryFrame
 import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.test.utils.FakeExtractorInput
+import androidx.media3.test.utils.FakeExtractorOutput
 import androidx.media3.test.utils.TestUtil
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegSubtitleExtractorsFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,16 +29,63 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class VideoExtractorsTest {
-    @Test
-    fun `a Matroska file tells its frame rate and its chapters`() {
-        val file = checkNotNull(javaClass.getResourceAsStream("/chapters.mkv")).use { it.readBytes() }
-        val uri = Uri.parse("https://example.com/film.mkv")
+    private fun read(
+        name: String,
+        extractors: ExtractorsFactory,
+    ): FakeExtractorOutput {
+        val file = checkNotNull(javaClass.getResourceAsStream(name)).use { it.readBytes() }
         val extractor =
-            VideoExtractorsFactory { false }
-                .createExtractors(uri, emptyMap())
+            extractors
+                .createExtractors(Uri.parse("https://example.com/film.mkv"), emptyMap())
                 .first { it.sniff(FakeExtractorInput.Builder().setData(file).build()) }
         assertTrue(extractor.underlyingImplementation is MatroskaExtractor)
-        val output = TestUtil.extractAllSamplesFromByteArray(extractor, file)
+        return TestUtil.extractAllSamplesFromByteArray(extractor, file)
+    }
+
+    private fun FakeExtractorOutput.styled() =
+        (0 until trackOutputs.size()).map { trackOutputs.valueAt(it) }.first { it.lastFormat?.sampleMimeType == MimeTypes.TEXT_SSA }
+
+    private fun Format.fonts(): Map<String, String> {
+        val metadata = metadata ?: return emptyMap()
+        return (0 until metadata.length())
+            .map { metadata[it] }
+            .filterIsInstance<BinaryFrame>()
+            .associate { it.id to it.data.decodeToString(startIndex = 4) }
+    }
+
+    @Test
+    fun `subtitles with their own look go on untouched, with the fonts of the file`() {
+        val late = SubtitlesReadEarly { true }
+        val output = read("/styled.mkv", VideoExtractorsFactory { false }.setSubtitleParserFactory(late))
+        val format = checkNotNull(output.styled().lastFormat)
+        // The first part tells the order of the fields, the second is the head of the script.
+        assertTrue(format.initializationData[1].decodeToString().contains("Style: Default,Outfit"))
+        assertTrue(
+            output
+                .styled()
+                .getSampleData(0)
+                .decodeToString()
+                .contains("{\\pos(640,200)}Lantern Row"),
+        )
+        // The cover beside the font is left out.
+        assertEquals(mapOf(FileFonts.FONT_ID to "not a real font"), format.fonts())
+        assertEquals(
+            23.976f,
+            checkNotNull(output.trackOutputs.valueAt(0).lastFormat).frameRate,
+            0.001f,
+        )
+    }
+
+    @Test
+    fun `the library still hands over fonts under the same name`() {
+        val library = FfmpegSubtitleExtractorsFactory().setSubtitleParserFactory(SubtitlesReadEarly { true })
+        val format = checkNotNull(read("/styled.mkv", library).styled().lastFormat)
+        assertEquals(setOf(FileFonts.FONT_ID), format.fonts().keys)
+    }
+
+    @Test
+    fun `a Matroska file tells its frame rate and its chapters`() {
+        val output = read("/chapters.mkv", VideoExtractorsFactory { false })
         val format = checkNotNull(output.trackOutputs.valueAt(0).lastFormat)
         assertEquals(23.976f, format.frameRate, 0.001f)
         val metadata = checkNotNull(format.metadata)
@@ -68,9 +119,14 @@ class VideoExtractorsTest {
 
     @Test
     fun `text is read while loading, pictures are not`() {
-        fun isEarly(type: String) = SubtitlesReadEarly.supportsFormat(Format.Builder().setSampleMimeType(type).build())
+        fun isEarly(
+            type: String,
+            drawsStyles: Boolean = true,
+        ) = SubtitlesReadEarly { drawsStyles }.supportsFormat(Format.Builder().setSampleMimeType(type).build())
         assertTrue(isEarly(MimeTypes.APPLICATION_SUBRIP))
-        assertTrue(isEarly(MimeTypes.TEXT_SSA))
+        assertFalse(isEarly(MimeTypes.TEXT_SSA))
+        // Plain text is better than nothing.
+        assertTrue(isEarly(MimeTypes.TEXT_SSA, drawsStyles = false))
         assertFalse(isEarly(MimeTypes.APPLICATION_PGS))
         assertFalse(isEarly(MimeTypes.APPLICATION_VOBSUB))
     }
