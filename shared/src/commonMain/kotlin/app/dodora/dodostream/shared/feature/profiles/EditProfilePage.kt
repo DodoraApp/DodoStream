@@ -26,6 +26,7 @@ internal fun EditProfilePage(
         confirm = stringResource(Res.string.addons_save),
         taken = emptyList(),
         current = profile,
+        onBack = onDone,
         onConfirm = { name, avatar ->
             scope.launch {
                 profiles.edit(profile.id, name, avatar)
