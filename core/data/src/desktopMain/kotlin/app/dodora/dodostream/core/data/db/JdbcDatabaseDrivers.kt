@@ -49,7 +49,10 @@ class JdbcDatabaseDrivers(
         open: (String) -> SqlDriver,
     ) {
         FileSystem.SYSTEM.createDirectories(directory)
-        open(url(path)).close()
+        val driver = open(url(path))
+        // The file keeps this mode. If its first two connections both had to change it, one would fail at once.
+        driver.queryText("PRAGMA journal_mode=WAL")
+        driver.close()
     }
 
     private fun url(path: Path) = "jdbc:sqlite:$path"

@@ -8,6 +8,15 @@ updates:
     # Broken or malicious versions are usually found within days. Security updates do not wait.
     cooldown:
       default-days: 5
+    ignore:
+      # Kotlin 2.5.0 supports AGP up to 9.4.1 and Gradle up to 9.8.1. Raise both limits together with Kotlin.
+      - dependency-name: 'com.android.*'
+        versions: ['>=9.4.2']
+      - dependency-name: 'gradle-wrapper'
+        versions: ['>=9.8.2']
+      # 0.7 needs ktlint 2, which Spotless does not run yet.
+      - dependency-name: 'io.nlopez.compose.rules:ktlint'
+        versions: ['>=0.7.0']
     commit-message:
       prefix: 'chore(deps)'
     groups:
@@ -37,6 +46,13 @@ updates:
       interval: 'weekly'
     cooldown:
       default-days: 5
+    ignore:
+      # typescript-eslint supports TypeScript only below 6.1.
+      - dependency-name: 'typescript'
+        versions: ['>=6.1.0']
+      # The types follow the version of Node that runs the tools, so a new major is raised by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'chore(deps)'
     groups:
