@@ -2,7 +2,7 @@
 
 DodoStream has no account, no tracking, no analytics and no ads. The project runs no server that the app talks to, so we receive nothing about you or what you watch. This page says what the app keeps on your device, and which services of others it asks for what.
 
-It covers version 0.99.0 and newer.
+It covers version 1.0.0 and newer.
 
 ## What stays on your device
 

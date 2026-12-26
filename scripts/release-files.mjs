@@ -20,10 +20,10 @@ export const readVersion = (properties) => {
   return version;
 };
 
-/** Versions up to 0.12 look for a file of their own for each device. From 1.0.1 on nobody needs these names any more. */
+/** Versions up to 0.12 look for a file of their own for each device. The first versions of the new app keep these names, so that they can still update. */
 export const releaseNames = (version) => {
   const names = [`DodoStream-${version}-universal.apk`];
-  if (version.startsWith('0.') || version === '1.0.0') {
+  if (/^(0|1\.[0-2])\./.test(version)) {
     for (const variant of ['production', 'production_tv']) {
       for (const abi of ABIS) names.push(`DodoStream-${version}-${variant}-${abi}.apk`);
     }
