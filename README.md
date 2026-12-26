@@ -168,7 +168,7 @@ The app is written in Kotlin with Compose Multiplatform and Material 3, and play
 
 ## Reporting a problem
 
-When something does not work, [open a bug report](https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml) and attach the log of the app: **Settings → About → Share bug report log**. It says what happened on the device, and it never holds an address of an add-on, a key or a name — those are taken out before anything is written.
+When something does not work, [open a bug report](https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml) and attach the log of the app: **Settings → About → Report a problem → Share bug report log**. It says what happened on the device, and it never holds an address of an add-on, a key or a name — those are taken out before anything is written.
 
 ## Contributing
 

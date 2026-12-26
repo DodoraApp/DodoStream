@@ -191,6 +191,8 @@
     <string name="about_code">Cod QR: %1$s</string>
     <string name="about_licenses">Licențe</string>
     <string name="about_log">Partajează jurnalul raportului de eroare</string>
+    <string name="about_report_issue">Raportează o problemă pe GitHub</string>
+    <string name="about_report_text">Deschide un raport pe GitHub și povestește ce s-a întâmplat. Jurnalul raportului de eroare ajută: arată ce a făcut aplicația, fără adrese, chei sau nume.</string>
     <string name="about_trakt">DodoStream folosește Trakt, dar nu este susținut sau certificat de Trakt.</string>
     <string name="connections_title">Conexiuni</string>
     <string name="connections_none">Neconectat</string>

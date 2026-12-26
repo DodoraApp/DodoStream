@@ -191,6 +191,8 @@
     <string name="about_code">QR code: %1$s</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_log">Share bug report log</string>
+    <string name="about_report_issue">Report a problem on GitHub</string>
+    <string name="about_report_text">Open a report on GitHub and say what happened. The bug report log helps: it shows what the app did, without addresses, keys or names.</string>
     <string name="about_trakt">DodoStream uses Trakt but is not endorsed or certified by Trakt.</string>
     <string name="connections_title">Connections</string>
     <string name="connections_none">Not connected</string>

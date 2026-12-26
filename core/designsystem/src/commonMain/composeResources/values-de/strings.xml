@@ -191,6 +191,8 @@
     <string name="about_code">QR-Code: %1$s</string>
     <string name="about_licenses">Lizenzen</string>
     <string name="about_log">Fehlerprotokoll teilen</string>
+    <string name="about_report_issue">Problem auf GitHub melden</string>
+    <string name="about_report_text">Öffne einen Bericht auf GitHub und beschreibe, was passiert ist. Das Fehlerprotokoll hilft: Es zeigt, was die App getan hat, ohne Adressen, Schlüssel oder Namen.</string>
     <string name="about_trakt">DodoStream nutzt Trakt, wird von Trakt aber weder unterstützt noch zertifiziert.</string>
     <string name="connections_title">Verbindungen</string>
     <string name="connections_none">Nicht verbunden</string>

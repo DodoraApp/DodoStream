@@ -191,6 +191,8 @@
     <string name="about_code">QR-kode: %1$s</string>
     <string name="about_licenses">Licenser</string>
     <string name="about_log">Del log til fejlrapport</string>
+    <string name="about_report_issue">Anmeld et problem på GitHub</string>
+    <string name="about_report_text">Åbn en rapport på GitHub, og beskriv hvad der skete. Fejlrapportloggen hjælper: den viser, hvad appen gjorde, uden adresser, nøgler eller navne.</string>
     <string name="about_trakt">DodoStream bruger Trakt, men er ikke godkendt eller certificeret af Trakt.</string>
     <string name="connections_title">Forbindelser</string>
     <string name="connections_none">Ikke forbundet</string>

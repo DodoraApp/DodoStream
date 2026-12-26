@@ -191,6 +191,8 @@
     <string name="about_code">Código QR: %1$s</string>
     <string name="about_licenses">Licencias</string>
     <string name="about_log">Compartir el registro para informar de errores</string>
+    <string name="about_report_issue">Informar de un problema en GitHub</string>
+    <string name="about_report_text">Abre un informe en GitHub y cuenta qué pasó. El registro para informar de errores ayuda: muestra lo que hizo la app, sin direcciones, claves ni nombres.</string>
     <string name="about_trakt">DodoStream usa Trakt, pero Trakt no lo patrocina ni lo certifica.</string>
     <string name="connections_title">Conexiones</string>
     <string name="connections_none">No conectado</string>

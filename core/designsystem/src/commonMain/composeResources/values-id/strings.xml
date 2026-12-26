@@ -191,6 +191,8 @@
     <string name="about_code">Kode QR: %1$s</string>
     <string name="about_licenses">Lisensi</string>
     <string name="about_log">Bagikan log laporan bug</string>
+    <string name="about_report_issue">Laporkan masalah di GitHub</string>
+    <string name="about_report_text">Buka laporan di GitHub dan ceritakan apa yang terjadi. Log laporan bug membantu: log menunjukkan apa yang dilakukan aplikasi, tanpa alamat, kunci, atau nama.</string>
     <string name="about_trakt">DodoStream menggunakan Trakt tetapi tidak didukung atau disertifikasi oleh Trakt.</string>
     <string name="connections_title">Koneksi</string>
     <string name="connections_none">Tidak terhubung</string>

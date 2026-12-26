@@ -56,6 +56,7 @@ import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.sync.TrackingService
 import app.dodora.dodostream.shared.feature.about.AboutPage
 import app.dodora.dodostream.shared.feature.about.LicensesPage
+import app.dodora.dodostream.shared.feature.about.ReportProblemPage
 import app.dodora.dodostream.shared.feature.about.UpdateDialog
 import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
 import app.dodora.dodostream.shared.feature.addons.AddonsPage
@@ -144,6 +145,7 @@ import app.dodora.dodostream.shared.navigation.ProfilesRoute
 import app.dodora.dodostream.shared.navigation.RemoteRoute
 import app.dodora.dodostream.shared.navigation.RemovedTitlesRoute
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
+import app.dodora.dodostream.shared.navigation.ReportProblemRoute
 import app.dodora.dodostream.shared.navigation.SearchRoute
 import app.dodora.dodostream.shared.navigation.StreamsRoute
 import app.dodora.dodostream.shared.navigation.SubtitleSettingsRoute
@@ -570,8 +572,15 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<AboutRoute> {
                                 DodoScreenFocus {
-                                    AboutPage(onLicenses = { navigator.open(LicensesRoute) }, onBack = navigator::back)
+                                    AboutPage(
+                                        onReport = { navigator.open(ReportProblemRoute) },
+                                        onLicenses = { navigator.open(LicensesRoute) },
+                                        onBack = navigator::back,
+                                    )
                                 }
+                            }
+                            entry<ReportProblemRoute> {
+                                DodoScreenFocus { ReportProblemPage(onBack = navigator::back) }
                             }
                             entry<LicensesRoute> {
                                 DodoScreenFocus { LicensesPage(onBack = navigator::back) }

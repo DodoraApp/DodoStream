@@ -191,6 +191,8 @@
     <string name="about_code">Kod QR: %1$s</string>
     <string name="about_licenses">Licencje</string>
     <string name="about_log">Udostępnij dziennik zgłoszeń błędów</string>
+    <string name="about_report_issue">Zgłoś problem na GitHubie</string>
+    <string name="about_report_text">Otwórz zgłoszenie na GitHubie i opisz, co się stało. Dziennik zgłoszeń błędów pomaga: pokazuje, co robiła aplikacja, bez adresów, kluczy i nazw.</string>
     <string name="about_trakt">DodoStream korzysta z Trakt, ale Trakt go nie wspiera ani nie certyfikuje.</string>
     <string name="connections_title">Połączenia</string>
     <string name="connections_none">Niepołączono</string>

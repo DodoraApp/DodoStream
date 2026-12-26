@@ -92,6 +92,10 @@ data object RemoteRoute : NavKey
 @Serializable
 data object AboutRoute : NavKey
 
+/** What to do about a problem: write it on GitHub, and hand over the log. */
+@Serializable
+data object ReportProblemRoute : NavKey
+
 @Serializable
 data object LicensesRoute : NavKey
 

@@ -191,6 +191,8 @@
     <string name="about_code">QR kodu: %1$s</string>
     <string name="about_licenses">Lisanslar</string>
     <string name="about_log">Hata günlüğünü paylaş</string>
+    <string name="about_report_issue">GitHub'da sorun bildir</string>
+    <string name="about_report_text">GitHub'da bir rapor açın ve ne olduğunu anlatın. Hata günlüğü yardımcı olur: uygulamanın ne yaptığını, adresler, anahtarlar veya adlar olmadan gösterir.</string>
     <string name="about_trakt">DodoStream Trakt kullanır ancak Trakt tarafından onaylanmaz veya sertifikalandırılmaz.</string>
     <string name="connections_title">Bağlantılar</string>
     <string name="connections_none">Bağlı değil</string>
