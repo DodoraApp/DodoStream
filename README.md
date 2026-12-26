@@ -36,9 +36,9 @@
 
 ## Principles
 
-- One app for remote and touch. The layout follows the size of the window.
-- Defaults before settings: with a profile and an add-on, the app is ready to use.
-- No account, no tracking, no ads. Profiles, lists and history stay on your device unless you connect Trakt or Simkl. [What the app keeps and what it asks others for](PRIVACY.md).
+- Ready to use with a profile and an add-on. Settings are optional.
+- No account, no tracking, no ads. [More about privacy](PRIVACY.md).
+- Free and open source.
 
 ## Features
 
@@ -47,84 +47,84 @@
     <td width="50%" valign="top">
       <img src="media/features/setup.jpg" alt="The two steps of the setup on phones and Home on a TV" />
       <h3>Setup</h3>
-      Create a profile and install an add-on. A TV shows a code, so you can type on your phone instead of with the remote.
+      Create a profile, install an add-on, done. On a TV you can use your phone to type.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/add-ons.jpg" alt="The list of streams on a TV and a phone" />
       <h3>Add-ons</h3>
-      Install add-ons that speak the open Stremio protocol, put them in order and choose per profile which ones to use. If a stream does not play, the app tries another one.
+      Works with Stremio add-ons. If a stream does not play, the app tries the next one.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="media/features/home.jpg" alt="Home on a TV and a phone" />
       <h3>Home</h3>
-      The title in focus is shown large, with Continue Watching, My List and your catalogs below.
+      Continue Watching, My List and your catalogs on one page.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/edit-home.jpg" alt="A renamed row on a TV and the page to edit Home on a phone" />
       <h3>Edit Home</h3>
-      The order is automatic until you change it. Rows can be moved, renamed and hidden.
+      Move, rename and hide rows.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="media/features/details.jpg" alt="The page of a film on a TV and of a series on a phone" />
       <h3>Details</h3>
-      Films and series with cast, seasons, episodes and trailers, if the add-on has them.
+      Cast, seasons, episodes and trailers.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/player.jpg" alt="The player on a TV and a phone" />
       <h3>Player</h3>
-      Chapters, skipping of intros and the next episode. Audio and subtitle choices are remembered per series. Subtitles can be changed in size, position, font and color.
+      Skip intros, go on with the next episode and style the subtitles. Your audio and subtitle choice is remembered.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="media/features/library.jpg" alt="My List on a tablet and History on a phone" />
       <h3>Library</h3>
-      My List holds what you want to watch, History every viewing with its date. Both have search and filters.
+      My List for what you want to watch, History for what you have seen.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/downloads.jpg" alt="A film on a tablet and the list of downloads on a phone" />
       <h3>Downloads</h3>
-      Save films, episodes and seasons and watch them offline. Available on phones and tablets, not on TV.
+      Save films and episodes on your phone or tablet and watch them offline.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="media/features/profiles.jpg" alt="The choice of a profile on a TV and a phone" />
       <h3>Profiles</h3>
-      Each with its own list, history, add-ons, theme, language and connections. A PIN is optional.
+      Everyone gets their own list, history and settings, with a PIN if you like.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/integrations.jpg" alt="History on a tablet and the page Connections on a phone" />
       <h3>Integrations</h3>
-      Trakt and Simkl keep History and My List in step, both ways. Connecting deletes nothing.
+      Sync History and My List with Trakt and Simkl.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="media/features/live-tv.jpg" alt="A row of channels on a TV" />
       <h3>Live TV</h3>
-      Channels play in the same player as films and series.
+      Watch the channels of your add-ons.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/themes.jpg" alt="The same page in four colors" />
       <h3>Themes</h3>
-      Emerald, Sapphire, Amethyst and Ember, chosen for each profile.
+      Pick a color for each profile.
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
       <img src="media/features/privacy.jpg" alt="The PIN of a profile on a TV and My List on a phone" />
       <h3>Privacy</h3>
-      No account, no ads, no tracking. The project runs no server that the app talks to. <a href="PRIVACY.md">PRIVACY.md</a> lists every service it asks and what that service receives.
+      A PIN protects your profile, and your history stays on your device unless you connect Trakt or Simkl.
     </td>
   </tr>
 </table>
 
-There is also **search** across all your catalogs, with suggestions made on the device, and **updates** inside the app.
+There is also **search** across all your catalogs, and **updates** inside the app.
 
 ### On a phone
 
@@ -150,7 +150,7 @@ DodoStream runs on Android 8 and newer: Android TV and Google TV, phones and tab
 
 Later versions are offered inside the app.
 
-**Coming from version 0.12 or older?** Version 1.0 is a new app. Profiles and add-ons move along; history, lists, settings and the sign-ins to Trakt and Simkl do not. Connect Trakt or Simkl in the old version and sync once **before** you update, then connect again.
+**Coming from version 0.12 or older?** The app was rebuilt from the ground up. Profiles and add-ons move along; history, lists, settings and the sign-ins to Trakt and Simkl do not. Connect Trakt or Simkl in the old version and sync once **before** you update, then connect again.
 
 ## Languages
 
