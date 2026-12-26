@@ -30,10 +30,10 @@ class WatchedTest {
     fun `a short look inside is not worth resuming`() {
         val cases =
             mapOf(
-                (60_000L to 2_400_000L) to false,
-                (72_000L to 2_400_000L) to true,
-                (119_999L to 10_000_000L) to false,
-                (120_000L to 10_000_000L) to true,
+                (29_999L to 2_400_000L) to false,
+                (30_000L to 2_400_000L) to true,
+                // A short video counts from 3 %, which comes first.
+                (17_999L to 600_000L) to false,
                 (18_000L to 600_000L) to true,
                 (0L to 20L) to false,
             )
