@@ -77,7 +77,7 @@
     <string name="addons_offer_streams">Stream</string>
     <string name="addons_offer_subtitles">Subtitle</string>
     <string name="addons_p2p">Menawarkan stream peer-to-peer</string>
-    <string name="addons_p2p_warning">DodoStream tidak memakai peer-to-peer. Torrent dan tautan magnet ditolak, jadi stream ini tidak akan diputar. Copot add-on jika tidak menginginkannya di sini.</string>
+    <string name="addons_p2p_warning">DodoStream tidak memakai peer-to-peer. Torrent dan tautan magnet ditolak, jadi stream ini tidak akan diputar.</string>
     <string name="addons_p2p_install">Add-on ini menawarkan stream peer-to-peer (torrent dan tautan magnet) yang tidak diputar DodoStream. Pasang hanya jika itu bagimu.</string>
     <string name="addons_place_titles">Judul</string>
     <string name="addons_place_needed">Diperlukan</string>
@@ -375,8 +375,10 @@
     <string name="streams_all">Semua</string>
     <string name="streams_up_to">Hingga %1$d GB</string>
     <string name="streams_external">Dibuka di aplikasi lain</string>
-    <string name="streams_p2p">Peer-to-peer</string>
     <string name="streams_unsupported">Stream ini adalah torrent atau tautan magnet. DodoStream tidak memakai peer-to-peer — pilih stream lain.</string>
+    <plurals name="streams_p2p_hidden">
+        <item quantity="other">%1$d stream peer-to-peer tidak didukung</item>
+    </plurals>
 
     <string name="tracks_audio">Suara</string>
     <string name="tracks_subtitles">Subtitle</string>

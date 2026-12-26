@@ -77,7 +77,7 @@
     <string name="addons_offer_streams">Streams</string>
     <string name="addons_offer_subtitles">Ondertitels</string>
     <string name="addons_p2p">Biedt peer-to-peer streams</string>
-    <string name="addons_p2p_warning">DodoStream gebruikt geen peer-to-peer. Torrents en magneetlinks worden geweigerd, dus deze streams spelen niet. Verwijder de add-on als je hem hier niet wilt.</string>
+    <string name="addons_p2p_warning">DodoStream gebruikt geen peer-to-peer. Torrents en magneetlinks worden geweigerd, dus deze streams spelen niet.</string>
     <string name="addons_p2p_install">Deze add-on biedt peer-to-peer streams (torrents en magneetlinks) die DodoStream niet afspeelt. Installeer hem alleen als dat voor jou in orde is.</string>
     <string name="addons_place_titles">Titels</string>
     <string name="addons_place_needed">Vereist</string>
@@ -375,8 +375,11 @@
     <string name="streams_all">Alle</string>
     <string name="streams_up_to">Tot %1$d GB</string>
     <string name="streams_external">Opent in een andere app</string>
-    <string name="streams_p2p">Peer-to-peer</string>
     <string name="streams_unsupported">Deze stream is een torrent of magneetlink. DodoStream gebruikt geen peer-to-peer — kies een andere stream.</string>
+    <plurals name="streams_p2p_hidden">
+        <item quantity="one">%1$d peer-to-peer-stream niet ondersteund</item>
+        <item quantity="other">%1$d peer-to-peer-streams niet ondersteund</item>
+    </plurals>
 
     <string name="tracks_audio">Audio</string>
     <string name="tracks_subtitles">Ondertitels</string>

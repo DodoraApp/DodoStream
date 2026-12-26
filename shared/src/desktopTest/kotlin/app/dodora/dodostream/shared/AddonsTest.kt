@@ -347,8 +347,7 @@ class AddonsTest : AppTest() {
             press("addon-1")
             waitForTag("addon-remove")
             waitForText(
-                "DodoStream does not use peer-to-peer. Torrents and magnet links are refused, so these streams will not play. " +
-                    "Uninstall the add-on if you do not want it here.",
+                "DodoStream does not use peer-to-peer. Torrents and magnet links are refused, so these streams will not play.",
             )
         }
 

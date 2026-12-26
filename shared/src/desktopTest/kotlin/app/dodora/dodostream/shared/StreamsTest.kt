@@ -50,17 +50,12 @@ class StreamsTest : AppTest() {
         }
 
     @Test
-    fun `torrents and magnet links carry their mark, and a press says why they are refused`() =
+    fun `torrents and magnet links are not listed and a red notice counts them`() =
         onStreams {
-            show("Harbor 1080p")
-            onAllNodes(hasText("Harbor 1080p") and hasText("Peer-to-peer")).assertCountEquals(1)
-            show("Harbor Magnet")
-            onAllNodes(hasText("Harbor Magnet") and hasText("Peer-to-peer")).assertCountEquals(1)
-            onAllNodes(hasText("Harbor 1080p") and hasClickAction()).onLast().performClick()
-            waitForText(REFUSED)
-            onAllNodes(hasText("Harbor Magnet") and hasClickAction()).onLast().performClick()
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(hasText(REFUSED)).fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithTag("streams").assertExists()
+            show("Harbor Direct")
+            waitForText("2 peer-to-peer streams unsupported")
+            onAllNodes(hasText("Not a real torrent")).assertCountEquals(0)
+            onAllNodes(hasText("Not a real magnet link")).assertCountEquals(0)
         }
 
     @Test
@@ -125,10 +120,6 @@ class StreamsTest : AppTest() {
                 false
             }
         }
-    }
-
-    private companion object {
-        const val REFUSED = "This stream is a torrent or magnet link. DodoStream does not use peer-to-peer — choose another stream."
     }
 
     private fun SkikoComposeUiTest.press(

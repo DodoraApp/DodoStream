@@ -115,7 +115,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Streams keep the add-ons' order and text. Add-ons are sections in the user's order; each section shows its own loading state, so a late add-on fills its own place.
 - Filters: add-on, resolution, maximum size. They stay for the series. Streams without a readable value stay visible in their own group "Not specified".
 - The remembered stream has the badge "Last used".
-- Torrents, magnet links and torrent files are peer-to-peer. They stay in the list with the badge "Peer-to-peer"; a press says why and asks for another stream, and nothing of such a stream is ever opened. Streams an add-on serves over http(s) play like any other, whatever their origin.
+- Torrents, magnet links and torrent files are peer-to-peer. They never appear in the list: one red notice per add-on counts them ("2 peer-to-peer streams unsupported"). Nothing of such a stream is ever opened. Streams an add-on serves over http(s) play like any other, whatever their origin.
 
 #### Starting a stream
 

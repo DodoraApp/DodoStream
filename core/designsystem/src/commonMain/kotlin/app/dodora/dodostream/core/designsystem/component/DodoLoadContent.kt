@@ -102,7 +102,8 @@ private fun FailedState(onRetry: () -> Unit) {
 
 /**
  * A quiet line in the page for a part that is missing, for example an add-on that does not answer. With another [icon] and
- * [actionLabel] it offers something else than "Try again".
+ * [actionLabel] it offers something else than "Try again". [error] turns the icon and the text to the error colour, for a
+ * problem worth stopping for.
  */
 @Composable
 fun DodoNotice(
@@ -111,18 +112,20 @@ fun DodoNotice(
     icon: ImageVector = Lucide.CircleAlert,
     actionLabel: String = stringResource(Res.string.common_try_again),
     onRetry: (() -> Unit)? = null,
+    error: Boolean = false,
 ) {
     val colors = DodoTheme.colors
+    val tone = if (error) colors.error else colors.onSurfaceVariant
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = DodoDimens.components.buttonHeight),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
     ) {
-        DodoIcon(icon, contentDescription = null, tint = colors.onSurfaceVariant, size = DodoDimens.iconSizes.small)
+        DodoIcon(icon, contentDescription = null, tint = tone, size = DodoDimens.iconSizes.small)
         DodoText(
             text = text,
             style = DodoTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
+            color = tone,
             // Room for the ring of the button beside it.
             modifier = Modifier.weight(1f, fill = false).padding(vertical = DodoDimens.spacing.s).padding(end = DodoDimens.spacing.s),
         )

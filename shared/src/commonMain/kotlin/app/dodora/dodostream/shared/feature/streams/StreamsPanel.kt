@@ -54,7 +54,7 @@ import app.dodora.dodostream.core.designsystem.resources.streams_no_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_no_stream_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_none
 import app.dodora.dodostream.core.designsystem.resources.streams_not_specified
-import app.dodora.dodostream.core.designsystem.resources.streams_p2p
+import app.dodora.dodostream.core.designsystem.resources.streams_p2p_hidden
 import app.dodora.dodostream.core.designsystem.resources.streams_resolution
 import app.dodora.dodostream.core.designsystem.resources.streams_size
 import app.dodora.dodostream.core.designsystem.resources.streams_unsupported
@@ -66,7 +66,6 @@ import app.dodora.dodostream.core.model.download.isPlaylist
 import app.dodora.dodostream.core.model.streams.GIGABYTE
 import app.dodora.dodostream.core.model.streams.ListedStream
 import app.dodora.dodostream.core.model.streams.StreamFilter
-import app.dodora.dodostream.core.model.streams.isPeerToPeer
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -75,6 +74,7 @@ import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.ListFilter
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.SearchX
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -242,6 +242,14 @@ private fun StreamList(
                         )
                     }
 
+                    is StreamsEntry.P2p -> {
+                        DodoNotice(
+                            text = pluralStringResource(Res.plurals.streams_p2p_hidden, entry.count, entry.count),
+                            error = true,
+                            modifier = Modifier.testTag("streams-${entry.key}"),
+                        )
+                    }
+
                     is StreamsEntry.Item -> {
                         StreamRow(entry, onChoose, Modifier.fadesInPlace(this).then(target).testTag("streams-item-$index"))
                     }
@@ -260,7 +268,6 @@ private fun StreamRow(
     val stream = entry.listed.stream
     val name = stream.name.lines()
     val text = listOf(stream.title.lines(), stream.description.lines()).filter { it.isNotEmpty() }.distinct()
-    val p2p = stream.isPeerToPeer
     DodoStreamRow(
         name = name.ifEmpty { text.firstOrNull() ?: stream.behaviorHints?.filename.orEmpty() },
         text = text.drop(if (name.isEmpty()) 1 else 0).joinToString("\n").ifEmpty { null },
@@ -268,11 +275,10 @@ private fun StreamRow(
         badge =
             when {
                 entry.hasFailed -> stringResource(Res.string.streams_failed)
-                p2p -> stringResource(Res.string.streams_p2p)
                 entry.isLastUsed -> stringResource(Res.string.streams_last_used)
                 else -> null
             },
-        badgeTone = if (entry.isLastUsed && !entry.hasFailed && !p2p) DodoBadgeTone.Accent else DodoBadgeTone.Neutral,
+        badgeTone = if (entry.hasFailed) DodoBadgeTone.Neutral else DodoBadgeTone.Accent,
         icon = if (entry.listed.externalAddress != null) Lucide.ExternalLink else null,
         iconDescription = stringResource(Res.string.streams_external),
         modifier = modifier,
