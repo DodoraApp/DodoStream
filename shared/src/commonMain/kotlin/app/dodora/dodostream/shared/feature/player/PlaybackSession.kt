@@ -70,6 +70,8 @@ internal data class SessionState(
     val next: PlayTarget? = null,
     /** There are others to choose from. */
     val hasEpisodes: Boolean = false,
+    /** Another stream makes sense: not for the file on the device, and not without a connection. */
+    val mayChooseStream: Boolean = true,
     /** The end is near, and [next] starts at this position unless the user stays. */
     val nextStartsAtMs: Long? = null,
     val chapters: List<Chapter> = emptyList(),
@@ -462,6 +464,7 @@ internal class PlaybackSession(
     private fun changeOnline(isOnline: Boolean) {
         this.isOnline = isOnline
         if (isOnline || !video.playsLocal) tell(AttemptEvent.OnlineChanged(isOnline))
+        show()
     }
 
     private fun show() {
@@ -471,6 +474,7 @@ internal class PlaybackSession(
                 phase = attempts?.phase ?: _state.value.phase,
                 streamNumber = attempts?.streamNumber ?: 0,
                 streamTotal = attempts?.streamTotal,
+                mayChooseStream = isOnline && !video.playsLocal,
             )
     }
 

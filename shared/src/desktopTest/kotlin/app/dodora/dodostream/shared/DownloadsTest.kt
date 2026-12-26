@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.testing.FakeFiles
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
@@ -69,6 +71,12 @@ class DownloadsTest : AppTest() {
             waitUntilPlaying()
             assertEquals("file://${downloads.directory / downloads.files.single()}", engines.last().opened.single().url)
             assertEquals(asked, requests.size)
+            waitForTag("player-picture")
+            onNodeWithTag("player-picture").performTouchInput { click(center) }
+            waitForTag("player-more")
+            onNodeWithTag("player-streams").assertDoesNotExist()
+            // Back first hides the controls.
+            pressBack()
             engines.last().seekTo(1_800_000)
             waitForIdle()
             pressBack()
