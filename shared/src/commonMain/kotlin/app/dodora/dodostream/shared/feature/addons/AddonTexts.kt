@@ -7,8 +7,10 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_configure
 import app.dodora.dodostream.core.designsystem.resources.addons_move
 import app.dodora.dodostream.core.designsystem.resources.addons_off
+import app.dodora.dodostream.core.designsystem.resources.addons_offer_details
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_live
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_movies
+import app.dodora.dodostream.core.designsystem.resources.addons_offer_search
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_series
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_streams
 import app.dodora.dodostream.core.designsystem.resources.addons_offer_subtitles
@@ -24,10 +26,12 @@ import app.dodora.dodostream.core.model.offers
 import com.composables.icons.lucide.ArrowUpDown
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.Clapperboard
+import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Radio
 import com.composables.icons.lucide.RefreshCw
+import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Settings2
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.Tv
@@ -70,6 +74,8 @@ internal val AddonOffer.label
             AddonOffer.Movies -> Res.string.addons_offer_movies
             AddonOffer.Series -> Res.string.addons_offer_series
             AddonOffer.LiveTv -> Res.string.addons_offer_live
+            AddonOffer.Search -> Res.string.addons_offer_search
+            AddonOffer.Details -> Res.string.addons_offer_details
             AddonOffer.Streams -> Res.string.addons_offer_streams
             AddonOffer.Subtitles -> Res.string.addons_offer_subtitles
         }
@@ -80,6 +86,8 @@ internal val AddonOffer.icon: ImageVector
             AddonOffer.Movies -> Lucide.Clapperboard
             AddonOffer.Series -> Lucide.Tv
             AddonOffer.LiveTv -> Lucide.Radio
+            AddonOffer.Search -> Lucide.Search
+            AddonOffer.Details -> Lucide.Info
             AddonOffer.Streams -> Lucide.Play
             AddonOffer.Subtitles -> Lucide.Captions
         }

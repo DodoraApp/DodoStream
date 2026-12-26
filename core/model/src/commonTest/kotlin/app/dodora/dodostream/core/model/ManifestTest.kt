@@ -113,4 +113,17 @@ class ManifestTest {
             assertFalse(isInstallLink(link), link)
         }
     }
+
+    @Test
+    fun `an add-on names everything it can do`() {
+        val searchable = ManifestCatalog("movie", "top", extra = listOf(ManifestExtra("search")))
+        assertEquals(
+            listOf(AddonOffer.Movies, AddonOffer.Search, AddonOffer.Details, AddonOffer.Streams),
+            manifest("\"catalog\",\"meta\",\"stream\"").copy(catalogs = listOf(searchable)).offers(),
+        )
+        // This one cannot be searched with a text alone.
+        val filtered = searchable.copy(extra = listOf(ManifestExtra("search"), ManifestExtra("genre", isRequired = true)))
+        assertEquals(listOf(AddonOffer.Movies), manifest("\"catalog\"").copy(catalogs = listOf(filtered)).offers())
+        assertEquals(listOf(AddonOffer.Subtitles), manifest("\"subtitles\"").offers())
+    }
 }

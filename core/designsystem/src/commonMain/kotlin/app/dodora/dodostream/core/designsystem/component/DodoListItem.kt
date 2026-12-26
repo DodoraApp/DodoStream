@@ -39,6 +39,7 @@ fun DodoListItem(
     description: String? = null,
     supporting: String? = null,
     descriptionIsError: Boolean = false,
+    descriptionMaxLines: Int = 2,
     enabled: Boolean = true,
     selected: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
@@ -73,7 +74,7 @@ fun DodoListItem(
                             descriptionIsError -> colors.error
                             else -> colors.onSurfaceVariant
                         },
-                    maxLines = 2,
+                    maxLines = descriptionMaxLines,
                 )
             }
             if (supporting != null) {

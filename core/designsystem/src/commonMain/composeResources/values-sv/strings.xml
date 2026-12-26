@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Filmer</string>
     <string name="addons_offer_series">Serier</string>
     <string name="addons_offer_live">Direktsänd TV</string>
+    <string name="addons_offer_search">Sökning</string>
+    <string name="addons_offer_details">Detaljer</string>
     <string name="addons_offer_streams">Streamar</string>
     <string name="addons_offer_subtitles">Undertexter</string>
     <string name="addons_place_titles">Titlar</string>
