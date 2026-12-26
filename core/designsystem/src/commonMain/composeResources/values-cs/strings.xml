@@ -190,7 +190,6 @@
     <string name="about_privacy">Ochrana soukromí</string>
     <string name="about_code">QR kód: %1$s</string>
     <string name="about_licenses">Licence</string>
-    <string name="about_simkl">Data o filmech, seriálech a anime ze Simkl</string>
     <string name="about_trakt">DodoStream používá Trakt, ale Trakt jej nepodporuje ani necertifikuje.</string>
     <string name="connections_title">Připojení</string>
     <string name="connections_none">Nepřipojeno</string>
