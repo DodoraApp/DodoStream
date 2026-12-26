@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.designsystem.component
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
@@ -47,7 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -61,36 +63,50 @@ import kotlinx.coroutines.delay
 internal class StageName(
     val logo: Painter?,
     val settled: Boolean,
+    /** Nothing is loading: a known logo is there or has failed. One that nobody has named yet does not count. */
+    val isLoaded: Boolean = true,
 )
 
 /**
  * Loads the logo of [title]. A logo that would vanish on the dark canvas counts as missing. As long as the title is not
- * complete, a logo may still come; the name waits for it, but not for long, and then stays.
+ * complete, a logo may still come; the name waits for it as for a slow one, but not for long, and then stays.
  */
 @Composable
 internal fun rememberStageName(
     title: DodoStageTitle,
     maxSize: DpSize,
 ): StageName {
-    val pixels = with(LocalDensity.current) { IntSize(maxSize.width.roundToPx(), maxSize.height.roundToPx()) }
+    val pixels = maxSize.toPixels()
     val mayStillCome = title.logoUrl == null && !title.isComplete
     var isTooLate by remember(title.id) { mutableStateOf(false) }
-    LaunchedEffect(title.id, mayStillCome) {
-        if (!mayStillCome) return@LaunchedEffect
+    val logo = rememberArtwork(title.logoUrl, pixels, readable = true)
+    val isWaiting = mayStillCome || !logo.settled
+    LaunchedEffect(title.id, isWaiting) {
+        if (!isWaiting) return@LaunchedEffect
         delay(DodoMotion.LOGO_PATIENCE_MILLIS)
         isTooLate = true
     }
-    val logo = rememberArtwork(title.logoUrl, pixels, readable = true)
     return remember(logo, mayStillCome, isTooLate) {
         if (isTooLate) {
-            StageName(logo = null, settled = true)
+            StageName(logo = null, settled = true, isLoaded = true)
         } else {
             StageName(
                 logo = logo.painter?.takeUnless { isTooDarkOnCanvas(it.sampleColors()) },
                 settled = logo.settled && !mayStillCome,
+                isLoaded = logo.settled,
             )
         }
     }
+}
+
+/** Reports once the logo of [name] is there, so that a title can wait with its entrance. */
+@Composable
+internal fun ReadyEffect(
+    name: StageName,
+    onReady: () -> Unit,
+) {
+    val report by rememberUpdatedState(onReady)
+    LaunchedEffect(name.isLoaded) { if (name.isLoaded) report() }
 }
 
 /** A size for a name in our own type, and how many lines it may take at that size. */
@@ -101,7 +117,7 @@ internal class NameSize(
 
 /**
  * The logo as large as [maxSize] allows, or the name in the first of [sizes] that fits [textWidth] without breaking a
- * word. While a logo is still loading the place stays empty, so the name never flashes before it.
+ * word. While a logo is still loading the place stays empty, so the name never flashes before it. What comes late fades in.
  */
 @Composable
 internal fun StageNameContent(
@@ -114,15 +130,22 @@ internal fun StageNameContent(
     centered: Boolean = false,
 ) {
     val logo = name.logo
+    val kind =
+        when {
+            logo != null -> NameKind.Logo
+            name.settled -> NameKind.Text
+            else -> NameKind.Nothing
+        }
+    val arrival = rememberArrival(kind)
     if (logo != null) {
         Image(
             painter = logo,
             contentDescription = title.name,
-            modifier = modifier.size(logo.sizeWithin(maxSize)).semantics { heading() },
+            modifier = modifier.graphicsLayer { fadeTo(arrival()) }.size(logo.sizeWithin(maxSize)).semantics { heading() },
             contentScale = ContentScale.Fit,
         )
     } else if (name.settled) {
-        BoxWithConstraints(modifier.widthIn(max = textWidth)) {
+        BoxWithConstraints(modifier.graphicsLayer { fadeTo(arrival()) }.widthIn(max = textWidth)) {
             val measurer = rememberTextMeasurer()
             val base = DodoTheme.typography.display
             val width = constraints.maxWidth
@@ -133,6 +156,28 @@ internal fun StageNameContent(
             DodoText(text = title.name, style = style, maxLines = lines, modifier = Modifier.semantics { heading() })
         }
     }
+}
+
+/**
+ * The opacity of the text around [name]: it comes as a whole, because a logo that arrives later would push the lines
+ * around it. Read it while drawing.
+ */
+@Composable
+internal fun rememberEntrance(name: StageName): () -> Float {
+    val fade = remember { Animatable(if (name.isLoaded) 1f else 0f) }
+    LaunchedEffect(name.isLoaded) { if (name.isLoaded) fade.animateTo(1f, DodoMotion.medium()) }
+    return { fade.value }
+}
+
+private enum class NameKind { Nothing, Text, Logo }
+
+/** The opacity of [content]: whole if it was there from the start, otherwise it fades in. Read it while drawing. */
+@Composable
+private fun rememberArrival(content: Any): () -> Float {
+    val first = remember { content }
+    val fade = remember(content) { Animatable(if (content == first) 1f else 0f) }
+    LaunchedEffect(fade) { fade.animateTo(1f, DodoMotion.medium()) }
+    return { fade.value }
 }
 
 /** [StageNameContent] for a page that keeps still: a placeholder holds the room of the logo until it is there. */
@@ -294,9 +339,11 @@ private const val FACT_DOT_ALPHA = 0.6f
 internal fun PinnedStageText(
     title: DodoStageTitle,
     modifier: Modifier = Modifier,
+    onReady: () -> Unit = {},
 ) {
     val stage = DodoDimens.stage
     val name = rememberStageName(title, stage.logo)
+    ReadyEffect(name, onReady)
     Column(modifier.testTag("stage-title-${title.id}")) {
         Box(Modifier.size(width = stage.textWidth, height = stage.logo.height), contentAlignment = Alignment.CenterStart) {
             StageNameContent(title = title, name = name, maxSize = stage.logo, textWidth = stage.textWidth, sizes = PinnedNameSizes)

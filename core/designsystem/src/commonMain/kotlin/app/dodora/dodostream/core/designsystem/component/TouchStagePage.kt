@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import app.dodora.dodostream.core.designsystem.focus.rememberRowFocus
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
-import app.dodora.dodostream.core.designsystem.theme.DodoHeightSizeClass
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoStageScrim
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
@@ -58,8 +57,11 @@ internal fun TouchStagePage(
     val wide = window.width == DodoWidthSizeClass.Expanded
     val heroHeight =
         (height - if (wide) stage.touchRowsWide else stage.touchRowsNarrow).coerceAtLeast(
-            contentPadding.calculateTopPadding() + stage.touchMinHeight,
+            // Beside the rail there may be no status bar that keeps the text off the edge.
+            contentPadding.calculateTopPadding() + stage.touchMinHeight + if (window.usesNavRail) DodoDimens.spacing.xl else 0.dp,
         )
+    val withDescription = heroHeight - contentPadding.calculateTopPadding() >= stage.touchDescriptionMinHeight
+    PreloadNeighbours(heroes, index, TouchPicture, if (wide && withDescription) stage.touchLogoWide else stage.touchLogoNarrow)
     val list = rememberLazyListState()
     val hero = heroes.getOrNull(index)
     val heroPixels = with(LocalDensity.current) { heroHeight.toPx() }
@@ -102,7 +104,7 @@ internal fun TouchStagePage(
                         hero = hero,
                         index = index,
                         wide = wide,
-                        withDescription = window.height != DodoHeightSizeClass.Compact,
+                        withDescription = withDescription,
                         contentPadding = contentPadding,
                         onStep = onStep,
                         modifier = Modifier.fillMaxWidth().height(heroHeight),
@@ -192,7 +194,7 @@ private fun TouchHero(
     modifier: Modifier = Modifier,
 ) {
     val stage = DodoDimens.stage
-    val fade = rememberStageFade(hero, id = { it.title.id })
+    val fade = rememberStageFade(hero, id = { it.title.id }, awaitReady = true)
     val swipe = remember { HeroSwipe() }
     val travel = with(LocalDensity.current) { DodoMotion.slideDistance.toPx() }
     val direction = LocalLayoutDirection.current
@@ -211,8 +213,9 @@ private fun TouchHero(
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = start, bottom = stage.touchActionBottomWide),
                 verticalArrangement = Arrangement.spacedBy(TEXT_TO_ACTION),
             ) {
-                Box(contentAlignment = Alignment.BottomStart) {
-                    StageFadeItems(fade, id = { it.title.id }) { item -> HeroText(item, metrics, moving(item)) }
+                // The buttons come first when room is short, as with large letters.
+                Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.BottomStart) {
+                    StageFadeItems(fade, id = { it.title.id }) { item -> HeroText(item, metrics, moving(item)) { fade.markReady(item) } }
                 }
                 TouchActions(hero)
             }
@@ -221,9 +224,8 @@ private fun TouchHero(
                 count = heroes.size,
                 modifier =
                     Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = end + DodoDimens.spacing.l, bottom = stage.touchActionBottomWide)
-                        .height(DodoDimens.components.buttonHeight),
+                        .align(Alignment.BottomStart)
+                        .padding(start = start, bottom = stage.touchActionBottomWide - DodoDimens.spacing.l - stage.dot),
             )
         } else {
             Column(
@@ -231,7 +233,9 @@ private fun TouchHero(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(contentAlignment = Alignment.BottomCenter) {
-                    StageFadeItems(fade, id = { it.title.id }) { item -> NarrowHeroText(item.title, moving(item)) }
+                    StageFadeItems(fade, id = { it.title.id }) { item ->
+                        NarrowHeroText(item.title, moving(item)) { fade.markReady(item) }
+                    }
                 }
                 TouchActions(hero, Modifier.padding(top = DodoDimens.spacing.m, bottom = DodoDimens.spacing.l).fillMaxWidth(), fill = true)
                 HeroPager(position = index, count = heroes.size)
@@ -261,10 +265,14 @@ internal fun NarrowHeroText(
     modifier: Modifier = Modifier,
     /** Placeholders for what is on its way, so nothing moves when it comes. */
     keepsRoom: Boolean = false,
+    onReady: () -> Unit = {},
 ) {
     val logo = DodoDimens.stage.touchLogoNarrow
     val name = rememberStageName(title, logo)
-    Column(modifier.testTag("hero-title-${title.id}"), horizontalAlignment = Alignment.CenterHorizontally) {
+    ReadyEffect(name, onReady)
+    val entrance = rememberEntrance(name)
+    val arriving = if (keepsRoom) Modifier else Modifier.graphicsLayer { fadeTo(entrance()) }
+    Column(modifier.testTag("hero-title-${title.id}").then(arriving), horizontalAlignment = Alignment.CenterHorizontally) {
         val nameContent = @Composable {
             StageNameContent(
                 title = title,
