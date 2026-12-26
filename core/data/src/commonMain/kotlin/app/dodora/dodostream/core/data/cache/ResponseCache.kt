@@ -17,6 +17,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -114,6 +116,12 @@ class ResponseCache(
     private val entries = mutableMapOf<AddonRequest, Entry>()
     private val failures = mutableMapOf<AddonRequest, Failure>()
     private val inMemory = LinkedHashMap<AddonRequest, Answer>()
+    private val sameAnswers = SameAnswers()
+
+    private val mutableDisproved = MutableSharedFlow<Look>(extraBufferCapacity = 16)
+
+    /** What an add-on said about several titles, so that it is true for none. Whoever stored it should ask again. */
+    val disproved: SharedFlow<Look> = mutableDisproved.asSharedFlow()
 
     /**
      * The answer to [query] now and whenever it changes. It is asked for once, unless it is fresh; after a failure again
@@ -334,6 +342,14 @@ class ResponseCache(
             }
         if (value == null && entry.state.value.answer?.takeIf { it.isUsable(nowMillis()) }?.value != null) {
             return RequestError(Reason.Refused, detail = "nothing found any more")
+        }
+        value?.let(query.look)?.let { look ->
+            val same = sameAnswers.add(query.request, look)
+            if (same.isNotEmpty()) {
+                scope.launch { (same - query.request).forEach { store.forget(it) } }
+                mutableDisproved.tryEmit(look)
+                return RequestError(Reason.Unreadable, detail = "the same answer for different titles")
+            }
         }
         val policy = value?.let(query.policy)
         val at = raw.receivedAt
