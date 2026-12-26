@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Mijn lijst, Geschiedenis, begonnen titels, recente zoekopdrachten, instellingen en alle add-ons gaan verloren en de app begint opnieuw. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="profile_deleted">%1$s verwijderd</string>
     <string name="profile_delete_confirm">Verwijderen</string>
+    <string name="settings_device">Dit apparaat</string>
     <string name="settings_playback_title">Afspelen</string>
     <string name="settings_playback_frame_rate">Beeldfrequentie aanpassen</string>
     <string name="settings_playback_frame_rate_about">Schakelt het scherm over naar de beeldfrequentie van de film, zodat beweging gelijkmatig oogt. Het scherm kan even zwart worden.</string>

@@ -129,6 +129,7 @@
     <string name="profile_delete_last_text">Oma lista, historia, aloitetut nimikkeet, viimeisimmät haut, asetukset ja kaikki lisäosat menetetään, ja sovellus alkaa alusta. Toimintoa ei voi kumota.</string>
     <string name="profile_deleted">%1$s poistettu</string>
     <string name="profile_delete_confirm">Poista</string>
+    <string name="settings_device">Tämä laite</string>
     <string name="settings_playback_title">Toisto</string>
     <string name="settings_playback_frame_rate">Sovita kuvataajuus</string>
     <string name="settings_playback_frame_rate_about">Vaihtaa näytön elokuvan kuvataajuuteen, jotta liike näyttää tasaiselta. Näyttö voi hetkeksi muuttua mustaksi.</string>

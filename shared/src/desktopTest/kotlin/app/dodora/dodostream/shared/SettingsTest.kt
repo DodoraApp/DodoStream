@@ -33,6 +33,7 @@ import kotlin.test.assertEquals
 /** The settings pages Playback and Subtitles, with the remote and with a finger. */
 @OptIn(ExperimentalTestApi::class)
 class SettingsTest : AppTest() {
+    override val startsFirstStream = true
     private val settings get() = GlobalContext.get().get<SettingsStore>()
 
     private fun ComposeUiTest.waitForPlayback(expected: PlaybackSettings) {
@@ -64,9 +65,10 @@ class SettingsTest : AppTest() {
             onNodeWithTag("settings-playback").requestFocus()
             pressKey(Key.Enter)
             waitUntilFocused("playback-first-stream")
-            pressKey(Key.Enter)
-            waitForPlayback(PlaybackSettings(startsFirstStream = true))
             onNodeWithTag("playback-first-stream").assertIsOn()
+            pressKey(Key.Enter)
+            waitForPlayback(PlaybackSettings(startsFirstStream = false))
+            onNodeWithTag("playback-first-stream").assertIsOff()
 
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-audio")
@@ -74,11 +76,11 @@ class SettingsTest : AppTest() {
             waitUntilFocused("language-device")
             // Arrow keys reach only the page here, not the window of a panel.
             addLanguage("en")
-            waitForPlayback(PlaybackSettings(true, audioLanguages = listOf("en")))
+            waitForPlayback(PlaybackSettings(false, audioLanguages = listOf("en")))
             waitUntilFocused("language-en")
             onNodeWithTag("language-device").assertIsNotSelected()
             addLanguage("ja")
-            waitForPlayback(PlaybackSettings(true, audioLanguages = listOf("en", "ja")))
+            waitForPlayback(PlaybackSettings(false, audioLanguages = listOf("en", "ja")))
             waitUntilFocused("language-ja")
             pressBack()
             waitUntilFocused("playback-audio")
@@ -86,15 +88,35 @@ class SettingsTest : AppTest() {
 
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-subtitles")
-            pressAndWait(Key.DirectionDown)
-            waitUntilFocused("playback-frame-rate")
-            onNodeWithTag("playback-frame-rate").assertIsOff()
-            pressKey(Key.Enter)
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.matchesFrameRate.first() } }
-            pressAndWait(Key.DirectionDown)
-            waitUntilFocused("playback-tunnel")
             pressBack()
             waitUntilFocused("settings-playback")
+        }
+
+    @Test
+    fun `what belongs to the device stays the same for every profile`() =
+        runApp(Tv, people = listOf("Mia")) {
+            useRemote()
+            press("nav-settings")
+            waitForTag("settings-device-playback")
+            onNodeWithTag("settings-device-playback").requestFocus()
+            pressKey(Key.Enter)
+            waitUntilFocused("playback-frame-rate")
+            // A TV starts with it, a phone does not.
+            waitForIdle()
+            onNodeWithTag("playback-frame-rate").assertIsOn()
+            pressKey(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { !settings.matchesFrameRate.first() } }
+            pressAndWait(Key.DirectionDown)
+            waitUntilFocused("playback-tunnel")
+            pressAndWait(Key.DirectionDown)
+            waitUntilFocused("playback-introdb")
+            onNodeWithTag("playback-introdb").assertIsOff()
+            pressKey(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksIntroDb.first() } }
+            pressBack()
+            waitUntilFocused("settings-device-playback")
+            pressAndWait(Key.DirectionDown)
+            waitUntilFocused("settings-about")
         }
 
     @Test
@@ -104,12 +126,7 @@ class SettingsTest : AppTest() {
             tap("tab-settings")
             waitForTag("settings-playback")
             tap("settings-playback")
-            waitForTag("playback-introdb")
-            onNodeWithTag("playback-introdb").performScrollTo().assertIsOff()
-            tap("playback-introdb")
-            waitForPlayback(PlaybackSettings(asksIntroDb = true))
-            tap("playback-introdb")
-            waitForPlayback(PlaybackSettings())
+            waitForTag("playback-subtitles")
             onNodeWithTag("playback-subtitles").performScrollTo()
             tap("playback-subtitles")
             waitForTag("language-off")
