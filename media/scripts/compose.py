@@ -205,6 +205,13 @@ FEATURES = {
         wide=[("tv-player", 1100, 780, 90, 0.6), ("phone-player", 560, 1240, 755, 0)],
         tall=[("tv-player", 1000, 34, 530, 0.6), ("tablet-player", 620, 40, 985, 0), ("phone-player", 560, 480, 1060, 0)],
     ),
+    "anime": dict(
+        art="captain-comet-ramen",
+        head="Anime",
+        sub="Styled subtitles look as\ntheir makers meant them.\nOpenings and endings\ncan be skipped.",
+        wide=[("tv-anime", 1130, 730, 130, 0.5), ("phone-anime", 262, 640, 455, 0)],
+        tall=[("tv-anime", 1000, 34, 600, 0.5), ("phone-anime", 340, 90, 960, 0)],
+    ),
     "library": dict(
         art="copper-moon-saloon",
         head="Library",
@@ -291,6 +298,8 @@ def feature(name):
 # --- Key visual and banners ------------------------------------------------------------------------------------------
 
 CLAIM = "One home\nfor everything\nyou watch."
+# What the banners of the current version say.
+NEWS = "Version 1.1. Styled subtitles,\nand a button to skip openings."
 FACTS = "Free and open source.\nFor Android TV, tablet and phone."
 
 
@@ -329,33 +338,31 @@ def social():
 
 
 def release():
-    c = Canvas(3840, 1280, "neon-monsoon", (0.7, 0.45))
-    c.put("tv-theme-emerald", 1230, 1440, 150, 0.7)
-    c.put("tablet-library", 660, 2105, 560)
-    c.put("phone-home", 300, 2860, 300)
+    c = Canvas(3840, 1280, "captain-comet-ramen", (0.72, 0.45))
+    c.put("tv-anime", 1330, 1720, 130, 0.5)
+    c.put("phone-anime", 280, 1500, 420)
     c.brand(150, 300, 120)
-    y = c.text(146, 500, "Version 1.0", "outfit_bold", 122, INK, 1.08)
-    c.text(152, y + 28, FACTS.replace("\n", " "), "poppins_regular", 36, MUTED, 1.4)
+    y = c.text(146, 480, "The Anime\nUpdate", "outfit_bold", 122, INK, 1.08)
+    c.text(152, y + 28, NEWS, "poppins_regular", 36, MUTED, 1.4)
     c.save("banners/github-release.jpg", 90, (1920, 640))
 
 
 def discord():
-    c = Canvas(3200, 1800, "neon-monsoon", (0.67, 0.42))
-    c.put("tv-theme-emerald", 1130, 730, 120, 0.7)
-    c.put("tablet-library", 525, 1015, 692)
-    c.put("phone-home", 250, 1610, 470)
+    c = Canvas(3200, 1800, "captain-comet-ramen", (0.67, 0.42))
+    c.put("tv-anime", 1130, 730, 160, 0.5)
+    c.put("phone-anime", 250, 640, 480)
     c.brand(100, 300, 95)
-    y = c.text(97, 460, "Version 1.0", "outfit_bold", 84, INK, 1.09)
-    c.text(100, y + 22, FACTS, "poppins_regular", 28, MUTED, 1.46)
+    y = c.text(97, 450, "The Anime\nUpdate", "outfit_bold", 84, INK, 1.09)
+    c.text(100, y + 22, NEWS, "poppins_regular", 28, MUTED, 1.46)
     c.save("banners/discord-announcement.jpg", 90, (1600, 900))
 
 
 # --- Screenshots -----------------------------------------------------------------------------------------------------
 
 SCREENSHOTS = {
-    "tv": ["setup-name", "setup-add-on", "home", "rows", "catalog", "details", "streams", "player", "library", "search", "profiles", "live", "own-home", "pin"],
+    "tv": ["setup-name", "setup-add-on", "home", "rows", "catalog", "details", "streams", "player", "anime", "library", "search", "profiles", "live", "own-home", "pin"],
     "tablet": ["home", "details", "player", "library", "history", "downloads"],
-    "phone": ["setup-name", "setup-add-on", "home", "details", "series", "streams", "player", "library", "history", "downloads", "search", "profiles", "edit-home", "connections"],
+    "phone": ["setup-name", "setup-add-on", "home", "details", "series", "anime", "streams", "player", "library", "history", "downloads", "search", "profiles", "edit-home", "connections"],
 }
 FRAMED_WIDTH = {"tv": 1920, "tablet": 1600, "phone": 720, "wide-phone": 1440}
 
