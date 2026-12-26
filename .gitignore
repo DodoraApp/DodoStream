@@ -29,3 +29,6 @@ test-accounts.local.json
 
 # What the live checks and test tools leave behind
 artifacts/
+
+# Worktrees and local state of coding agents
+.claude/worktrees/

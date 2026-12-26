@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/.gradle/**',
       '.agents/**',
+      '.claude/**',
       'packages/test-addons/.media/**',
     ],
   },
