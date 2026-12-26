@@ -24,8 +24,8 @@ import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 
 /**
  * The floating pill tab bar for compact windows (phone, tablet portrait): the same destinations and
- * travelling pills as [DodoNavRail], laid out in a row on a flat tonal container and capped to a comfortable width on
- * tablets.
+ * travelling pills as [DodoNavRail], laid out in a row on a flat tonal container that is as wide as its items. Like the
+ * rail at rest it shows only icons: a label under each would be cut off in many languages and with a large font.
  *
  * Focus entering the bar always lands on the selected item.
  * [selectedItemFocusRequester] lets the owner send focus to the selected item.
@@ -47,7 +47,7 @@ fun DodoTabBar(
     Box(
         modifier =
             modifier
-                .widthIn(max = chrome.tabBarMaxWidth)
+                .widthIn(max = chrome.tabItemWidth * items.size + chrome.tabBarPadding * 2)
                 .fillMaxWidth()
                 .height(chrome.tabBarHeight)
                 .background(colors.surfaceContainerHigh, pill)

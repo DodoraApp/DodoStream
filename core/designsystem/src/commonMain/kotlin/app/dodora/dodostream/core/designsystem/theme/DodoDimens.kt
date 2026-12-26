@@ -115,9 +115,11 @@ object DodoDimens {
         /** How far the backing of the open rail fades out over the content. */
         val railBackingFade: Dp = 96.dp
         val logoSize: Dp = 40.dp
-        val tabBarHeight: Dp = 72.dp
-        val tabBarMaxWidth: Dp = 480.dp
-        val tabItemHeight: Dp = 56.dp
+        val tabBarHeight: Dp = 64.dp
+
+        /** The most an item takes; in a narrow window all give way together. */
+        val tabItemWidth: Dp = 72.dp
+        val tabItemHeight: Dp = 48.dp
         val avatar: Dp = 36.dp
 
         /** Space between the rail edge and its items. */
