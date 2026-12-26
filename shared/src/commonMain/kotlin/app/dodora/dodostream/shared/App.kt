@@ -150,6 +150,7 @@ import app.dodora.dodostream.shared.navigation.SubtitleSettingsRoute
 import app.dodora.dodostream.shared.navigation.TabsBackAction
 import app.dodora.dodostream.shared.navigation.TabsRoute
 import app.dodora.dodostream.shared.navigation.TracksRoute
+import app.dodora.dodostream.shared.navigation.panel
 import app.dodora.dodostream.shared.navigation.rememberAppNavigator
 import app.dodora.dodostream.shared.navigation.tabsBackAction
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -429,15 +430,15 @@ fun App(modifier: Modifier = Modifier) {
                                     )
                                 }
                             }
-                            entry<RenameRowRoute>(metadata = PanelSceneStrategy.panel()) { route ->
+                            panel<RenameRowRoute> { route ->
                                 DodoScreenFocus { RenameRowPanel(route, active.id, onClose = navigator::back) }
                             }
-                            entry<RemovedTitlesRoute>(metadata = PanelSceneStrategy.panel()) {
+                            panel<RemovedTitlesRoute> {
                                 val koin = currentKoinScope()
                                 val removed = viewModel { koin.get<RemovedTitlesViewModel> { parametersOf(active.id) } }
                                 DodoScreenFocus { RemovedTitlesPanel(removed) }
                             }
-                            entry<StreamsRoute>(metadata = PanelSceneStrategy.panel()) { route ->
+                            panel<StreamsRoute> { route ->
                                 val koin = currentKoinScope()
                                 val streams = viewModel { koin.get<StreamsViewModel> { parametersOf(active.id, route.target) } }
                                 DodoScreenFocus {
@@ -448,7 +449,7 @@ fun App(modifier: Modifier = Modifier) {
                                     )
                                 }
                             }
-                            entry<DownloadRoute>(metadata = PanelSceneStrategy.panel()) { route ->
+                            panel<DownloadRoute> { route ->
                                 val koin = currentKoinScope()
                                 val streams = viewModel { koin.get<StreamsViewModel> { parametersOf(active.id, route.target) } }
                                 DodoScreenFocus {
@@ -478,15 +479,15 @@ fun App(modifier: Modifier = Modifier) {
                                     )
                                 }
                             }
-                            entry<TracksRoute>(metadata = PanelSceneStrategy.panel()) { route ->
+                            panel<TracksRoute> { route ->
                                 DodoScreenFocus { PlayerTracksPanel(route.kind) }
                             }
-                            entry<EpisodesRoute>(metadata = PanelSceneStrategy.panel()) {
+                            panel<EpisodesRoute> {
                                 val koin = currentKoinScope()
                                 val episodes = viewModel { koin.get<EpisodesViewModel> { parametersOf(active.id) } }
                                 DodoScreenFocus { EpisodesPanel(episodes, onChoose = navigator::back) }
                             }
-                            entry<ProfilesRoute>(metadata = PanelSceneStrategy.panel()) {
+                            panel<ProfilesRoute> {
                                 DodoScreenFocus {
                                     ProfileSwitcher(
                                         profiles = people,
@@ -504,11 +505,19 @@ fun App(modifier: Modifier = Modifier) {
                                     NewProfilePage(
                                         taken = people.all.map { it.avatar },
                                         onNext = { name, avatar -> navigator.open(NewProfileAddonsRoute(name, avatar.key)) },
+                                        onBack = navigator::back,
                                     )
                                 }
                             }
                             entry<NewProfileAddonsRoute> { route ->
-                                DodoScreenFocus { NewProfileAddonsPage(route.name, Avatar.stored(route.avatar), creator = active.id) }
+                                DodoScreenFocus {
+                                    NewProfileAddonsPage(
+                                        route.name,
+                                        Avatar.stored(route.avatar),
+                                        creator = active.id,
+                                        onBack = navigator::back,
+                                    )
+                                }
                             }
                             entry<AddonsRoute> {
                                 DodoScreenFocus { AddonsPage(people, onRemove = remove, onConfigure = configure, onBack = navigator::back) }
@@ -570,7 +579,7 @@ fun App(modifier: Modifier = Modifier) {
                             entry<GalleryPushedRoute> {
                                 DodoScreenFocus { GalleryPushedScreen(onBack = navigator::back) }
                             }
-                            entry<GalleryPanelRoute>(metadata = PanelSceneStrategy.panel()) {
+                            panel<GalleryPanelRoute> {
                                 DodoScreenFocus {
                                     GalleryPanel(
                                         onOpenPushedScreen = { navigator.open(GalleryPushedRoute) },
@@ -580,6 +589,13 @@ fun App(modifier: Modifier = Modifier) {
                             }
                         },
                 )
+                // The gesture would preview the panel below, whose window then takes the gesture and nothing closes.
+                if (navigator.isPageOverPanel) {
+                    NavigationBackHandler(
+                        state = rememberNavigationEventState(NavigationEventInfo.None),
+                        onBackCompleted = navigator::back,
+                    )
+                }
             }
         }
     }

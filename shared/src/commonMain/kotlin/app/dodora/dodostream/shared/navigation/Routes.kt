@@ -12,6 +12,9 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 
+/** A route shown as a panel over the page it was opened from. */
+interface ShownAsPanel : NavKey
+
 /** Root which hosts the adaptive chrome and switches between the destinations in place. */
 @Serializable
 data object TabsRoute : NavKey
@@ -25,7 +28,7 @@ data object GalleryPushedRoute : NavKey
 
 /** A neutral panel opened from the gallery, shown over its origin. It exists only to validate [PanelSceneStrategy]. */
 @Serializable
-data object GalleryPanelRoute : NavKey
+data object GalleryPanelRoute : ShownAsPanel
 
 /** The first page of the setup, which has its own back stack until there is a profile. */
 @Serializable
@@ -40,7 +43,7 @@ data class SetupAddonRoute(
 
 /** The switcher behind the avatar, a panel over the tabs. */
 @Serializable
-data object ProfilesRoute : NavKey
+data object ProfilesRoute : ShownAsPanel
 
 @Serializable
 data object NewProfileRoute : NavKey
@@ -125,34 +128,34 @@ internal data class RenameRowRoute(
     val addon: Long?,
     val name: String,
     val originalName: String,
-) : NavKey
+) : ShownAsPanel
 
 /** The titles somebody took out of Continue Watching, a panel over Home or the page that arranges it. */
 @Serializable
-internal data object RemovedTitlesRoute : NavKey
+internal data object RemovedTitlesRoute : ShownAsPanel
 
 /** The streams of one video, a panel over the page that asked for them. */
 @Serializable
 internal data class StreamsRoute(
     val target: PlayTarget,
-) : NavKey
+) : ShownAsPanel
 
 /** The streams of one video to download, and the episodes that follow the choice. */
 @Serializable
 internal data class DownloadRoute(
     val target: PlayTarget,
     val others: List<String> = emptyList(),
-) : NavKey
+) : ShownAsPanel
 
 /** Sound or subtitles of what plays, a panel over the player. */
 @Serializable
 internal data class TracksRoute(
     val kind: TracksKind,
-) : NavKey
+) : ShownAsPanel
 
 /** The episodes of what plays, a panel over the player. */
 @Serializable
-internal data object EpisodesRoute : NavKey
+internal data object EpisodesRoute : ShownAsPanel
 
 /** The player. Without a [chosen] stream it goes on with whatever played last. */
 @Serializable

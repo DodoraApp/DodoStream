@@ -19,6 +19,19 @@ import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import org.jetbrains.compose.resources.stringResource
 
+/** The visible way back. */
+@Composable
+fun DodoBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) = DodoIconButton(
+    icon = Lucide.ArrowLeft,
+    contentDescription = stringResource(Res.string.common_back),
+    onClick = onBack,
+    variant = DodoIconButtonVariant.Tonal,
+    modifier = modifier,
+)
+
 /**
  * The header of a pushed screen: a back button, the title and optional [actions] (icon buttons). It sits flat on the
  * canvas; the caller places it below the status bar.
@@ -36,12 +49,7 @@ fun DodoTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
     ) {
-        DodoIconButton(
-            icon = Lucide.ArrowLeft,
-            contentDescription = stringResource(Res.string.common_back),
-            onClick = onBack,
-            variant = DodoIconButtonVariant.Tonal,
-        )
+        DodoBackButton(onBack)
         DodoText(
             text = title,
             style = DodoTheme.typography.title,
