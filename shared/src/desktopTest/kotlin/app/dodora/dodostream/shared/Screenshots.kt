@@ -53,7 +53,7 @@ internal fun runWindowTest(
 
 /** What the window shows now. */
 @OptIn(ExperimentalTestApi::class, InternalTestApi::class, InternalComposeUiApi::class)
-private fun SkikoComposeUiTest.paint(): ImageBitmap =
+internal fun SkikoComposeUiTest.paint(): ImageBitmap =
     runOnUiThread {
         Surface.makeRasterN32Premul(surface.width, surface.height).use { picture ->
             scene.draw(picture.canvas.asComposeCanvas())
