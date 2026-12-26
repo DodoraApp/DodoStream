@@ -43,6 +43,7 @@ Only once 0.99.0 is out, and installs over 0.12.3.
 - [ ] **GitHub:** delete the secrets that begin with `EXPO_`. `RELEASE_PAT` and `DISCORD_WEBHOOK_URL` stay.
 - [ ] **Expo, project:** delete the environment variables, the stored Android credentials, builds and update channels, then the project itself.
 - [ ] **Expo, account:** revoke the access tokens and remove the GitHub app of Expo from the organization. Delete the account only if no other project uses it.
+- [ ] **Checkout:** switch the main checkout from `release/1.0.0` back to `main` and delete the release branch.
 - [ ] **On the computer:** remove `credentials.json`, the unpacked key and old `.env` files from the checkout, and the leftovers of the old app.
 
 ## Before 1.0.0
