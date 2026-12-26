@@ -196,7 +196,7 @@ internal fun ReportProblemPage(
             )
             LinkRow(
                 page = Page(stringResource(Res.string.about_report_issue), issueAddress(environment)),
-                id = "Issue",
+                id = "Bug",
                 onOpen = open,
                 onShowCode = showCode,
                 initial = true,

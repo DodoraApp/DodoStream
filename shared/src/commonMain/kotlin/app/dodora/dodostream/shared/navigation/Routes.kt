@@ -193,6 +193,7 @@ internal val RouteStateConfiguration =
                     subclass(ConnectionRoute::class)
                     subclass(RemoteRoute::class)
                     subclass(AboutRoute::class)
+                    subclass(ReportProblemRoute::class)
                     subclass(LicensesRoute::class)
                     subclass(DetailsRoute::class)
                     subclass(CatalogRoute::class)

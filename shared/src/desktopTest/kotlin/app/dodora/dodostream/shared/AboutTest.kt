@@ -28,8 +28,10 @@ class AboutTest : AppTest() {
             window.hasBrowser = false
             useRemote()
             openAbout("nav")
-            waitUntilFocused("about-Bug")
+            waitUntilFocused("about-report")
             onNodeWithTag("about-version").assertTextContains("Version 0.0.1 (0dd0c0de)")
+            pressKey(Key.Enter)
+            waitUntilFocused("about-Bug")
             pressKey(Key.Enter)
             waitForTag("qr-panel")
             onNodeWithText("github.com/DodoraApp/DodoStream/issues/new").assertExists()
@@ -43,7 +45,7 @@ class AboutTest : AppTest() {
         runApp(Tv) {
             useRemote()
             openAbout("nav")
-            waitUntilFocused("about-Bug")
+            waitUntilFocused("about-report")
             pressKey(Key.DirectionDown)
             waitUntilFocused("about-Feature")
             pressKey(Key.DirectionDown)
@@ -65,6 +67,8 @@ class AboutTest : AppTest() {
         runApp(Phone) {
             useTouch()
             openAbout("tab")
+            press("about-report")
+            waitForTag("report-problem-page")
             press("about-Bug")
             assertEquals(
                 listOf(

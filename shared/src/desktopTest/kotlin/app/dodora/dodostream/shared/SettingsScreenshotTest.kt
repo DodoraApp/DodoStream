@@ -127,7 +127,7 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
     fun about() =
         onEveryWindow("settings-about") { window ->
             openSettings(window, "about")
-            if (!window.touch) waitUntilFocused("about-Bug")
+            if (!window.touch) waitUntilFocused("about-report")
         }
 
     @Test
@@ -135,6 +135,8 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
         // A finger opens the browser instead.
         onEveryWindow("about-code", touch = false) { window ->
             openSettings(window, "about")
+            press("about-report")
+            waitForTag("report-problem-page")
             press("about-Bug-code")
             waitForTag("qr-panel")
         }
