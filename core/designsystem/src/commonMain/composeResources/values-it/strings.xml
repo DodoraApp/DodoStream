@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Film</string>
     <string name="addons_offer_series">Serie TV</string>
     <string name="addons_offer_live">TV in diretta</string>
+    <string name="addons_offer_search">Ricerca</string>
+    <string name="addons_offer_details">Dettagli</string>
     <string name="addons_offer_streams">Stream</string>
     <string name="addons_offer_subtitles">Sottotitoli</string>
     <string name="addons_place_titles">Titoli</string>

@@ -118,7 +118,7 @@ fun Manifest.supportsResource(
     }
 
 /** What an add-on brings, in the words of the app. */
-enum class AddonOffer { Movies, Series, LiveTv, Streams, Subtitles }
+enum class AddonOffer { Movies, Series, LiveTv, Search, Details, Streams, Subtitles }
 
 fun Manifest.offers(): List<AddonOffer> {
     val resources = resourceEntries().map { it.name }
@@ -127,6 +127,8 @@ fun Manifest.offers(): List<AddonOffer> {
         AddonOffer.Movies.takeIf { "movie" in shown },
         AddonOffer.Series.takeIf { shown.any { type -> type == "series" || type == "anime" } },
         AddonOffer.LiveTv.takeIf { shown.any { type -> type == "tv" || type == "channel" } },
+        AddonOffer.Search.takeIf { searchableCatalogs().isNotEmpty() },
+        AddonOffer.Details.takeIf { "meta" in resources },
         AddonOffer.Streams.takeIf { "stream" in resources },
         AddonOffer.Subtitles.takeIf { "subtitles" in resources },
     )
@@ -145,8 +147,13 @@ fun Manifest.meets(need: AddonNeed): Boolean =
     offers().any { offer ->
         when (offer) {
             AddonOffer.Movies, AddonOffer.Series, AddonOffer.LiveTv -> need == AddonNeed.Titles
+
             AddonOffer.Streams -> need == AddonNeed.Streams
+
             AddonOffer.Subtitles -> need == AddonNeed.Subtitles
+
+            // They add to titles that are there, and bring none.
+            AddonOffer.Search, AddonOffer.Details -> false
         }
     }
 

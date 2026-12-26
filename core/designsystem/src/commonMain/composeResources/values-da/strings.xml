@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Film</string>
     <string name="addons_offer_series">Serier</string>
     <string name="addons_offer_live">Live-tv</string>
+    <string name="addons_offer_search">Søgning</string>
+    <string name="addons_offer_details">Detaljer</string>
     <string name="addons_offer_streams">Streams</string>
     <string name="addons_offer_subtitles">Undertekster</string>
     <string name="addons_place_titles">Titler</string>

@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Filme</string>
     <string name="addons_offer_series">Seriale</string>
     <string name="addons_offer_live">TV în direct</string>
+    <string name="addons_offer_search">Căutare</string>
+    <string name="addons_offer_details">Detalii</string>
     <string name="addons_offer_streams">Stream-uri</string>
     <string name="addons_offer_subtitles">Subtitrări</string>
     <string name="addons_place_titles">Titluri</string>

@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Filmek</string>
     <string name="addons_offer_series">Sorozatok</string>
     <string name="addons_offer_live">Élő tévé</string>
+    <string name="addons_offer_search">Keresés</string>
+    <string name="addons_offer_details">Részletek</string>
     <string name="addons_offer_streams">Streamek</string>
     <string name="addons_offer_subtitles">Feliratok</string>
     <string name="addons_place_titles">Címek</string>

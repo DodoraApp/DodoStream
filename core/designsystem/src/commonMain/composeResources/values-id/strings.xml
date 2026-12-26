@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Film</string>
     <string name="addons_offer_series">Serial</string>
     <string name="addons_offer_live">TV Langsung</string>
+    <string name="addons_offer_search">Pencarian</string>
+    <string name="addons_offer_details">Detail</string>
     <string name="addons_offer_streams">Stream</string>
     <string name="addons_offer_subtitles">Subtitle</string>
     <string name="addons_place_titles">Judul</string>

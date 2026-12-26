@@ -172,6 +172,8 @@ private fun AddonRow(
         title = addon.manifest.name,
         description = status.text(),
         descriptionIsError = status.isProblem,
+        // Everything it can do is to be read, also beside the avatars on a phone.
+        descriptionMaxLines = 3,
         onClick = onClick,
         leading = { DodoAddonLogo(addon.manifest.logo) },
         trailing = {

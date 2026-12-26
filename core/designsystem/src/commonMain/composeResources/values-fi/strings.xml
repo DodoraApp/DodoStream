@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Elokuvat</string>
     <string name="addons_offer_series">Sarjat</string>
     <string name="addons_offer_live">Suora TV</string>
+    <string name="addons_offer_search">Haku</string>
+    <string name="addons_offer_details">Tiedot</string>
     <string name="addons_offer_streams">Striimit</string>
     <string name="addons_offer_subtitles">Tekstitykset</string>
     <string name="addons_place_titles">Nimikkeet</string>
