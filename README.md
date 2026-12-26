@@ -144,7 +144,7 @@ What comes next is on the [roadmap](docs/roadmap.md) and in the [milestones](htt
 
 DodoStream runs on Android 8 and newer: Android TV and Google TV, phones and tablets.
 
-1. Download `DodoStream-<version>-universal.apk` from the [latest release](https://github.com/DodoraApp/DodoStream/releases/latest). One file fits every device.
+1. Download `DodoStream-<version>-universal.apk` from the [latest release](https://github.com/DodoraApp/DodoStream/releases/latest). One file fits every device. On a TV, the code **4362572** in the Downloader app by AFTVnews opens the same page.
 2. Open it, and allow your browser or file manager to install apps when Android asks.
 3. Enter a name for your profile and the address of an add-on.
 
@@ -175,7 +175,6 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 - [SECURITY.md](SECURITY.md): reporting a security problem
 - [SUPPORT.md](SUPPORT.md): help and questions
 - [PRIVACY.md](PRIVACY.md): what stays on the device and what does not
-- [User survey](https://forms.gle/8errZef3y24t9rgd6): five minutes that help us decide what comes next
 
 ## Thanks
 

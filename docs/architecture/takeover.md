@@ -22,7 +22,7 @@ The versions up to 0.12 were a different app under the same ID, `app.dodora.dodo
 ## App ID and signing key
 
 - Android accepts the update only with the key of the old releases. Its SHA-256 fingerprint is `e2783e3ee7292aa37bfb8cc5d670e5cbd036b68641480a213ed5ec71e7166faf`; the release workflow compares it.
-- The old version code is 231. Ours are higher, starting with 100,000 for 1.0.0.
+- The old version code is 231. Ours are higher, starting with 1,000,000 for 1.0.0.
 - The old and the new app cannot be installed side by side, and there is no way back without losing data. `debug` and `e2e` builds have an ID of their own, `app.dodora.dodostream.next`.
 
 ## Proof
