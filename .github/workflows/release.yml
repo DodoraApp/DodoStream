@@ -1,0 +1,129 @@
+name: Release
+
+# Every push to main updates the pull request with the next version. Merging that pull request creates the tag and a
+# draft of the release; the job below adds the signed file. See docs/releases.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Next version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # With a token of its own: the one of the workflow may not open pull requests here, and would not start the CI.
+      - name: Update the release pull request, or create the release
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ secrets.RELEASE_PAT }}
+
+  build:
+    name: Signed file
+    needs: version
+    # By hand it builds the signed file for testers and publishes nothing.
+    if: ${{ !cancelled() && (needs.version.outputs.created == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: release
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.version.outputs.tag || github.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # A release never uses what another run has left in the cache.
+          cache-disabled: true
+
+      # Skia needs EGL and GL to draw the screens, also without a display.
+      - name: Test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libegl1 libgl1 && ./gradlew dodoVerify
+
+      - name: Unpack the release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DODO_KEYSTORE_BASE64 }}
+        run: printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Build
+        env:
+          DODO_KEYSTORE_PASSWORD: ${{ secrets.DODO_KEYSTORE_PASSWORD }}
+          DODO_KEY_ALIAS: ${{ secrets.DODO_KEY_ALIAS }}
+          DODO_KEY_PASSWORD: ${{ secrets.DODO_KEY_PASSWORD }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        run: >-
+          DODO_KEYSTORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew :androidApp:assembleRelease
+          "-Pdodo.traktClientId=$TRAKT_CLIENT_ID" "-Pdodo.simklClientId=$SIMKL_CLIENT_ID"
+
+      - name: Remove the release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Check and name the files
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: node scripts/release-files.mjs androidApp/build/outputs/apk/release/androidApp-universal-release.apk dist "$TAG"
+
+      - name: Hand the files over
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish
+    needs: [version, build]
+    if: ${{ !cancelled() && needs.version.outputs.created == 'true' && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Fetch the files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: dist
+
+      - name: Add them to the draft
+        run: gh release upload "$TAG" dist/*.apk --clobber
+
+      # The notes of a minor or major version are written by a person, who then publishes the draft.
+      - name: Publish a patch
+        run: |
+          case "$TAG" in
+            *.0) echo "Draft of $TAG is ready: write its notes and publish it." >> "$GITHUB_STEP_SUMMARY" ;;
+            *) gh release edit "$TAG" --draft=false --latest ;;
+          esac

@@ -1,0 +1,38 @@
+-- Recent searches, and the titles of the library that a search suggests.
+
+recentSearches:
+SELECT * FROM recent_search WHERE profile_id=:profile ORDER BY searched_at DESC,search_key;
+
+recentSearch:
+SELECT * FROM recent_search WHERE profile_id=:profile AND search_key=:key;
+
+-- An older one that comes back by undo does not replace a newer one.
+rememberSearch:
+INSERT OR REPLACE INTO recent_search(profile_id,search_key,query,searched_at)
+SELECT p.id,:key,:query,:at FROM profile p WHERE p.id=:profile
+  AND NOT EXISTS(SELECT 1 FROM recent_search r WHERE r.profile_id=p.id AND r.search_key=:key AND r.searched_at>:at);
+
+forgetSearch:
+DELETE FROM recent_search WHERE profile_id=:profile AND search_key=:key;
+
+forgetSearches:
+DELETE FROM recent_search WHERE profile_id=:profile;
+
+forgetOldSearches:
+DELETE FROM recent_search WHERE profile_id=:profile AND search_key NOT IN(
+  SELECT r.search_key FROM recent_search r WHERE r.profile_id=:profile ORDER BY r.searched_at DESC,r.search_key LIMIT :keep);
+
+-- My List, everything that was watched or begun, and visited channels. Opening the page of a title alone is no reason.
+-- What was in use last comes first.
+suggestedTitles:
+SELECT t.type,t.content_id,t.name,t.year,t.poster,t.poster_shape,t.background,t.logo
+FROM title t WHERE t.profile_id=:profile AND (
+  EXISTS(SELECT 1 FROM user_list_item i WHERE i.profile_id=t.profile_id AND i.title_id=t.id)
+  OR EXISTS(SELECT 1 FROM play p WHERE p.title_id=t.id AND p.removed_at IS NULL)
+  OR EXISTS(SELECT 1 FROM position q WHERE q.title_id=t.id)
+  OR EXISTS(SELECT 1 FROM channel_visit c WHERE c.title_id=t.id))
+ORDER BY max(
+  ifnull((SELECT max(i.added_at) FROM user_list_item i WHERE i.profile_id=t.profile_id AND i.title_id=t.id),0),
+  ifnull((SELECT max(p.played_at) FROM play p WHERE p.title_id=t.id AND p.removed_at IS NULL),0),
+  ifnull((SELECT max(q.updated_at) FROM position q WHERE q.title_id=t.id),0),
+  ifnull((SELECT c.visited_at FROM channel_visit c WHERE c.title_id=t.id),0)) DESC,t.id DESC;

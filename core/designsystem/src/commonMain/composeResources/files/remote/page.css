@@ -1,0 +1,983 @@
+@font-face {
+  font-family: Outfit;
+  font-weight: 600;
+  src: url('/outfit_semibold.ttf');
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/poppins_regular.ttf');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 0 1rem 6rem;
+  background: var(--background);
+  color: var(--on-background);
+  font:
+    1rem/1.5 Poppins,
+    sans-serif;
+}
+
+p,
+h1,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+button,
+a,
+summary,
+.name {
+  font-family: Outfit, sans-serif;
+  font-weight: 600;
+}
+
+svg {
+  display: block;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button,
+a,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active,
+a:active {
+  opacity: 0.7;
+}
+
+.main {
+  justify-content: center;
+  border-radius: 1rem;
+  padding: 0 0.75rem;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.main:disabled svg {
+  animation: turn 1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--on-background);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--error);
+}
+
+.error:empty {
+  display: none;
+}
+
+header {
+  position: relative;
+  display: flex;
+  /* Beside a long title there is no room for the device, so it goes above. */
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  align-content: center;
+  gap: 0.5rem 1rem;
+  min-height: 5rem;
+  padding: 1rem 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+#device {
+  max-width: 100%;
+  margin-left: auto;
+}
+
+/* The dot says that the connection stands. */
+#device summary {
+  border-radius: 2rem;
+  padding: 0 1rem;
+  background: var(--surface-container);
+  list-style: none;
+}
+
+#device summary::-webkit-details-marker {
+  display: none;
+}
+
+#device summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#device summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.is-lost #device summary::after {
+  background: var(--error);
+}
+
+#leave {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
+  border-radius: 1rem;
+  padding: 0 1rem;
+  background: var(--surface-container-highest);
+  box-shadow: 0 0.5rem 1.5rem #0008;
+}
+
+#pair {
+  display: grid;
+  gap: 1rem;
+  padding-top: 20vh;
+  text-align: center;
+}
+
+#pair-icon svg {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  color: var(--primary);
+  stroke-width: 1.5;
+}
+
+/* Below 16 pixels an iPhone zooms in on whoever types. */
+input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface-container);
+  color: inherit;
+  font: inherit;
+}
+
+#code {
+  font-size: 1.75rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+#field {
+  display: flex;
+  align-items: center;
+  border-radius: 1.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  background: var(--surface-container);
+}
+
+#field:focus-within {
+  outline: 2px solid var(--primary);
+}
+
+#field-icon {
+  color: var(--on-surface-variant);
+}
+
+#value {
+  padding: 0 0.75rem;
+  outline: none;
+}
+
+#problem {
+  margin: 0.75rem 1rem 0;
+}
+
+#help a {
+  margin: 0.75rem 0 0;
+  border-radius: 1rem;
+  padding: 0 1rem;
+  background: var(--surface-container-highest);
+}
+
+/* The three places of the add-ons, with a dashed edge while one is missing. */
+.places {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.profile-switch .places .place-disc {
+  width: 3rem;
+  height: 3rem;
+}
+
+.profile-switch .places .place-label {
+  font-size: 0.8125rem;
+}
+
+.profile-switch .places .place-note {
+  font-size: 0.75rem;
+}
+
+.place {
+  display: grid;
+  flex: 1 1 0;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.place-disc {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.place-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.place:not(.is-filled) .place-icon {
+  border: 2px dashed var(--outline);
+}
+
+.place.is-filled .place-icon {
+  background: var(--surface-container-highest);
+}
+
+.place-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface-container-highest);
+}
+
+.place-check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.place-check svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.place-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    600 0.875rem/1.4 Outfit,
+    sans-serif;
+}
+
+.place-note {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#intro {
+  margin-top: 0.75rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* The profile tab. */
+#profiles {
+  margin-top: 1rem;
+}
+
+.profiles {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0;
+  list-style: none;
+}
+
+.profile-card {
+  position: relative;
+  border-radius: 1.25rem;
+  background: var(--surface-container);
+}
+
+.profile-switch {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+  text-align: start;
+}
+
+.profile-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.profile-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+}
+
+.profile-face .face {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+}
+
+.profile-face .face svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.profile-check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.profile-check svg,
+.option-check svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 3;
+}
+
+.profile-name-row {
+  display: flex;
+  flex: 1;
+  gap: 0.375rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.profile-name-row .name {
+  min-width: 0;
+}
+
+.profile-lock {
+  display: flex;
+  flex: none;
+  color: var(--on-surface-variant);
+}
+
+.profile-lock svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.profile-edit-icon {
+  margin-left: auto;
+  color: var(--on-surface-variant);
+}
+
+.profile-add {
+  width: 100%;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  text-align: start;
+}
+
+.profile-preview {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.profile-preview .face {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+}
+
+.profile-preview .face svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.group {
+  margin-top: 1.25rem;
+}
+
+.group-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.option .face {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+}
+
+.option .face svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.option-check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.chip {
+  min-height: 2.5rem;
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.chip.is-selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+#profiles .buttons {
+  flex-direction: column;
+  margin-top: 1.25rem;
+}
+
+#profiles .buttons > * {
+  width: 100%;
+}
+
+/* The sections at the bottom. */
+#tabs {
+  position: fixed;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0.35rem;
+  border-radius: 2rem;
+  background: var(--surface-container);
+  box-shadow: 0 0.5rem 1.5rem #0008;
+}
+
+#tabs .tab {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 3.25rem;
+  border-radius: 1.5rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
+#tabs .tab.is-selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+#tabs svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The short guide to add-ons, folded away behind its title. */
+#addons-help {
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  background: var(--surface-container);
+}
+
+#addons-help summary {
+  justify-content: space-between;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  color: var(--on-surface-variant);
+  list-style: none;
+}
+
+#addons-help summary::-webkit-details-marker {
+  display: none;
+}
+
+#addons-help summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 0.15s ease;
+}
+
+#addons-help[open] summary::after {
+  rotate: 225deg;
+}
+
+#addons-help-need {
+  margin: 0.75rem 0 0;
+  padding: 0 1rem;
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+#addons-help-steps {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1rem 1rem;
+}
+
+.step {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.step-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+}
+
+.step-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.step-words {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.step-title {
+  font:
+    600 0.875rem/1.4 Outfit,
+    sans-serif;
+}
+
+.step-text,
+#addons-help-note {
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+#addons-help-note {
+  padding: 0 1rem 1rem;
+  font-size: 0.8125rem;
+}
+
+ul {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  border-radius: 1.25rem;
+  background: var(--surface-container);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.open {
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.logo {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+}
+
+.logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface-container-highest);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about,
+.marks {
+  color: var(--on-surface-variant);
+  font:
+    0.875rem/1.4 Poppins,
+    sans-serif;
+}
+
+.about.error {
+  color: var(--error);
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+  margin-top: 0.25rem;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.is-off .logo,
+.is-off .name {
+  opacity: 0.5;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--surface-container);
+  border-radius: 50%;
+}
+
+.faces {
+  display: flex;
+}
+
+.faces .face + .face {
+  margin-left: -0.5rem;
+}
+
+.faces svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.handle {
+  align-self: stretch;
+  justify-content: center;
+  width: 3rem;
+  color: var(--on-surface-variant);
+  cursor: grab;
+  touch-action: none;
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.person {
+  position: relative;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 4.5rem;
+  color: var(--on-surface-variant);
+  font:
+    0.8125rem/1.4 Poppins,
+    sans-serif;
+  text-align: center;
+}
+
+.person .person-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person .face {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+}
+
+.person .face svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.person[aria-checked='true'] {
+  color: var(--on-surface);
+}
+
+.person-check {
+  position: absolute;
+  top: 2.25rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--surface-container);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.person-check svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 3;
+}
+
+.switch {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.switch::after {
+  content: '';
+  width: 3.25rem;
+  height: 2rem;
+  border: 0.25rem solid var(--surface-container-highest);
+  border-radius: 1rem;
+  background: radial-gradient(
+      circle at 0.75rem,
+      var(--on-surface-variant) 0.7rem,
+      transparent 0.75rem
+    )
+    var(--surface-container-highest);
+}
+
+.switch[aria-checked='true']::after {
+  border-color: var(--primary);
+  background: radial-gradient(
+      circle at calc(100% - 0.75rem),
+      var(--on-primary) 0.7rem,
+      transparent 0.75rem
+    )
+    var(--primary);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.buttons > * {
+  flex: 1 0 auto;
+  justify-content: center;
+  border-radius: 1rem;
+  padding: 0 1rem;
+  background: var(--surface-container-highest);
+}
+
+/* While a row is carried, all rows are closed and only move aside. The outline is where it lands. */
+.is-sorting .details {
+  display: none;
+}
+
+.is-sorting li {
+  transition: translate 0.2s ease;
+}
+
+.is-sorting li.carried {
+  z-index: 2;
+  background: var(--surface-container-highest);
+  box-shadow: 0 0.75rem 2rem #000a;
+  scale: 1.03;
+  transition: scale 0.15s ease;
+}
+
+.is-sorting li.landing {
+  scale: 1;
+  transition:
+    translate 0.15s ease,
+    scale 0.15s ease;
+}
+
+.slot {
+  position: absolute;
+  inset: 0 0 auto;
+  border: 2px dashed var(--primary);
+  border-radius: 1.25rem;
+  transition: translate 0.2s ease;
+}
+
+#toast,
+#unreachable {
+  position: fixed;
+  inset: auto 1rem max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto;
+  max-width: 38rem;
+  border-radius: 1rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  background: var(--surface-container-highest);
+  box-shadow: 0 0.5rem 1.5rem #0008;
+}
+
+#toast button {
+  padding: 0 1rem;
+  color: var(--primary);
+}
+
+#unreachable {
+  padding: 0.75rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .is-sorting li {
+    transition: none !important;
+  }
+}

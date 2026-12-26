@@ -1,2 +1,14 @@
 # pnpm owns this generated lockfile.
 pnpm-lock.yaml
+
+# Build outputs and caches.
+**/build
+**/dist
+.gradle
+.kotlin
+packages/test-addons/.media
+
+# Vendored agent skills, managed by `npx skills` (skills-lock.json hashes their content).
+.agents/skills/edge-to-edge
+.agents/skills/jetpack-compose-performance
+.agents/skills/navigation-3

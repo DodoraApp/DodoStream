@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a problem or regression
+title: '[Bug]: '
+labels: [bug]
+type: Bug
+body:
+  # The app fills in "version" and "device" by these IDs (AboutPage.kt). Released versions rely on them and on the file name.
+  - type: input
+    id: version
+    attributes:
+      label: DodoStream version
+      description: Settings → About
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model and Android version
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots, videos
+      description: 'Remove addresses of add-ons first: they can contain personal keys.'

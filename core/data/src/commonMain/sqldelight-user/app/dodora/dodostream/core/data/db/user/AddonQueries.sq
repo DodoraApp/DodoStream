@@ -1,0 +1,45 @@
+-- Queries of AddonStore. The tables are in Addons.sq.
+--
+-- An add-on is installed for everybody: each profile has a row with the same place, and `enabled` says who uses it. A
+-- profile without a row is newer than the add-on and does not use it.
+
+installedAddons:
+SELECT a.id,a.url,a.manifest,a.failing_since,p.profile_id,p.enabled FROM addon a JOIN profile_addon p ON p.addon_id=a.id
+ORDER BY (SELECT min(o.sort_order) FROM profile_addon o WHERE o.addon_id=a.id),a.id,p.profile_id;
+
+idOfAddon:
+SELECT id FROM addon WHERE url=:url;
+
+insertAddon:
+INSERT OR IGNORE INTO addon(url,manifest,manifest_at,installed_at) VALUES(:url,:manifest,:now,:now);
+
+updateManifest:
+UPDATE addon SET manifest=:manifest,manifest_at=:now,last_ok_at=:now,failing_since=NULL WHERE url=:url;
+
+-- Gives every profile its row, at the end of the list for a new add-on. Rows that exist stay as they are.
+insertForEverybody:
+INSERT OR IGNORE INTO profile_addon(profile_id,addon_id,sort_order,enabled)
+SELECT id,:addon,coalesce((SELECT min(sort_order) FROM profile_addon WHERE addon_id=:addon),(SELECT max(sort_order)+1 FROM profile_addon),0),0
+FROM profile WHERE EXISTS(SELECT 1 FROM addon WHERE id=:addon);
+
+setEnabled:
+UPDATE profile_addon SET enabled=:enabled WHERE profile_id=:profile AND addon_id=:addon;
+
+setPlace:
+UPDATE profile_addon SET sort_order=:place WHERE addon_id=:addon;
+
+deleteAddon:
+DELETE FROM addon WHERE id=:addon;
+
+deleteForEverybody:
+DELETE FROM profile_addon WHERE addon_id=:addon;
+
+setWorking:
+UPDATE addon SET last_ok_at=:now,failing_since=NULL WHERE url=:url;
+
+-- The first failure counts, also over a restart.
+setFailing:
+UPDATE addon SET failing_since=coalesce(failing_since,:since) WHERE url=:url;
+
+oldManifests:
+SELECT url FROM addon WHERE manifest_at<:before AND id IN(SELECT addon_id FROM profile_addon WHERE enabled=1) ORDER BY id;

@@ -1,0 +1,256 @@
+-- Queries of TitleStore and TitleMerge. The tables are in Titles.sq.
+
+-- Finding and writing a title -------------------------------------------------
+
+title:
+SELECT * FROM title WHERE id=?;
+
+titleOfAlias:
+SELECT title_id FROM title_alias WHERE profile_id=:profile AND kind=:kind AND source=:source AND value=:value;
+
+aliasesOfTitle:
+SELECT a.source,a.value FROM title_alias a JOIN title t ON t.profile_id=a.profile_id AND t.id=a.title_id WHERE t.id=:title;
+
+insertTitle {
+  INSERT INTO title(profile_id,kind,type,content_id,name,search_name,refresh_at,created_at)
+  VALUES(:profile,:kind,:type,:contentId,'','',0,:now);
+  SELECT last_insert_rowid();
+}
+
+insertAlias:
+INSERT INTO title_alias(profile_id,kind,source,value,title_id) VALUES(:profile,:kind,:source,:value,:title);
+
+updateFields:
+UPDATE title SET name=:name,search_name=:searchName,year=:year,released_at=:releasedAt,runtime_ms=:runtimeMs,ended=:ended,
+  poster=:poster,poster_shape=:posterShape,background=:background,logo=:logo,default_video_id=:defaultVideoId
+WHERE id=:title;
+
+updateRefresh:
+UPDATE title SET refresh_at=:refreshAt,tried_at=:triedAt,failures=:failures WHERE id=:title;
+
+-- Episodes --------------------------------------------------------------------
+
+episodes:
+SELECT * FROM episode WHERE title_id=? ORDER BY ordinal IS NULL,ordinal,episode_key;
+
+hasEpisodeList:
+SELECT EXISTS(SELECT 1 FROM episode WHERE title_id=? AND ordinal IS NOT NULL);
+
+episodeRefs:
+SELECT * FROM episode_ref WHERE title_id=? ORDER BY episode_key,source;
+
+-- The numbers of one episode at IMDb.
+imdbPlace:
+SELECT series,season,number FROM episode_ref WHERE title_id=:title AND episode_key=:episode AND source='imdb' AND series IS NOT NULL;
+
+-- Removed plays count: undo can bring them back.
+episodesInUse:
+SELECT episode_key FROM play WHERE title_id=:title AND episode_key<>''
+UNION SELECT episode_key FROM position WHERE title_id=:title AND episode_key<>''
+UNION SELECT episode_key FROM download WHERE title_id=:title AND episode_key<>'';
+
+episodesWithStream:
+SELECT episode_key FROM stream_choice WHERE title_id=? AND episode_key<>'';
+
+unlistEpisodes:
+UPDATE episode SET ordinal=NULL WHERE title_id=?;
+
+insertEpisode:
+INSERT OR REPLACE INTO episode(title_id,episode_key,video_id,season,number,ordinal,name,released_at,image,runtime_ms)
+VALUES(?,?,?,?,?,?,?,?,?,?);
+
+insertEpisodeRef:
+INSERT OR REPLACE INTO episode_ref(title_id,episode_key,source,series,season,number,external_id) VALUES(?,?,?,?,?,?,?);
+
+setEpisodeAddon:
+UPDATE title SET episode_addon_id=:addon WHERE id=:title;
+
+deleteEpisodes:
+DELETE FROM episode WHERE title_id=?;
+
+deleteEpisodeRefs:
+DELETE FROM episode_ref WHERE title_id=?;
+
+-- Names of episodes in History stay, even if no source lists them any more.
+deleteUnlistedEpisodes:
+DELETE FROM episode WHERE title_id=:title AND ordinal IS NULL
+  AND episode_key NOT IN(SELECT episode_key FROM play WHERE title_id=:title)
+  AND episode_key NOT IN(SELECT episode_key FROM position WHERE title_id=:title)
+  AND episode_key NOT IN(SELECT episode_key FROM download WHERE title_id=:title);
+
+deleteRefsWithoutEpisode:
+DELETE FROM episode_ref WHERE title_id=:title AND episode_key NOT IN(SELECT episode_key FROM episode WHERE title_id=:title);
+
+movePlays:
+UPDATE play SET episode_key=:to,season=:season,number=:number WHERE title_id=:title AND episode_key=:from;
+
+movePosition:
+UPDATE position SET episode_key=:to WHERE title_id=:title AND episode_key=:from;
+
+moveStreamChoice:
+UPDATE stream_choice SET episode_key=:to WHERE title_id=:title AND episode_key=:from;
+
+moveDownload:
+UPDATE download SET episode_key=:to WHERE title_id=:title AND episode_key=:from;
+
+deleteStreamChoice:
+DELETE FROM stream_choice WHERE title_id=:title AND episode_key=:key;
+
+-- Merging two titles ----------------------------------------------------------
+-- Every table is moved by a statement of its own. SQLDelight then notifies its observers, which it would not do for rows
+-- that a cascade reaches over two levels.
+
+viewings:
+SELECT id,episode_key,played_at,time_kind,session_id,removed_at FROM play WHERE title_id=?;
+
+pointLinksToPlay:
+UPDATE remote_item SET play_id=:kept WHERE play_id=:dropped;
+
+pointOutboxToPlay:
+UPDATE OR IGNORE outbox SET play_id=:kept WHERE play_id=:dropped;
+
+deleteOutboxOfPlay:
+DELETE FROM outbox WHERE play_id=?;
+
+-- What a service already has is not sent to it again.
+deleteNeedlessOutbox:
+DELETE FROM outbox WHERE play_id=:play AND wanted='present'
+  AND EXISTS(SELECT 1 FROM remote_item r WHERE r.play_id=outbox.play_id AND r.service=outbox.service);
+
+deletePlay:
+DELETE FROM play WHERE id=?;
+
+takePlays:
+UPDATE play SET title_id=:survivor WHERE title_id=:loser;
+
+deleteOlderPositions:
+DELETE FROM position WHERE title_id=:loser AND EXISTS(SELECT 1 FROM position k
+  WHERE k.title_id=:survivor AND k.episode_key=position.episode_key AND k.updated_at>=position.updated_at);
+
+takePositions:
+UPDATE OR REPLACE position SET title_id=:survivor WHERE title_id=:loser;
+
+-- One side may have been stopped halfway before the other was watched to the end.
+deleteOutdatedPositions:
+DELETE FROM position WHERE title_id=:title AND EXISTS(SELECT 1 FROM play p WHERE p.title_id=position.title_id
+  AND p.episode_key=position.episode_key AND p.removed_at IS NULL AND p.time_kind='exact' AND p.played_at>=position.updated_at);
+
+latestStreamChoice:
+SELECT max(chosen_at) FROM stream_choice WHERE title_id=?;
+
+deleteOlderStreamChoices:
+DELETE FROM stream_choice WHERE title_id=:loser AND EXISTS(SELECT 1 FROM stream_choice k
+  WHERE k.title_id=:survivor AND k.episode_key=stream_choice.episode_key AND k.chosen_at>=stream_choice.chosen_at);
+
+takeStreamChoices:
+UPDATE OR REPLACE stream_choice SET title_id=:survivor WHERE title_id=:loser;
+
+takeSeriesChoice:
+UPDATE OR REPLACE series_choice SET title_id=:survivor WHERE title_id=:loser;
+
+keepSeriesChoice:
+UPDATE OR IGNORE series_choice SET title_id=:survivor WHERE title_id=:loser;
+
+deleteSeriesChoice:
+DELETE FROM series_choice WHERE title_id=?;
+
+deleteOlderVisit:
+DELETE FROM channel_visit WHERE title_id=:loser AND EXISTS(SELECT 1 FROM channel_visit k
+  WHERE k.title_id=:survivor AND k.visited_at>=channel_visit.visited_at);
+
+takeVisit:
+UPDATE OR REPLACE channel_visit SET title_id=:survivor WHERE title_id=:loser;
+
+deleteOlderHiding:
+DELETE FROM cw_hidden WHERE title_id=:loser AND EXISTS(SELECT 1 FROM cw_hidden k
+  WHERE k.title_id=:survivor AND k.hidden_at>=cw_hidden.hidden_at);
+
+takeHiding:
+UPDATE OR REPLACE cw_hidden SET title_id=:survivor WHERE title_id=:loser;
+
+-- Playing a hidden title brings it back.
+deleteOutdatedHiding:
+DELETE FROM cw_hidden WHERE title_id=:title AND (
+  EXISTS(SELECT 1 FROM play p WHERE p.title_id=cw_hidden.title_id AND p.removed_at IS NULL AND p.time_kind='exact'
+    AND p.played_at>cw_hidden.hidden_at)
+  OR EXISTS(SELECT 1 FROM position q WHERE q.title_id=cw_hidden.title_id AND q.updated_at>cw_hidden.hidden_at));
+
+deleteLaterListItems:
+DELETE FROM user_list_item WHERE title_id=:loser AND EXISTS(SELECT 1 FROM user_list_item k
+  WHERE k.title_id=:survivor AND k.list_id=user_list_item.list_id AND k.added_at<=user_list_item.added_at);
+
+takeListItems:
+UPDATE OR REPLACE user_list_item SET title_id=:survivor WHERE title_id=:loser;
+
+deleteWorseDownloads:
+DELETE FROM download WHERE title_id=:loser AND EXISTS(SELECT 1 FROM download k
+  WHERE k.title_id=:survivor AND k.episode_key=download.episode_key
+    AND (k.state='done' OR (download.state<>'done' AND k.bytes_done>=download.bytes_done)));
+
+takeDownloads:
+UPDATE OR REPLACE download SET title_id=:survivor WHERE title_id=:loser;
+
+-- After the lists are united, an intention that says the opposite is outdated.
+deleteContradictingListOutbox:
+DELETE FROM outbox WHERE play_id IS NULL AND title_id IN(:survivor,:loser)
+  AND wanted<>(CASE WHEN EXISTS(SELECT 1 FROM user_list_item i JOIN user_list l ON l.id=i.list_id
+    WHERE i.title_id=:survivor AND l.kind='my_list') THEN 'present' ELSE 'absent' END);
+
+takeOutbox:
+UPDATE OR IGNORE outbox SET title_id=:survivor WHERE title_id=:loser;
+
+deleteOutboxOfTitle:
+DELETE FROM outbox WHERE title_id=?;
+
+takeLinks:
+UPDATE remote_item SET title_id=:survivor WHERE title_id=:loser;
+
+takeAliases:
+UPDATE title_alias SET title_id=:survivor WHERE title_id=:loser;
+
+takeEpisodes:
+UPDATE OR REPLACE episode SET title_id=:survivor WHERE title_id=:loser;
+
+takeEpisodeRefs:
+UPDATE OR REPLACE episode_ref SET title_id=:survivor WHERE title_id=:loser;
+
+-- The survivor has its own list. Only episodes in use that it does not list come along, for their names in History.
+takeUnlistedEpisodes:
+UPDATE OR IGNORE episode SET title_id=:survivor,ordinal=NULL WHERE title_id=:loser AND (
+  episode_key IN(SELECT episode_key FROM play WHERE title_id=:survivor)
+  OR episode_key IN(SELECT episode_key FROM position WHERE title_id=:survivor)
+  OR episode_key IN(SELECT episode_key FROM download WHERE title_id=:survivor));
+
+takeUnlistedEpisodeRefs:
+UPDATE OR IGNORE episode_ref SET title_id=:survivor WHERE title_id=:loser
+  AND episode_key IN(SELECT episode_key FROM episode WHERE title_id=:survivor AND ordinal IS NULL);
+
+takeDates:
+UPDATE title SET created_at=min(created_at,:createdAt),refresh_at=min(refresh_at,:refreshAt) WHERE id=:survivor;
+
+deleteTitle:
+DELETE FROM title WHERE id=?;
+
+-- Clean-up at start -----------------------------------------------------------
+
+-- Kept while a service still has to hear of the removal.
+deleteForgottenPlays:
+DELETE FROM play WHERE removed_at<:before
+  AND NOT EXISTS(SELECT 1 FROM outbox o WHERE o.play_id=play.id)
+  AND NOT EXISTS(SELECT 1 FROM remote_item r WHERE r.play_id=play.id);
+
+deleteUnusedTitles:
+DELETE FROM title WHERE created_at<:before
+  AND NOT EXISTS(SELECT 1 FROM user_list_item x WHERE x.profile_id=title.profile_id AND x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM play x WHERE x.profile_id=title.profile_id AND x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM position x WHERE x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM channel_visit x WHERE x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM download x WHERE x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM outbox x WHERE x.profile_id=title.profile_id AND x.title_id=title.id)
+  AND NOT EXISTS(SELECT 1 FROM remote_item x WHERE x.profile_id=title.profile_id AND x.title_id=title.id);
+
+clearExpiredStreams:
+UPDATE stream_choice SET url=NULL,headers=NULL WHERE valid_until<=:now AND (url IS NOT NULL OR headers IS NOT NULL);
+
+deleteUnusedAddons:
+DELETE FROM addon WHERE id NOT IN(SELECT addon_id FROM profile_addon);

@@ -1,0 +1,40 @@
+CREATE TABLE response(
+  id INTEGER NOT NULL PRIMARY KEY,
+  source TEXT NOT NULL,          -- SHA-256 of the manifest URL, or 'introdb'
+  kind TEXT NOT NULL,
+  request TEXT NOT NULL,         -- path after the base address
+  received_at INTEGER NOT NULL, fresh_until INTEGER NOT NULL,
+  usable_until INTEGER NOT NULL, used_at INTEGER NOT NULL,
+  size INTEGER NOT NULL,         -- stored bytes
+  body BLOB,                     -- gzip of the raw answer; NULL = "nothing found"
+  UNIQUE(source,kind,request)
+);
+CREATE INDEX response_unused ON response(used_at,size);   -- eviction and total size without reading bodies
+
+read:
+SELECT received_at, fresh_until, usable_until, used_at, body FROM response
+WHERE source = ? AND kind = ? AND request = ?;
+
+-- Replaces the row and gives it a new number, so of two with the same last use the older one goes first.
+save:
+INSERT OR REPLACE INTO response(source, kind, request, received_at, fresh_until, usable_until, used_at, size, body)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+touch:
+UPDATE response SET used_at = :now WHERE source = :source AND kind = :kind AND request = :request;
+
+-- What an add-on said before it was set up anew.
+expire:
+UPDATE response SET fresh_until = 0 WHERE source = :source;
+
+forget:
+DELETE FROM response WHERE source = ? AND kind = ? AND request = ?;
+
+totalSize:
+SELECT coalesce(sum(size), 0) FROM response;
+
+longestUnused:
+SELECT id, size FROM response ORDER BY used_at, id LIMIT :count;
+
+delete:
+DELETE FROM response WHERE id = ?;

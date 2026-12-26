@@ -1,0 +1,59 @@
+# Privacy
+
+DodoStream has no account, no tracking, no analytics and no ads. The project runs no server that the app talks to, so we receive nothing about you or what you watch. This page says what the app keeps on your device, and which services of others it asks for what.
+
+It covers version 0.99.0 and newer.
+
+## What stays on your device
+
+- Your profiles: name, avatar, settings and, if you set one, the PIN as a salted hash
+- Your add-ons with their addresses, which can contain personal keys
+- History, My List, where you stopped, recent searches, and the audio and subtitles you chose
+- Downloads
+- Answers and pictures from add-ons, kept for a while so that pages open faster
+- The sign-ins to Trakt and Simkl, encrypted with a key that Android keeps for the app
+
+Android does not back any of this up and does not copy it to a new device.
+
+## What the app asks others for
+
+Every server that the app talks to sees your IP address, as with any website. Apart from that:
+
+| Who                                | When                                                   | What it receives                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Your add-ons**                   | While you browse, search and play                      | Which catalog, title or episode you open and what you search for. For subtitles also the name, size and fingerprint of the video file, if known. |
+| **Servers of videos and pictures** | When a video plays or downloads, or a picture is shown | The request for that file. Add-ons decide which servers these are.                                                                               |
+| **Trakt and Simkl**                | Only if you connect them, for each profile             | What you watch, when, and how far you got; your list and your history. The app reads the same from there. Also the version of the app.           |
+| **IntroDB**                        | Only if you switch it on for the device                | IMDb ID, season and episode number of what you watch, to find the intro.                                                                         |
+| **YouTube**                        | When the page of a title shows trailers                | The request for the preview picture. The trailer itself opens outside the app, after you press it.                                               |
+| **GitHub**                         | When the app looks for a new version or downloads it   | The request for the list of versions or the file.                                                                                                |
+
+These services handle what they receive under their own rules: [Trakt](https://trakt.tv/privacy), [Simkl](https://simkl.com/about/policies/privacy/), [IntroDB](https://introdb.app), [Google](https://policies.google.com/privacy), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). For an add-on, ask whoever runs it.
+
+## Setting up a TV with your phone
+
+The TV serves a page in your home network while the code is on screen or a phone is connected. Nothing goes over the internet. The connection is not encrypted, so somebody in the same network could read along. The page therefore never shows the full address of an installed add-on.
+
+## Reporting a problem
+
+"Report a problem" opens a form on GitHub that already contains the version of the app, the model of your device and its Android version. You see it before you send it, and you can change it. What you send there is public.
+
+## How long it is kept, and how to delete it
+
+- **An entry of the history:** remove it in the app. It disappears at once and is deleted for good after 90 days, once the connected services know about it.
+- **A profile:** delete it in the settings. Its history, lists, settings, downloads and sign-ins go with it.
+- **Trakt or Simkl:** disconnect it in the settings. The app deletes the sign-in and tells the service to end it. Your history stays on the device. What the service has stored stays there until you delete it in your account there; you can also withdraw the access of DodoStream there.
+- **Everything:** uninstall the app, or clear its data in the settings of Android.
+
+If you updated from version 0.12 or older, the files of the old version, including its sign-ins, stay on the device until you do the latter.
+
+## Permissions
+
+- **Network and home network:** add-ons, videos and the page for your phone
+- **Notifications:** progress of downloads
+- **Work in the background:** downloads continue while the app is closed
+- **Install apps:** updates of DodoStream, after you ask for one
+
+## Questions and changes
+
+Ask on [Discord](https://discord.gg/fMSNVmxKfN) or open an [issue](https://github.com/DodoraApp/DodoStream/issues); both are public. Changes to this page are in its [history](https://github.com/DodoraApp/DodoStream/commits/main/PRIVACY.md).

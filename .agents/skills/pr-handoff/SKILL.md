@@ -7,14 +7,14 @@ description: Prepare the branch, title, and draft PR body for substantive finish
 
 ## Collect
 
-- Branch name suggestion: `fix|feat/<scope>-<slug>`.
-- PR title in Conventional Commit style referencing the owning issue (`fix: #195 ...`).
-- Draft body assembled from the slice evidence structure (Implemented / Checkpoints / Verified / Not run / Remaining concerns), matching `.github/PULL_REQUEST_TEMPLATE.md`.
+- Branch: `fix|feat|chore/<topic>`.
+- Title: a Conventional Commit. Pull requests are squashed, so the title becomes the commit that the release notes are made from: write it for a user of the app.
+- Body: the headings of `.github/PULL_REQUEST_TEMPLATE.md`, filled from the evidence of the slices: what changed, why, what was run and seen, what was not run.
 
 ## Emit
 
-Emit the complete block (branch, title, body) in one fenced markdown chunk so the user can review the exact payload.
+Show branch, title and body in one fenced block, so that the user can review the exact payload.
 
 ## Write gate
 
-Create the branch and PR via `github-write` only after explicit user approval of that exact block in the same conversation. Never push directly, never merge, never approve a PR — review and merge are human phases.
+Push and create the pull request only after the user approved exactly that block. Never merge and never approve: that is up to people.

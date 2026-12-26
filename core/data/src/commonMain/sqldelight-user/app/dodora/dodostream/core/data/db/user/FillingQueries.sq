@@ -1,0 +1,49 @@
+-- Queries of Filling. The tables are in Titles.sq.
+
+-- What to load, in lists that Filling works through one after the other. Each names the titles with the time they are due.
+
+shownTitles:
+SELECT t.id,t.refresh_at FROM title t WHERE t.profile_id=:profile AND t.id IN :titles;
+
+-- The next titles that no add-on has described yet, or that a change of the add-ons made due. One that failed waits behind
+-- those nobody tried, so that it cannot fill up the limit.
+
+begunTitles:
+SELECT t.id,t.refresh_at FROM title t WHERE t.profile_id=:profile AND (t.refresh_at<=1 OR (t.failures>0 AND t.poster IS NULL))
+  AND EXISTS(SELECT 1 FROM position x WHERE x.title_id=t.id)
+ORDER BY max(t.refresh_at,1),(SELECT max(x.updated_at) FROM position x WHERE x.title_id=t.id) DESC,t.id DESC LIMIT :limit;
+
+listedTitles:
+SELECT t.id,t.refresh_at FROM user_list l JOIN user_list_item i ON i.list_id=l.id JOIN title t ON t.id=i.title_id
+WHERE l.profile_id=:profile AND l.kind='my_list' AND (t.refresh_at<=1 OR (t.failures>0 AND t.poster IS NULL))
+ORDER BY max(t.refresh_at,1),i.added_at DESC,t.id DESC LIMIT :limit;
+
+playedTitles:
+SELECT t.id,t.refresh_at FROM title t WHERE t.profile_id=:profile AND (t.refresh_at<=1 OR (t.failures>0 AND t.poster IS NULL))
+  AND EXISTS(SELECT 1 FROM play x WHERE x.title_id=t.id AND x.removed_at IS NULL)
+ORDER BY max(t.refresh_at,1),(SELECT max(x.played_at) FROM play x WHERE x.title_id=t.id AND x.removed_at IS NULL) DESC,t.id DESC
+LIMIT :limit;
+
+-- Continue Watching needs their episodes to find the next one, also when it is released later.
+runningSeries:
+SELECT t.id,t.refresh_at FROM title t WHERE t.profile_id=:profile AND t.kind='series' AND ifnull(t.ended,0)=0
+  AND EXISTS(SELECT 1 FROM play x WHERE x.title_id=t.id AND x.removed_at IS NULL AND x.played_at>:playedAfter)
+ORDER BY (SELECT max(x.played_at) FROM play x WHERE x.title_id=t.id AND x.removed_at IS NULL) DESC,t.id DESC;
+
+-- The add-ons of a profile or their order changed: what is stored may come from the wrong one. Titles never loaded are
+-- due anyway and stay ahead.
+askAgainForLoaded:
+UPDATE title SET refresh_at=1,failures=0 WHERE profile_id=:profile AND refresh_at>1;
+
+-- Another add-on may know what is missing.
+askAgainForIncomplete:
+UPDATE title SET refresh_at=0,failures=0 WHERE profile_id=:profile AND refresh_at>0 AND (name='' OR poster IS NULL
+  OR (kind='series' AND NOT EXISTS(SELECT 1 FROM episode e WHERE e.title_id=title.id AND e.ordinal IS NOT NULL)));
+
+-- An add-on said the same about several titles. Their names stay until a better answer comes, the pictures go.
+askAgainForNamed:
+UPDATE title SET refresh_at=1,failures=0,poster=NULL,background=NULL,logo=NULL WHERE name=:name AND refresh_at>1;
+
+-- A title that only got its picture from there.
+askAgainForPictured:
+UPDATE title SET refresh_at=1,failures=0,poster=NULL WHERE poster=:poster AND refresh_at>1;

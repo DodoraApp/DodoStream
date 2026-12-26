@@ -1,0 +1,3 @@
+# Clips rendered on demand by ffmpeg. Never committed.
+.media/
+node_modules/

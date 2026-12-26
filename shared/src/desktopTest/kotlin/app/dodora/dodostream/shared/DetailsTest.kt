@@ -1,0 +1,217 @@
+package app.dodora.dodostream.shared
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.model.ProfileId
+import org.koin.core.context.GlobalContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The page of a title, opened from Home. */
+@OptIn(ExperimentalTestApi::class)
+class DetailsTest : AppTest() {
+    private var isBroken = false
+    private var moreText = ""
+
+    override val addons = ScriptedAddons(listOf(Cinema.addon(isSilentAbout = { it == "meta" && isBroken }, moreText = { moreText })))
+
+    private var hasWatched = true
+
+    override suspend fun prepare() {
+        val koin = GlobalContext.get()
+        install(ProfileId(1), "cinema")
+        if (hasWatched) Cinema.watch(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
+    }
+
+    @Test
+    fun `a series opens where somebody stopped, for one request, and back returns to the card`() =
+        onTv("hero-details") {
+            waitForText("Resume S2 E4 · 18 min left")
+            waitForTag("details-episode-s2e4")
+            assertEquals(1, requests.count { "/meta/series/salt" in it })
+            press(Key.DirectionDown)
+            waitUntilFocused("details-seasons")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-episode-s2e4")
+            press(Key.DirectionUp)
+            press(Key.DirectionUp)
+            waitUntilFocused("details-action")
+            pressBack()
+            waitUntilFocused("hero-action")
+            // A second look costs nothing.
+            openCard("hero-details")
+            waitForTag("details-episode-s2e4")
+            assertEquals(1, requests.count { "/meta/series/salt" in it })
+        }
+
+    @Test
+    fun `a description that is cut off can be read as a whole`() {
+        moreText = " He keeps the light on for all of them.".repeat(20)
+        onTv("hero-details") {
+            waitUntilFocused("details-action")
+            press(Key.DirectionUp)
+            waitUntilFocused("title-description")
+            press(Key.Enter)
+            waitForTag("whole-text")
+            pressBack()
+            waitUntilFocused("title-description")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-action")
+        }
+    }
+
+    @Test
+    fun `another season shows its own episodes from the start`() =
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-seasons")
+            press(Key.DirectionLeft)
+            press(Key.Enter)
+            waitForTag("details-episode-s1e1")
+            waitUntilFocused("details-seasons")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-episode-s1e1")
+        }
+
+    @Test
+    fun `marking an episode moves the main action on, and undo takes it back`() =
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            repeat(2) { press(Key.DirectionDown) }
+            waitUntilFocused("details-episode-s2e4")
+            onNode(hasAnyAncestor(hasTestTag("details-episode-s2e4")) and hasClickAction())
+                .performSemanticsAction(SemanticsActions.OnLongClick)
+            waitForText("Mark as watched")
+            onNodeWithText("Mark as watched").performClick()
+            waitForText("Play S2 E5")
+            waitForText("4 · The Longest Wave marked as watched")
+            onNodeWithText("Undo").performClick()
+            waitForText("Resume S2 E4 · 18 min left")
+        }
+
+    @Test
+    fun `a whole series is marked, and undo works after leaving the page`() =
+        onPhone("hero-action-1") {
+            waitForText("Resume S2 E4 · 18 min left")
+            onNode(hasAnyAncestor(hasTestTag("details-more")) and hasContentDescription("More options")).performClick()
+            waitForText("Mark as watched")
+            onNodeWithText("Mark as watched").performClick()
+            // Everything was seen and nothing is announced: it starts again.
+            waitForText("Play S1 E1")
+            press("title-back")
+            waitForTag("hero-action")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("details").fetchSemanticsNodes().isEmpty() }
+            onNodeWithText("Undo").performClick()
+            waitForText("Resume S2 E4")
+        }
+
+    @Test
+    fun `my list is one press and shows on home`() =
+        onPhone("hero-action-1") {
+            press("details-my-list")
+            waitForIdle()
+            press("title-back")
+            waitForTag("hero-action")
+            onNodeWithTag("stage-scroll").performScrollToNode(hasTestTag("home-my-list-salt"))
+            onNodeWithTag("home-my-list-salt").assertExists()
+        }
+
+    @Test
+    fun `a movie shows its people and trailers`() =
+        onPhone("home-continue-ferry") {
+            waitForText("Resume · 41 min left")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-trailers"))
+            onNodeWithTag("details-trailer-sample-0000").assertIsDisplayed()
+            onNode(hasText("Ola Brandvik") and hasText("Director")).assertExists()
+            onAllNodesWithTag("details-episodes").assertCountEquals(0)
+        }
+
+    @Test
+    fun `the buttons stay where they are when the details arrive`() {
+        hasWatched = false
+        runApp(Phone) {
+            waitForTag("hero-action")
+            useTouch()
+            addons.addons.single().delayMillis = 2_000
+            openCard("hero-action-1")
+            waitForTag("details-loading")
+            val before = onNodeWithTag("details-my-list").getUnclippedBoundsInRoot()
+            waitForTag("details-more")
+            assertEquals(before, onNodeWithTag("details-my-list").getUnclippedBoundsInRoot())
+        }
+    }
+
+    @Test
+    fun `a series nobody can describe says so and tries again`() {
+        isBroken = true
+        hasWatched = false
+        onTv("hero-details") {
+            waitForTag("details-failed")
+            // There is nothing it could play yet.
+            waitUntilFocused("details-my-list")
+            onAllNodesWithTag("details-action").assertCountEquals(0)
+            isBroken = false
+            press(Key.DirectionDown)
+            press(Key.Enter)
+            waitForText("Play S1 E1")
+            waitForTag("details-episode-s1e1")
+            onAllNodesWithTag("details-failed").assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun `a movie plays even if nobody can describe it`() {
+        isBroken = true
+        onTv("home-continue-ferry") {
+            waitForText("Resume · 41 min left")
+            waitForTag("details-failed")
+            waitUntilFocused("details-action")
+        }
+    }
+
+    private fun onTv(
+        card: String,
+        block: suspend SkikoComposeUiTest.() -> Unit,
+    ) = runApp(Tv) {
+        waitForTag("hero-action")
+        useRemote()
+        waitUntilFocused("hero-action")
+        if (card.startsWith("home-continue")) openPage(card) else openCard(card)
+        waitForTag("details")
+        block()
+    }
+
+    private fun onPhone(
+        card: String,
+        block: suspend SkikoComposeUiTest.() -> Unit,
+    ) = runApp(Phone) {
+        waitForTag("hero-action")
+        useTouch()
+        if (card.startsWith("home-continue")) openPage(card) else openCard(card)
+        waitForTag("details-action")
+        block()
+    }
+
+    private fun SkikoComposeUiTest.press(key: Key) {
+        pressKey(key)
+        waitForIdle()
+    }
+}
