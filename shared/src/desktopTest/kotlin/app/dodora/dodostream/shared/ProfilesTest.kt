@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.requestFocus
+import app.dodora.dodostream.core.data.library.ListRepository
 import app.dodora.dodostream.core.data.library.TitleStore
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.testing.AddonReply
@@ -262,7 +263,8 @@ class ProfilesTest : AppTest() {
             val profile = checkNotNull(active).id
             val koin = GlobalContext.get()
             val movie = TitleAnswer(TitleKind.Movie, "movie", LineUps.movieId(1))
-            val title = runBlocking { koin.get<TitleStore>().ensure(profile, TitleSource.Hint(movie)) }
+            val title =
+                runBlocking { koin.get<TitleStore>().ensure(profile, TitleSource.Hint(movie)).also { koin.get<ListRepository>().add(it) } }
             waitUntil(timeoutMillis = PATIENCE_MILLIS) {
                 mainClock.advanceTimeBy(100)
                 runBlocking { koin.get<TitleStore>().title(title).first() }?.fields?.name == "Movie 1"

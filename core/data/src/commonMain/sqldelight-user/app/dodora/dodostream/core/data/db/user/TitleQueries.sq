@@ -28,16 +28,6 @@ WHERE id=:title;
 updateRefresh:
 UPDATE title SET refresh_at=:refreshAt,tried_at=:triedAt,failures=:failures WHERE id=:title;
 
--- What to load next: titles never loaded before those that are only out of date. Among them the ones that are half
--- watched, then My List, then the latest in History, then the longest due.
-dueTitles:
-SELECT t.id FROM title t WHERE t.profile_id=:profile AND t.refresh_at<=:now
-ORDER BY t.refresh_at=0 DESC,
-         EXISTS(SELECT 1 FROM position x WHERE x.title_id=t.id) DESC,
-         EXISTS(SELECT 1 FROM user_list_item x WHERE x.profile_id=t.profile_id AND x.title_id=t.id) DESC,
-         (SELECT max(x.played_at) FROM play x WHERE x.title_id=t.id AND x.removed_at IS NULL) DESC,
-         t.refresh_at,t.id LIMIT :limit;
-
 -- Episodes --------------------------------------------------------------------
 
 episodes:

@@ -147,7 +147,7 @@ internal class HomeViewModel(
         val cards = watching.shown.map { it.toCard() }.map { it.copy(title = it.title.completed()) }
         val shown = catalogs.filterNot { layout.isHidden(it.key) }
         val failed = shown.filter { answers[it.key] is Cached.Failed }
-        val listed = myList.map { it.title.toShownTitle().completed() }.distinctBy { it.key }
+        val listed = myList.map { HomeListCard(it.title.id, it.title.toShownTitle().completed()) }.distinctBy { it.title.key }
         val sections = homeSections(catalogs, rows, cards, listed, layout, hasRemoved = watching.hidden.isNotEmpty())
         val hasHero = !layout.isHidden(HomeRowKeys.HERO)
         // Chosen once both of its rows have answered, so that the order never depends on which add-on is faster.

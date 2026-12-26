@@ -13,6 +13,8 @@ class AddonQuery<T : Any>(
     val nothingFound: Duration,
     /** False for what must not outlive the app, such as links with personal keys. */
     val onDisk: Boolean = true,
+    /** Set for answers about one title, which no other title may share. */
+    val look: (T) -> Look? = { null },
     /** Null means that the add-on found nothing. Throws when the answer makes no sense. */
     val read: (JsonObject) -> T?,
 )

@@ -93,7 +93,6 @@ class RequestLayer(
     private val queue = mutableListOf<Ticket>()
     private val running = mutableMapOf<String, Int>()
     private val failures = mutableMapOf<String, Failures>()
-    private var playing = false
 
     private val mutableHealth = MutableStateFlow(emptyMap<String, Long?>())
 
@@ -127,14 +126,6 @@ class RequestLayer(
                 }
             }
         }
-
-    /** While something plays, the network belongs to it: what is only nearby or in the background waits. */
-    fun setPlaying(playing: Boolean) {
-        scope.launch {
-            this@RequestLayer.playing = playing
-            admit()
-        }
-    }
 
     /** Ends the rest of an add-on, because the user wants to try again. */
     suspend fun wake(manifestUrl: String) = withContext<Unit>(confined) { failures.remove(manifestUrl) }
@@ -304,7 +295,6 @@ class RequestLayer(
 
     private fun mayStart(ticket: Ticket): Boolean {
         val importance = ticket.flight.importance
-        if (playing && importance >= Importance.Nearby) return false
         val total = running.values.sum()
         val sameHost = running[ticket.host] ?: 0
         if (sameHost >= PER_HOST || total >= IN_TOTAL) return false
