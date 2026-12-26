@@ -22,9 +22,9 @@ The versions up to 0.12 were a different app under the same ID, `app.dodora.dodo
 ## App ID and signing key
 
 - Android accepts the update only with the key of the old releases. Its SHA-256 fingerprint is `e2783e3ee7292aa37bfb8cc5d670e5cbd036b68641480a213ed5ec71e7166faf`; the release workflow compares it.
-- The old version code is 231. Ours are higher, starting with 99,000 for 0.99.0.
+- The old version code is 231. Ours are higher, starting with 100,000 for 1.0.0.
 - The old and the new app cannot be installed side by side, and there is no way back without losing data. `debug` and `e2e` builds have an ID of their own, `app.dodora.dodostream.next`.
 
 ## Proof
 
-Tests cover stored data as several old versions wrote it, damaged and missing data, a crash before Continue, a second start, and `RKStorage` on Android 8 and 15 (Robolectric) with entries larger than Android reads at once. The update over 0.12.3 was seen live on an Android TV emulator on 2026-12-24. Open before 0.99.0: a phone, and a real device over an untouched 0.12.3 with the release key.
+Tests cover stored data as several old versions wrote it, damaged and missing data, a crash before Continue, a second start, and `RKStorage` on Android 8 and 15 (Robolectric) with entries larger than Android reads at once. The update over 0.12.3 was seen live on an Android TV emulator on 2026-12-24. It also works on real devices with the release key.
