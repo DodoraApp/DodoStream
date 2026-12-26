@@ -3,13 +3,10 @@ package app.dodora.dodostream.core.designsystem.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -31,7 +28,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
@@ -188,9 +186,7 @@ internal fun rememberNavTint(
     }
 }
 
-/**
- * Icon over a label, in the tab bar. An item changes colour exactly when the highlight reaches it.
- */
+/** The icon of an item in the tab bar. Screen readers get its name. */
 @Composable
 internal fun NavItemContent(
     item: DodoNavItem,
@@ -199,21 +195,8 @@ internal fun NavItemContent(
     highlights: NavHighlights,
     modifier: Modifier = Modifier,
 ) {
-    val tint = rememberNavTint(index, selected, highlights)
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        NavItemIcon(item, tint, contentDescription = item.news)
-        BasicText(
-            text = item.label,
-            style = DodoTheme.typography.label,
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = DodoTheme.typography.label.shrinking(),
-        )
+    Box(modifier.semantics { contentDescription = item.spokenLabel }, contentAlignment = Alignment.Center) {
+        NavItemIcon(item, rememberNavTint(index, selected, highlights), contentDescription = null)
     }
 }
 
