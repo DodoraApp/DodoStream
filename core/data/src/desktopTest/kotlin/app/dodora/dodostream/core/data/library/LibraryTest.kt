@@ -104,7 +104,12 @@ class WatchedDrivers(
 ) : DatabaseDrivers by drivers {
     lateinit var user: SqlDriver
         private set
+
+    /** Called for one statement at a time, although the store reads on several threads. */
+    @Volatile
     var onStatement: (String) -> Unit = {}
+
+    private fun report(sql: String) = synchronized(this) { onStatement(sql) }
 
     override fun openUser(): OpenedUserDatabase {
         val opened = drivers.openUser()
@@ -121,7 +126,7 @@ class WatchedDrivers(
             parameters: Int,
             binders: (SqlPreparedStatement.() -> Unit)?,
         ): QueryResult<Long> {
-            onStatement(sql)
+            report(sql)
             return driver.execute(identifier, sql, parameters, binders)
         }
 
@@ -132,7 +137,7 @@ class WatchedDrivers(
             parameters: Int,
             binders: (SqlPreparedStatement.() -> Unit)?,
         ): QueryResult<R> {
-            onStatement(sql)
+            report(sql)
             return driver.executeQuery(identifier, sql, mapper, parameters, binders)
         }
     }

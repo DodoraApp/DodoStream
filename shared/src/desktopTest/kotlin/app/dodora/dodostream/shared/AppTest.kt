@@ -476,9 +476,11 @@ abstract class AppTest {
         onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
     }
 
-    /** Presses the control with this text. */
+    /** Presses the control with this text, as soon as it is there: a message may come a moment after what it reports. */
     protected fun ComposeUiTest.click(text: String) {
-        onNode(hasClickAction() and hasText(text)).performSemanticsAction(SemanticsActions.OnClick)
+        val control = hasClickAction() and hasText(text)
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodes(control).fetchSemanticsNodes().isNotEmpty() }
+        onNode(control).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 
