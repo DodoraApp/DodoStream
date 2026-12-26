@@ -40,6 +40,7 @@ internal fun ProfileForm(
     step: String? = null,
     current: Profile? = null,
     beside: (@Composable (Modifier) -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     val name = rememberTextFieldState(current?.name.orEmpty())
     var avatarKey by rememberSaveable { mutableStateOf((current?.avatar ?: Avatar.unlike(taken)).key) }
@@ -51,6 +52,7 @@ internal fun ProfileForm(
         title = title,
         step = step,
         beside = beside,
+        onBack = onBack,
         modifier = modifier.testTag("profile-form"),
         picture = {
             DodoAvatarEditButton(

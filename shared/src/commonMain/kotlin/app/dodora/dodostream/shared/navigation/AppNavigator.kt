@@ -59,6 +59,10 @@ internal class AppNavigator(
     val navigationFocusRequester = FocusRequester()
     var navigationFocused by mutableStateOf(false)
 
+    /** Back leads from this page to a panel that is still open below it. */
+    val isPageOverPanel: Boolean
+        get() = backStack.last() !is ShownAsPanel && backStack.getOrNull(backStack.lastIndex - 1) is ShownAsPanel
+
     fun selectTab(tab: AppTab) {
         this.tab = tab
     }
