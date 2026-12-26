@@ -19,14 +19,17 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * A page that opens with a large hero and continues with rows.
@@ -59,7 +62,6 @@ fun DodoStagePage(
         (heroes.size > 1).also { if (it) state.heroIndex = (index + by).mod(heroes.size) }
     }
     val pinned = LocalInputModeManager.current.inputMode == InputMode.Keyboard && DodoTheme.windowSizeClass.usesNavRail
-    PreloadNeighbours(heroes, index, if (pinned) PinnedPicture else TouchPicture)
     // Changing from touch to a remote replaces the page, and with it the control that had focus.
     var touched by remember { mutableStateOf(false) }
     LaunchedEffect(pinned) { if (!pinned) touched = true }
@@ -147,18 +149,27 @@ internal class StageRows : DodoStageRowScope {
     }
 }
 
-/** Fetches the pictures beside the current one, so turning finds them ready. Only the decoded size is kept. */
+/** Fetches the pictures and logos beside the current title, so turning finds them ready. Only the decoded size is kept. */
 @Composable
-private fun PreloadNeighbours(
+internal fun PreloadNeighbours(
     heroes: List<DodoHeroItem>,
     index: Int,
     maxPixels: IntSize,
+    logo: DpSize,
 ) {
     val context = LocalPlatformContext.current
-    val urls = listOf(index + 1, index - 1).mapNotNull { heroes.getOrNull(it.mod(heroes.size.coerceAtLeast(1)))?.title?.backdropUrl }
-    LaunchedEffect(context, urls, maxPixels) {
+    val logoPixels = logo.toPixels()
+    val titles = listOf(index + 1, index - 1).mapNotNull { heroes.getOrNull(it.mod(heroes.size.coerceAtLeast(1)))?.title }
+    val urls = titles.map { it.logoUrl to it.backdropUrl }
+    LaunchedEffect(context, urls, maxPixels, logoPixels) {
         val loader = SingletonImageLoader.get(context)
-        urls.forEach { url -> loader.execute(artworkRequest(ImageRequest.Builder(context), url, maxPixels).build()) }
+        // The next title comes first. Its logo is small and does not wait for the picture.
+        urls.forEach { (logoUrl, backdropUrl) ->
+            coroutineScope {
+                logoUrl?.let { launch { loader.execute(logoRequest(context, it, logoPixels)) } }
+                backdropUrl?.let { launch { loader.execute(artworkRequest(ImageRequest.Builder(context), it, maxPixels).build()) } }
+            }
+        }
     }
 }
 

@@ -12,10 +12,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import coil3.PlatformContext
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
@@ -52,6 +55,17 @@ internal fun rememberArtwork(
         )
     }
 }
+
+/** The size in which a logo is loaded; a preloaded one is found again only under the same size. */
+@Composable
+internal fun DpSize.toPixels(): IntSize = with(LocalDensity.current) { IntSize(width.roundToPx(), height.roundToPx()) }
+
+/** The same request as [rememberArtwork] makes for a logo. */
+internal fun logoRequest(
+    context: PlatformContext,
+    url: String,
+    maxSize: IntSize,
+): ImageRequest = artworkRequest(ImageRequest.Builder(context), url, maxSize).keepPixelsReadable().build()
 
 internal fun artworkRequest(
     builder: ImageRequest.Builder,

@@ -301,7 +301,9 @@ object DodoDimens {
         val touchMinHeight: Dp = 292.dp
         val touchOverlapWide: Dp = 180.dp
         val touchOverlapNarrow: Dp = 44.dp
-        val touchTextTopFromBottom: Dp = 448.dp
+
+        /** A lower hero has no room for the description above its buttons. */
+        val touchDescriptionMinHeight: Dp = 448.dp
         val touchActionBottomWide: Dp = 60.dp
         val touchTextWidth: Dp = 460.dp
         val touchLogoWide = DpSize(420.dp, 156.dp)

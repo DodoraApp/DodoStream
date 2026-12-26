@@ -69,6 +69,7 @@ internal fun PinnedStagePage(
 ) {
     val stage = DodoDimens.stage
     val hero = heroes.getOrNull(index)
+    PreloadNeighbours(heroes, index, PinnedPicture, stage.heroLogo)
     // Without a hero the rows are all there is.
     val inRows = state.inRows || hero == null
     val progress = remember { Animatable(if (inRows) 1f else 0f) }
@@ -156,11 +157,12 @@ private fun PinnedText(
     modifier: Modifier = Modifier,
     progress: () -> Float,
 ) {
-    val fade = rememberStageFade(title, id = DodoStageTitle::id)
+    val fade = rememberStageFade(title, id = DodoStageTitle::id, awaitReady = true)
     Box(modifier.then(if (visible) Modifier else Modifier.semantics { hideFromAccessibility() })) {
         StageFadeItems(fade, id = DodoStageTitle::id) { item ->
             PinnedStageText(
                 title = item,
+                onReady = { fade.markReady(item) },
                 modifier = Modifier.graphicsLayer { fadeTo(fade.alpha(item) * arrival(progress())) },
             )
         }
@@ -184,7 +186,7 @@ private fun PinnedHero(
 ) {
     val stage = DodoDimens.stage
     val lower = (height - stage.heroReference).coerceAtLeast(0.dp)
-    val fade = rememberStageFade(hero, id = { it.title.id })
+    val fade = rememberStageFade(hero, id = { it.title.id }, awaitReady = true)
     val requester = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (takesFocus) requester.requestFocusAfterFrame() }
     // Heights of the texts, to close the gap above the button of a title without a description.
@@ -215,6 +217,7 @@ private fun PinnedHero(
             HeroText(
                 hero = item,
                 metrics = PinnedHeroText,
+                onReady = { fade.markReady(item) },
                 modifier =
                     Modifier
                         .padding(top = stage.heroTextTop)

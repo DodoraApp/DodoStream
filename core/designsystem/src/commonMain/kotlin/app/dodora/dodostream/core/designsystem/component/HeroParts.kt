@@ -103,7 +103,8 @@ internal fun HeroText(
     hero: DodoHeroItem,
     metrics: HeroTextMetrics,
     modifier: Modifier = Modifier,
-) = HeroText(hero.title, hero.badge, metrics, modifier, source = hero.source, note = hero.note)
+    onReady: () -> Unit = {},
+) = HeroText(hero.title, hero.badge, metrics, modifier, source = hero.source, note = hero.note, onReady = onReady)
 
 @Composable
 internal fun HeroText(
@@ -115,10 +116,14 @@ internal fun HeroText(
     note: String? = null,
     /** Placeholders for what is on its way, so nothing moves when it comes. */
     keepsRoom: Boolean = false,
+    onReady: () -> Unit = {},
 ) {
     val name = rememberStageName(title, metrics.logo)
+    ReadyEffect(name, onReady)
     val own = name.logo == null && name.settled
-    Column(modifier.testTag("hero-title-${title.id}")) {
+    val entrance = rememberEntrance(name)
+    val arriving = if (keepsRoom) Modifier else Modifier.graphicsLayer { fadeTo(entrance()) }
+    Column(modifier.testTag("hero-title-${title.id}").then(arriving)) {
         if (source != null || badge != null || note != null) {
             Row(
                 modifier = Modifier.heightIn(min = DodoDimens.spacing.l),
