@@ -60,6 +60,7 @@ internal fun Tracks.toPlayerTracks(id: Int): PlayerTracks {
                     isForced = format.selectionFlags and C.SELECTION_FLAG_FORCED != 0,
                     isDefault = format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0,
                     isForHardOfHearing = format.has(C.ROLE_FLAG_CAPTION or C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND),
+                    isStyled = format.sampleMimeType == MimeTypes.TEXT_SSA,
                 )
             },
         chapters = chapters(),

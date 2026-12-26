@@ -159,7 +159,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - **Next episode:** at the credits the picture shrinks and the next episode starts after a countdown that can be cancelled. Without a credits mark the offer appears 30 seconds before the end (_start value_). The session stays in the player.
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
-- **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. Those from add-ons are shown as plain text.
+- **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. Of several tracks in the wanted language they come first. Those from add-ons are shown as plain text.
 - Subtitle add-ons receive `videoHash`, `videoSize` and `filename`. Results appear as they arrive.
 - Position and History are written by the [playback recorder](data-architecture.md#how-it-is-written).
 

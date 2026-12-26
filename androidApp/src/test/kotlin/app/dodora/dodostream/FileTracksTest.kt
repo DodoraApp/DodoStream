@@ -82,6 +82,19 @@ class FileTracksTest {
     }
 
     @Test
+    fun `only subtitles that keep their look count as styled`() {
+        val texts =
+            Tracks(
+                listOf(
+                    group("1", MimeTypes.APPLICATION_SUBRIP, "en"),
+                    group("2", MimeTypes.TEXT_SSA, "en"),
+                    group("3", MimeTypes.APPLICATION_MEDIA3_CUES, "en") { setCodecs(MimeTypes.TEXT_SSA) },
+                ),
+            )
+        assertEquals(listOf(false, true, false), texts.toPlayerTracks(1).subtitles.map { it.isStyled })
+    }
+
+    @Test
     fun `sound changes to a track of the file, and only to one that is there`() {
         val chosen = file.withAudio(TrackSelectionParameters.DEFAULT, "2")
         assertEquals(setOf("2"), chosen?.overrides?.keys?.map { it.id }?.toSet())
