@@ -4,7 +4,7 @@
 # JDK toolchain for every JVM and Android compilation; Android bytecode targets 17 (build-logic DodoBuild).
 jdk = "21"
 kotlin = "2.5.0"
-agp = "9.4.1"
+agp = "9.5.3"
 # compileSdk 37.2: Compose 1.13 requires at least Android API 37.1.
 android-compileSdk = "37"
 android-compileSdkMinor = "2"
