@@ -1,6 +1,5 @@
 package app.dodora.dodostream.core.designsystem.component
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -10,11 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
@@ -23,13 +19,11 @@ import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.state_failed_message
 import app.dodora.dodostream.core.designsystem.resources.state_failed_title
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
-import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import com.composables.icons.lucide.CircleAlert
 import com.composables.icons.lucide.CloudOff
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RotateCcw
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -59,34 +53,32 @@ fun <T> DodoLoadContent(
     modifier: Modifier = Modifier,
     content: @Composable (T) -> Unit,
 ) {
-    when (state) {
-        DodoLoadState.Loading -> DelayedLoading(modifier) { ProvideSkeletonPulse(loading) }
-        DodoLoadState.Empty -> Centered(modifier, empty)
-        DodoLoadState.Failed -> Centered(modifier) { FailedState(onRetry) }
-        is DodoLoadState.Ready -> Box(modifier) { content(state.value) }
+    DodoLoadingFade(
+        isLoading = state == DodoLoadState.Loading,
+        placeholder = { Box(Modifier.testTag("dodo-loading")) { loading() } },
+        modifier = modifier,
+    ) {
+        when (state) {
+            DodoLoadState.Loading -> {}
+
+            DodoLoadState.Empty -> {
+                Centered(empty)
+            }
+
+            DodoLoadState.Failed -> {
+                Centered { FailedState(onRetry) }
+            }
+
+            is DodoLoadState.Ready -> {
+                content(state.value)
+            }
+        }
     }
 }
 
-/** Holds the space at once but stays invisible for a moment, so a fast answer does not flash a skeleton. */
 @Composable
-private fun DelayedLoading(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    val alpha = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        delay(LOADING_DELAY_MILLIS)
-        alpha.animateTo(1f, DodoMotion.medium())
-    }
-    Box(modifier.testTag("dodo-loading").graphicsLayer { this.alpha = alpha.value }) { content() }
-}
-
-@Composable
-private fun Centered(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+private fun Centered(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
@@ -144,5 +136,3 @@ fun DodoNotice(
         }
     }
 }
-
-private const val LOADING_DELAY_MILLIS = 200L

@@ -33,6 +33,8 @@ data class DodoStageTitle(
     val facts: List<String> = emptyList(),
     val description: String? = null,
     val pictureFocus: Float = 0.5f,
+    /** False while more about the title is on its way. A missing logo or picture may still come then. */
+    val isComplete: Boolean = true,
 ) {
     internal val hasFacts: Boolean get() = rating != null || facts.isNotEmpty()
 }

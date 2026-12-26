@@ -24,6 +24,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
 import app.dodora.dodostream.core.designsystem.component.DodoHeroItem
 import app.dodora.dodostream.core.designsystem.component.DodoLoadContent
 import app.dodora.dodostream.core.designsystem.component.DodoLoadState
+import app.dodora.dodostream.core.designsystem.component.DodoLoadingFade
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRailSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoMenuAnchor
@@ -34,7 +35,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoStagePage
 import app.dodora.dodostream.core.designsystem.component.DodoStageState
 import app.dodora.dodostream.core.designsystem.component.MediaCard
 import app.dodora.dodostream.core.designsystem.component.MediaCardSize
-import app.dodora.dodostream.core.designsystem.component.ProvideSkeletonPulse
 import app.dodora.dodostream.core.designsystem.component.rememberDodoStageState
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -276,11 +276,11 @@ private fun CatalogRail(
     onShowAll: () -> Unit,
 ) {
     LaunchedEffect(row.key) { rail.actions.comeNear(row.key) }
-    if (row.titles == null) {
-        ProvideSkeletonPulse { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), hasMenu = rail.touch) }
-    } else {
-        TitleRail(row.key, row.titles, row.isLandscape, rail, onShowAll.takeIf { row.hasMore })
-    }
+    DodoLoadingFade(
+        isLoading = row.titles == null,
+        placeholder = { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), hasMenu = rail.touch) },
+        waits = false,
+    ) { TitleRail(row.key, row.titles.orEmpty(), row.isLandscape, rail, onShowAll.takeIf { row.hasMore }) }
 }
 
 /** The place of the first rows, below the room for the hero. */
