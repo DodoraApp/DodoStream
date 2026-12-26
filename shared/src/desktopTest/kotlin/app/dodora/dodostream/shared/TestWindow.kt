@@ -31,4 +31,15 @@ class TestWindow : PlatformUi {
     override suspend fun askForNotifications() {
         askedForNotifications = true
     }
+
+    /** What was handed over to another app. */
+    var shared: String? = null
+        private set
+
+    override fun shareText(
+        text: String,
+        label: String,
+    ) {
+        shared = text
+    }
 }

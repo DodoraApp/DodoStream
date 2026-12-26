@@ -190,6 +190,9 @@
     <string name="about_privacy">Confidentialité</string>
     <string name="about_code">Code QR : %1$s</string>
     <string name="about_licenses">Licences</string>
+    <string name="about_log">Partager le journal de rapport de bug</string>
+    <string name="about_report_issue">Signaler un problème sur GitHub</string>
+    <string name="about_report_text">Ouvrez un rapport sur GitHub et décrivez ce qui s'est passé. Le journal du rapport de bug aide : il montre ce que l'application a fait, sans adresses, clés ni noms.</string>
     <string name="about_trakt">DodoStream utilise Trakt, mais n'est ni approuvé ni certifié par Trakt.</string>
     <string name="connections_title">Connexions</string>
     <string name="connections_none">Non connecté</string>

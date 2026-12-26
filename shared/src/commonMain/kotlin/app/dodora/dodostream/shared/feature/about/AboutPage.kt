@@ -20,6 +20,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import app.dodora.dodostream.core.data.log.BugLog
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.sync.Connections
@@ -38,7 +39,10 @@ import app.dodora.dodostream.core.designsystem.resources.about_discord
 import app.dodora.dodostream.core.designsystem.resources.about_feature
 import app.dodora.dodostream.core.designsystem.resources.about_legal
 import app.dodora.dodostream.core.designsystem.resources.about_licenses
+import app.dodora.dodostream.core.designsystem.resources.about_log
 import app.dodora.dodostream.core.designsystem.resources.about_privacy
+import app.dodora.dodostream.core.designsystem.resources.about_report_issue
+import app.dodora.dodostream.core.designsystem.resources.about_report_text
 import app.dodora.dodostream.core.designsystem.resources.about_source
 import app.dodora.dodostream.core.designsystem.resources.about_trakt
 import app.dodora.dodostream.core.designsystem.resources.about_version
@@ -52,6 +56,7 @@ import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import com.composables.icons.lucide.Bug
 import com.composables.icons.lucide.Code
+import com.composables.icons.lucide.FileText
 import com.composables.icons.lucide.Lightbulb
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MessagesSquare
@@ -70,19 +75,16 @@ private enum class AboutLink(
     val icon: ImageVector,
     val url: String,
 ) {
-    Bug(Res.string.about_bug, Lucide.Bug, "$REPOSITORY/issues/new?template=bug_report.yml"),
     Feature(Res.string.about_feature, Lucide.Lightbulb, "$REPOSITORY/issues/new?labels=enhancement&template=feature_request.md"),
     Discord(Res.string.about_discord, Lucide.MessagesSquare, "https://discord.gg/fMSNVmxKfN"),
     Source(Res.string.about_source, Lucide.Code, REPOSITORY),
     Privacy(Res.string.about_privacy, Lucide.ShieldCheck, "$REPOSITORY/blob/main/PRIVACY.md"),
-    ;
+}
 
-    /** The form for a problem starts with what [environment] knows. The names are the IDs of its fields in bug_report.yml. */
-    fun address(environment: PlatformEnvironment): String {
-        if (this != Bug) return url
-        val version = "${environment.appVersion} (${environment.commit})".encodeURLParameter()
-        return "$url&version=$version&device=${environment.deviceModel.encodeURLParameter()}"
-    }
+/** The form for a problem starts with what [environment] knows. The names are the IDs of its fields in bug_report.yml. */
+private fun issueAddress(environment: PlatformEnvironment): String {
+    val version = "${environment.appVersion} (${environment.commit})".encodeURLParameter()
+    return "$REPOSITORY/issues/new?template=bug_report.yml&version=$version&device=${environment.deviceModel.encodeURLParameter()}"
 }
 
 /** A page for the browser, or for the phone. */
@@ -94,13 +96,13 @@ private data class Page(
 /** Which version this is, where to get help, and what the law wants to be said. */
 @Composable
 internal fun AboutPage(
+    onReport: () -> Unit,
     onLicenses: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val browser = LocalUriHandler.current
     val messages = koinInject<AppMessages>()
-    val environment = koinInject<PlatformEnvironment>()
     val platform = koinInject<PlatformUi>()
     // Many TVs have no browser, but whoever holds the remote has a phone.
     val withRemote = LocalInputModeManager.current.inputMode == InputMode.Keyboard && DodoTheme.windowSizeClass.usesNavRail
@@ -126,13 +128,18 @@ internal fun AboutPage(
         ) {
             Heading()
             if (updates.isSupported) UpdateRow(updates, onNoInstaller = { open(Page(about, it)) })
+            DodoListItem(
+                title = stringResource(Res.string.about_bug),
+                onClick = onReport,
+                leading = { DodoIcon(Lucide.Bug, contentDescription = null) },
+                modifier = Modifier.screenFocus("report", initial = !updates.isSupported).testTag("about-report"),
+            )
             AboutLink.entries.forEach { link ->
                 LinkRow(
-                    page = Page(stringResource(link.title), link.address(environment)),
+                    page = Page(stringResource(link.title), link.url),
                     id = link.name,
                     onOpen = open,
                     onShowCode = showCode,
-                    initial = link.ordinal == 0 && !updates.isSupported,
                     leading = { DodoIcon(link.icon, contentDescription = null) },
                 )
             }
@@ -141,6 +148,66 @@ internal fun AboutPage(
                 onClick = onLicenses,
                 leading = { DodoIcon(Lucide.Scale, contentDescription = null) },
                 modifier = Modifier.screenFocus("licenses").testTag("about-licenses"),
+            )
+        }
+    }
+    code?.let { DodoQrPanel(it.title, it.url, onClose = { code = null }) }
+}
+
+/**
+ * What to do about a problem: write it on GitHub, and hand over the log. The log holds the last events of the app and
+ * nothing personal, so it can go into the report as it is.
+ */
+@Composable
+internal fun ReportProblemPage(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val browser = LocalUriHandler.current
+    val messages = koinInject<AppMessages>()
+    val environment = koinInject<PlatformEnvironment>()
+    val platform = koinInject<PlatformUi>()
+    val bugLog = koinInject<BugLog>()
+    // Many TVs have no browser, but whoever holds the remote has a phone.
+    val withRemote = LocalInputModeManager.current.inputMode == InputMode.Keyboard && DodoTheme.windowSizeClass.usesNavRail
+    var code by remember { mutableStateOf<Page?>(null) }
+    val open: (Page) -> Unit = { page ->
+        if (withRemote && !platform.hasBrowser()) {
+            code = page
+        } else {
+            try {
+                browser.openUri(page.url)
+            } catch (_: IllegalArgumentException) {
+                messages.show(AppMessage(Res.string.addons_no_browser, isError = true))
+            }
+        }
+    }
+    val showCode: ((Page) -> Unit)? = if (withRemote) ({ code = it }) else null
+    SettingsPage(stringResource(Res.string.about_bug), onBack, modifier.testTag("report-problem-page")) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = DodoDimens.spacing.m),
+            verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
+        ) {
+            DodoText(
+                stringResource(Res.string.about_report_text),
+                style = DodoTheme.typography.body,
+                color = DodoTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = DodoDimens.spacing.m),
+            )
+            LinkRow(
+                page = Page(stringResource(Res.string.about_report_issue), issueAddress(environment)),
+                id = "Bug",
+                onOpen = open,
+                onShowCode = showCode,
+                initial = true,
+                leading = { DodoIcon(Lucide.Bug, contentDescription = null) },
+            )
+            val shareLog = stringResource(Res.string.about_log)
+            DodoListItem(
+                title = shareLog,
+                onClick = { platform.shareText(bugLog.report(), shareLog) },
+                leading = { DodoIcon(Lucide.FileText, contentDescription = null) },
+                modifier = Modifier.screenFocus("buglog").testTag("report-buglog"),
             )
         }
     }

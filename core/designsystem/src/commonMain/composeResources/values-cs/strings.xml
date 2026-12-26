@@ -190,6 +190,9 @@
     <string name="about_privacy">Ochrana soukromí</string>
     <string name="about_code">QR kód: %1$s</string>
     <string name="about_licenses">Licence</string>
+    <string name="about_log">Sdílet záznam pro hlášení chyb</string>
+    <string name="about_report_issue">Nahlásit problém na GitHubu</string>
+    <string name="about_report_text">Otevřete hlášení na GitHubu a popište, co se stalo. Záznam pro hlášení chyb pomůže: ukáže, co aplikace dělala, bez adres, klíčů a jmen.</string>
     <string name="about_trakt">DodoStream používá Trakt, ale Trakt jej nepodporuje ani necertifikuje.</string>
     <string name="connections_title">Připojení</string>
     <string name="connections_none">Nepřipojeno</string>

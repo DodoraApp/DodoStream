@@ -190,6 +190,9 @@
     <string name="about_privacy">Adatvédelem</string>
     <string name="about_code">QR-kód: %1$s</string>
     <string name="about_licenses">Licencek</string>
+    <string name="about_log">Hibanapló megosztása</string>
+    <string name="about_report_issue">Probléma bejelentése a GitHubon</string>
+    <string name="about_report_text">Nyisson bejelentést a GitHubon, és írja le, mi történt. A hibanapló segít: megmutatja, mit tett az alkalmazás, címek, kulcsok és nevek nélkül.</string>
     <string name="about_trakt">A DodoStream a Traktot használja, de a Trakt nem támogatja és nem tanúsítja.</string>
     <string name="connections_title">Kapcsolatok</string>
     <string name="connections_none">Nincs csatlakoztatva</string>

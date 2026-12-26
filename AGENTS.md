@@ -11,8 +11,8 @@ DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin 
 
 ## Checkout and permission boundary
 
-- Work in the main checkout, on the branch that is checked out there. Create a worktree only when the user asks for one, and then stay inside it.
-- Several sessions may share the checkout. Leave open changes and processes that are not yours alone, and stage only your own files.
+- **Always work in a worktree** of your own (`git worktree add <path> -b <branch>`), never in the main checkout and never in the worktree of another session: a shared checkout lets one session commit, revert or overwrite the uncommitted work of another. Stay inside your worktree for the whole task.
+- Several sessions may share a checkout. Leave open changes and processes that are not yours alone, and stage only your own files.
 - Every change of the interface or of what the user can do needs a live check through the `agent-device` MCP server; tests supplement it but do not replace it.
 - Use `agent-device` only through its MCP server: no direct CLI calls, no raw `adb`, no other tool that boots or drives an emulator. Keep one named session per checkout and release it after the check.
 - If no session is active, or another agent uses the target, ask the user before acquiring, booting or reusing a device.
