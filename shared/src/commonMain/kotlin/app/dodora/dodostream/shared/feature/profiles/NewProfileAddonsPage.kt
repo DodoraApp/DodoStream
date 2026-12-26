@@ -41,6 +41,7 @@ internal fun NewProfileAddonsPage(
     name: String,
     avatar: Avatar,
     creator: ProfileId,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val store = koinInject<AddonStore>()
@@ -53,6 +54,7 @@ internal fun NewProfileAddonsPage(
     var creating by remember { mutableStateOf(false) }
     val used = addons.filter { (creator in it.users) != (it.id.value in changed) }.map { it.id }
     FormPage(
+        onBack = onBack,
         title = stringResource(Res.string.addons_for, name),
         picture = {
             DodoAvatar(

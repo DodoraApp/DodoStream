@@ -24,6 +24,7 @@ import org.koin.compose.koinInject
 internal fun NewProfilePage(
     taken: List<Avatar>,
     onNext: (name: String, avatar: Avatar) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val profiles = koinInject<ProfileStore>()
@@ -35,6 +36,7 @@ internal fun NewProfilePage(
         title = stringResource(Res.string.profiles_new_title),
         confirm = stringResource(if (addons.isEmpty()) Res.string.profiles_create else Res.string.setup_continue),
         taken = taken,
+        onBack = onBack,
         onConfirm = { name, avatar ->
             if (addons.isNotEmpty()) {
                 onNext(name, avatar)

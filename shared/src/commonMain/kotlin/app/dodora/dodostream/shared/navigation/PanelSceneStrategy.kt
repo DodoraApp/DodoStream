@@ -2,7 +2,9 @@ package app.dodora.dodostream.shared.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.NavMetadataKey
 import androidx.navigation3.runtime.get
 import androidx.navigation3.runtime.metadata
@@ -54,3 +56,7 @@ private data class PanelScene<T : Any>(
         state?.hide()
     }
 }
+
+/** The content of a [ShownAsPanel]. */
+internal inline fun <reified K : ShownAsPanel> EntryProviderScope<NavKey>.panel(noinline content: @Composable (K) -> Unit) =
+    entry<K>(metadata = PanelSceneStrategy.panel(), content = content)
