@@ -37,16 +37,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
 import app.dodora.dodostream.core.designsystem.focus.scrollsAsWhole
-import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.common_back
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoHeightSizeClass
 import app.dodora.dodostream.core.designsystem.theme.DodoStageScrim
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
-import com.composables.icons.lucide.ArrowLeft
-import com.composables.icons.lucide.Lucide
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The page of one title: its picture, name, facts and description with the actions, and [rows] below. The picture leaves
@@ -55,6 +50,8 @@ import org.jetbrains.compose.resources.stringResource
  *
  * [mainAction] gets the modifier that gives it its width. [moreActions] follow beside it, or below it on a narrow window.
  * With touch there is a button for [onBack]; a remote has a key for it.
+ *
+ * As long as [title] is not complete, placeholders hold the room of what is missing.
  */
 @Composable
 fun DodoTitlePage(
@@ -141,13 +138,7 @@ private fun TouchBar(
         horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DodoIconButton(
-            icon = Lucide.ArrowLeft,
-            contentDescription = stringResource(Res.string.common_back),
-            onClick = onBack,
-            variant = DodoIconButtonVariant.Tonal,
-            modifier = Modifier.testTag("title-back"),
-        )
+        DodoBackButton(onBack, Modifier.testTag("title-back"))
         DodoText(
             text = name,
             style = DodoTheme.typography.title,
@@ -216,10 +207,9 @@ private fun WideHeader(
     ) {
         val metrics = if (low) LowHeroText else PinnedHeroText
         Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
-            HeroText(remember(title) { title.copy(description = null) }, badge, metrics)
-            title.description?.let {
-                DodoCutText(title.name, it, lines = if (low) 2 else 3, Modifier.widthIn(max = metrics.textWidth))
-            }
+            HeroText(remember(title) { title.copy(description = null) }, badge, metrics, keepsRoom = true)
+            val lines = if (low) 2 else 3
+            StageDescriptionRoom(title, lines, Modifier.widthIn(max = metrics.textWidth)) { DodoCutText(title.name, it, lines) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap)) {
             mainAction(Modifier)
@@ -242,13 +232,18 @@ private fun NarrowHeader(
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m),
     ) {
         if (badge != null) DodoBadge(text = badge)
-        NarrowHeroText(title)
+        NarrowHeroText(title, keepsRoom = true)
         mainAction(Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap)) { moreActions() }
-        title.description?.let { DodoText(text = it, modifier = Modifier.fillMaxWidth()) }
+        StageDescriptionRoom(title, NARROW_DESCRIPTION_LINES, Modifier.fillMaxWidth()) {
+            DodoText(text = it, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
 
 /** By this share of the picture the bar begins to show. */
 private const val BAR_START = 0.5f
 private const val NARROW_PICTURE_SHARE = 0.5f
+
+/** The room of a description that is on its way. */
+private const val NARROW_DESCRIPTION_LINES = 4

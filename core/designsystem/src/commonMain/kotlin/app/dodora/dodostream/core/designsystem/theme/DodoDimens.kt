@@ -307,6 +307,9 @@ object DodoDimens {
         val touchLogoWide = DpSize(420.dp, 156.dp)
         val touchLogoNarrow = DpSize(260.dp, 100.dp)
 
+        /** The width of the facts while they are not known. */
+        val factsPlaceholder: Dp = 200.dp
+
         /** The poster of a title without a background, at its own size. */
         val poster = DpSize(256.dp, 384.dp)
         val posterNarrow = DpSize(168.dp, 252.dp)
