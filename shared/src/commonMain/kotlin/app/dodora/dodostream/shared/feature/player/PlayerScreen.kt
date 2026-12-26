@@ -315,7 +315,7 @@ private fun videoActions(
             label = stringResource(Res.string.player_label_streams),
             onClick = onChooseStream,
             description = stringResource(Res.string.streams_choose),
-        ),
+        ).takeIf { state.mayChooseStream },
     )
 
 @Composable
@@ -374,8 +374,10 @@ private fun Opening(
                             val another = stringResource(Res.string.player_try_another)
                             add(DodoPlayerAction("try-another", Lucide.SkipForward, another, session::tryAnother))
                         }
-                        val choose = stringResource(Res.string.streams_choose)
-                        add(DodoPlayerAction("choose-stream", Lucide.ListVideo, choose, session::chooseMyself, isFirst = true))
+                        if (state.mayChooseStream) {
+                            val choose = stringResource(Res.string.streams_choose)
+                            add(DodoPlayerAction("choose-stream", Lucide.ListVideo, choose, session::chooseMyself, isFirst = true))
+                        }
                     }
                 },
         )
