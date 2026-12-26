@@ -291,7 +291,7 @@ CREATE TABLE download(
 CREATE INDEX download_queue ON download(state,created_at);
 ```
 
-Where the document says "profile + title", the key here is `title_id` alone, because a title belongs to one profile. `play`, `user_list_item`, `outbox` and `remote_item` still carry `profile_id`; the composite foreign key refuses a mismatch.
+Where the [data architecture](data-architecture.md) says "profile + title", the key here is `title_id` alone, because a title belongs to one profile. `play`, `user_list_item`, `outbox` and `remote_item` still carry `profile_id`; the composite foreign key refuses a mismatch.
 
 ### 1.3 `cache.db`
 
@@ -310,9 +310,9 @@ CREATE TABLE response(
 CREATE INDEX response_unused ON response(used_at,size);   -- eviction and total size without reading bodies
 ```
 
-- **Gzip:** Android reads a row through a memory window, commonly 2 MB (from memory, not checked). A long series can exceed that raw. Answers above 1.5 MB after compression are used but not stored.
+- **Gzip:** Android reads a row through a memory window, commonly 2 MB. A long series can exceed that raw. Answers above 1.5 MB after compression are used but not stored.
 - **`source` is a hash, not the add-on's row ID.** After a reset of `user.db`, a reused ID would otherwise show another add-on's answers.
-- **`used_at`** is missing in the document but needed for "longest unused first". It is written at most once an hour per entry.
+- **`used_at`** serves "longest unused first". It is written at most once an hour per entry.
 
 ### 1.4 Indexes and refusals
 
@@ -457,7 +457,7 @@ WHERE l.profile_id=:profile AND l.kind='my_list' ORDER BY i.added_at DESC;
 | Titles to fill            | 0.2 ms                                      |
 
 - The whole file is about 5.5 MB.
-- I assume the Chromecast HD is 20 to 30 times slower, so Continue Watching would take about 20 to 30 ms. **That is an estimate**; the [volume measurement](../volume-measurement.md) replaces it.
+- If the Chromecast HD is 20 to 30 times slower, Continue Watching takes about 20 to 30 ms. **That is an estimate**; the [volume measurement](../volume-measurement.md) replaces it.
 - If it fails: first limit the query to the titles with the newest activity, only then store a result.
 
 ## 3. Kotlin side
@@ -475,7 +475,7 @@ The database lives in the existing modules; further splitting only for measured 
 | `:core:model`                                                     | `Ids.kt`, `EpisodeKey.kt`, `library/*` (Title, Episode, Play, Position, enums), `rules/*` (watched, continue watching, matching, bulk detection, field merge). No database. |
 | `:core:data` `src/commonMain/sqldelight-user`, `sqldelight-cache` | `.sq` files, one directory per database via `srcDirs`                                                                                                                       |
 | `:core:data` packages                                             | `db`, `request`, `cache`, `library`, `playback`                                                                                                                             |
-| `:core:data` `desktopMain`                                        | JDBC drivers, used by tests of `:core:data` and `:shared`. Precedent: `SimulatedPlayerEngine` in `shared/src/desktopMain`                                                   |
+| `:core:data` `desktopMain`                                        | JDBC drivers, used by tests of `:core:data` and `:shared`.                                                                                                                  |
 | `:androidApp`                                                     | Android drivers. A KMP module may not import `Context` (rule `android-only-api` in `scripts/verify-conventions.mjs`).                                                       |
 
 Generated classes stay inside `:core:data`.
@@ -553,7 +553,7 @@ Android's default handler **deletes** the file (`SupportSQLiteOpenHelper.Callbac
 
 **No table for open sessions.** With this design there is nothing to close at the next start.
 
-**Added for anime**
+**Anime**
 
 | Case                                                       | Rows                                                                                                                                                         |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -46,7 +46,7 @@ No order and no promise.
 
 **Devices and services**
 
-- **iPad app** from the same code, after 1.0. It needs its own player and a licence that fits the App Store.
+- **iPad app** from the same code, after 1.0. It needs its own player, without parts under the GPL.
 - **Phone as remote:** search on the phone, play and pause on the TV.
 - **Casting** from the phone to a Chromecast.
 - **Continue on another device:** the resume position travels through Trakt or Simkl, within their [limits](architecture/api-limits.md).

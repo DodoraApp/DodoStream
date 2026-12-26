@@ -1,10 +1,6 @@
-# Feature: Remote control
+# Setting up the TV from a phone
 
-**Status:** done as planned; the rows of Home left the plan. Part of 1.0.0.
-
-**Goal:** Set up the TV from any phone, without installing anything on it.
-
-Binding: [blueprint](../architecture/blueprint.md#phone-remote-about-update) and [data architecture](../architecture/data-architecture.md).
+Any phone can set up the TV, without installing anything on it. The rules for the user are in the [blueprint](blueprint.md#phone-remote-about-update).
 
 ## What the user gets
 
@@ -22,7 +18,7 @@ The picture of the TV is not mirrored: it costs weak devices too much, and a TV 
 - Add-ons: find, install, use per profile, order, uninstall
 - Profiles: add and change name and avatar; what is missing for each profile
 
-**Not in this feature:** the other settings, because most are switches that are easy to reach with the remote; starting or controlling playback from the phone ([roadmap](../roadmap.md)), the order and names of the rows on Home, access from outside the home network, syncing two devices.
+**Not included:** the other settings, because most are switches that are easy to reach with the remote; starting or controlling playback from the phone ([roadmap](../roadmap.md)); the order and names of the rows on Home, access from outside the home network, syncing two devices.
 
 ## How it works
 
@@ -55,16 +51,3 @@ The page is plain HTML, CSS and JavaScript without a build step, in `core/design
 - **The page in Compose Multiplatform.** It was tried with the page for add-ons on a real Android phone. It started quickly, and typing and scrolling worked, but **pasting did not**: Compose reads the clipboard through an interface that browsers offer only to encrypted pages. Pasting an address is what the page is for. It would also have added about 4.8 MB.
 - **The app on the phone instead of a page.** Encrypted, and an add-on's setup page could lead straight back into the app. But an iPhone could not be used at all, and the phone would need an installation.
 - **A page on GitHub Pages that connects to the TV.** Browsers block a page loaded over HTTPS from calling an unencrypted address in the home network. Chrome can ask the user for permission; Safari, as far as known, cannot (not tested). Ways around it need a relay server or certificates for every TV, run by us for good. The page would also have to support every older version of the app.
-
-## Slices
-
-Each is one commit with its own proof.
-
-1. Server, its lifetime and access to the home network
-2. Pairing, the state on both devices and disconnecting
-3. API for add-ons
-4. The page for add-ons, after the trial with Compose
-5. The first start: the code beside the setup, and the first profile on the phone
-6. Profiles
-
-**Proof:** Wrong, expired and reused secrets are refused. No answer and no log holds the full address of an add-on. Live on a TV with an Android phone and an iPhone, as part of the complete pass before the release ([Way to 1.0](release-1.0.md)).
