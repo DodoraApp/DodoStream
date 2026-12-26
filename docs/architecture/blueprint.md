@@ -79,7 +79,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
   - The changes to the rows of an add-on wait while it is switched off or not used by the profile, and end with its final removal. Another order of the add-ons moves only rows nobody has moved.
   - A hidden row is not loaded. Its repetitions stay hidden with it, or one of them would take its place.
   - Focus stays on its card while the row moves, and goes to the row that takes its place when it is hidden.
-- **Hero:** items from the first two visible catalogs, Left and Right change them. It turns by itself every nine seconds (_start value_); every key and touch starts the nine seconds anew, and it waits while the focus is in the rows, the hero is scrolled away or a menu is open. The main action resumes the right episode.
+- **Hero:** a new mix each time the app starts, picked by chance from the front of the first five visible catalogs, which take turns. Left and Right change them. It turns by itself every nine seconds (_start value_); every key and touch starts the nine seconds anew, and it waits while the focus is in the rows, the hero is scrolled away or a menu is open. The main action resumes the right episode.
 - The focused card stays in the second place while its row has more cards. Up and Down bring every row to rest at the same height.
 - Staying on a card shows more about the title, see [below](#staying-on-a-card).
 - Rows below the visible area load when they come close.

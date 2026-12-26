@@ -81,6 +81,7 @@ import kotlinx.coroutines.IO
 import okio.Path
 import org.koin.dsl.module
 import org.koin.dsl.onClose
+import kotlin.random.Random
 import kotlin.time.TimeSource
 
 /** Koin graph shared by Android and headless tests. */
@@ -106,6 +107,8 @@ fun appModule(
     /** What the build found out about the libraries in the app, as JSON. */
     libraries: () -> String = { NO_LIBRARIES },
     io: CoroutineDispatcher = Dispatchers.IO,
+    /** Picks the titles of the hero. */
+    random: Random = Random.Default,
 ) = module {
     single { environment }
     single { Licenses(libraries, io) }
@@ -152,7 +155,7 @@ fun appModule(
     }
     factory { (profile: ProfileId, key: String) -> CatalogViewModel(profile, key, get(), MyListTitles(profile, get(), get())) }
     single { StreamStore(get(), get(), get()) }
-    factory { (profile: ProfileId) -> HomeViewModel(profile, get(), get(), get(), get(), get(), get()) }
+    factory { (profile: ProfileId) -> HomeViewModel(profile, get(), get(), get(), get(), get(), get(), random) }
     single { HomeLayoutStore(get()) }
     factory { (profile: ProfileId) -> EditHomeViewModel(profile, get(), get(), get(), get()) }
     factory { (profile: ProfileId) -> RemovedTitlesViewModel(profile, get()) }

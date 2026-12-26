@@ -363,6 +363,7 @@ abstract class AppTest {
                     elapsedMillis = { io.scheduler.currentTime },
                     libraries = { LIBRARIES },
                     io = io,
+                    random = InOrder,
                 ),
             )
         }
@@ -666,4 +667,11 @@ abstract class AppTest {
         val Phone = Size(412f, 892f)
         val PhoneLandscape = Size(892f, 412f)
     }
+}
+
+/** Leaves every list as it is when it is shuffled, so that the hero of a test is always the same. */
+private object InOrder : Random() {
+    override fun nextBits(bitCount: Int): Int = 0
+
+    override fun nextInt(until: Int): Int = until - 1
 }

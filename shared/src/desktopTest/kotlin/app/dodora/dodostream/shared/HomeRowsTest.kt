@@ -17,8 +17,10 @@ import app.dodora.dodostream.shared.feature.home.rowNames
 import app.dodora.dodostream.shared.feature.home.rowsToHide
 import app.dodora.dodostream.shared.feature.home.visibleCatalogs
 import app.dodora.dodostream.shared.title.ShownTitle
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Which rows Home has, what they are called, and which titles make it into the hero. */
 class HomeRowsTest {
@@ -130,15 +132,27 @@ class HomeRowsTest {
     }
 
     @Test
-    fun `the hero takes the first two rows in turn, wide pictures first, no title twice`() {
-        val first = row(title("a", hasBackdrop = false), title("b"), title("c"))
-        val second = row(title("b"), title("d"))
-        assertEquals(listOf("b", "c", "d", "a"), chooseHeroes(emptyList(), listOf(first, second, row(title("z")))).ids())
+    fun `the hero mixes the first five rows evenly, wide pictures first, no title twice`() {
+        val rows = List(6) { index -> row(title("same"), title("plain $index", hasBackdrop = false), title("wide $index")) }
+        repeat(20) { seed ->
+            val ids = chooseHeroes(emptyList(), rows, Random(seed)).ids()
+            assertEquals(8, ids.distinct().size)
+            assertTrue((0..4).all { "wide $it" in ids }, "$ids")
+            assertTrue("same" in ids && ids.none { it.endsWith("5") }, "$ids")
+        }
+    }
+
+    @Test
+    fun `the hero is another one each time, from the front of a row`() {
+        val rows = listOf(row(*Array(100) { title("$it") }))
+        val chosen = List(20) { chooseHeroes(emptyList(), rows, Random(it)).ids() }
+        assertTrue(chosen.distinct().size > 10)
+        assertTrue(chosen.flatten().all { it.toInt() < 20 })
     }
 
     @Test
     fun `what the hero shows keeps its place, and leaves only with its row`() {
         val shown = listOf(title("c"), title("gone"), title("a"))
-        assertEquals(listOf("c", "a", "b"), chooseHeroes(shown, listOf(row(title("a"), title("b"), title("c")))).ids())
+        assertEquals(listOf("c", "a", "b"), chooseHeroes(shown, listOf(row(title("a"), title("b"), title("c"))), Random(1)).ids())
     }
 }
