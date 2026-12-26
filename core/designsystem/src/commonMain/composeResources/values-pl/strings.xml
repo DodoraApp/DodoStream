@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Automatyczne uruchamianie pierwszego streamu</string>
     <string name="settings_playback_audio">Języki audio</string>
     <string name="settings_playback_subtitles">Języki napisów</string>
+    <string name="settings_playback_aniskip">Pomijaj openingi i endingi anime z AniSkip</string>
+    <string name="settings_playback_aniskip_about">Wysyła identyfikator anime do arm.haglund.dev, a jego identyfikator MyAnimeList, numer odcinka i długość wideo do api.aniskip.com. Oba widzą twój adres IP. AniSkip nie jest przeznaczony dla dzieci poniżej 13 lat.</string>
     <string name="settings_playback_introdb">Wyszukuj intros w IntroDB</string>
     <string name="settings_playback_introdb_about">Wysyła identyfikator IMDb, numer sezonu i odcinka oglądanej treści do introdb.app, projektu społecznościowego, który widzi też twój adres IP. Nie znamy polityki prywatności. Warunki: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Język urządzenia</string>
@@ -421,6 +423,11 @@
     <string name="player_skip_intro">Pomiń intro</string>
     <string name="player_skip_recap">Pomiń streszczenie</string>
     <string name="player_skip_preview">Pomiń zapowiedź</string>
+    <string name="player_skip_credits">Pomiń napisy końcowe</string>
+    <string name="aniskip_question">Pomijać openingi i endingi anime?</string>
+    <string name="aniskip_question_about">AniSkip wie w przypadku wielu odcinków, kiedy lecą. Odtwarzacz pokazuje wtedy przycisk, który je pomija. Możesz to zmienić w ustawieniach.</string>
+    <string name="aniskip_question_yes">Włącz AniSkip</string>
+    <string name="aniskip_question_no">Zostaw wyłączone</string>
     <string name="player_picture_fill">Wypełnij ekran</string>
     <string name="player_picture_whole">Pokaż cały obraz</string>
     <string name="player_playing">Odtwarzanie</string>

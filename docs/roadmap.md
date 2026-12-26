@@ -27,7 +27,7 @@ No order and no promise.
 - **Trailers inside the app** instead of YouTube or the browser. Open: the terms, and the speed on weak TVs.
 - **Styled subtitles (ASS/SSA) from add-ons** with their own look too. Until now only those inside a file have it.
 - **Subtitles that align themselves:** the times of an add-on's subtitles are fitted to a track in the file.
-- **More sources for skipping intros** ([#140](https://github.com/DodoraApp/DodoStream/issues/140)).
+- **More sources for skipping intros** ([#140](https://github.com/DodoraApp/DodoStream/issues/140)). AniSkip covers anime. Still without a button: anime films, and long anime whose IMDb seasons do not match MyAnimeList.
 - **External player:** open a stream in another app ([#22](https://github.com/DodoraApp/DodoStream/issues/22)). Open: how progress comes back.
 - **A second engine as fallback** for files that neither Media3 nor FFmpeg inside it can play. libmpv is the first candidate; [libVLC](architecture/libvlc.md) made the app too large.
 - **Dolby Vision profile 7** as Dolby Vision instead of HDR10.

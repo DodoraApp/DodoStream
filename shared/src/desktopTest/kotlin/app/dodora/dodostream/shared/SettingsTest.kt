@@ -109,6 +109,11 @@ class SettingsTest : AppTest() {
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-tunnel")
             pressAndWait(Key.DirectionDown)
+            waitUntilFocused("playback-aniskip")
+            onNodeWithTag("playback-aniskip").assertIsOff()
+            pressKey(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksAniSkip.first() == true } }
+            pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-introdb")
             onNodeWithTag("playback-introdb").assertIsOff()
             pressKey(Key.Enter)

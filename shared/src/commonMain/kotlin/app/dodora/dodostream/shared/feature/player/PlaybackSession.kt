@@ -2,6 +2,8 @@ package app.dodora.dodostream.shared.feature.player
 
 import app.dodora.dodostream.core.data.cache.Cached
 import app.dodora.dodostream.core.data.download.Downloads
+import app.dodora.dodostream.core.data.intro.AniSkipStore
+import app.dodora.dodostream.core.data.intro.AskedEpisode
 import app.dodora.dodostream.core.data.intro.IntroStore
 import app.dodora.dodostream.core.data.library.JournalRepository
 import app.dodora.dodostream.core.data.playback.PlaybackEvent
@@ -29,6 +31,8 @@ import app.dodora.dodostream.core.model.chapters.Chapter
 import app.dodora.dodostream.core.model.chapters.ChapterKind
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.core.model.chapters.IntroTimes
+import app.dodora.dodostream.core.model.chapters.TimedPart
+import app.dodora.dodostream.core.model.chapters.chaptersFor
 import app.dodora.dodostream.core.model.chapters.chaptersOf
 import app.dodora.dodostream.core.model.chapters.creditsAtMs
 import app.dodora.dodostream.core.model.chapters.lastCreditsAtMs
@@ -47,7 +51,9 @@ import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.playTarget
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -58,6 +64,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val log = Logger.withTag("Playback")
 
@@ -78,10 +85,12 @@ internal data class SessionState(
     /** The end is near, and [next] starts at this position unless the user stays. */
     val nextStartsAtMs: Long? = null,
     val chapters: List<Chapter> = emptyList(),
-    /** The intro or recap that plays right now. */
+    /** The intro, recap or credits that play right now. */
     val skippable: Chapter? = null,
     /** Known once the first picture is there. */
     val isLive: Boolean = false,
+    /** The picture waits until somebody decides whether AniSkip is asked. */
+    val asksForAniSkip: Boolean = false,
     /** The video ran to its end, and nothing follows. */
     val isFinished: Boolean = false,
 )
@@ -109,6 +118,7 @@ internal class PlaybackSession(
     private val journal: JournalRepository,
     private val sources: TrackSources,
     private val intros: IntroStore,
+    private val aniSkip: AniSkipStore,
     private val downloads: Downloads,
     private val online: Flow<Boolean>,
     private val times: PlaybackTimes,
@@ -169,7 +179,17 @@ internal class PlaybackSession(
 
         /** From IntroDB, for a file that does not say where its intro is. */
         var intro: IntroTimes? = null
-        var introJob: Job? = null
+
+        /** From AniSkip, for what the file does not say, and what of it fits the file. */
+        var parts: List<TimedPart> = emptyList()
+        var timed: List<Chapter> = emptyList()
+        var partsJob: Job? = null
+
+        /** Nobody is asked before somebody waits for it. */
+        val isAnime =
+            scope.async(start = CoroutineStart.LAZY) {
+                target.title.kind == TitleKind.Series && aniSkip.isAnime(profile, target.title.type, target.title.id, target.library)
+            }
 
         fun end() {
             failed[target] = failedEarlier + attempts?.failed.orEmpty()
@@ -243,7 +263,7 @@ internal class PlaybackSession(
         record(PlaybackEvent.Seeked(position))
     }
 
-    /** To the end of the intro or recap. */
+    /** To the end of what is offered to skip. */
     fun skip() {
         val chapter = _state.value.skippable ?: return
         _state.value = _state.value.copy(skippable = null)
@@ -318,6 +338,8 @@ internal class PlaybackSession(
         video.tracks.prepare()
         video.matchesFrameRate = sources.settings.matchesFrameRate.first()
         video.tunnels = sources.settings.tunnelsVideo.first()
+        // Early, so that a question comes with the first picture and not in the middle of a scene.
+        if (sources.settings.asksAniSkip.first() != false) video.isAnime.start()
         val start = start(video)
         if (start == null) {
             _state.value = _state.value.copy(phase = AttemptPhase.ListOpen(null))
@@ -552,6 +574,26 @@ internal class PlaybackSession(
             ),
         )
         divide()
+        video.scope.launch { askForAniSkip(video) }
+    }
+
+    /** Once, at the first anime: what AniSkip learns is for the user to decide. The picture waits meanwhile. */
+    private suspend fun askForAniSkip(video: Video) {
+        if (_state.value.isLive || !isOnline || sources.settings.asksAniSkip.first() != null) return
+        if (withTimeoutOrNull(LONGEST_WAIT_MILLIS) { video.isAnime.await() } != true) return
+        engine.pause()
+        _state.value = _state.value.copy(asksForAniSkip = true)
+    }
+
+    /** The answer to the question. It counts from this episode on, for every profile of the device. */
+    fun decideAniSkip(isWanted: Boolean) {
+        if (!_state.value.asksForAniSkip) return
+        _state.value = _state.value.copy(asksForAniSkip = false)
+        engine.play()
+        scope.launch {
+            sources.settings.setAsksAniSkip(isWanted)
+            if (isWanted) lookForParts()
+        }
     }
 
     /** The bar and the offers follow the chapters. The length of a video may change while it loads. */
@@ -563,19 +605,35 @@ internal class PlaybackSession(
         val chapters = chaptersOf(marks, duration)
         _state.value = _state.value.copy(chapters = chapters)
         chapters.creditsAtMs?.let { record(PlaybackEvent.CreditsFound(it)) }
-        if (chapters.none { it.kind == ChapterKind.Intro }) lookForIntro()
+        if (video.partsJob == null) lookForParts() else fitParts()
     }
 
-    /** Once for each video. */
-    private fun lookForIntro() {
+    /** What the file does not say: for an anime from AniSkip, and the intro from IntroDB if that knows none. */
+    private fun lookForParts() {
         val video = video
         val target = video.target
-        if (video.introJob != null || target.title.kind != TitleKind.Series) return
-        video.introJob =
+        val duration = engine.clock.value.durationMs ?: return
+        if (_state.value.isLive || target.title.kind != TitleKind.Series) return
+        video.partsJob?.cancel()
+        video.partsJob =
             video.scope.launch {
+                if (sources.settings.asksAniSkip.first() == true && video.isAnime.await()) {
+                    val asked =
+                        AskedEpisode(target.library, target.episode, target.title.id, target.videoId, target.season, target.number)
+                    video.parts = aniSkip.parts(asked, duration)
+                    fitParts()
+                }
+                if ((_state.value.chapters + video.timed).any { it.kind == ChapterKind.Intro }) return@launch
                 if (!sources.settings.asksIntroDb.first()) return@launch
                 video.intro = intros.intro(target.library, target.episode, target.title.id, target.videoId)
             }
+    }
+
+    private fun fitParts() {
+        if (video.parts.isEmpty()) return
+        val chapters = _state.value.chapters
+        video.timed = video.parts.chaptersFor(engine.clock.value.durationMs ?: return, chapters)
+        if (chapters.creditsAtMs == null) video.timed.creditsAtMs?.let { record(PlaybackEvent.CreditsFound(it)) }
     }
 
     private fun offerSkip() {
@@ -585,9 +643,9 @@ internal class PlaybackSession(
 
     private fun skippableAt(clock: PlayerClock): Chapter? {
         val chapters = _state.value.chapters
-        val own = chapters.skippableAt(clock.positionMs)
+        val own = chapters.skippableAt(clock.positionMs) ?: video.timed.skippableAt(clock.positionMs)
         val duration = clock.durationMs
-        if (own != null || duration == null || chapters.any { it.kind == ChapterKind.Intro }) return own
+        if (own != null || duration == null || (chapters + video.timed).any { it.kind == ChapterKind.Intro }) return own
         return video.intro?.skippableAt(clock.positionMs, duration)
     }
 
@@ -604,7 +662,7 @@ internal class PlaybackSession(
         val state = _state.value
         val duration = engine.clock.value.durationMs ?: return
         val position = engine.clock.value.positionMs
-        val credits = state.chapters.lastCreditsAtMs
+        val credits = state.chapters.lastCreditsAtMs ?: video.timed.lastCreditsAtMs
         val isDue = position >= nextEpisodeOfferMs(duration, credits)
         val isOffered = state.next != null && isDue && seen.hasPicture && !video.staysToTheEnd
         val startsAt = state.nextStartsAtMs
@@ -670,5 +728,8 @@ internal class PlaybackSession(
         const val TICK_MILLIS = 500L
         const val END_MARGIN_MILLIS = 1_000L
         const val LIVE_MARGIN_MILLIS = 3_000L
+
+        /** A later question would interrupt the story. */
+        const val LONGEST_WAIT_MILLIS = 3_000L
     }
 }

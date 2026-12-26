@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Az első stream automatikus indítása</string>
     <string name="settings_playback_audio">Hang nyelvei</string>
     <string name="settings_playback_subtitles">Feliratok nyelvei</string>
+    <string name="settings_playback_aniskip">Animék nyitó- és záródalának kihagyása az AniSkippel</string>
+    <string name="settings_playback_aniskip_about">Elküldi az anime azonosítóját az arm.haglund.dev, a MyAnimeList-azonosítóját, az epizód számát és a videó hosszát pedig az api.aniskip.com címre. Mindkettő látja a felhasználó IP-címét. Az AniSkip nem 13 év alatti gyerekeknek készült.</string>
     <string name="settings_playback_introdb">Főcímek keresése az IntroDB-vel</string>
     <string name="settings_playback_introdb_about">Elküldi a megnézett tartalom IMDb-azonosítóját, évadját és epizódszámát az introdb.app közösségi projektnek, amely a felhasználó IP-címét is látja. Adatvédelmi irányelvekről nincs tudomásunk. Feltételek: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">A készülék nyelve</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Főcím kihagyása</string>
     <string name="player_skip_recap">Összefoglaló kihagyása</string>
     <string name="player_skip_preview">Előnézet kihagyása</string>
+    <string name="player_skip_credits">Stáblista kihagyása</string>
+    <string name="aniskip_question">Kihagyod az animék nyitó- és záródalát?</string>
+    <string name="aniskip_question_about">Az AniSkip sok epizódnál tudja, mikor mennek. A lejátszó ilyenkor gombot mutat a kihagyásukhoz. Ezt a beállításokban módosíthatod.</string>
+    <string name="aniskip_question_yes">AniSkip bekapcsolása</string>
+    <string name="aniskip_question_no">Maradjon kikapcsolva</string>
     <string name="player_picture_fill">Képernyő kitöltése</string>
     <string name="player_picture_whole">Teljes kép megjelenítése</string>
     <string name="player_playing">Lejátszás</string>

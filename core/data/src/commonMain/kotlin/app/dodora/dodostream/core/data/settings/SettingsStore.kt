@@ -46,6 +46,12 @@ class SettingsStore(
     /** Whether introdb.app is asked when the intro of an episode plays, if the file does not say it. Off until somebody wants it. */
     val asksIntroDb: Flow<Boolean> = deviceSwitch(ASKS_INTRODB)
 
+    /**
+     * Whether AniSkip is asked when opening and ending of an anime play, and ARM which anime it is. Null until somebody
+     * decides: then the player asks once.
+     */
+    val asksAniSkip: Flow<Boolean?> = deviceSetting(ASKS_ANISKIP).map { it?.toBooleanStrictOrNull() }.distinctUntilChanged()
+
     /** What happens to a download once it was watched. It is about the space on the device. */
     val afterWatching: Flow<AfterWatching> = deviceSetting(AFTER_WATCHING).map { it.toAfterWatching() }.distinctUntilChanged()
 
@@ -59,6 +65,9 @@ class SettingsStore(
     suspend fun setAfterWatching(choice: AfterWatching) = setDeviceSetting(AFTER_WATCHING, choice.stored())
 
     suspend fun setAsksIntroDb(asks: Boolean) = setDeviceSwitch(ASKS_INTRODB, asks)
+
+    /** A no is stored as well, so that nobody is asked again. */
+    suspend fun setAsksAniSkip(asks: Boolean) = setDeviceSetting(ASKS_ANISKIP, asks.toString())
 
     suspend fun setDownloadsAnywhere(anywhere: Boolean) = setDeviceSwitch(DOWNLOADS_ANYWHERE, anywhere)
 
@@ -114,6 +123,7 @@ class SettingsStore(
         const val MATCHES_FRAME_RATE = "matches_frame_rate"
         const val DOWNLOADS_ANYWHERE = "downloads_anywhere"
         const val ASKS_INTRODB = "asks_introdb"
+        const val ASKS_ANISKIP = "asks_aniskip"
         const val AFTER_WATCHING = "after_watching"
         const val TUNNELS_VIDEO = "tunnels_video"
     }

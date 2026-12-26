@@ -32,6 +32,12 @@ enum class RequestKind(
 
     /** Asked of IntroDB, not of an add-on. */
     Intro("intro", 10.seconds),
+
+    /** Asked of ARM, not of an add-on. */
+    AnimeIds("anime-ids", 10.seconds),
+
+    /** Asked of AniSkip, not of an add-on. */
+    SkipTimes("skip-times", 10.seconds),
 }
 
 /**

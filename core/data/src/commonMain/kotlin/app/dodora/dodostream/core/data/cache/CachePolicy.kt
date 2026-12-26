@@ -41,6 +41,9 @@ class CachePolicy(
 
         /** When an intro plays does not change any more. */
         val Intro = CachePolicy(30.days, 30.days..30.days, usable = 30.days)
+
+        /** A new season gets a number of its own. */
+        val AnimeIds = CachePolicy(7.days, 7.days..7.days, usable = 90.days)
         val Programme = CachePolicy(5.minutes, 1.minutes..1.hours, usable = 1.days)
     }
 }

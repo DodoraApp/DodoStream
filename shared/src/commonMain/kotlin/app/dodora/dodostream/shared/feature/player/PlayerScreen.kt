@@ -56,6 +56,7 @@ import app.dodora.dodostream.core.designsystem.resources.player_next_episode
 import app.dodora.dodostream.core.designsystem.resources.player_offline
 import app.dodora.dodostream.core.designsystem.resources.player_picture_fill
 import app.dodora.dodostream.core.designsystem.resources.player_picture_whole
+import app.dodora.dodostream.core.designsystem.resources.player_skip_credits
 import app.dodora.dodostream.core.designsystem.resources.player_skip_intro
 import app.dodora.dodostream.core.designsystem.resources.player_skip_preview
 import app.dodora.dodostream.core.designsystem.resources.player_skip_recap
@@ -160,6 +161,7 @@ internal fun PlayerScreen(
         } else {
             Opening(session, state)
         }
+        if (state.asksForAniSkip) AniSkipQuestion(onDecide = session::decideAniSkip)
     }
 }
 
@@ -219,6 +221,7 @@ private val ChapterKind.skipText: StringResource
         when (this) {
             ChapterKind.Recap -> Res.string.player_skip_recap
             ChapterKind.Preview -> Res.string.player_skip_preview
+            ChapterKind.Credits -> Res.string.player_skip_credits
             else -> Res.string.player_skip_intro
         }
 

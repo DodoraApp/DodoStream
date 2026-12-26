@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Eerste stream automatisch starten</string>
     <string name="settings_playback_audio">Talen voor audio</string>
     <string name="settings_playback_subtitles">Talen voor ondertitels</string>
+    <string name="settings_playback_aniskip">Openings en endings van anime overslaan met AniSkip</string>
+    <string name="settings_playback_aniskip_about">Stuurt het ID van de anime naar arm.haglund.dev, en het MyAnimeList-ID, afleveringsnummer en de videolengte naar api.aniskip.com. Beide zien je IP-adres. AniSkip is niet bedoeld voor kinderen onder de 13.</string>
     <string name="settings_playback_introdb">Intro's zoeken met IntroDB</string>
     <string name="settings_playback_introdb_about">Stuurt het IMDb-ID, seizoen en afleveringsnummer van wat je kijkt naar introdb.app, een gemeenschapsproject dat ook je IP-adres ziet. We kennen geen privacybeleid. Voorwaarden: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Taal van apparaat</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Intro overslaan</string>
     <string name="player_skip_recap">Samenvatting overslaan</string>
     <string name="player_skip_preview">Voorvertoning overslaan</string>
+    <string name="player_skip_credits">Aftiteling overslaan</string>
+    <string name="aniskip_question">Openings en endings van anime overslaan?</string>
+    <string name="aniskip_question_about">AniSkip weet van veel afleveringen wanneer ze spelen. De speler toont dan een knop om ze over te slaan. Je kunt dit wijzigen in de instellingen.</string>
+    <string name="aniskip_question_yes">AniSkip inschakelen</string>
+    <string name="aniskip_question_no">Uit laten</string>
     <string name="player_picture_fill">Scherm vullen</string>
     <string name="player_picture_whole">Hele beeld tonen</string>
     <string name="player_playing">Aan het afspelen</string>

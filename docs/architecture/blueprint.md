@@ -155,7 +155,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.
-- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB if somebody switched that on for the device: off by default, because it learns the episode and the IP address. Nothing is skipped without a press.
+- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB and, for anime, AniSkip if somebody switched them on for the device: off by default, because they learn the episode and the IP address. At the first anime the picture waits once, and the app asks whether AniSkip may be used and says what it learns. Credits get the button too when a scene follows them. Nothing is skipped without a press.
 - **Next episode:** at the credits the picture shrinks and the next episode starts after a countdown that can be cancelled. Without a credits mark the offer appears 30 seconds before the end (_start value_). The session stays in the player.
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
@@ -250,7 +250,7 @@ One page with two sections: what belongs to the active profile, under its name, 
 | Connections      | Trakt, Simkl                                                                                                                                      |
 | Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
 | Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                       |
-| Playback, device | Match frame rate (on by default on a TV), tunneling, IntroDB                                                                                      |
+| Playback, device | Match frame rate (on by default on a TV), tunneling, AniSkip, IntroDB                                                                             |
 | Advanced         | Audio passthrough, clear caches                                                                                                                   |
 | About            | Version, update, licences, attributions                                                                                                           |
 

@@ -67,10 +67,13 @@ private fun kindOf(
 /** The chapter at [positionMs]. */
 fun List<Chapter>.at(positionMs: Long): Chapter? = lastOrNull { it.startMs <= positionMs }
 
-/** What can be skipped at [positionMs]: something before the story that is long enough to be worth a press. */
+/**
+ * What can be skipped at [positionMs]: something that the story goes on after, long enough to be worth a press. Credits
+ * at the very end lead to the next episode instead.
+ */
 fun List<Chapter>.skippableAt(positionMs: Long): Chapter? =
     find { it.isWorthSkippingAt(positionMs) }?.takeIf { chapter ->
-        chapter.kind in BeforeStory && any { it.kind == ChapterKind.Story && it.startMs >= chapter.endMs }
+        chapter.kind != ChapterKind.Story && any { it.kind == ChapterKind.Story && it.startMs >= chapter.endMs }
     }
 
 private fun Chapter.isWorthSkippingAt(positionMs: Long) =
@@ -111,15 +114,13 @@ private val Intro =
 private val Credits =
     Regex("""\b(outro|credits|abspann)\b|^ending( (credits|theme|song))?$|^ed ?\d*$""", RegexOption.IGNORE_CASE)
 
-private val BeforeStory = setOf(ChapterKind.Recap, ChapterKind.Intro, ChapterKind.Preview)
-
-private const val LATEST_RECAP = 0.2
-private const val LATEST_INTRO = 0.3
+internal const val LATEST_RECAP = 0.2
+internal const val LATEST_INTRO = 0.3
 
 // From here on they count as the end of the film, see watchedMarkMs.
-private const val EARLIEST_CREDITS = 0.8
-private const val LONGEST_OPENING_MS = 5 * 60_000L
+internal const val EARLIEST_CREDITS = 0.8
+internal const val LONGEST_OPENING_MS = 5 * 60_000L
 private const val LONGEST_PREVIEW_MS = 3 * 60_000L
 private const val LONGEST_CREDITS_MS = 15 * 60_000L
-private const val SHORTEST_SKIP_MS = 10_000L
+internal const val SHORTEST_SKIP_MS = 10_000L
 private const val SHORTEST_REST_MS = 3_000L

@@ -228,6 +228,8 @@ object Cinema {
         isSilentAbout: (resource: String) -> Boolean = { false },
         /** Its series, if the add-on names it. */
         imdbId: String? = null,
+        /** Whether its series are animation from Japan. */
+        isAnime: Boolean = false,
         /** Follows every description on the page of a title. */
         moreText: () -> String = { "" },
     ) = ScriptedAddon("cinema", manifest) { call ->
@@ -247,7 +249,7 @@ object Cinema {
             }
 
             "meta" -> {
-                all.find { it.id == call.id && !it.isPoor }?.let { AddonReply.Json(meta(it, imdbId, moreText()).toString()) }
+                all.find { it.id == call.id && !it.isPoor }?.let { AddonReply.Json(meta(it, imdbId, isAnime, moreText()).toString()) }
                     ?: AddonReply.Status(404)
             }
 
@@ -334,6 +336,7 @@ object Cinema {
     private fun meta(
         entry: Entry,
         imdbId: String? = null,
+        isAnime: Boolean = false,
         moreText: String = "",
     ): JsonObject =
         buildJsonObject {
@@ -355,6 +358,10 @@ object Cinema {
                     }
                     putJsonArray("director") { add("Ola Brandvik") }
                     if (entry.seasons.isNotEmpty()) put("videos", episodes(entry, imdbId))
+                    if (isAnime && entry.seasons.isNotEmpty()) {
+                        putJsonArray("genres") { add("Animation") }
+                        put("country", "Japan")
+                    }
                 },
             )
         }

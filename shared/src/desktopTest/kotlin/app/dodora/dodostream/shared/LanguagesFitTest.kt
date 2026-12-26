@@ -3,6 +3,7 @@ package app.dodora.dodostream.shared
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -40,6 +42,33 @@ class LanguagesFitTest : WindowScreenshotTest() {
 
     @Test
     fun `the player on a phone`() = player(PhoneLandscape)
+
+    @Test
+    fun `the question about AniSkip on a TV`() = aniSkipQuestion(Tv)
+
+    @Test
+    fun `the question about AniSkip on a phone`() = aniSkipQuestion(PhoneLandscape)
+
+    private fun aniSkipQuestion(size: Size) {
+        withCinema = true
+        withStreams = true
+        withAnime = true
+        runApp(size, AppChannel.Release) {
+            openAniSkipQuestion(size)
+            everyLanguage("question about AniSkip")
+            if (size != Tv) return@runApp
+            // A remote moves between buttons only, so all of the text has to be in sight.
+            for (language in AppLanguage.entries) {
+                val _ = inLanguage(language)
+                val range =
+                    onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("aniskip-question")))
+                        .fetchSemanticsNode()
+                        .config[SemanticsProperties.VerticalScrollAxisRange]
+                if (range.maxValue() > 0) problems += "${language.code}: ${range.maxValue()} too high"
+            }
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
 
     private fun pages(
         size: Size,

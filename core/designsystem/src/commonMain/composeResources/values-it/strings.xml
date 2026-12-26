@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Avvia automaticamente il primo stream</string>
     <string name="settings_playback_audio">Lingue audio</string>
     <string name="settings_playback_subtitles">Lingue dei sottotitoli</string>
+    <string name="settings_playback_aniskip">Salta sigle iniziali e finali degli anime con AniSkip</string>
+    <string name="settings_playback_aniskip_about">Invia l'ID dell'anime a arm.haglund.dev, e il suo ID MyAnimeList, il numero dell'episodio e la durata del video a api.aniskip.com. Entrambi vedono il tuo indirizzo IP. AniSkip non è pensato per i minori di 13 anni.</string>
     <string name="settings_playback_introdb">Trova le intro con IntroDB</string>
     <string name="settings_playback_introdb_about">Invia a introdb.app, un progetto della community, l'ID IMDb, la stagione e il numero dell'episodio di ciò che guardi; vedrà anche il tuo indirizzo IP. Non conosciamo alcuna informativa sulla privacy. Condizioni: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Lingua del dispositivo</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Salta intro</string>
     <string name="player_skip_recap">Salta riepilogo</string>
     <string name="player_skip_preview">Salta anteprima</string>
+    <string name="player_skip_credits">Salta titoli di coda</string>
+    <string name="aniskip_question">Saltare le sigle iniziali e finali degli anime?</string>
+    <string name="aniskip_question_about">Per molti episodi AniSkip sa quando vanno in onda. Il player mostra allora un pulsante per saltarle. Puoi cambiare idea nelle impostazioni.</string>
+    <string name="aniskip_question_yes">Attiva AniSkip</string>
+    <string name="aniskip_question_no">Lascia disattivato</string>
     <string name="player_picture_fill">Riempi schermo</string>
     <string name="player_picture_whole">Mostra immagine intera</string>
     <string name="player_playing">In riproduzione</string>
