@@ -72,6 +72,8 @@
     <string name="addons_offer_movies">Filmler</string>
     <string name="addons_offer_series">Diziler</string>
     <string name="addons_offer_live">Canlı TV</string>
+    <string name="addons_offer_search">Arama</string>
+    <string name="addons_offer_details">Ayrıntılar</string>
     <string name="addons_offer_streams">Akışlar</string>
     <string name="addons_offer_subtitles">Altyazılar</string>
     <string name="addons_place_titles">İçerikler</string>
