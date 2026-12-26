@@ -166,6 +166,10 @@ You need a JDK 21, the Android SDK, and for the tools Node.js 22 with pnpm.
 
 The app is written in Kotlin with Compose Multiplatform and Material 3, and plays with Media3. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the checks, the [blueprint](docs/architecture/blueprint.md) explains how the app works inside.
 
+## Reporting a problem
+
+When something does not work, [open a bug report](https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml) and attach the log of the app: **Settings → About → Report a problem → Share bug report log**. It says what happened on the device, and it never holds an address of an add-on, a key or a name — those are taken out before anything is written.
+
 ## Contributing
 
 Issues and pull requests are welcome. See the [good first issues](https://github.com/DodoraApp/DodoStream/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) for a starting point.

@@ -151,6 +151,7 @@ dependencies {
     implementation(libs.sqldelight.driver.android)
     implementation(libs.androidx.sqlite.framework)
     implementation(libs.okio)
+    implementation(libs.kermit)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.exoplayer.dash)

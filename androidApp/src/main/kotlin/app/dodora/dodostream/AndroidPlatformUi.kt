@@ -64,6 +64,19 @@ class AndroidPlatformUi : PlatformUi {
         return !browser.activityInfo.packageName.endsWith(PLACEHOLDER)
     }
 
+    override fun shareText(
+        text: String,
+        label: String,
+    ) {
+        val activity = activityRef?.get() ?: return
+        val send =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+        activity.startActivity(Intent.createChooser(send, label))
+    }
+
     override suspend fun allowHomeNetwork(): Boolean {
         // Older versions of Android do not guard it.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) return true

@@ -15,4 +15,10 @@ interface PlatformUi {
 
     /** Asks whether the app may show notifications, where the system wants that. */
     suspend fun askForNotifications()
+
+    /** Hands [text] over to another app, such as a log for a bug report. */
+    fun shareText(
+        text: String,
+        label: String,
+    )
 }

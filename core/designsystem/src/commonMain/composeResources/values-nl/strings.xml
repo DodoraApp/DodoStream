@@ -190,6 +190,9 @@
     <string name="about_privacy">Privacy</string>
     <string name="about_code">QR-code: %1$s</string>
     <string name="about_licenses">Licenties</string>
+    <string name="about_log">Logboek voor foutmeldingen delen</string>
+    <string name="about_report_issue">Een probleem melden op GitHub</string>
+    <string name="about_report_text">Open een melding op GitHub en vertel wat er is gebeurd. Het logboek voor foutmeldingen helpt: het laat zien wat de app deed, zonder adressen, sleutels of namen.</string>
     <string name="about_trakt">DodoStream gebruikt Trakt, maar wordt niet door Trakt onderschreven of gecertificeerd.</string>
     <string name="connections_title">Verbindingen</string>
     <string name="connections_none">Niet verbonden</string>

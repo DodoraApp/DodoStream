@@ -190,6 +190,9 @@
     <string name="about_privacy">Tietosuoja</string>
     <string name="about_code">QR-koodi: %1$s</string>
     <string name="about_licenses">Lisenssit</string>
+    <string name="about_log">Jaa vikailmoituksen loki</string>
+    <string name="about_report_issue">Ilmoita ongelmasta GitHubissa</string>
+    <string name="about_report_text">Avaa raportti GitHubissa ja kerro, mitä tapahtui. Vikailmoituksen loki auttaa: se näyttää, mitä sovellus teki, ilman osoitteita, avaimia tai nimiä.</string>
     <string name="about_trakt">DodoStream käyttää Traktia, mutta Trakt ei tue tai sertifioi sitä.</string>
     <string name="connections_title">Yhteydet</string>
     <string name="connections_none">Ei yhdistetty</string>

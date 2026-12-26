@@ -45,6 +45,7 @@ import app.dodora.dodostream.core.model.streams.listStreams
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.playTarget
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -57,6 +58,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+
+private val log = Logger.withTag("Playback")
 
 /** What the loading screen says about the attempts, and how playback ended. */
 internal data class SessionState(
@@ -309,6 +312,7 @@ internal class PlaybackSession(
     }
 
     private suspend fun begin(video: Video) {
+        log.i { "playback: starting" }
         val target = video.target
         video.filter = streams.filter(target.library).first()
         video.tracks.prepare()
@@ -381,6 +385,7 @@ internal class PlaybackSession(
                 is AttemptCommand.Open -> {
                     lastAttempt = command.attempt
                     video.openedAtMs = command.positionMs ?: 0
+                    log.i { "playback: opening attempt ${command.attempt.value}" }
                     engine.open(
                         PlaybackRequest(
                             id = command.attempt.value,

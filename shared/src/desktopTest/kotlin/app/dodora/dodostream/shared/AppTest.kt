@@ -62,6 +62,7 @@ import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.download.DownloadHost
 import app.dodora.dodostream.core.data.download.Downloads
 import app.dodora.dodostream.core.data.legacy.LegacyContent
+import app.dodora.dodostream.core.data.log.BugLog
 import app.dodora.dodostream.core.data.network.createDodoHttpClient
 import app.dodora.dodostream.core.data.platform.AppChannel
 import app.dodora.dodostream.core.data.platform.Connectivity
@@ -339,6 +340,7 @@ abstract class AppTest {
                             isTelevision = !downloads.isSupported,
                         ),
                     platformUi = window,
+                    bugLog = BugLog(directory / "bug.log", { NOW_MILLIS }),
                     connectivity =
                         object : Connectivity {
                             override val online = this@AppTest.online

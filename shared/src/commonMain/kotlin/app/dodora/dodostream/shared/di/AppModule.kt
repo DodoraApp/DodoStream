@@ -20,6 +20,7 @@ import app.dodora.dodostream.core.data.library.ListRepository
 import app.dodora.dodostream.core.data.library.ListStore
 import app.dodora.dodostream.core.data.library.TitleRepository
 import app.dodora.dodostream.core.data.library.TitleStore
+import app.dodora.dodostream.core.data.log.BugLog
 import app.dodora.dodostream.core.data.platform.Connectivity
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
@@ -87,6 +88,7 @@ import kotlin.time.TimeSource
 /** Koin graph shared by Android and headless tests. */
 fun appModule(
     environment: PlatformEnvironment,
+    bugLog: BugLog,
     platformUi: PlatformUi,
     connectivity: Connectivity,
     httpClient: HttpClient,
@@ -111,6 +113,7 @@ fun appModule(
     random: Random = Random.Default,
 ) = module {
     single { environment }
+    single { bugLog }
     single { Licenses(libraries, io) }
     single { platformUi }
     single { VideoWindow(platformUi) }

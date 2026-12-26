@@ -190,6 +190,9 @@
     <string name="about_privacy">Personvern</string>
     <string name="about_code">QR-kode: %1$s</string>
     <string name="about_licenses">Lisenser</string>
+    <string name="about_log">Del logg for feilrapport</string>
+    <string name="about_report_issue">Rapporter et problem på GitHub</string>
+    <string name="about_report_text">Åpne en rapport på GitHub, og si hva som skjedde. Feilrapportloggen hjelper: den viser hva appen gjorde, uten adresser, nøkler eller navn.</string>
     <string name="about_trakt">DodoStream bruker Trakt, men er ikke anbefalt eller sertifisert av Trakt.</string>
     <string name="connections_title">Tilkoblinger</string>
     <string name="connections_none">Ikke tilkoblet</string>
