@@ -516,7 +516,7 @@ The stores of `library`, `playback`, `request` and `cache` hide the generated cl
 ### 3.6 Migrations
 
 - `verifyMigrations = true`; `1.db` is committed and every change is an `.sqm`. A new version needs `<n>.sqm`, `<n + 1>.db` (task `generateCommonMainUserDatabaseSchema`) and a filled `<n + 1>.sql` for the content test.
-- Until 0.99.0 is released the tables may still change without a migration; then `1.db` and `1.sql` are regenerated. From then on every change needs one.
+- Until 1.0.0 is released the tables may still change without a migration; then `1.db` and `1.sql` are regenerated. From then on every change needs one.
 - `dodoVerify` runs `:core:data:verifySqlDelightMigration`.
 - A second test opens `1.db` with data, migrates and compares the content.
 - `cache.db` has no migrations. A wrapper schema carries `CACHE_VERSION`; another version drops and recreates the tables. A test compares a checksum of the CREATE statements, so nobody forgets to raise it.

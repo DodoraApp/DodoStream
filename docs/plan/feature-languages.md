@@ -1,6 +1,6 @@
 # Feature: more languages
 
-**Status:** the 17 languages are in the app. Open: the check by native speakers during 0.99. The languages are a selling point in the release material.
+**Status:** the 17 languages are in the app. Open: the check by native speakers after 1.0.0. The languages are a selling point in the release material.
 
 ## Goal
 
@@ -23,7 +23,7 @@ A language of group 2 or 3 comes in when somebody contributes it and looks after
 - Spanish starts from [PR 213](https://github.com/DodoraApp/DodoStream/pull/213), with credit to the contributor.
 - Everything is translated from English, with a short word list for each language first: add-on, stream, profile, My List, Continue Watching. Product names stay as they are.
 - Plurals follow the rules of the language; Polish, Czech and Romanian have more than two forms.
-- Native speakers check the texts during 0.99. The release says that corrections are welcome and where to send them.
+- Native speakers check the texts after 1.0.0. The release says that corrections are welcome and where to send them.
 - `CONTRIBUTING.md` explains how to add and look after a language: files, word list, plurals, how to check it. A language with missing texts shows English there.
 
 ## Proof

@@ -21,7 +21,7 @@ There are no prereleases: an installation below 1.0 would be offered them.
 
 ## Old names
 
-Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a TV `…-production_tv-<abi>.apk`. So every release up to and including 1.0.0 carries the same file under these eight names too. Whoever updates later gets the page of the release and installs it by hand once.
+Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a TV `…-production_tv-<abi>.apk`. So every version up to 1.2 carries the same file under these eight names too, and its notes begin with what moves along: the workflow adds that to a patch, a person to the notes of 1.1.0 and 1.2.0. Whoever updates later gets the page of the release and installs it by hand once.
 
 ## What the repository needs
 

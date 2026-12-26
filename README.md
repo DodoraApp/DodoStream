@@ -150,7 +150,7 @@ DodoStream runs on Android 8 and newer: Android TV and Google TV, phones and tab
 
 Later versions are offered inside the app.
 
-**Coming from version 0.12 or older?** The app was rebuilt from the ground up. Profiles and add-ons move along; history, lists, settings and the sign-ins to Trakt and Simkl do not. Connect Trakt or Simkl in the old version and sync once **before** you update, then connect again.
+**Coming from version 0.12 or older?** Version 1.0 is a new app. Profiles and add-ons move along; history, lists, settings and the sign-ins to Trakt and Simkl do not. Connect Trakt or Simkl in the old version and sync once **before** you update, then connect again.
 
 ## Languages
 

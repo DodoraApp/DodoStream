@@ -4,11 +4,9 @@ What comes next for DodoStream, and ideas for later. An idea has to meet the [pr
 
 ## Next
 
-1. **0.99.0**, the first release of the new app.
-2. **1.0.0** some weeks later, with what 0.99 taught and the corrections of native speakers. The steps are in the [way to 1.0](plan/release-1.0.md).
+**1.0.0** is the first release of the new app, see the [way to 1.0](plan/release-1.0.md). Right after it:
 
-Right after 1.0:
-
+- **Corrections** from the first weeks, also of the translations by native speakers.
 - **What's New:** a mark for news after an update, not a dialog.
 - **More like this:** similar titles on the details page, from Trakt first.
 - **A log for bug reports** that you can hand over, without addresses or tokens.
