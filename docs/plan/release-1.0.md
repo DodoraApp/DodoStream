@@ -29,7 +29,7 @@ The order of the last stretch: the languages, the complete pass on real devices,
 
 **Around it**
 
-- [ ] **README:** pictures and videos in place of the placeholders, only with our own sample titles. Short description and announcement, which advertise the languages.
+- [ ] **README:** the pictures are in, from the [media kit](../../media/README.md), only with our own sample titles. Still open: videos, short description and announcement, which advertise the languages.
 - [ ] **Discord:** descriptions, pinned messages, rules and links, how to install and update, supported devices, where to report bugs.
 
 ## With 0.99.0

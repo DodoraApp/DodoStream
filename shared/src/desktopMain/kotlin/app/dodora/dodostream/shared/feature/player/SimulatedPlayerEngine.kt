@@ -13,6 +13,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
@@ -47,6 +49,8 @@ sealed interface SimulatedStream {
         val audio: List<AudioTrack> = emptyList(),
         val subtitles: List<SubtitleOption> = emptyList(),
         val chapters: List<ChapterMark> = emptyList(),
+        /** What the film shows, instead of the hills. */
+        val picture: ImageBitmap? = null,
     ) : SimulatedStream
 
     data class Fails(
@@ -212,7 +216,12 @@ class SimulatedPlayerEngine(
         Box(modifier.background(DodoTheme.colors.videoBackground).clipToBounds(), contentAlignment = Alignment.Center) {
             Box(if (fit == PictureFit.Fill) Modifier.fillMaxSize() else Modifier.aspectRatio(ASPECT_RATIO)) {
                 val hasPicture = state.collectAsState().value.hasPicture
-                if (hasPicture) Canvas(Modifier.covering().testTag("simulated-picture")) { drawHills() }
+                val picture = opened.lastOrNull()?.let { streams(it) as? SimulatedStream.Plays }?.picture
+                if (hasPicture) {
+                    Canvas(Modifier.covering().testTag("simulated-picture")) {
+                        if (picture == null) drawHills() else drawFilm(picture)
+                    }
+                }
                 overPicture()
             }
         }
@@ -235,6 +244,9 @@ private fun Modifier.covering(): Modifier =
         val picture = measurable.measure(Constraints.fixed(width, height))
         layout(area.width, area.height) { picture.place((area.width - width) / 2, (area.height - height) / 2) }
     }
+
+private fun DrawScope.drawFilm(picture: ImageBitmap) =
+    drawImage(picture, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.High)
 
 /** Stands for a film, so a screenshot shows where the picture is. */
 private fun DrawScope.drawHills() {
