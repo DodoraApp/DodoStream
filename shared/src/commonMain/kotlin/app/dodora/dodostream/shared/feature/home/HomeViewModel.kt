@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 /** Home of [profile]. Only the rows that are near are loaded; the others wait until somebody comes close. */
 internal class HomeViewModel(
@@ -56,10 +57,11 @@ internal class HomeViewModel(
     private val lists: ListRepository,
     private val journal: JournalRepository,
     private val layouts: HomeLayoutStore,
+    private val random: Random,
 ) : ViewModel() {
     // Outside the flow below, so that coming back to the app shows what was there instead of loading again.
     private val answers = MutableStateFlow(emptyMap<String, CatalogAnswer>())
-    private val wanted = MutableStateFlow(ROWS_AT_START)
+    private val wanted = MutableStateFlow(HERO_ROWS)
     private val patienceIsOver = MutableStateFlow(false)
     private val moreAbout = MutableStateFlow(emptyMap<String, MetaDetail>())
     private var catalogs = emptyList<Catalog>()
@@ -106,7 +108,7 @@ internal class HomeViewModel(
                 }.collect { near ->
                     near.forEachIndexed { index, catalog ->
                         if (!started.add(catalog.key)) return@forEachIndexed
-                        val importance = if (index < ROWS_AT_START) Importance.Visible else Importance.Nearby
+                        val importance = if (index < ROWS_IN_SIGHT) Importance.Visible else Importance.Nearby
                         launch { catalogStore.titles(catalog, importance).collect { remember(catalog, it) } }
                     }
                 }
@@ -150,11 +152,11 @@ internal class HomeViewModel(
         val listed = myList.map { HomeListCard(it.title.id, it.title.toShownTitle().completed()) }.distinctBy { it.title.key }
         val sections = homeSections(catalogs, rows, cards, listed, layout, hasRemoved = watching.hidden.isNotEmpty())
         val hasHero = !layout.isHidden(HomeRowKeys.HERO)
-        // Chosen once both of its rows have answered, so that the order never depends on which add-on is faster.
+        // Chosen once all of its rows have answered, so that the order never depends on which add-on is faster.
         if (!hasHero) {
             heroes = emptyList()
         } else if (heroes.isNotEmpty() || isLate || rows.take(HERO_ROWS).none { it.titles == null }) {
-            heroes = chooseHeroes(heroes, rows)
+            heroes = chooseHeroes(heroes, rows, random)
         }
         return when {
             hasHero && heroes.isEmpty() && rows.isNotEmpty() && !isLate -> {
@@ -274,7 +276,7 @@ internal class HomeViewModel(
 
     // All start values.
     private companion object {
-        const val ROWS_AT_START = 3
+        const val ROWS_IN_SIGHT = 3
         const val ROWS_AHEAD = 2
 
         /** So long the page waits for a title for its hero, if there is something else to show. */
