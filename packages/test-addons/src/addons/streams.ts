@@ -28,6 +28,8 @@ const manifest: Manifest = {
   ],
   types: ['movie', 'series'],
   catalogs: [],
+  // The streams below include torrents and a magnet link; the app refuses them and warns about this add-on.
+  behaviorHints: { p2p: true },
 };
 export const streamsManifest = manifest;
 
@@ -159,6 +161,11 @@ const listFor = (id: string): Stream[] => {
       fileIdx: 0,
       sources: ['dht:0000000000000000000000000000000000000000'],
       behaviorHints: { bingeGroup: 'back-unsupported' },
+    },
+    {
+      name: 'Back Channel\nUnsupported',
+      description: 'Not a real magnet link',
+      url: 'magnet:?xt=urn:btih:0000000000000000000000000000000000000000',
     },
     { name: 'Website', description: 'Opens in the browser', externalUrl: 'https://example.com/' },
   ];

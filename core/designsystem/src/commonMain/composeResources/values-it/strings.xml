@@ -76,6 +76,9 @@
     <string name="addons_offer_details">Dettagli</string>
     <string name="addons_offer_streams">Stream</string>
     <string name="addons_offer_subtitles">Sottotitoli</string>
+    <string name="addons_p2p">Offre stream peer-to-peer</string>
+    <string name="addons_p2p_warning">DodoStream non usa il peer-to-peer. Torrent e link magnet vengono rifiutati, quindi questi stream non riproducono.</string>
+    <string name="addons_p2p_install">Questo add-on offre stream peer-to-peer (torrent e link magnet) che DodoStream non riproduce. Installalo solo se ti va bene.</string>
     <string name="addons_place_titles">Titoli</string>
     <string name="addons_place_needed">Necessario</string>
     <string name="addons_place_optional">Facoltativo</string>
@@ -375,7 +378,11 @@
     <string name="streams_all">Tutti</string>
     <string name="streams_up_to">Fino a %1$d GB</string>
     <string name="streams_external">Si apre in un'altra app</string>
-    <string name="streams_unsupported">DodoStream non può riprodurre torrent.</string>
+    <string name="streams_unsupported">Questo stream è un torrent o un link magnet. DodoStream non usa il peer-to-peer: scegli un altro stream.</string>
+    <plurals name="streams_p2p_hidden">
+        <item quantity="one">%1$d stream peer-to-peer non supportato</item>
+        <item quantity="other">%1$d stream peer-to-peer non supportati</item>
+    </plurals>
 
     <string name="tracks_audio">Audio</string>
     <string name="tracks_subtitles">Sottotitoli</string>

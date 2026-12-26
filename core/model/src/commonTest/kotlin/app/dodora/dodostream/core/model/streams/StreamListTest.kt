@@ -107,4 +107,34 @@ class StreamListTest {
         assertEquals(listOf("https://www.youtube.com/watch?v=abc", "app://x", null, null), elsewhere.map { it.externalAddress })
         assertFalse(StreamFilter().isActive)
     }
+
+    @Test
+    fun `torrents, magnet links and torrent files are refused everywhere`() {
+        val cases =
+            listOf(
+                Stream(infoHash = "AB"),
+                Stream(infoHash = "AB", externalUrl = "https://site.test/page"),
+                Stream(url = "magnet:?xt=urn:btih:AB"),
+                Stream(url = "MAGNET:?xt=urn:btih:AB"),
+                Stream(url = "https://a.test/file.torrent"),
+                Stream(url = "https://a.test/file.torrent?token=1"),
+                Stream(externalUrl = "magnet:?xt=urn:btih:AB"),
+                Stream(externalUrl = "https://a.test/file.torrent"),
+            )
+        val listed = listStreams(addon, cases)
+        assertTrue(listed.all { it.stream.isPeerToPeer })
+        assertTrue(listed.all { it.option.link == null })
+        assertTrue(listed.all { it.externalAddress == null })
+    }
+
+    @Test
+    fun `a magnet link or torrent file is told apart from everything else`() {
+        assertTrue(isPeerToPeerAddress("magnet:?xt=urn:btih:AB"))
+        assertTrue(isPeerToPeerAddress("  magnet:?x  "))
+        assertTrue(isPeerToPeerAddress("https://a.test/file.TORRENT?x#y"))
+        assertFalse(isPeerToPeerAddress("https://a.test/file.mkv"))
+        assertFalse(isPeerToPeerAddress("https://a.test/file.torrent.mkv"))
+        assertFalse(isPeerToPeerAddress(""))
+        assertFalse(isPeerToPeerAddress(null))
+    }
 }

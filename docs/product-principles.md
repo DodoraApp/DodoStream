@@ -21,6 +21,7 @@ DodoStream is opinionated. It does not aim for maximum configurability: it just 
 - **Sync** with Trakt and Simkl always goes both ways, without modes.
 - **Add-ons** are installed once for everybody; each profile chooses which ones it uses.
 - **Downloads** exist on phone and tablet, not on TV.
+- **No peer-to-peer.** BitTorrent and magnet links never run in the app. Such streams are refused with a reason, and an add-on that offers them is marked.
 - **One app for every device.** Layout follows the size of the window, input the way the app is operated. There is no TV version and no switch for it.
 - **Not in scope:** ranking streams, live search against add-ons. See the [roadmap](roadmap.md#no-date).
 - **No explaining texts** in the interface where a clear name is enough.

@@ -59,6 +59,7 @@ SIMKL_CLIENT_ID=…
 - Shared code goes into `commonMain`. Android-only code stays in `androidApp`.
 - Pages use the components, colors and sizes of the design system. `pnpm verify --only conventions` finds literals.
 - Everything must work with a remote: every page has a clear focus.
+- The app never handles peer-to-peer: no torrent engine, no magnet links. Such streams are refused with a reason; never add playback for them.
 - No text in code, see below.
 - Compiler and lint warnings are errors.
 - Keep changes small and leave out unrelated refactoring.

@@ -17,7 +17,7 @@ Android does not back any of this up and does not copy it to a new device.
 
 ## What the app asks others for
 
-Every server that the app talks to sees your IP address, as with any website. Apart from that:
+Every server that the app talks to sees your IP address, as with any website. DodoStream itself never uses peer-to-peer: nothing is uploaded to other viewers and your IP address never reaches them. Apart from that:
 
 | Who                                | When                                                   | What it receives                                                                                                                                 |
 | ---------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |

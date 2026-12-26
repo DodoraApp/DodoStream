@@ -12,3 +12,7 @@ packages/test-addons/.media
 .agents/skills/edge-to-edge
 .agents/skills/jetpack-compose-performance
 .agents/skills/navigation-3
+
+# Agent tooling state and its worktrees; git excludes them (.git/info/exclude), so must Prettier.
+.claude/
+.slim/
