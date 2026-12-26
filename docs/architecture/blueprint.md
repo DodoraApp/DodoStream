@@ -225,7 +225,7 @@ Until artwork arrives, the card shows the title on the tonal tile from the kit, 
 
 Computed from the journal, the positions and the stored episodes. It is not a stored list.
 
-- **Enters:** a position of more than two minutes or 3 %, or a watched episode with a released successor.
+- **Enters:** a position of 30 seconds or 3 % or more, or a watched episode with a released successor.
 - **Leaves:** a finished movie, a series without a released successor, a hidden title.
 - **Order:** by last activity. A newly released episode of a series that was caught up counts as activity on its release day. Titles untouched for 60 days move to the end (_start value_).
 - **Hide** removes the title from this row only, with undo. It returns when the title is played again or a new episode is released. History and watched state do not change.

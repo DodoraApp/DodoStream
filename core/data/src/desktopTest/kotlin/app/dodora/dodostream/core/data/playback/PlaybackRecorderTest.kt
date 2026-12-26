@@ -72,7 +72,7 @@ class PlaybackRecorderTest : LibraryTest() {
         withLibrary { store ->
             val player = store.player()
             player.open(firstEpisode, fortyMinutes)
-            player.play(MINUTE)
+            player.play(20_000)
             player.close()
             assertEquals(emptyList(), store.positions())
             assertEquals(listOf("1:s1e1"), store.streams())
@@ -94,7 +94,7 @@ class PlaybackRecorderTest : LibraryTest() {
             // A short look from the beginning keeps the older position.
             val later = store.player()
             later.open(firstEpisode, fortyMinutes)
-            later.play(MINUTE)
+            later.play(20_000)
             later.close()
             assertEquals(listOf("1:s1e1 900"), store.positions())
         }
@@ -333,7 +333,7 @@ class PlaybackRecorderTest : LibraryTest() {
                 val hasWatched = lastStep >= 7
                 assertEquals(if (hasWatched) listOf("1:s1e1") else emptyList(), store.watched(), "after step $lastStep")
                 val saved = store.rows("SELECT position_ms FROM position").singleOrNull()?.toLong()
-                val isSavedHere = lastStep in 2..6 || lastStep >= 11
+                val isSavedHere = lastStep in 1..6 || lastStep >= 11
                 if (isSavedHere) {
                     assertTrue(position - checkNotNull(saved) in 0..10_000, "step $lastStep: $saved is too old for $position")
                 } else {

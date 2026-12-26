@@ -168,7 +168,7 @@ It starts only when the [kind of playback](blueprint.md#live-tv) is known. The t
 - **One entry per session and episode**, enforced by a unique key. Seeking across the mark twice does not count twice.
 - If the app dies, the position is at most ten seconds old. At the next start an open session is closed with the last known position.
 - Attempts that never showed a picture leave no trace.
-- Less than two minutes and 3 % leaves no position.
+- Less than 30 seconds and 3 % leaves no position.
 - Opening another app writes nothing. When the user returns, the app offers "Mark as watched?".
 
 ### What is computed
