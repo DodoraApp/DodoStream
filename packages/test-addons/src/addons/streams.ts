@@ -89,6 +89,18 @@ const listFor = (id: string): Stream[] => {
       behaviorHints: { bingeGroup: 'back-1080p-mp4' },
     },
     {
+      name: 'Back Channel\n1080p',
+      description: `${named('1080p Styled', 'mkv')}\n💾 2.1 GB  🔊 Japanese\n💬 EN, EN with signs and a font`,
+      url: `${base}/clip-styled.mkv`,
+      behaviorHints: { bingeGroup: 'back-styled', notWebReady: true },
+    },
+    {
+      name: 'Back Channel\n720p',
+      description: `${named('720p Disc', 'm2ts')}\n💾 6.3 GB  🔊 English, German`,
+      url: `${base}/clip-disc.m2ts`,
+      behaviorHints: { bingeGroup: 'back-disc', notWebReady: true },
+    },
+    {
       name: 'Back Channel\nHLS',
       description: `Adaptive · full length · ${subject.minutes} min\n🔊 EN DE ES  💬 EN DE JA`,
       url: `${base}/master.m3u8`,
@@ -146,6 +158,11 @@ const listFor = (id: string): Stream[] => {
       name: 'Back Channel ⚠️',
       description: 'Guarded, but the headers are not mentioned: answers 403',
       url: `${guarded}/clip-720p.mp4`,
+    },
+    {
+      name: 'Back Channel ⚠️',
+      description: 'MKV, damaged in the middle',
+      url: `${base}/clip-damaged.mkv`,
     },
     // Belongs to a channel, but nobody says so.
     {

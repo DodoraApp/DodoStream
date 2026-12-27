@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,6 +13,7 @@ import { Subject } from '../world/subjects';
 import { Language, languageOf, languages, subtitleText } from './languages';
 import { pictureSubtitles } from './pgs';
 import { digitStrip, Label, labelPlate } from './picture';
+import { STYLED_FONT, styledSubtitles } from './styled';
 
 /**
  * Clips are made when somebody asks for them and kept in `.media/`. Everything is built from
@@ -361,6 +362,10 @@ export interface FileKind {
   /** Language of subtitles that are pictures, only in .mkv. */
   pictures?: string;
   chapters?: boolean;
+  /** Subtitles with their own look and the font they ask for, only in .mkv. */
+  styled?: boolean;
+  /** Zeros in the middle of the file, where most readers give up. */
+  damaged?: boolean;
   codec?: string[];
   rate?: number;
 }
@@ -416,6 +421,35 @@ export const FILES: Record<string, FileKind> = {
     ],
     subtitles: ['eng', 'deu', 'spa', 'jpn', 'ara'],
     pictures: 'fra',
+  },
+  'clip-styled.mkv': {
+    height: 1080,
+    seconds: HD_SECONDS,
+    variant: '1080p · MKV · styled subtitles with a font',
+    sound: [{ language: 'jpn', codec: 'aac' }],
+    subtitles: ['eng'],
+    styled: true,
+  },
+  // Packets as on a disc: four bytes longer than in other transport streams.
+  'clip-disc.m2ts': {
+    height: 720,
+    seconds: CLIP_SECONDS,
+    variant: '720p · M2TS · as on a disc',
+    sound: [
+      { language: 'eng', codec: 'ac3' },
+      { language: 'deu', codec: 'ac3' },
+    ],
+  },
+  'clip-damaged.mkv': {
+    height: 720,
+    seconds: CLIP_SECONDS,
+    variant: '720p · MKV · damaged in the middle',
+    sound: [
+      { language: 'eng', codec: 'aac' },
+      { language: 'deu', codec: 'aac' },
+    ],
+    subtitles: ['eng', 'deu'],
+    damaged: true,
   },
   'clip-2160p-hevc.mp4': {
     height: 2160,
@@ -531,6 +565,24 @@ export const clipFile = (subject: Subject, name: string): Promise<string> | unde
           `title=${language.name}`
         );
       }
+      if (kind.styled) {
+        const text = join(parts, 'styled.ass');
+        await writeFile(text, styledSubtitles(seconds));
+        inputs.push('-i', text);
+        maps.push('-map', `${1 + kind.sound.length + texts.length}:s`);
+        options.push(
+          `-c:s:${texts.length}`,
+          'copy',
+          `-metadata:s:s:${texts.length}`,
+          'language=eng',
+          `-metadata:s:s:${texts.length}`,
+          'title=English (styled)',
+          '-attach',
+          STYLED_FONT,
+          '-metadata:s:t:0',
+          'mimetype=font/ttf'
+        );
+      }
       if (kind.chapters) {
         const marks = join(parts, 'chapters.txt');
         await writeFile(marks, chapters(seconds));
@@ -558,6 +610,15 @@ export const clipFile = (subject: Subject, name: string): Promise<string> | unde
         ...(name.endsWith('.mp4') ? ['-movflags', '+faststart'] : []),
         file,
       ]);
+      if (kind.damaged) {
+        const video = await open(file, 'r+');
+        try {
+          const { size } = await video.stat();
+          await video.write(Buffer.alloc(20_000), 0, 20_000, Math.floor(size / 2));
+        } finally {
+          await video.close();
+        }
+      }
     } finally {
       await rm(parts, { recursive: true, force: true });
     }

@@ -10,6 +10,7 @@ import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.download.DownloadHost
 import app.dodora.dodostream.core.data.download.Downloads
 import app.dodora.dodostream.core.data.home.HomeLayoutStore
+import app.dodora.dodostream.core.data.intro.AniSkipStore
 import app.dodora.dodostream.core.data.intro.IntroStore
 import app.dodora.dodostream.core.data.legacy.LegacyStorage
 import app.dodora.dodostream.core.data.legacy.LegacyTakeover
@@ -170,9 +171,11 @@ fun appModule(
     factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get()) }
     single { TrackSources(SubtitleStore(get(), get()), SubtitleFiles(get(), io), TrackChoiceStore(get()), get()) }
     single { IntroStore(get(), get()) }
+    single { AniSkipStore(get(), get(), get()) }
     single { Downloads(get(), get(), get(), get(), connectivity, downloadHost, nowMillis, elapsedMillis, io) } onClose { it?.close() }
     single {
         Playback(
+            get(),
             get(),
             get(),
             get(),

@@ -44,7 +44,9 @@ class StartTracksTest {
     }
 
     private fun file(vararg texts: String) =
-        texts.map { SubtitleOption.inFile(id = it, language = it.substringBefore(' '), label = it.substringAfter(' ', "")) }
+        texts.map {
+            SubtitleOption.inFile(it, it.substringBefore(' '), label = it.substringAfter(' ', ""), isStyled = it.endsWith("ASS"))
+        }
 
     private fun addon(vararg languages: String) =
         SubtitleOption.fromAddon(AddonId(1), "Texts", languages.map { Subtitle(it, "https://texts.test/$it", it) })
@@ -108,6 +110,12 @@ class StartTracksTest {
             TextCase("no profile languages", file("de"), "ja", expected = "off"),
             TextCase("without descriptions of sounds", file("de SDH", "de"), "ja", null, listOf("de"), expected = "file:de"),
             TextCase("with them if there is nothing else", file("de SDH"), "ja", null, listOf("de"), expected = "file:de SDH"),
+            TextCase("those with their own look", file("de", "de ASS"), "ja", null, listOf("de"), expected = "file:de ASS"),
+            TextCase("also after a choice", file("de", "de ASS"), "ja", language("de"), expected = "file:de ASS"),
+            TextCase("the language counts more", file("en ASS", "de"), "ja", null, listOf("de", "en"), expected = "file:de"),
+            TextCase("never only the signs", file("de Signs ASS", "de"), "ja", null, listOf("de"), expected = "file:de"),
+            TextCase("no sounds for the look", file("de SDH ASS", "de"), "ja", null, listOf("de"), expected = "file:de"),
+            TextCase("understood, whatever the look", file("de ASS"), "de", null, listOf("de"), expected = "off"),
             TextCase("an unknown language is never chosen", file("und"), "ja", null, listOf("de"), expected = "off"),
             TextCase("the variant", file("pt", "pt-BR"), "ja", language("pt-BR"), expected = "file:pt-BR"),
         ).forEach {

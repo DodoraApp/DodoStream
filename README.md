@@ -117,7 +117,12 @@
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
+    <td width="50%" valign="top">
+      <img src="media/features/anime.jpg" alt="An anime opening with styled subtitles and the button to skip it on a TV, and the page of the series on a phone" />
+      <h3>Anime</h3>
+      Styled subtitles inside a file keep their fonts, colors and places. If you turn on AniSkip, a button skips openings and endings.
+    </td>
+    <td width="50%" valign="top">
       <img src="media/features/privacy.jpg" alt="The PIN of a profile on a TV and My List on a phone" />
       <h3>Privacy</h3>
       A PIN protects your profile, and your history stays on your device unless you connect Trakt or Simkl.
@@ -184,7 +189,7 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 ## Thanks
 
 - [Stremio](https://www.stremio.com/) for the open add-on protocol
-- [Trakt](https://trakt.tv) and [Simkl](https://simkl.com) for their APIs, and [IntroDB](https://introdb.app) for the times of intros
+- [Trakt](https://trakt.tv) and [Simkl](https://simkl.com) for their APIs, [IntroDB](https://introdb.app) and [AniSkip](https://github.com/aniskip) for the times of intros, and [ARM](https://arm.haglund.dev/docs) for matching anime
 - Everybody who reports, translates and contributes
 
 ## Star History

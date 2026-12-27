@@ -31,7 +31,9 @@ internal fun AppMessageHost(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val message by messages.current.collectAsStateWithLifecycle()
+    val latest by messages.current.collectAsStateWithLifecycle()
+    // Of this composition: when the time of a message ends just as the next one comes, only the old one may go.
+    val message = latest
     // Lives as long as the app, so that something can be undone after leaving its page.
     val scope = rememberCoroutineScope()
     val undo = stringResource(Res.string.common_undo)

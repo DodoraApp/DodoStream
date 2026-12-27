@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import app.dodora.dodostream.core.designsystem.component.DodoBadge
 import app.dodora.dodostream.core.designsystem.component.DodoIconButton
 import app.dodora.dodostream.core.designsystem.component.DodoListItem
 import app.dodora.dodostream.core.designsystem.component.DodoNotice
@@ -245,6 +246,8 @@ private fun SubtitlesRow(
         title = name ?: option.label?.takeIf { entry.sources.isEmpty() } ?: stringResource(Res.string.tracks_unknown),
         description = (facts + listOfNotNull(stringResource(Res.string.tracks_failed).takeIf { entry.hasFailed })).joined(),
         descriptionIsError = entry.hasFailed,
+        // Of a closed language it is the one that a press takes.
+        trailing = option.format?.let { format -> { DodoBadge(format.label) } },
         onClick = onClick,
         selected = entry.isCurrent,
         modifier = modifier,

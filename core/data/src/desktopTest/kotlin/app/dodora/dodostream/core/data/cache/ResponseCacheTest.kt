@@ -472,7 +472,10 @@ class ResponseCacheTest : DatabaseTest() {
 
     @Test
     fun `the keys of stored kinds never change`() {
-        assertEquals(listOf("manifest", "catalog", "search", "meta", "streams", "subtitles", "intro"), RequestKind.entries.map { it.key })
+        assertEquals(
+            listOf("manifest", "catalog", "search", "meta", "streams", "subtitles", "intro", "anime-ids", "skip-times"),
+            RequestKind.entries.map { it.key },
+        )
         assertEquals("AddonRequest(manifest)", AddonRequest.manifest(url).toString())
     }
 }

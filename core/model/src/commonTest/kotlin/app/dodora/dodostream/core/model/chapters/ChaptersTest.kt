@@ -78,6 +78,7 @@ class ChaptersTest {
         val withScene = chaptersOf(marks(0 to "Part A", 1_300 to "Credits", 1_400 to "Epilogue"), episode)
         assertEquals(1_300_000, withScene.creditsAtMs)
         assertNull(withScene.lastCreditsAtMs)
+        assertEquals(ChapterKind.Credits, withScene.skippableAt(1_300_000)?.kind)
         val withPreview = chaptersOf(marks(0 to "Part A", 1_300 to "Credits", 1_400 to "Preview"), episode)
         assertEquals(1_300_000, withPreview.lastCreditsAtMs)
     }

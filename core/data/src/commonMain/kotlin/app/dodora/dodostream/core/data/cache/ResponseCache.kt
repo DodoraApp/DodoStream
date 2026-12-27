@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /** What a screen shows of an answer. */
@@ -268,7 +269,7 @@ class ResponseCache(
         val value =
             stored.body?.let { body ->
                 // Written by another version of the app, perhaps. Then it is as good as missing.
-                withContext(io) { runCatching { query.read(parse(body)) }.getOrNull() } ?: return null
+                withContext(io) { runCatching { query.read(parse(query, body)) }.getOrNull() } ?: return null
             }
         return Answer(value, stored.receivedAt, stored.freshUntil, stored.usableUntil)
     }
@@ -340,7 +341,7 @@ class ResponseCache(
             try {
                 raw.body?.let { body ->
                     withContext(io) {
-                        val answer = parse(body)
+                        val answer = parse(query, body)
                         hints = CacheHints.of(answer)
                         query.read(answer)
                     }
@@ -407,8 +408,17 @@ class ResponseCache(
         entry.state.update { state -> state.copy(answer = state.answer?.takeIf { it.isUsable(now) }, error = error) }
     }
 
-    private fun parse(body: String): JsonObject =
-        DodoJson.parseToJsonElement(body) as? JsonObject ?: throw IllegalArgumentException("The answer is no object")
+    private fun parse(
+        query: AddonQuery<*>,
+        body: String,
+    ): JsonObject {
+        val answer = DodoJson.parseToJsonElement(body)
+        return when {
+            answer is JsonObject -> answer
+            answer is JsonArray && query.isList -> JsonObject(mapOf(AddonQuery.LIST to answer))
+            else -> throw IllegalArgumentException("The answer is no object")
+        }
+    }
 
     // All start values.
     companion object {

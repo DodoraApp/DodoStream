@@ -32,6 +32,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsStoreTest : DatabaseTest() {
@@ -78,10 +79,17 @@ class SettingsStoreTest : DatabaseTest() {
             settings.setTunnelsVideo(false)
             assertFalse(settings.asksIntroDb.first())
             settings.setAsksIntroDb(false)
+            assertNull(settings.asksAniSkip.first())
             assertEquals(AfterWatching.Ask, settings.afterWatching.first())
             settings.setAfterWatching(AfterWatching.Ask)
             assertEquals(0, watched.user.count("profile_setting") + watched.user.count("device_setting"))
         }
+
+    @Test
+    fun `a no to AniSkip is kept, so that nobody is asked twice`() {
+        session { settings, _ -> settings.setAsksAniSkip(false) }
+        session { settings, _ -> assertEquals(false, settings.asksAniSkip.first()) }
+    }
 
     @Test
     fun `a TV matches the frame rate until somebody switches it off`() {

@@ -16,6 +16,8 @@ import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.designsystem.component.DodoSwitchRow
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.settings_playback_aniskip
+import app.dodora.dodostream.core.designsystem.resources.settings_playback_aniskip_about
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_frame_rate
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_frame_rate_about
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_introdb
@@ -38,6 +40,7 @@ internal fun DevicePlaybackPage(
     val scope = rememberCoroutineScope()
     val matchesFrameRate by store.matchesFrameRate.collectAsStateWithLifecycle(null)
     val tunnelsVideo by store.tunnelsVideo.collectAsStateWithLifecycle(null)
+    val asksAniSkip by store.asksAniSkip.collectAsStateWithLifecycle(null)
     val asksIntroDb by store.asksIntroDb.collectAsStateWithLifecycle(null)
     SettingsPage(stringResource(Res.string.settings_playback_title), onBack, modifier.testTag("settings-device-playback-page")) {
         Column(
@@ -57,6 +60,13 @@ internal fun DevicePlaybackPage(
                 checked = tunnelsVideo == true,
                 onCheckedChange = { scope.launch { store.setTunnelsVideo(it) } },
                 modifier = Modifier.screenFocus("tunnel").testTag("playback-tunnel"),
+            )
+            DodoSwitchRow(
+                title = stringResource(Res.string.settings_playback_aniskip),
+                description = stringResource(Res.string.settings_playback_aniskip_about),
+                checked = asksAniSkip == true,
+                onCheckedChange = { scope.launch { store.setAsksAniSkip(it) } },
+                modifier = Modifier.screenFocus("aniskip").testTag("playback-aniskip"),
             )
             DodoSwitchRow(
                 title = stringResource(Res.string.settings_playback_introdb),

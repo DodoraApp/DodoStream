@@ -11,6 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.Chapter
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.SubtitleFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.PlayerTracks
 
@@ -30,6 +31,22 @@ private val AudioTrackExtras = C.ROLE_FLAG_COMMENTARY or C.ROLE_FLAG_DESCRIBES_V
 @OptIn(UnstableApi::class)
 private val Format.mayBeEmpty
     get() = language == null && (sampleMimeType == MimeTypes.APPLICATION_CEA608 || sampleMimeType == MimeTypes.APPLICATION_CEA708)
+
+/** Text that was already read names what it was before in the codecs. */
+@OptIn(UnstableApi::class)
+private fun Format.subtitleFormat(): SubtitleFormat? =
+    when (if (sampleMimeType == MimeTypes.APPLICATION_MEDIA3_CUES) codecs else sampleMimeType) {
+        MimeTypes.APPLICATION_SUBRIP -> SubtitleFormat.Srt
+        MimeTypes.TEXT_VTT, MimeTypes.APPLICATION_MP4VTT -> SubtitleFormat.Vtt
+        MimeTypes.TEXT_SSA -> SubtitleFormat.Ass
+        MimeTypes.APPLICATION_TTML -> SubtitleFormat.Ttml
+        MimeTypes.APPLICATION_TX3G -> SubtitleFormat.Tx3g
+        MimeTypes.APPLICATION_CEA608, MimeTypes.APPLICATION_MP4CEA608, MimeTypes.APPLICATION_CEA708 -> SubtitleFormat.Captions
+        MimeTypes.APPLICATION_PGS -> SubtitleFormat.Pgs
+        MimeTypes.APPLICATION_VOBSUB -> SubtitleFormat.VobSub
+        MimeTypes.APPLICATION_DVBSUBS -> SubtitleFormat.Dvb
+        else -> null
+    }
 
 /** What the user can choose from in the file of request [id]. */
 @OptIn(UnstableApi::class)
@@ -60,6 +77,8 @@ internal fun Tracks.toPlayerTracks(id: Int): PlayerTracks {
                     isForced = format.selectionFlags and C.SELECTION_FLAG_FORCED != 0,
                     isDefault = format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0,
                     isForHardOfHearing = format.has(C.ROLE_FLAG_CAPTION or C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND),
+                    isStyled = format.sampleMimeType == MimeTypes.TEXT_SSA,
+                    format = format.subtitleFormat(),
                 )
             },
         chapters = chapters(),
@@ -106,6 +125,23 @@ internal fun Tracks.withSubtitles(
     val group = playable(C.TRACK_TYPE_TEXT).find { SubtitleOption.inFile(it.key(), null).key == optionKey }
     val builder = parameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, group == null)
     if (group != null) builder.setOverrideForType(group.whole())
+    return builder.build()
+}
+
+/** The choices of [parameters] for the same file, read by another reader. The numbers of its tracks may differ. */
+@OptIn(UnstableApi::class)
+internal fun Tracks.withSameChoices(parameters: TrackSelectionParameters): TrackSelectionParameters {
+    val builder = parameters.buildUpon().clearOverrides()
+    for (before in parameters.overrides.keys) {
+        val sameLanguage = playable(before.type).filter { it.format.language == before.getFormat(0).language }
+        val same = sameLanguage.find { it.key() == before.id } ?: sameLanguage.firstOrNull()
+        if (same != null) {
+            builder.setOverrideForType(same.whole())
+        } else if (before.type == C.TRACK_TYPE_TEXT) {
+            // Better none than those of another language.
+            builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+        }
+    }
     return builder.build()
 }
 

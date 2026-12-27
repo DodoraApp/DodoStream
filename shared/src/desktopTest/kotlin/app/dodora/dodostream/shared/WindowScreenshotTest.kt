@@ -61,14 +61,19 @@ abstract class WindowScreenshotTest : AppTest() {
     @AfterTest
     fun restoreLocale() = Locale.setDefault(DeviceLocale)
 
-    override val addons =
+    override val addons by lazy {
         ScriptedAddons(
-            listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), Cinema.addon()) + StreamAddons.all() + StreamAddons.chorus(),
+            listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), Cinema.addon(isAnime = withAnime)) +
+                StreamAddons.all() + StreamAddons.chorus(),
         )
+    }
 
     /** Home has something to show; everywhere else it only stands behind what the picture is about. */
     protected var withCinema = false
     protected var withStreams = false
+
+    /** The series of the cinema are anime, so the player asks about AniSkip. */
+    protected var withAnime = false
     protected var withSubtitles = false
     protected var withMyList = false
     protected var withHistory = false
@@ -106,6 +111,19 @@ abstract class WindowScreenshotTest : AppTest() {
         waitForTag("settings-$page")
         press("settings-$page")
         waitForTag("settings-$page-page")
+    }
+
+    /** From Home to the first anime, where the picture waits for the answer. */
+    protected fun SkikoComposeUiTest.openAniSkipQuestion(size: Size) {
+        waitForTag("hero-action")
+        if (size == Tv) useRemote() else useTouch()
+        openCard(if (size == Tv) "hero-details" else "hero-action-1")
+        waitForText("Resume S2 E4 · 18 min left")
+        press("details-action")
+        waitForText("Lantern\n4K HDR")
+        click("Lantern\n4K HDR")
+        waitForTag("aniskip-question")
+        rest()
     }
 
     protected fun onEveryWindow(

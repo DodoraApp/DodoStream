@@ -97,10 +97,10 @@ fun startSubtitles(
 
 /**
  * Which options of one language to take first: full subtitles, then what is in the file, then without descriptions of
- * sounds. Otherwise the order of the add-ons stays.
+ * sounds, then those with their own look. Otherwise the order of the file and of the add-ons stays.
  */
 val RecommendedOrder: Comparator<SubtitleOption> =
-    compareBy({ it.isForced }, { it.source != SubtitleOption.Source.File }, { it.isForHardOfHearing })
+    compareBy({ it.isForced }, { it.source != SubtitleOption.Source.File }, { it.isForHardOfHearing }, { !it.isStyled })
 
 private fun List<SubtitleOption>.best(
     language: TrackLanguage,

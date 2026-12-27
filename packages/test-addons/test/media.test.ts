@@ -115,6 +115,21 @@ describe('clips', { skip }, () => {
     assert.equal(chapters.length, 5);
   });
 
+  it('carry styled subtitles with their font, packets of a disc and a damaged place', async () => {
+    const styled = await probe(`${base}/clip-styled.mkv`);
+    assert.deepEqual(
+      styled.streams.map((one) => one.codec_name ?? one.codec_type),
+      ['h264', 'aac', 'subrip', 'ass', 'attachment']
+    );
+    const bytes = async (name: string) =>
+      Buffer.from(await (await fetch(line.at('main', `${base}/${name}`))).arrayBuffer());
+    const disc = await bytes('clip-disc.m2ts');
+    assert.deepEqual([disc[4], disc[4 + 192], disc[4 + 2 * 192]], [0x47, 0x47, 0x47]);
+    const damaged = await bytes('clip-damaged.mkv');
+    const middle = Math.floor(damaged.length / 2);
+    assert.ok(damaged.subarray(middle, middle + 20_000).every((one) => one === 0));
+  });
+
   it('make a trailer', async () => {
     const { streams } = await probe('/media/dodo:neon-monsoon/trailer.mp4');
     assert.ok(Math.abs(Number(streams[0].duration) - 24) < 0.1);

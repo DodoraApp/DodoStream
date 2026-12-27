@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Ersten Stream automatisch starten</string>
     <string name="settings_playback_audio">Audiosprachen</string>
     <string name="settings_playback_subtitles">Untertitelsprachen</string>
+    <string name="settings_playback_aniskip">Knopf zum Überspringen bei Anime mit AniSkip</string>
+    <string name="settings_playback_aniskip_about">Sendet die ID des Anime an arm.haglund.dev und seine MyAnimeList-ID, Folgennummer und Videolänge an api.aniskip.com. Beide sehen deine IP-Adresse. AniSkip ist nicht für Kinder unter 13 gedacht.</string>
     <string name="settings_playback_introdb">Intros mit IntroDB finden</string>
     <string name="settings_playback_introdb_about">Sendet IMDb-ID, Staffel und Folgennummer dessen, was du schaust, an introdb.app, ein Community-Projekt, das dabei auch deine IP-Adresse sieht. Eine Datenschutzerklärung ist uns nicht bekannt. Bedingungen: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Gerätesprache</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Intro überspringen</string>
     <string name="player_skip_recap">Rückblick überspringen</string>
     <string name="player_skip_preview">Vorschau überspringen</string>
+    <string name="player_skip_credits">Abspann überspringen</string>
+    <string name="aniskip_question">Knopf zum Überspringen bei Anime zeigen?</string>
+    <string name="aniskip_question_about">AniSkip weiß bei vielen Folgen, wann Opening und Ending laufen. Der Player zeigt dann einen Knopf zum Überspringen. Du kannst das in den Einstellungen ändern.</string>
+    <string name="aniskip_question_yes">AniSkip einschalten</string>
+    <string name="aniskip_question_no">Aus lassen</string>
     <string name="player_picture_fill">Bildschirm füllen</string>
     <string name="player_picture_whole">Ganzes Bild zeigen</string>
     <string name="player_playing">Läuft</string>

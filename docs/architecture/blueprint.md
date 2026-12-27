@@ -155,10 +155,12 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.
-- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB if somebody switched that on for the device: off by default, because it learns the episode and the IP address. Nothing is skipped without a press.
+- "Skip intro" appears as a button when data exists and has focus on TV if the controls are hidden. It sits at the bottom edge and moves up with the controls. The data comes from the chapters of the file, or from IntroDB and, for anime, AniSkip if somebody switched them on for the device: off by default, because they learn the episode and the IP address. At the first anime the picture waits once, and the app asks whether AniSkip may be used and says what it learns. Credits get the button too when a scene follows them. Nothing is skipped without a press.
 - **Next episode:** at the credits the picture shrinks and the next episode starts after a countdown that can be cancelled. Without a credits mark the offer appears 30 seconds before the end (_start value_). The session stays in the player.
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
+- **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. They are drawn once for each frame of the video, for the time of that frame, and shown together with it, so signs that move with the picture stay in place. Of several tracks in the wanted language they come first. Those from add-ons are shown as plain text.
+- **A badge names the format** of each subtitle (SRT, ASS, PGS and others). Tracks of a file always have it, subtitles from add-ons if the address ends in the name of a file.
 - Subtitle add-ons receive `videoHash`, `videoSize` and `filename`. Results appear as they arrive.
 - Position and History are written by the [playback recorder](data-architecture.md#how-it-is-written).
 
@@ -171,8 +173,9 @@ Continuing with a remembered stream may use all four steps. The next episode use
 5. Loading, unpacking and saving never run on the interface thread. Hardware decoding first. Software decoding of 4K is not attempted on devices that cannot keep up; the next stream is tried instead.
 6. The statistics view shows slow frames of the interface, bitrate, buffer in seconds and bytes, dropped frames, decoder and stalls, so a complaint can be turned into numbers.
 7. **Two ways to decode:** Media3 with the decoders of the device, and FFmpeg inside Media3 after a decoder error, up to 1920×1200. The way changes only after a decoder error, never after a network error.
-8. Dolby Vision profile 7 plays as HDR10 if the device has no decoder for the profile.
-9. "Match frame rate" takes the exact rate or a multiple, never "the closest". Playback waits for the screen, which returns to its mode at the end.
+8. **Two ways to read a file:** if Media3 does not know the kind of file or gives up on a damaged place, FFmpeg reads the same stream once, from the same position. Playlists stay with Media3. If FFmpeg fails too, the next stream is tried.
+9. Dolby Vision profile 7 plays as HDR10 if the device has no decoder for the profile.
+10. "Match frame rate" takes the exact rate or a multiple, never "the closest". Playback waits for the screen, which returns to its mode at the end.
 
 **Check:** a fixed set of files (1080p at about 10 and 40 Mbit/s, 4K HEVC at about 60 and 80 Mbit/s) on a weak TV box and the Chromecast HD where it supports the format. **Reaction is measured during the largest file:** from key press to paused picture and to visible controls at most 100 ms each, the same as with a small file. Playback targets: first picture within three seconds after the server answers, no stall while the connection delivers 1.5 times the bitrate, less than 1 % dropped frames.
 
@@ -248,7 +251,7 @@ One page with two sections: what belongs to the active profile, under its name, 
 | Connections      | Trakt, Simkl                                                                                                                                      |
 | Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
 | Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                       |
-| Playback, device | Match frame rate (on by default on a TV), tunneling, IntroDB                                                                                      |
+| Playback, device | Match frame rate (on by default on a TV), tunneling, AniSkip, IntroDB                                                                             |
 | Advanced         | Audio passthrough, clear caches                                                                                                                   |
 | About            | Version, update, licences, attributions                                                                                                           |
 
