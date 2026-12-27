@@ -21,6 +21,8 @@ import okio.IOException
 
 private val log = Logger.withTag("RemoteServer")
 
+private const val STOP_MILLIS = 1_000L
+
 sealed interface RemoteState {
     /** The user, or somebody before, did not let the app into the home network. */
     data object Forbidden : RemoteState
@@ -109,7 +111,8 @@ class RemoteServer(
             mutableState.value = RemoteState.Ready("http://$address:$port")
             awaitCancellation()
         } finally {
-            withContext(NonCancellable) { server.stopSuspend(gracePeriodMillis = 0, timeoutMillis = 0) }
+            // Waits until the port is free, which takes a moment on a slow device. Without a limit above 0 it would not wait at all.
+            withContext(NonCancellable) { server.stopSuspend(gracePeriodMillis = 0, timeoutMillis = STOP_MILLIS) }
         }
     }
 
