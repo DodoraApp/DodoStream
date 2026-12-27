@@ -71,6 +71,15 @@ class StreamStore(
                 }
             }.distinctUntilChanged()
 
+    /**
+     * The streams of [video] as they were answered last, also when that answer no longer counts as fresh: the list the
+     * user chose from. An add-on may name other addresses in every answer. Asks nobody.
+     */
+    suspend fun lastAnswers(video: VideoRequest): List<AddonStreams> =
+        asked(video).first().mapNotNull { addon ->
+            cache.last(query(addon.url, video))?.let { AddonStreams(addon.id, addon.name, Cached.Found(it)) }
+        }
+
     /** The add-ons with streams for [video], in the user's order. Asks none of them. */
     suspend fun addons(video: VideoRequest): List<AddonId> = asked(video).first().map { it.id }
 

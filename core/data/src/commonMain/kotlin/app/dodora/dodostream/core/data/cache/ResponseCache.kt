@@ -215,6 +215,14 @@ class ResponseCache(
             fromDisk(query)?.takeIf { it.isUsable(nowMillis()) }?.value as T?
         }
 
+    /** The last answer to a [query] that is not written to the disk, however old. Nobody is asked. */
+    suspend fun <T : Any> last(query: AddonQuery<T>): T? =
+        withContext(confined) {
+            // A request always belongs to the same kind of query, which made the value.
+            @Suppress("UNCHECKED_CAST")
+            (inMemory[query.request]?.value as T?)
+        }
+
     /** Until when the answer to a [query] that is not written to the disk counts, or null if there is none. */
     suspend fun freshUntil(query: AddonQuery<*>): Long? = withContext(confined) { inMemory[query.request]?.freshUntil }
 
