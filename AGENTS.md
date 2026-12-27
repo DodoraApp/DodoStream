@@ -107,6 +107,8 @@ Conventional Commits, because the release workflow reads them. A pull request is
 - Never write a version or a tag by hand. For a version of choice, a commit gets the footer `Release-As: 1.0.0`.
 - Merging the release pull request and publishing a draft are the maintainer's decisions. See [releases](docs/releases.md).
 
+No attribution to an AI tool in commits, squash messages or pull requests: no `Co-Authored-By` line of an agent and no "Generated with" line.
+
 Commit only when the check for the slice is green, and include only formatting caused by the change.
 
 ## Workflows
