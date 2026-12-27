@@ -85,7 +85,7 @@
     <string name="addons_help">Apa itu add-on?</string>
     <string name="addons_help_need">Diperlukan satu add-on untuk judul dan satu untuk stream. Subtitle bersifat opsional.</string>
     <string name="addons_help_find">Cari</string>
-    <string name="addons_help_find_text">Add-on dibuat oleh orang lain dan memiliki situs web sendiri. Cari “add-on Stremio” di web.</string>
+    <string name="addons_help_find_text">Add-on Stremio dibuat oleh orang lain. Gunakan hanya yang kontennya berhak kamu tonton.</string>
     <string name="addons_help_copy">Salin</string>
     <string name="addons_help_copy_text">Salin alamat di balik “Pasang” atau “Salin tautan”. Beberapa perlu dikonfigurasi terlebih dahulu.</string>
     <string name="addons_help_paste">Tempel</string>

@@ -85,7 +85,7 @@
     <string name="addons_help">Hvad er add-ons?</string>
     <string name="addons_help_need">Du skal bruge én add-on til titler og én til streams. Undertekster er valgfrie.</string>
     <string name="addons_help_find">Find</string>
-    <string name="addons_help_find_text">Add-ons er lavet af andre og har deres egne websites. Søg på nettet efter “Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Add-ons til Stremio er lavet af andre. Brug kun dem med indhold, du har ret til at se.</string>
     <string name="addons_help_copy">Kopiér</string>
     <string name="addons_help_copy_text">Kopiér adressen bag “Install” eller “Copy link”. Nogle skal konfigureres først.</string>
     <string name="addons_help_paste">Indsæt</string>

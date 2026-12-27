@@ -85,7 +85,7 @@
     <string name="addons_help">Hva er tillegg?</string>
     <string name="addons_help_need">Du trenger ett tillegg for titler og ett for strømmer. Undertekster er valgfrie.</string>
     <string name="addons_help_find">Finn</string>
-    <string name="addons_help_find_text">Tillegg lages av andre og har egne nettsteder. Søk på nettet etter ”Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Tillegg for Stremio lages av andre. Bruk bare dem med innhold du har rett til å se.</string>
     <string name="addons_help_copy">Kopier</string>
     <string name="addons_help_copy_text">Kopier adressen bak ”Install” eller ”Copy link”. Noen må konfigureres først.</string>
     <string name="addons_help_paste">Lim inn</string>

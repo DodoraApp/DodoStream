@@ -85,7 +85,7 @@
     <string name="addons_help">Vad är tillägg?</string>
     <string name="addons_help_need">Du behöver ett tillägg för titlar och ett för streamar. Undertexter är valfria.</string>
     <string name="addons_help_find">Hitta</string>
-    <string name="addons_help_find_text">Tillägg skapas av andra och har egna webbplatser. Sök på webben efter ”Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Tillägg för Stremio skapas av andra. Använd bara sådana med innehåll som du har rätt att se.</string>
     <string name="addons_help_copy">Kopiera</string>
     <string name="addons_help_copy_text">Kopiera adressen bakom ”Install” eller ”Copy link”. Vissa måste konfigureras först.</string>
     <string name="addons_help_paste">Klistra in</string>

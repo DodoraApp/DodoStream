@@ -85,7 +85,7 @@
     <string name="addons_help">Co jsou doplňky?</string>
     <string name="addons_help_need">Potřebuješ jeden doplněk pro tituly a jeden pro streamy. Titulky jsou nepovinné.</string>
     <string name="addons_help_find">Najít</string>
-    <string name="addons_help_find_text">Doplňky vytvářejí jiní lidé a mají vlastní weby. Hledej na internetu „doplňky Stremio”.</string>
+    <string name="addons_help_find_text">Doplňky pro Stremio vytvářejí jiní lidé. Používej jen ty s obsahem, na jehož sledování máš právo.</string>
     <string name="addons_help_copy">Kopírovat</string>
     <string name="addons_help_copy_text">Zkopíruj adresu za tlačítkem „Instalovat” nebo „Kopírovat odkaz”. Některé je potřeba nejprve konfigurovat.</string>
     <string name="addons_help_paste">Vložit</string>

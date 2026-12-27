@@ -85,7 +85,7 @@
     <string name="addons_help">Mitä lisäosat ovat?</string>
     <string name="addons_help_need">Nimikkeisiin tarvitaan yksi lisäosa ja striimeihin toinen. Tekstitykset ovat valinnaiset.</string>
     <string name="addons_help_find">Hae</string>
-    <string name="addons_help_find_text">Muut henkilöt tekevät lisäosia, ja niillä on omat verkkosivustot. Hae verkosta hakusanalla ”Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Stremion lisäosat ovat muiden tekemiä. Käytä vain niitä, joiden sisältöä sinulla on oikeus katsoa.</string>
     <string name="addons_help_copy">Kopioi</string>
     <string name="addons_help_copy_text">Kopioi osoite ”Asenna”- tai ”Kopioi linkki” -painikkeen takaa. Jotkin lisäosat on ehkä määritettävä ensin.</string>
     <string name="addons_help_paste">Liitä</string>

@@ -85,7 +85,7 @@
     <string name="addons_help">Czym są dodatki?</string>
     <string name="addons_help_need">Potrzebujesz jednego dodatku do tytułów i jednego do streamów. Napisy są opcjonalne.</string>
     <string name="addons_help_find">Znajdź</string>
-    <string name="addons_help_find_text">Dodatki tworzą inni użytkownicy i mają własne strony. Wyszukaj w internecie „dodatki Stremio”.</string>
+    <string name="addons_help_find_text">Dodatki do Stremio tworzą inni. Używaj tylko tych z treściami, które masz prawo oglądać.</string>
     <string name="addons_help_copy">Kopiuj</string>
     <string name="addons_help_copy_text">Skopiuj adres pod przyciskiem „Zainstaluj” lub „Kopiuj link”. Niektóre dodatki wymagają najpierw konfiguracji.</string>
     <string name="addons_help_paste">Wklej</string>

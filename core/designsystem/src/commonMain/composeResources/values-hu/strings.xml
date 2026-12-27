@@ -85,7 +85,7 @@
     <string name="addons_help">Mik azok a bővítmények?</string>
     <string name="addons_help_need">A címekhez és a streamekhez is egy-egy bővítmény szükséges. A feliratok nem kötelezők.</string>
     <string name="addons_help_find">Keresés</string>
-    <string name="addons_help_find_text">A bővítményeket mások készítik, és saját weboldaluk van. Keress rá a weben a „Stremio add-ons” kifejezésre.</string>
+    <string name="addons_help_find_text">A Stremio bővítményeit mások készítik. Csak olyat használj, amelynek tartalmát jogod van megnézni.</string>
     <string name="addons_help_copy">Másolás</string>
     <string name="addons_help_copy_text">Másold ki a „Telepítés” vagy a „Hivatkozás másolása” mögötti címet. Előfordulhat, hogy előbb be kell állítani.</string>
     <string name="addons_help_paste">Beillesztés</string>

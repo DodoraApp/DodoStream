@@ -85,7 +85,7 @@
     <string name="addons_help">Ce sunt add-on-urile?</string>
     <string name="addons_help_need">Ai nevoie de un add-on pentru titluri și de unul pentru stream-uri. Subtitrările sunt opționale.</string>
     <string name="addons_help_find">Caută</string>
-    <string name="addons_help_find_text">Add-on-urile sunt create de alte persoane și au propriile site-uri. Caută pe web „Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Add-on-urile Stremio sunt create de alte persoane. Folosește doar cele cu conținut pe care ai dreptul să îl vizionezi.</string>
     <string name="addons_help_copy">Copiază</string>
     <string name="addons_help_copy_text">Copiază adresa din spatele butoanelor „Install” sau „Copy link”. Unele trebuie configurate mai întâi.</string>
     <string name="addons_help_paste">Lipește</string>

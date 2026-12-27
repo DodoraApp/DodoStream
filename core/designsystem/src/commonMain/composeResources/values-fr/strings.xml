@@ -85,7 +85,7 @@
     <string name="addons_help">Que sont les add-ons ?</string>
     <string name="addons_help_need">Il te faut un add-on pour les titres et un pour les streams. Les sous-titres sont facultatifs.</string>
     <string name="addons_help_find">Rechercher</string>
-    <string name="addons_help_find_text">Les add-ons sont créés par d'autres personnes et ont leurs propres sites web. Recherche « Stremio add-ons » sur le Web.</string>
+    <string name="addons_help_find_text">Les add-ons Stremio sont créés par d'autres personnes. Utilise seulement ceux dont tu as le droit de regarder le contenu.</string>
     <string name="addons_help_copy">Copier</string>
     <string name="addons_help_copy_text">Copie l'adresse derrière « Install » ou « Copy link ». Certains doivent d'abord être configurés.</string>
     <string name="addons_help_paste">Coller</string>

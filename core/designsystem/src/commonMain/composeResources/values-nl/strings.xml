@@ -85,7 +85,7 @@
     <string name="addons_help">Wat zijn add-ons?</string>
     <string name="addons_help_need">Je hebt één add-on voor titels en één voor streams nodig. Ondertitels zijn optioneel.</string>
     <string name="addons_help_find">Zoeken</string>
-    <string name="addons_help_find_text">Add-ons zijn gemaakt door anderen en hebben eigen websites. Zoek op het web naar “Stremio add-ons”.</string>
+    <string name="addons_help_find_text">Stremio-add-ons zijn gemaakt door anderen. Gebruik alleen add-ons met inhoud die je mag bekijken.</string>
     <string name="addons_help_copy">Kopiëren</string>
     <string name="addons_help_copy_text">Kopieer het adres achter “Install” of “Copy link”. Sommige moeten eerst worden geconfigureerd.</string>
     <string name="addons_help_paste">Plakken</string>

@@ -85,7 +85,7 @@
     <string name="addons_help">Eklentiler nedir?</string>
     <string name="addons_help_need">İçerikler için bir, akışlar için bir eklenti gerekir. Altyazılar isteğe bağlıdır.</string>
     <string name="addons_help_find">Bul</string>
-    <string name="addons_help_find_text">Eklentiler başka kişiler tarafından yapılır ve kendi web siteleri vardır. Web'de “Stremio eklentileri” ara.</string>
+    <string name="addons_help_find_text">Stremio eklentilerini başkaları yapar. Yalnızca içeriğini izleme hakkın olanları kullan.</string>
     <string name="addons_help_copy">Kopyala</string>
     <string name="addons_help_copy_text">“Kur” veya “Bağlantıyı kopyala” seçeneğinin arkasındaki adresi kopyala. Bazıları önce yapılandırılmak ister.</string>
     <string name="addons_help_paste">Yapıştır</string>
