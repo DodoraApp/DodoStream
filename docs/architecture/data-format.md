@@ -298,7 +298,7 @@ Where the [data architecture](data-architecture.md) says "profile + title", the 
 ```sql
 CREATE TABLE response(
   id INTEGER NOT NULL PRIMARY KEY,
-  source TEXT NOT NULL,          -- SHA-256 of the manifest URL, or 'introdb', 'aniskip', 'arm'
+  source TEXT NOT NULL,          -- SHA-256 of the manifest URL, or 'introdb', 'aniskip', 'arm', 'trakt'
   kind TEXT NOT NULL,
   request TEXT NOT NULL,         -- path after the base address
   received_at INTEGER NOT NULL, fresh_until INTEGER NOT NULL,

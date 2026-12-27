@@ -251,6 +251,16 @@ fun Modifier.screenFocus(
     return focusTarget(screen, FocusTarget(list = null, key = id), initial)
 }
 
+/** For a control that leaves together with its [row] of the page. The row that takes its place gets the focus then. */
+@Composable
+internal fun Modifier.rowFocus(
+    row: String,
+    id: String,
+): Modifier {
+    val screen = LocalScreenFocus.current ?: return this
+    return focusTarget(screen, FocusTarget(list = row, key = id))
+}
+
 /** The first target of the screen is whatever comes first in this group, if [enabled]. */
 @Composable
 internal fun Modifier.screenFocusStart(enabled: Boolean): Modifier {

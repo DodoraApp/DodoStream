@@ -389,6 +389,7 @@ fun App(modifier: Modifier = Modifier) {
                                         onChooseStream = { navigator.open(StreamsRoute(it)) },
                                         onDownload = { target, others -> navigator.open(DownloadRoute(target, others.map { it.value })) },
                                         onSearch = { navigator.open(SearchRoute(it)) },
+                                        onOpen = { navigator.open(DetailsRoute(it)) },
                                         onBack = navigator::back,
                                     )
                                 }

@@ -70,9 +70,9 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="media/features/details.jpg" alt="The page of a film on a TV and of a series on a phone" />
+      <img src="media/features/details.jpg" alt="The page of a film with its ratings on a TV, and the other films of its series and similar titles on a phone" />
       <h3>Details</h3>
-      Cast, seasons, episodes and trailers.
+      Cast, seasons, episodes and trailers. If you turn on Trakt, also ratings, film series and similar titles, without an account.
     </td>
     <td width="50%" valign="top">
       <img src="media/features/player.jpg" alt="The player on a TV and a phone" />
@@ -189,7 +189,7 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 ## Thanks
 
 - [Stremio](https://www.stremio.com/) for the open add-on protocol
-- [Trakt](https://trakt.tv) and [Simkl](https://simkl.com) for their APIs, [IntroDB](https://introdb.app) and [AniSkip](https://github.com/aniskip) for the times of intros, and [ARM](https://arm.haglund.dev/docs) for matching anime
+- [Trakt](https://trakt.tv) and [Simkl](https://simkl.com) for their APIs, Trakt also for ratings, film series and similar titles, [IntroDB](https://introdb.app) and [AniSkip](https://github.com/aniskip) for the times of intros, and [ARM](https://arm.haglund.dev/docs) for matching anime
 - Everybody who reports, translates and contributes
 
 ## Star History

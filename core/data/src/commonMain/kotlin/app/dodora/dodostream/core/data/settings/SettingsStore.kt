@@ -52,6 +52,12 @@ class SettingsStore(
      */
     val asksAniSkip: Flow<Boolean?> = deviceSetting(ASKS_ANISKIP).map { it?.toBooleanStrictOrNull() }.distinctUntilChanged()
 
+    /**
+     * Whether Trakt is asked about every title somebody opens, for ratings, film series and similar titles. It needs no
+     * account. Null until somebody decides.
+     */
+    val asksTrakt: Flow<Boolean?> = deviceSetting(ASKS_TRAKT).map { it?.toBooleanStrictOrNull() }.distinctUntilChanged()
+
     /** What happens to a download once it was watched. It is about the space on the device. */
     val afterWatching: Flow<AfterWatching> = deviceSetting(AFTER_WATCHING).map { it.toAfterWatching() }.distinctUntilChanged()
 
@@ -68,6 +74,8 @@ class SettingsStore(
 
     /** A no is stored as well, so that nobody is asked again. */
     suspend fun setAsksAniSkip(asks: Boolean) = setDeviceSetting(ASKS_ANISKIP, asks.toString())
+
+    suspend fun setAsksTrakt(asks: Boolean) = setDeviceSetting(ASKS_TRAKT, asks.toString())
 
     suspend fun setDownloadsAnywhere(anywhere: Boolean) = setDeviceSwitch(DOWNLOADS_ANYWHERE, anywhere)
 
@@ -124,6 +132,7 @@ class SettingsStore(
         const val DOWNLOADS_ANYWHERE = "downloads_anywhere"
         const val ASKS_INTRODB = "asks_introdb"
         const val ASKS_ANISKIP = "asks_aniskip"
+        const val ASKS_TRAKT = "asks_trakt"
         const val AFTER_WATCHING = "after_watching"
         const val TUNNELS_VIDEO = "tunnels_video"
     }

@@ -42,6 +42,7 @@ import app.dodora.dodostream.core.data.sync.ServiceReporter
 import app.dodora.dodostream.core.data.sync.TokenVault
 import app.dodora.dodostream.core.data.sync.connections
 import app.dodora.dodostream.core.data.tracks.TrackChoiceStore
+import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.data.update.AppInstaller
 import app.dodora.dodostream.core.data.update.AppUpdates
 import app.dodora.dodostream.core.data.update.UpdateReminder
@@ -167,11 +168,14 @@ fun appModule(
     factory { (profile: ProfileId) -> HistoryViewModel(profile, get(), nowMillis, io) }
     single { DownloadQuestions(get(), get(), get()) }
     factory { (profile: ProfileId) -> DownloadsViewModel(profile, get(), get(), io) }
-    factory { (profile: ProfileId, title: ShownTitle) -> DetailsViewModel(profile, title, get(), get(), get(), get(), get(), nowMillis) }
+    factory { (profile: ProfileId, title: ShownTitle) ->
+        DetailsViewModel(profile, title, get(), get(), get(), get(), get(), get(), get(), nowMillis)
+    }
     factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get()) }
     single { TrackSources(SubtitleStore(get(), get()), SubtitleFiles(get(), io), TrackChoiceStore(get()), get()) }
     single { IntroStore(get(), get()) }
     single { AniSkipStore(get(), get(), get()) }
+    single { TraktTitleStore(get(), get(), environment) }
     single { Downloads(get(), get(), get(), get(), connectivity, downloadHost, nowMillis, elapsedMillis, io) } onClose { it?.close() }
     single {
         Playback(

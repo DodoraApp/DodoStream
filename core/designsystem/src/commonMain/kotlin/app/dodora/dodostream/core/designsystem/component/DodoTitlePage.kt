@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.dodora.dodostream.core.designsystem.focus.ProvideFocusScrollMargin
+import app.dodora.dodostream.core.designsystem.focus.rememberRowFocus
 import app.dodora.dodostream.core.designsystem.focus.scrollsAsWhole
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoHeightSizeClass
@@ -70,6 +71,7 @@ fun DodoTitlePage(
     val top = insets.calculateTopPadding()
     val gutter = titlePageGutter()
     val list = rememberLazyListState()
+    val focus = rememberRowFocus(remember(rowList) { rowList.map { it.key } }) { list.scrollToItem(it + ROWS_BEFORE) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val pictureHeight = if (wide) maxHeight else maxHeight * NARROW_PICTURE_SHARE
         val headerHeight = if (wide) maxHeight - DodoDimens.title.peek else pictureHeight
@@ -107,7 +109,7 @@ fun DodoTitlePage(
                         }
                     }
                 }
-                items(rowList, key = { it.key }) { row -> row.content() }
+                itemsIndexed(rowList, key = { _, row -> row.key }) { index, row -> Box(focus.row(row.key, index)) { row.content() } }
             }
         }
         if (LocalInputModeManager.current.inputMode == InputMode.Touch) {
@@ -208,7 +210,8 @@ private fun WideHeader(
         val metrics = if (low) LowHeroText else PinnedHeroText
         Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
             HeroText(remember(title) { title.copy(description = null) }, badge, metrics, keepsRoom = true)
-            val lines = if (low) 2 else 3
+            // The line of the ratings takes the room of one.
+            val lines = if (low || title.ratings != null) 2 else 3
             StageDescriptionRoom(title, lines, Modifier.widthIn(max = metrics.textWidth)) { DodoCutText(title.name, it, lines) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.components.controlGap)) {
@@ -240,6 +243,9 @@ private fun NarrowHeader(
         }
     }
 }
+
+/** The header. */
+private const val ROWS_BEFORE = 1
 
 /** By this share of the picture the bar begins to show. */
 private const val BAR_START = 0.5f

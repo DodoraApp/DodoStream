@@ -106,9 +106,10 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - **One main action that is always right:** "Play", "Continue S2 E4 · 18 min left", "Play S2 E5", or "Out on 3 January" without playback.
 - Seasons are chips. The page opens with the season somebody is in, also while its next episode is still to come, and with the first one if nothing or everything is watched. The next episode is in view.
 - The description shows three lines. If there is more, pressing it opens the whole text.
-- Order below: episodes, cast, trailers.
+- Order below: episodes, cast, trailers, film series, similar titles.
 - "Mark as watched" exists for an episode, a season and a series, covers released episodes only and leaves specials out. "Mark as unwatched" exists for the same three. Both can be undone.
-- "More like this" comes later, see the [roadmap](../roadmap.md).
+- **From Trakt, without an account:** a line of ratings below the facts, network and status of a series, the other films of a film series by date of release, and similar titles. The facts and the IMDb rating of the add-ons come first. The line of ratings has its room from the start, so that no button moves when it fills. A card appears only if an add-on of the profile can answer for the title.
+- **Asked once:** a card below the trailers says what comes and what Trakt learns. A yes holds for all titles and profiles of the device, and only then is Trakt asked. After a no, a quiet line stays in the same place, and its button explains everything again before anything is switched on. The switch is under Connections. A title without an IMDb ID, a channel and a build without a client ID show none of it, and what Trakt cannot answer is left out without a word.
 
 ### Stream selection
 
@@ -248,7 +249,7 @@ One page with two sections: what belongs to the active profile, under its name, 
 | Subtitles        | Preset and size with preview; font, colours and position under "Advanced"                                                                         |
 | Home             | Hero, order, names and visibility of the rows, removed titles, reset                                                                              |
 | Add-ons          | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove |
-| Connections      | Trakt, Simkl                                                                                                                                      |
+| Connections      | Trakt, Simkl, and what Trakt adds to the details page (for the device)                                                                            |
 | Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
 | Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                       |
 | Playback, device | Match frame rate (on by default on a TV), tunneling, AniSkip, IntroDB                                                                             |

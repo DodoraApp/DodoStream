@@ -63,7 +63,13 @@ abstract class WindowScreenshotTest : AppTest() {
 
     override val addons by lazy {
         ScriptedAddons(
-            listOf(LineUps.main(), LineUps.overlap(), LineUps.streams(), Cinema.addon(isAnime = withAnime)) +
+            listOf(
+                LineUps.main(),
+                LineUps.overlap(),
+                LineUps.streams(),
+                Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt),
+                Cinema.trakt(),
+            ) +
                 StreamAddons.all() + StreamAddons.chorus(),
         )
     }
@@ -75,6 +81,11 @@ abstract class WindowScreenshotTest : AppTest() {
     /** The series of the cinema are anime, so the player asks about AniSkip. */
     protected var withAnime = false
     protected var withSubtitles = false
+
+    /** Titles have an IMDb ID, so the page of a title offers more from Trakt. */
+    protected var withTrakt = false
+    protected var asksTrakt: Boolean? = null
+    override val traktClientId: String? get() = if (withTrakt) "app" else null
     protected var withMyList = false
     protected var withHistory = false
     protected var withDownloads = false
@@ -84,6 +95,7 @@ abstract class WindowScreenshotTest : AppTest() {
         if (!withCinema) return
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")
+        asksTrakt?.let { koin.get<SettingsStore>().setAsksTrakt(it) }
         if (withStreams) install(ProfileId(1), *StreamAddons.all().map { it.name }.toTypedArray())
         if (withSubtitles) {
             install(ProfileId(1), "chorus")
