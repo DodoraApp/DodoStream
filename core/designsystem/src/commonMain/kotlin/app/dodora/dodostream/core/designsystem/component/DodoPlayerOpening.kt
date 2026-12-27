@@ -28,9 +28,18 @@ fun BoxScope.DodoPlayerOpening(
     note: String?,
     isLoading: Boolean,
     actions: List<DodoPlayerAction>,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = DodoTheme.colors
+    // Where the controls that follow have it.
+    PlayerBackButton(
+        onBack,
+        Modifier
+            .align(Alignment.TopStart)
+            .windowInsetsPadding(WindowInsets.displayCutout)
+            .padding(horizontal = gutter(), vertical = DodoDimens.player.edge),
+    )
     Column(
         modifier
             .align(Alignment.BottomStart)
