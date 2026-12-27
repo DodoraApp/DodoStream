@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -39,6 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.DialogProperties
 import app.dodora.dodostream.core.designsystem.focus.DodoFocusIndication
 import app.dodora.dodostream.core.designsystem.focus.LayerFocus
 import app.dodora.dodostream.core.designsystem.focus.LocalLayerFocus
@@ -46,6 +48,7 @@ import app.dodora.dodostream.core.designsystem.focus.RequestInitialFocusEffect
 import app.dodora.dodostream.core.designsystem.focus.requestFocusUnless
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
 
 /** A labelled dialog action. */
 @Immutable
@@ -57,6 +60,8 @@ data class DodoDialogAction(
 /**
  * Stock Material 3 alert dialog. Initial focus is chosen for TV: a [destructive] confirmation focuses the dismiss
  * action so a stray select never deletes anything; every other dialog focuses its confirm action.
+ *
+ * [wide] is for a long text: a remote cannot scroll it, so a wide window has to show all of it.
  */
 @Composable
 fun DodoDialog(
@@ -66,10 +71,12 @@ fun DodoDialog(
     modifier: Modifier = Modifier,
     dismiss: DodoDialogAction? = null,
     destructive: Boolean = false,
+    wide: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val initialFocus = remember { FocusRequester() }
     val focusDismiss = destructive && dismiss != null
+    val isWide = wide && DodoTheme.windowSizeClass.width == DodoWidthSizeClass.Expanded
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -81,7 +88,8 @@ fun DodoDialog(
                 variant = if (destructive) DodoButtonVariant.Destructive else DodoButtonVariant.Primary,
             )
         },
-        modifier = modifier.windowTestTags(),
+        // A fixed width counts more than the greatest one of the stock dialog.
+        modifier = (if (isWide) Modifier.width(DodoDimens.components.dialogWideWidth) else Modifier).then(modifier).windowTestTags(),
         dismissButton =
             dismiss?.let { action ->
                 {
@@ -100,6 +108,7 @@ fun DodoDialog(
             },
         title = { Text(text = title) },
         text = content,
+        properties = DialogProperties(usePlatformDefaultWidth = !isWide),
     )
 }
 

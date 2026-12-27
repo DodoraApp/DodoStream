@@ -80,6 +80,7 @@ class SettingsStoreTest : DatabaseTest() {
             assertFalse(settings.asksIntroDb.first())
             settings.setAsksIntroDb(false)
             assertNull(settings.asksAniSkip.first())
+            assertNull(settings.asksTrakt.first())
             assertEquals(AfterWatching.Ask, settings.afterWatching.first())
             settings.setAfterWatching(AfterWatching.Ask)
             assertEquals(0, watched.user.count("profile_setting") + watched.user.count("device_setting"))
@@ -89,6 +90,16 @@ class SettingsStoreTest : DatabaseTest() {
     fun `a no to AniSkip is kept, so that nobody is asked twice`() {
         session { settings, _ -> settings.setAsksAniSkip(false) }
         session { settings, _ -> assertEquals(false, settings.asksAniSkip.first()) }
+    }
+
+    @Test
+    fun `the answer about Trakt is kept, also a no`() {
+        session { settings, _ -> settings.setAsksTrakt(false) }
+        session { settings, _ ->
+            assertEquals(false, settings.asksTrakt.first())
+            settings.setAsksTrakt(true)
+        }
+        session { settings, _ -> assertEquals(true, settings.asksTrakt.first()) }
     }
 
     @Test

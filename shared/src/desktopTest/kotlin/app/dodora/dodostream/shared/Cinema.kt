@@ -230,6 +230,8 @@ object Cinema {
         imdbId: String? = null,
         /** Whether its series are animation from Japan. */
         isAnime: Boolean = false,
+        /** Its titles have an IMDb ID, [imdbOf]. */
+        hasImdbIds: Boolean = false,
         /** Follows every description on the page of a title. */
         moreText: () -> String = { "" },
     ) = ScriptedAddon("cinema", manifest) { call ->
@@ -249,7 +251,11 @@ object Cinema {
             }
 
             "meta" -> {
-                all.find { it.id == call.id && !it.isPoor }?.let { AddonReply.Json(meta(it, imdbId, isAnime, moreText()).toString()) }
+                all.find { it.id == call.id && !it.isPoor }?.let {
+                    AddonReply.Json(
+                        meta(it, imdbId, isAnime, moreText(), hasImdbIds).toString(),
+                    )
+                }
                     ?: AddonReply.Status(404)
             }
 
@@ -316,6 +322,53 @@ object Cinema {
         }
     }
 
+    fun imdbOf(id: String) = "tt900000" + all.indexOfFirst { it.id == id }.toString().padStart(2, '0')
+
+    /** Trakt, as far as it is asked without an account. */
+    fun trakt(isBroken: () -> Boolean = { false }): ScriptedAddon {
+        fun title(id: String): JsonObject {
+            val entry = all.first { it.id == id }
+            return buildJsonObject {
+                put("title", entry.name)
+                put("year", entry.year.take(4).toInt())
+                put("released", "${entry.year.take(4)}-03-01")
+                put("ids", buildJsonObject { put("imdb", imdbOf(id)) })
+                put("images", buildJsonObject { putJsonArray("poster") { add(art("poster", id)) } })
+            }
+        }
+        val movies = listOf("thunder", "glasshouse", "kite", "orchard", "account", "carto")
+        return ScriptedAddon("trakt", buildJsonObject { put("id", "trakt") }, host = "api.trakt.tv") { call ->
+            if (isBroken()) return@ScriptedAddon AddonReply.Status(500)
+            val isMovie = call.path.startsWith("/movies/")
+            AddonReply.Json(
+                when {
+                    call.path.endsWith("/ratings") -> {
+                        """{"trakt":{"rating":8.22},"imdb":{"rating":7.1},"rotten_tomatoes":{"rating":94}}"""
+                    }
+
+                    call.path.endsWith("/related") -> {
+                        buildJsonArray { (if (isMovie) movies else listOf("engine", "moth")).forEach { add(title(it)) } }.toString()
+                    }
+
+                    call.path.endsWith("/popular") -> {
+                        """[{"name":"Popular Movies","item_count":250,"ids":{"trakt":1,"slug":"popular-movies"}},
+                        {"name":"Night Crossing Collection","item_count":3,"ids":{"trakt":2,"slug":"night-crossing-collection"}}]"""
+                    }
+
+                    call.path.startsWith("/lists/") -> {
+                        buildJsonArray {
+                            listOf("carto", "ferry", "neon").forEach { add(buildJsonObject { put("movie", title(it)) }) }
+                        }.toString()
+                    }
+
+                    else -> {
+                        """{"network":"Harbor One","status":"returning series"}"""
+                    }
+                },
+            )
+        }
+    }
+
     private fun card(entry: Entry): JsonObject =
         buildJsonObject {
             put("id", entry.id)
@@ -338,6 +391,7 @@ object Cinema {
         imdbId: String? = null,
         isAnime: Boolean = false,
         moreText: String = "",
+        hasImdbId: Boolean = false,
     ): JsonObject =
         buildJsonObject {
             put(
@@ -345,6 +399,10 @@ object Cinema {
                 buildJsonObject {
                     card(entry).forEach { (name, value) -> put(name, value) }
                     entry.description?.let { put("description", it + moreText) }
+                    if (hasImdbId) {
+                        put("imdb_id", imdbOf(entry.id))
+                        put("app_extras", buildJsonObject { put("certification", "12") })
+                    }
                     putJsonArray("cast") { Cast.forEach { add(it) } }
                     putJsonArray("trailerStreams") {
                         listOf("Trailer", "Behind the scenes").forEachIndexed { index, name ->

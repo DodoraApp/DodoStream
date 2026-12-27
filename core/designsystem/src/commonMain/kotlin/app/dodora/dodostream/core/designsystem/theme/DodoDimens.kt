@@ -150,6 +150,9 @@ object DodoDimens {
         val messageIconDisc: Dp = 72.dp
         val topBarHeight: Dp = 64.dp
         val dialogMaxWidth: Dp = 560.dp
+
+        /** For a long text on a TV, where a remote cannot scroll it. */
+        val dialogWideWidth: Dp = 760.dp
         val searchFieldMaxWidth: Dp = 560.dp
         val sidePanelWidth: Dp = 400.dp
 

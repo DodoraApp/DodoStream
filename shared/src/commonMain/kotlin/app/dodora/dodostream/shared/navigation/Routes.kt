@@ -72,6 +72,10 @@ data object PlaybackSettingsRoute : NavKey
 @Serializable
 data object DevicePlaybackRoute : NavKey
 
+/** The services this device asks without an account. */
+@Serializable
+data object OnlineServicesRoute : NavKey
+
 /** Only on a device that offers downloads. */
 @Serializable
 data object DownloadSettingsRoute : NavKey
@@ -187,6 +191,7 @@ internal val RouteStateConfiguration =
                     subclass(EditProfileRoute::class)
                     subclass(PlaybackSettingsRoute::class)
                     subclass(DevicePlaybackRoute::class)
+                    subclass(OnlineServicesRoute::class)
                     subclass(DownloadSettingsRoute::class)
                     subclass(SubtitleSettingsRoute::class)
                     subclass(ConnectionsRoute::class)

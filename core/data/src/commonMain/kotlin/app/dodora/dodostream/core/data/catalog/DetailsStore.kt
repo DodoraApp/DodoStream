@@ -58,6 +58,10 @@ class DetailsStore(
                 }
             }.distinctUntilChanged()
 
+    /** Whether an add-on of [profile] may know a title, by type and ID. Nobody is asked. */
+    fun mayKnow(profile: ProfileId): Flow<(type: String, id: String) -> Boolean> =
+        addons.addons(profile).map { list -> { type, id -> list.any { it.knows(type, id) } } }
+
     /** "Try again": every add-on that may know the title is asked at once. */
     suspend fun retry(
         profile: ProfileId,

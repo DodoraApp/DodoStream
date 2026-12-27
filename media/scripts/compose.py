@@ -187,9 +187,9 @@ FEATURES = {
     "details": dict(
         art="neon-monsoon",
         head="Details",
-        sub="Description, cast, seasons and episodes.\nPlayback resumes where you stopped.",
-        wide=[("tv-theme-emerald", 1160, 710, 130, 0.7), ("phone-series", 262, 1590, 455, 0)],
-        tall=[("tv-theme-emerald", 1130, 70, 560, 0.7), ("phone-series", 330, 660, 760, 0)],
+        sub="Cast, seasons and episodes.\nRatings, film series and similar\ntitles, if you turn on Trakt.",
+        wide=[("tv-theme-emerald", 1160, 710, 130, 0.7), ("phone-details-more", 262, 1590, 455, 0)],
+        tall=[("tv-theme-emerald", 1130, 70, 560, 0.7), ("phone-details-more", 330, 660, 760, 0)],
     ),
     "add-ons": dict(
         art="night-bus-diner",

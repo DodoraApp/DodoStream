@@ -10,6 +10,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -104,9 +105,13 @@ class ScriptedAddons(
     private val open = mutableMapOf<String, Int>()
     private val sent = mutableListOf<String>()
     private val most = mutableMapOf<String, Int>()
+    private val sentHeaders = mutableListOf<Headers>()
 
     /** Every address that was asked, in order. A test states here what an action may cost. */
     val requests: List<String> get() = synchronized(this) { sent.toList() }
+
+    /** What came with each of [requests]. */
+    val headers: List<Headers> get() = synchronized(this) { sentHeaders.toList() }
 
     /** The most requests that were open at the same time, for all add-ons together. */
     val mostAtOnce: Int get() = synchronized(this) { most[ALL] ?: 0 }
@@ -131,6 +136,7 @@ class ScriptedAddons(
         val count =
             synchronized(this@ScriptedAddons) {
                 sent += url
+                sentHeaders += request.headers
                 (counts[url] ?: 0).plus(1).also { counts[url] = it }
             }
         // An unknown address fails like a missing page.

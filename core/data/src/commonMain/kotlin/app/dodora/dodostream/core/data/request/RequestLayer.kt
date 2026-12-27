@@ -245,16 +245,22 @@ class RequestLayer(
         val response =
             httpClient.get(request.url) {
                 header(HttpHeaders.Accept, "application/json")
+                request.headers.forEach { (name, value) -> header(name, value) }
                 // The engine's own limit between two bytes is shorter than ours for the whole answer.
                 timeout { socketTimeoutMillis = request.kind.limit.inWholeMilliseconds }
             }
         val status = response.status.value
         val refused = RequestError(Reason.Refused, detail = status.toString())
         return when {
+            // Trakt says "no content" about a title it does not know.
+            status == 404 || status == 204 -> Outcome.Answered(RawAnswer(body = null, nowMillis()))
+
             status in 200..299 -> Outcome.Answered(RawAnswer(response.bodyAsText(), nowMillis()))
-            status == 404 -> Outcome.Answered(RawAnswer(body = null, nowMillis()))
+
             status == 429 || status == 503 -> Outcome.Failed(refused, response.headers[HttpHeaders.RetryAfter]?.let(::waitFrom))
+
             status >= 500 -> Outcome.Failed(refused)
+
             else -> Outcome.Rejected(refused)
         }
     }

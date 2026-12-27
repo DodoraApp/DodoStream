@@ -125,8 +125,18 @@ internal class AnswerStore(
     private fun source(request: AddonRequest) =
         when (request.kind) {
             RequestKind.Intro -> INTRO_DB
+
             RequestKind.AnimeIds -> ARM
+
             RequestKind.SkipTimes -> ANI_SKIP
+
+            RequestKind.TitleFacts,
+            RequestKind.TitleRatings,
+            RequestKind.SimilarTitles,
+            RequestKind.TitleLists,
+            RequestKind.FilmSeries,
+            -> TRAKT
+
             else -> source(request.manifestUrl)
         }
 
@@ -144,6 +154,7 @@ internal class AnswerStore(
         const val INTRO_DB = "introdb"
         const val ARM = "arm"
         const val ANI_SKIP = "aniskip"
+        const val TRAKT = "trakt"
         const val LARGEST_BODY = 1_500_000
 
         /** What a row takes besides its body, roughly. Without it, "nothing found" would cost nothing. */

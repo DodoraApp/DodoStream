@@ -98,6 +98,88 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
     }
 
     @Test
+    fun `a movie with what Trakt adds`() {
+        withCinema = true
+        withTrakt = true
+        asksTrakt = true
+        onEveryWindow("details-extras") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+        }
+        onEveryWindow("details-extras-rows") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+            showEnd(window, "details-related", downs = 4)
+        }
+    }
+
+    @Test
+    fun `a series with what Trakt adds`() {
+        withCinema = true
+        withTrakt = true
+        asksTrakt = true
+        onEveryWindow("details-extras-series") { window ->
+            openDetails(window)
+            waitForTag("details-episode-s2e4")
+            rest()
+        }
+    }
+
+    @Test
+    fun `the offer of Trakt`() {
+        withCinema = true
+        withTrakt = true
+        onEveryWindow("details-extras-offer") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+            showEnd(window, "details-extras-offer", downs = 3)
+        }
+    }
+
+    @Test
+    fun `a movie without what Trakt adds`() {
+        withCinema = true
+        withTrakt = true
+        asksTrakt = false
+        onEveryWindow("details-extras-off") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+        }
+        onEveryWindow("details-extras-off-end") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+            showEnd(window, "details-extras-off", downs = 3)
+        }
+        onEveryWindow("details-extras-dialog") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+            showEnd(window, "details-extras-off", downs = 3)
+            if (window.touch) onNodeWithText("Turn on").performClick() else pressKeys(Key.DirectionCenter)
+            waitForTag("extras-dialog")
+            rest()
+        }
+    }
+
+    private fun SkikoComposeUiTest.showEnd(
+        window: Window,
+        tag: String,
+        downs: Int,
+    ) {
+        if (window.touch) {
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag(tag))
+        } else {
+            pressKeys(Key.DirectionDown, times = downs)
+        }
+        rest()
+    }
+
+    @Test
     fun `the streams of an episode`() {
         withCinema = true
         withStreams = true

@@ -1,14 +1,20 @@
 package app.dodora.dodostream.core.designsystem.focus
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -100,6 +106,34 @@ class ScreenFocusTest {
             focused("card-0")
             cards = emptyList()
             focused("button")
+        }
+
+    @Test
+    fun `the row in place of the one that is gone takes focus, also when the platform gave it to another first`() =
+        runComposeUiTest {
+            var last by mutableStateOf("question")
+            setDodoContent {
+                DodoScreenFocus {
+                    val keys = listOf("trailers", last)
+                    val rows = rememberRowFocus(keys) {}
+                    val first = remember { FocusRequester() }
+                    // As Android does it as soon as the control with focus leaves.
+                    LaunchedEffect(last) { if (last == "answer") first.requestFocus() }
+                    Column {
+                        keys.forEachIndexed { index, key ->
+                            key(key) {
+                                val own = if (index == 0) Modifier.focusRequester(first) else Modifier
+                                Box(rows.row(key, index)) { DodoButton(key, {}, own.rowFocus(key, "button").testTag(key)) }
+                            }
+                        }
+                    }
+                }
+            }
+            onNodeWithTag("question").requestFocus()
+            waitForIdle()
+            last = "answer"
+            waitForIdle()
+            onNodeWithTag("answer").assertIsFocused()
         }
 
     @Test
