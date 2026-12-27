@@ -15,6 +15,7 @@ import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.test.utils.FakeRenderer
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.SubtitleFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.PlayerTracks
 import io.github.anilbeesetti.nextlib.media3ext.renderer.OffsetRenderer
@@ -73,8 +74,8 @@ class FileTracksTest {
                 audioKey = "1",
                 subtitles =
                     listOf(
-                        SubtitleOption.inFile("5", "de", isForced = true),
-                        SubtitleOption.inFile("6", "en", isForHardOfHearing = true),
+                        SubtitleOption.inFile("5", "de", isForced = true, format = SubtitleFormat.Srt),
+                        SubtitleOption.inFile("6", "en", isForHardOfHearing = true, format = SubtitleFormat.Pgs),
                     ),
             ),
             file.toPlayerTracks(7),
@@ -92,6 +93,24 @@ class FileTracksTest {
                 ),
             )
         assertEquals(listOf(false, true, false), texts.toPlayerTracks(1).subtitles.map { it.isStyled })
+    }
+
+    @Test
+    fun `subtitles say their format, also when their text was already read`() {
+        val texts =
+            Tracks(
+                listOf(
+                    group("1", MimeTypes.APPLICATION_MEDIA3_CUES, "en") { setCodecs(MimeTypes.APPLICATION_SUBRIP) },
+                    group("2", MimeTypes.TEXT_SSA, "en"),
+                    group("3", MimeTypes.APPLICATION_MEDIA3_CUES, "en") { setCodecs(MimeTypes.TEXT_SSA) },
+                    group("4", MimeTypes.APPLICATION_PGS, "en"),
+                    group("5", MimeTypes.APPLICATION_MEDIA3_CUES, "en"),
+                ),
+            )
+        assertEquals(
+            listOf(SubtitleFormat.Srt, SubtitleFormat.Ass, SubtitleFormat.Ass, SubtitleFormat.Pgs, null),
+            texts.toPlayerTracks(1).subtitles.map { it.format },
+        )
     }
 
     @Test

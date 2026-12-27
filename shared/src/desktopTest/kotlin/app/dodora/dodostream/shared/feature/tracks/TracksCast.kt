@@ -6,6 +6,7 @@ import app.dodora.dodostream.core.data.subtitles.AddonSubtitles
 import app.dodora.dodostream.core.model.AddonId
 import app.dodora.dodostream.core.model.Subtitle
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.SubtitleFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 
 /** A file with three sound tracks and three subtitles, and add-ons in every state. */
@@ -18,9 +19,9 @@ internal object TracksCast {
         )
     val inFile =
         listOf(
-            SubtitleOption.inFile("de", "ger"),
-            SubtitleOption.inFile("de-forced", "ger", "German (forced)", isForced = true),
-            SubtitleOption.inFile("en", "eng", "English SDH"),
+            SubtitleOption.inFile("de", "ger", isStyled = true, format = SubtitleFormat.Ass),
+            SubtitleOption.inFile("de-forced", "ger", "German (forced)", isForced = true, format = SubtitleFormat.Pgs),
+            SubtitleOption.inFile("en", "eng", "English SDH", format = SubtitleFormat.Srt),
         )
 
     fun answer(

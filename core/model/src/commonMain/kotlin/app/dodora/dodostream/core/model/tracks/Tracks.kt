@@ -58,6 +58,8 @@ data class SubtitleOption(
     val isForHardOfHearing: Boolean = false,
     /** Brings its own fonts, colors and places, and so also translates signs where they are. */
     val isStyled: Boolean = false,
+    /** Null if nothing says it. */
+    val format: SubtitleFormat? = null,
 ) {
     sealed interface Source {
         /** A track of the file, which the engine draws or hands over. */
@@ -80,6 +82,7 @@ data class SubtitleOption(
             isDefault: Boolean = false,
             isForHardOfHearing: Boolean = false,
             isStyled: Boolean = false,
+            format: SubtitleFormat? = null,
         ): SubtitleOption {
             val words = words(label.orEmpty())
             return SubtitleOption(
@@ -91,6 +94,7 @@ data class SubtitleOption(
                 isDefault = isDefault,
                 isForHardOfHearing = isForHardOfHearing || words.any { it in hardOfHearingWords },
                 isStyled = isStyled,
+                format = format,
             )
         }
 
@@ -115,6 +119,7 @@ data class SubtitleOption(
                         label = subtitle.lang.beyond(::isMark),
                         isForced = words.any { it in forcedWords },
                         isForHardOfHearing = words.any { it in hardOfHearingWords },
+                        format = SubtitleFormat.ofAddress(subtitle.url),
                     )
                 }.distinctBy { it.key }
         }

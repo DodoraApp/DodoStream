@@ -171,8 +171,8 @@ private fun numbered(
     options: List<SubtitleOption>,
     state: TracksState,
 ): List<TracksEntry.Subtitles> {
-    // What the line says apart from the language. Only lines that would say the same get a number.
-    fun text(option: SubtitleOption) = listOf(option.source.name, option.label, option.isForced, option.isForHardOfHearing)
+    // What the line says apart from the language, with its badge. Only lines that would say the same get a number.
+    fun text(option: SubtitleOption) = listOf(option.source.name, option.label, option.isForced, option.isForHardOfHearing, option.format)
 
     val total = options.groupingBy(::text).eachCount()
     val seen = mutableMapOf<List<Any?>, Int>()
