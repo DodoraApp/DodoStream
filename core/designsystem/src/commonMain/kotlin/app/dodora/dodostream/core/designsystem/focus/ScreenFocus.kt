@@ -251,6 +251,16 @@ fun Modifier.screenFocus(
     return focusTarget(screen, FocusTarget(list = null, key = id), initial)
 }
 
+/** For a control that leaves together with its [row] of the page. The row that takes its place gets the focus then. */
+@Composable
+internal fun Modifier.rowFocus(
+    row: String,
+    id: String,
+): Modifier {
+    val screen = LocalScreenFocus.current ?: return this
+    return focusTarget(screen, FocusTarget(list = row, key = id))
+}
+
 /** The first target of the screen is whatever comes first in this group, if [enabled]. */
 @Composable
 internal fun Modifier.screenFocusStart(enabled: Boolean): Modifier {
@@ -390,6 +400,9 @@ internal class RowFocus(
 
     val isGone: Boolean get() = current != null && current !in keys
 
+    /** The place of the row that had focus and is gone now. */
+    val lostPlace: Int? get() = index.takeIf { isGone }
+
     /** Applied to the row [key], which is the one at [place]. */
     fun row(
         key: String,
@@ -404,8 +417,10 @@ internal class RowFocus(
             }.focusRequester(requesters.getOrPut(key) { FocusRequester() })
 
     /** Focuses the row that took the place of the one that is gone, or the nearest one with something to focus. */
-    suspend fun focusHeir(): Boolean {
-        if (!isGone || keys.isEmpty()) return false
+    suspend fun focusHeir(): Boolean = isGone && focusRowAt(index)
+
+    suspend fun focusRowAt(index: Int): Boolean {
+        if (keys.isEmpty()) return false
         val place = index.coerceAtMost(keys.lastIndex)
         scrollToRow(place)
         withFrameNanos {}
@@ -434,16 +449,16 @@ internal fun rememberRowFocus(
     val rows = rememberSaveable(saver = RowFocus.Saver) { RowFocus() }
     rows.keys = keys
     rows.scrollToRow = scrollToRow
-    // Decided while composing, before the platform hands the focus of the row to someone else.
-    val isLost = remember(keys) { screen != null && screen.hasFocus && screen.last?.list != null && rows.isGone }
+    // Decided while composing: a frame later, Android has handed the focus of the row to a neighbour.
+    val lostPlace = remember(keys) { rows.lostPlace.takeIf { screen != null && screen.hasFocus && screen.last?.list != null } }
     DisposableEffect(screen, rows) {
         screen?.rows = rows
         onDispose { if (screen?.rows === rows) screen.rows = null }
     }
     LaunchedEffect(keys) {
-        if (isLost) {
+        if (lostPlace != null) {
             withFrameNanos {}
-            rows.focusHeir()
+            rows.focusRowAt(lostPlace)
         }
     }
     return rows

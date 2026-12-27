@@ -44,6 +44,10 @@ class CachePolicy(
 
         /** A new season gets a number of its own. */
         val AnimeIds = CachePolicy(7.days, 7.days..7.days, usable = 90.days)
+
+        /** Ratings of a new title change every day, the rest hardly ever. */
+        val Ratings = CachePolicy(1.days, 1.days..1.days, usable = 30.days)
+        val TitleExtras = CachePolicy(7.days, 7.days..7.days, usable = 90.days)
         val Programme = CachePolicy(5.minutes, 1.minutes..1.hours, usable = 1.days)
     }
 }

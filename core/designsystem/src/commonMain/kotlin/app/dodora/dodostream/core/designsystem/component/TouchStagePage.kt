@@ -287,6 +287,7 @@ internal fun NarrowHeroText(
         if (keepsRoom) {
             StageNameRoom(title, name, logo, centered = true, content = nameContent)
             StageFactsRoom(title, factsModifier, centered = true)
+            StageRatings(title, Modifier.padding(top = DodoDimens.spacing.s), gutter = titlePageGutter(), centered = true)
         } else {
             nameContent()
             StageFacts(title, factsModifier, centered = true)

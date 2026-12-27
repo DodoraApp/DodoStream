@@ -154,6 +154,7 @@ internal fun HeroText(
         if (keepsRoom) {
             StageNameRoom(title, name, metrics.logo, nameModifier) { nameContent(Modifier) }
             StageFactsRoom(title, factsModifier)
+            StageRatings(title, Modifier.padding(top = DodoDimens.spacing.s))
         } else {
             nameContent(nameModifier)
             StageFacts(title, factsModifier)

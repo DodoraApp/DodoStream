@@ -93,6 +93,8 @@ Times come from the add-on (`cacheMaxAge`, `staleRevalidate`, `staleError`) with
 | Search                               | 15 minutes                      | 1 minute to 1 hour | –                |
 | Streams, memory only                 | 5 minutes                       | 0 to 1 hour        | –                |
 | Skip data                            | 30 days, "nothing found" 3 days | –                  | –                |
+| Ratings from Trakt                   | 1 day                           | –                  | 30 days          |
+| Similar titles and series from Trakt | 7 days, "nothing found" 1 day   | –                  | 90 days          |
 | Channel programme                    | 5 minutes                       | 1 minute to 1 hour | 1 day            |
 
 An update that arrives while the user is in a row changes entries in place and appends new ones; the order changes only when the screen is opened again.

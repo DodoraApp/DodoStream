@@ -8,7 +8,6 @@ What comes next for DodoStream, and ideas for later. An idea has to meet the [pr
 
 - **Corrections** from the first weeks, also of the translations by native speakers.
 - **What's New:** a mark for news after an update, not a dialog.
-- **More like this:** similar titles on the details page, from Trakt first.
 
 ## Later
 
@@ -36,7 +35,6 @@ No order and no promise.
 **Finding something**
 
 - **Discover:** films and series by genre, year, rating, language or person. It needs a source such as TMDB, because add-ons filter only their own catalogs.
-- **Ratings and collections** from the same source.
 - **Pick something for me:** one suggestion from My List that fits the time you have.
 - **New episodes:** a row on Home and a notification for the series you watch. Open: how to ask the add-ons rarely enough.
 - **Calendar:** what airs this week.

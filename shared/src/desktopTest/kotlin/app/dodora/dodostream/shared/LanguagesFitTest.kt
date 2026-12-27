@@ -13,7 +13,9 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -49,6 +51,57 @@ class LanguagesFitTest : WindowScreenshotTest() {
     @Test
     fun `the question about AniSkip on a phone`() = aniSkipQuestion(PhoneLandscape)
 
+    @Test
+    fun `what Trakt adds on a TV`() = trakt(Tv)
+
+    @Test
+    fun `what Trakt adds on a phone`() = trakt(Phone)
+
+    private fun trakt(size: Size) {
+        withCinema = true
+        withTrakt = true
+        runApp(size, AppChannel.Release) {
+            waitForTag("hero-action")
+            if (size == Tv) useRemote() else useTouch()
+            openPage("home-continue-ferry")
+            waitForTag("details-people")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-offer"))
+            everyLanguage("offer of Trakt")
+            press("offer-decline")
+            waitForTag("details-extras-off")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-off"))
+            everyLanguage("Trakt is off")
+            onNode(hasClickAction() and hasAnyAncestor(hasTestTag("details-extras-off"))).performSemanticsAction(SemanticsActions.OnClick)
+            waitForTag("extras-dialog")
+            everyLanguage("dialog about Trakt")
+            if (size == Tv) showsAllOf("extras-dialog")
+            onNode(hasClickAction() and hasText("Turn on") and hasAnyAncestor(hasTestTag("extras-dialog")))
+                .performSemanticsAction(SemanticsActions.OnClick)
+            waitForTag("title-ratings")
+            pressBack()
+            press(if (size == Tv) "nav-settings" else "tab-settings")
+            waitForTag("settings-online")
+            everyLanguage("settings")
+            press("settings-online")
+            waitForTag("online-trakt")
+            everyLanguage("online services")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    /** A remote moves between buttons only, so all of the text has to be in sight. */
+    private suspend fun SkikoComposeUiTest.showsAllOf(tag: String) {
+        for (language in AppLanguage.entries) {
+            val _ = inLanguage(language)
+            val range =
+                onNode(hasScrollAction() and hasAnyAncestor(hasTestTag(tag)))
+                    .fetchSemanticsNode()
+                    .config[SemanticsProperties.VerticalScrollAxisRange]
+            if (range.maxValue() > 0) problems += "${language.code}: ${range.maxValue()} too high"
+        }
+        val _ = inLanguage(AppLanguage.English)
+    }
+
     private fun aniSkipQuestion(size: Size) {
         withCinema = true
         withStreams = true
@@ -56,16 +109,7 @@ class LanguagesFitTest : WindowScreenshotTest() {
         runApp(size, AppChannel.Release) {
             openAniSkipQuestion(size)
             everyLanguage("question about AniSkip")
-            if (size != Tv) return@runApp
-            // A remote moves between buttons only, so all of the text has to be in sight.
-            for (language in AppLanguage.entries) {
-                val _ = inLanguage(language)
-                val range =
-                    onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("aniskip-question")))
-                        .fetchSemanticsNode()
-                        .config[SemanticsProperties.VerticalScrollAxisRange]
-                if (range.maxValue() > 0) problems += "${language.code}: ${range.maxValue()} too high"
-            }
+            if (size == Tv) showsAllOf("aniskip-question")
         }
         assertEquals("", problems.joinToString("\n"))
     }

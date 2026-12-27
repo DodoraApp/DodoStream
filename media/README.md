@@ -23,7 +23,7 @@ Pictures of DodoStream for articles, videos and posts. You may use them when you
 - DodoStream is a player. It comes with no content and doesn't offer any, so please don't describe it that way.
 - Leave the mark as it is: no other colors, no stretching.
 - DodoStream is an independent project and not affiliated with Stremio or [Simkl](https://simkl.com).
-- DodoStream uses Trakt but is not endorsed or certified by Trakt. Please keep this line where you use the picture `integrations.jpg`.
+- DodoStream uses Trakt but is not endorsed or certified by Trakt. Please keep this line where you use the pictures `integrations.jpg` or `details.jpg`.
 
 **In one sentence:** DodoStream is a free, open-source media hub for Android TV, tablets and phones that works with the add-ons you choose.
 

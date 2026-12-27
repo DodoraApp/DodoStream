@@ -67,6 +67,15 @@ class SettingsScreenshotTest : WindowScreenshotTest() {
         }
 
     @Test
+    fun `the online services of the device`() {
+        withTrakt = true
+        onEveryWindow("settings-online") { window ->
+            openSettings(window, "online")
+            rest()
+        }
+    }
+
+    @Test
     fun `the choice of languages`() =
         onEveryWindow("settings-languages") { window ->
             openSettings(window, "playback")

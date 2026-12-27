@@ -60,8 +60,10 @@ import app.dodora.dodostream.shared.feature.player.SimulatedStream
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import okio.FileSystem
 import org.junit.Assume.assumeTrue
 import org.koin.core.context.GlobalContext
@@ -95,9 +97,10 @@ abstract class MediaKitCapture : AppTest() {
             ) {
                 emptyList()
             } else {
-                listOf(running("lantern", MAIN), running("onair", LIVE), harbour())
+                listOf(running("lantern", MAIN), running("onair", LIVE), harbour(), extras())
             },
-            listOf(trakt, simkl),
+            // Both answer for the same host: the account on the page of the connections, the titles everywhere else.
+            if (withAccounts) listOf(trakt, simkl) else emptyList(),
         )
     }
 
@@ -106,6 +109,8 @@ abstract class MediaKitCapture : AppTest() {
     private val simkl = FakeSimkl(nowMillis = { NOW_MILLIS + elapsed() }, elapsedMillis = { elapsed() }).apply { userName = "mia" }
     override val traktClientId = "kit"
     override val simklClientId = "kit"
+
+    protected var withAccounts = false
 
     /** The app starts for the first time. */
     protected var isNew = false
@@ -134,9 +139,58 @@ abstract class MediaKitCapture : AppTest() {
         when (call.resource) {
             "stream" -> AddonReply.Json(streams(call, "Lantern Row", listOf("4K HDR" to "2160p · 5.1", "1080p" to "1080p · Stereo")))
             "subtitles" -> AddonReply.Json("""{"subtitles":[]}""")
+            "meta" -> AddonReply.Json(withImdbId(ask(server, call.path)))
             else -> AddonReply.Json(ask(server, call.path))
         }
     }
+
+    /** The add-on names its titles in a way of its own, but Trakt goes by the IMDb ID. */
+    private fun withImdbId(answer: String): String {
+        val json = DodoJson.parseToJsonElement(answer).jsonObject
+        val meta = json["meta"]?.jsonObject ?: return answer
+        val id = meta["id"]?.jsonPrimitive?.content?.let(::imdbOf) ?: return answer
+        return buildJsonObject {
+            put(
+                "meta",
+                buildJsonObject {
+                    meta.forEach { (name, value) -> put(name, value) }
+                    put("imdb_id", id)
+                    putJsonObject("app_extras") { put("certification", "12") }
+                },
+            )
+        }.toString()
+    }
+
+    /** What Trakt says without an account. The titles are those of the add-ons, the numbers are invented like them. */
+    private fun extras() =
+        ScriptedAddon("trakt", buildJsonObject { put("id", "trakt") }, host = "api.trakt.tv") { call ->
+            val isMovie = call.path.startsWith("/movies/")
+            AddonReply.Json(
+                when {
+                    call.path.endsWith("/ratings") -> if (isMovie) FILM_RATINGS else SERIES_RATINGS
+                    call.path.endsWith("/related") -> (if (isMovie) SimilarFilms else SimilarSeries).map(::known).toString()
+                    call.path.endsWith("/popular") -> FILM_SERIES
+                    call.path.startsWith("/lists/") -> FilmSeries.map { buildJsonObject { put("movie", known(it)) } }.toString()
+                    else -> """{"network":"Skerry One","status":"returning series"}"""
+                },
+            )
+        }
+
+    private fun known(slug: String) =
+        buildJsonObject {
+            val meta = DodoJson.parseToJsonElement(ask(MAIN, "/meta/movie/dodo:$slug.json")).jsonObject.getValue("meta").jsonObject
+            val year = meta.getValue("releaseInfo").jsonPrimitive.content.take(4)
+            put("title", meta.getValue("name"))
+            put("year", year.toInt())
+            put("released", "$year-01-01")
+            putJsonObject("ids") { put("imdb", imdbOf("dodo:$slug")) }
+            putJsonObject("images") {
+                putJsonArray("poster") { add(File(folder, "artwork/poster/$slug.jpg").canonicalFile.toURI().toString()) }
+            }
+        }
+
+    /** Of no real title, always the same one for a name, and one the manifest of the add-on answers for. */
+    private fun imdbOf(id: String) = if (id.startsWith("dodo:")) "tt99999${id.hashCode().mod(100_000).toString().padStart(5, '0')}" else id
 
     /** A second add-on, which has nothing but streams. */
     private fun harbour() =
@@ -189,6 +243,7 @@ abstract class MediaKitCapture : AppTest() {
         val profile = ProfileId(1)
         install(profile, "lantern", "harbour")
         if (withChannels) install(profile, "onair")
+        GlobalContext.get().get<SettingsStore>().setAsksTrakt(true)
         Watched.forEachIndexed { index, item -> play(item, NOW_MILLIS - (Watched.size - index) * 60_000L) }
         val koin = GlobalContext.get()
         if (withHistory) Seen.forEach { (hours, item) -> play(item, NOW_MILLIS - hours.hours.inWholeMilliseconds) }
@@ -513,6 +568,22 @@ abstract class MediaKitCapture : AppTest() {
     )
 
     private companion object {
+        const val FILM_RATINGS =
+            """{"imdb":{"rating":7.9},"rotten_tomatoes":{"rating":93},"trakt":{"rating":8.3}}"""
+        const val SERIES_RATINGS =
+            """{"imdb":{"rating":8.6},"rotten_tomatoes":{"rating":96},"trakt":{"rating":8.7}}"""
+        const val FILM_SERIES =
+            """[{"name":"Port Sarai Collection","item_count":4,"ids":{"trakt":1,"slug":"port-sarai-collection"}}]"""
+        val FilmSeries = listOf("blue-hour-getaway", "low-tide-detectives", "eleven-kinds-of-rain", "neon-monsoon")
+        val SimilarFilms =
+            listOf(
+                "the-lisbon-forgery",
+                "kingfisher-protocol",
+                "tram-9-to-midnight",
+                "nine-bells-for-mara",
+            )
+        val SimilarSeries = listOf("moth-season", "fathom-nine", "understory", "the-varna-sleeper", "division-of-weather")
+
         const val MAIN = "http://localhost:8770"
         const val LIVE = "http://localhost:8780"
         const val FILM = "https://files.test/film"
@@ -843,6 +914,9 @@ class PhoneMediaKitCapture : MediaKitCapture() {
             waitForTag("details-action")
             rest()
             save("phone-details")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            rest()
+            save("phone-details-more")
         }
 
     @Test
@@ -932,6 +1006,7 @@ class PhoneMediaKitCapture : MediaKitCapture() {
 
     @Test
     fun connections() {
+        withAccounts = true
         withHistory = true
         capture(Phone, DENSITY) {
             start(Phone)

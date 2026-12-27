@@ -10,6 +10,8 @@ import app.dodora.dodostream.core.data.library.ListRepository
 import app.dodora.dodostream.core.data.library.TitleRepository
 import app.dodora.dodostream.core.data.library.Undo
 import app.dodora.dodostream.core.data.request.Importance
+import app.dodora.dodostream.core.data.settings.SettingsStore
+import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.TitleId
@@ -24,12 +26,15 @@ import app.dodora.dodostream.core.model.library.toTitleAnswer
 import app.dodora.dodostream.core.model.rules.MainAction
 import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
+import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.playTarget
 import app.dodora.dodostream.shared.title.toAnswer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +45,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -57,6 +63,8 @@ internal class DetailsViewModel(
     private val journal: JournalRepository,
     private val lists: ListRepository,
     private val downloads: Downloads,
+    private val trakt: TraktTitleStore,
+    private val settings: SettingsStore,
     private val nowMillis: () -> Long,
 ) : ViewModel() {
     // Outside the flow below, so that coming back to the page shows what was there.
@@ -91,6 +99,74 @@ internal class DetailsViewModel(
                 downloads.downloads(profile).map { all -> all.filter { it.title.id == title }.associateBy { it.episodeKey } }
             }.distinctUntilChanged()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), emptyMap())
+
+    private val myListTitles = MyListTitles(profile, lists, titles)
+    val myList: StateFlow<Set<String>> =
+        myListTitles.keys.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), emptySet())
+
+    fun toggleMyList(other: ShownTitle) {
+        viewModelScope.launch { myListTitles.toggle(other) }
+    }
+
+    /** What Trakt adds as last shown, so that coming back to the page finds the same card, and what the yes was said to. */
+    private var shownExtras: DetailsExtras.On? = null
+    private var answeredExtras: DetailsExtras? = null
+
+    fun answerExtras(wanted: Boolean) {
+        if (wanted) answeredExtras = extras.value
+        viewModelScope.launch { settings.setAsksTrakt(wanted) }
+    }
+
+    /** The page never waits for it. Trakt is asked only after a yes. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val extras: StateFlow<DetailsExtras> =
+        if (!trakt.isOffered || shown.kind == TitleKind.Channel) {
+            MutableStateFlow(DetailsExtras.None)
+        } else {
+            combine(library.filterNotNull(), answers, settings.asksTrakt, ::Triple)
+                .flatMapLatest { (title, answers, asks) -> extras(title, answers, asks) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), DetailsExtras.None)
+        }
+
+    private fun extras(
+        title: TitleId,
+        answers: Details,
+        asks: Boolean?,
+    ): Flow<DetailsExtras> =
+        flow {
+            val id = trakt.imdbId(title, shown.id)
+            if (asks != true) {
+                val hasQuestion = id != null && answers.settled
+                emit(
+                    if (!hasQuestion) {
+                        DetailsExtras.None
+                    } else if (asks == null) {
+                        DetailsExtras.Undecided
+                    } else {
+                        DetailsExtras.Declined
+                    },
+                )
+                return@flow
+            }
+            // The add-ons may still name the ID, and the line of the ratings keeps its room until then.
+            if (id == null && answers.settled) return@flow emit(DetailsExtras.None)
+            val start = shownExtras ?: DetailsExtras.On(answered = answeredExtras)
+            emit(start)
+            if (id == null || !answers.settled) return@flow
+            val isMovie = shown.kind == TitleKind.Movie
+            coroutineScope {
+                val ratings = async { trakt.ratings(id, isMovie) }
+                val facts = async { if (isMovie) null else trakt.facts(id) }
+                val series = async { if (isMovie) trakt.filmSeries(id) else null }
+                val similar = async { trakt.similar(id, isMovie) }
+                val top = start.copy(ratings = ratings.await(), facts = facts.await())
+                emit(top)
+                val all = top.withRows(id, shown.type, series.await(), similar.await(), details.mayKnow(profile).first())
+                shownExtras = all.copy(answered = null)
+                answeredExtras = null
+                emit(all.copy(answered = null))
+            }
+        }
 
     private suspend fun askAddons() {
         library.value = library.value ?: titles.ensure(profile, TitleSource.Hint(shown.toAnswer()))
@@ -156,6 +232,7 @@ internal class DetailsViewModel(
         val journal = known.journal
         return DetailsState(
             title = if (merged == null) shown else shown.filledWith(merged),
+            certification = merged?.appExtras?.certification?.ifBlank { null },
             action = action,
             hasNewEpisode = journal.next?.isNewEpisode == true,
             isInMyList = known.isInMyList,

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import app.dodora.dodostream.core.designsystem.focus.rowFocus
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
@@ -103,7 +104,8 @@ private fun FailedState(onRetry: () -> Unit) {
 /**
  * A quiet line in the page for a part that is missing, for example an add-on that does not answer. With another [icon] and
  * [actionLabel] it offers something else than "Try again". [error] turns the icon and the text to the error colour, for a
- * problem worth stopping for.
+ * problem worth stopping for. If the line is a row of a page that leaves after the action, [focusRow] is the key of that row,
+ * and focus goes on to the row that takes its place.
  */
 @Composable
 fun DodoNotice(
@@ -113,6 +115,8 @@ fun DodoNotice(
     actionLabel: String = stringResource(Res.string.common_try_again),
     onRetry: (() -> Unit)? = null,
     error: Boolean = false,
+    loading: Boolean = false,
+    focusRow: String? = null,
 ) {
     val colors = DodoTheme.colors
     val tone = if (error) colors.error else colors.onSurfaceVariant
@@ -134,7 +138,8 @@ fun DodoNotice(
                 text = actionLabel,
                 onClick = onRetry,
                 variant = DodoButtonVariant.Tertiary,
-                modifier = Modifier.screenFocus("notice-$text"),
+                loading = loading,
+                modifier = if (focusRow == null) Modifier.screenFocus("notice-$text") else Modifier.rowFocus(focusRow, "notice"),
             )
         }
     }

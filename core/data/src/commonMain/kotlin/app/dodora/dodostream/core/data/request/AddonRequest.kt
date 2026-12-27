@@ -38,6 +38,13 @@ enum class RequestKind(
 
     /** Asked of AniSkip, not of an add-on. */
     SkipTimes("skip-times", 10.seconds),
+
+    /** Asked of Trakt without an account, not of an add-on. */
+    TitleFacts("title-facts", 10.seconds),
+    TitleRatings("title-ratings", 10.seconds),
+    SimilarTitles("similar-titles", 10.seconds),
+    TitleLists("title-lists", 10.seconds),
+    FilmSeries("film-series", 10.seconds),
 }
 
 /**
@@ -48,6 +55,8 @@ data class AddonRequest(
     val manifestUrl: String,
     val kind: RequestKind,
     val path: String,
+    /** What the server wants to know about the app. Never anything about the user. */
+    val headers: Map<String, String> = emptyMap(),
 ) {
     /** A configuration in the query of the manifest URL belongs to every request. */
     val url: String

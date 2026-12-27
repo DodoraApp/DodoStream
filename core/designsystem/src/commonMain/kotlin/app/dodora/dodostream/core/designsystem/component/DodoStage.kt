@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
+import app.dodora.dodostream.core.designsystem.theme.DodoRatingTone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -31,6 +32,8 @@ data class DodoStageTitle(
     val logoUrl: String? = null,
     val rating: String? = null,
     val facts: List<String> = emptyList(),
+    /** A line of its own below the facts, which keeps its room while it is empty. Null for no such line. */
+    val ratings: List<DodoRating>? = null,
     val description: String? = null,
     val pictureFocus: Float = 0.5f,
     /** False while more about the title is on its way. A missing logo or picture may still come then. */
@@ -38,6 +41,15 @@ data class DodoStageTitle(
 ) {
     internal val hasFacts: Boolean get() = rating != null || facts.isNotEmpty()
 }
+
+/** What [source] thinks of a title, ready to read, such as "94%". The page shows [label], a screen reader says [source]. */
+@Immutable
+data class DodoRating(
+    val source: String,
+    val label: String,
+    val value: String,
+    val tone: DodoRatingTone,
+)
 
 /**
  * One title of the hero.

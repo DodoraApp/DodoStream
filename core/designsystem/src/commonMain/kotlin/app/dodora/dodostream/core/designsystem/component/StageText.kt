@@ -3,6 +3,7 @@ package app.dodora.dodostream.core.designsystem.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -314,6 +318,8 @@ internal fun StageFacts(
         horizontalArrangement = Arrangement.spacedBy(gap, if (centered) Alignment.CenterHorizontally else Alignment.Start),
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
+        // With ratings below, what does not fit is left out from the end.
+        maxLines = if (title.ratings == null) Int.MAX_VALUE else 1,
     ) {
         if (title.rating != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
@@ -332,6 +338,53 @@ internal fun StageFacts(
     }
 }
 
+/**
+ * The ratings of [title] in one line, which has its room from the start. What does not fit scrolls sideways,
+ * up to the edge of the window when that is [gutter] away.
+ */
+@Composable
+internal fun StageRatings(
+    title: DodoStageTitle,
+    modifier: Modifier = Modifier,
+    gutter: Dp = 0.dp,
+    centered: Boolean = false,
+) {
+    val ratings = title.ratings ?: return
+    val lineHeight = with(LocalDensity.current) { DodoTheme.typography.bodySmall.lineHeight.toDp() }
+    Row(
+        modifier =
+            modifier
+                .bleed(gutter)
+                .testTag("title-ratings")
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = gutter)
+                .heightIn(min = lineHeight),
+        horizontalArrangement =
+            Arrangement.spacedBy(RatingGap, if (centered) Alignment.CenterHorizontally else Alignment.Start),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { ratings.forEach { RatingItem(it) } }
+}
+
+/** Only a dot has the color of the source, so that the line stays as calm as the facts above it. */
+@Composable
+private fun RatingItem(rating: DodoRating) {
+    val colors = DodoTheme.colors
+    // The line may reach over a bright part of the picture.
+    val style = DodoTheme.typography.bodySmall.copy(shadow = Shadow(colors.scrim, blurRadius = RATING_SHADOW))
+    Row(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "${rating.source} ${rating.value}" },
+        horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(RatingDot).background(rating.tone.color, CircleShape))
+        DodoText(rating.value, style = style.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface, maxLines = 1)
+        DodoText(rating.label, style = style, color = colors.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+private val RatingDot = 8.dp
+private val RatingGap = 10.dp
+private const val RATING_SHADOW = 12f
 private const val FACT_DOT_ALPHA = 0.6f
 
 /** What the pinned stage says about a title: logo or name, facts and two lines of description. */

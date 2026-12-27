@@ -18,6 +18,7 @@ import app.dodora.dodostream.shared.title.ShownTitle
 @Immutable
 internal data class DetailsState(
     val title: ShownTitle,
+    val certification: String? = null,
     /** Null until it is certain. */
     val action: MainAction? = null,
     val hasNewEpisode: Boolean = false,

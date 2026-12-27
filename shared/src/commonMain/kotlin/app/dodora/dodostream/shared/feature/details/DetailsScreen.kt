@@ -30,6 +30,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoOverflowMenu
 import app.dodora.dodostream.core.designsystem.component.DodoPeopleRail
 import app.dodora.dodostream.core.designsystem.component.DodoPerson
 import app.dodora.dodostream.core.designsystem.component.DodoSeasonHeader
+import app.dodora.dodostream.core.designsystem.component.DodoStageRowScope
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.DodoTitlePage
 import app.dodora.dodostream.core.designsystem.component.DodoVideoCard
@@ -51,6 +52,7 @@ import app.dodora.dodostream.core.designsystem.resources.details_marked_watched
 import app.dodora.dodostream.core.designsystem.resources.details_people
 import app.dodora.dodostream.core.designsystem.resources.details_trailer
 import app.dodora.dodostream.core.designsystem.resources.details_trailers
+import app.dodora.dodostream.core.designsystem.resources.extras_similar
 import app.dodora.dodostream.core.designsystem.resources.home_my_list
 import app.dodora.dodostream.core.designsystem.resources.home_new_episode
 import app.dodora.dodostream.core.designsystem.resources.streams_choose
@@ -73,6 +75,7 @@ import app.dodora.dodostream.shared.feature.downloads.statusText
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
+import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.dayText
 import app.dodora.dodostream.shared.title.label
 import app.dodora.dodostream.shared.title.meta
@@ -103,6 +106,7 @@ internal fun DetailsScreen(
     /** With the episodes that follow the choice for the first one. */
     onDownload: (PlayTarget, others: List<EpisodeKey>) -> Unit,
     onSearch: (String) -> Unit,
+    onOpen: (ShownTitle) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -120,7 +124,7 @@ internal fun DetailsScreen(
             DetailsActions(
                 play = { withTarget(it, onPlay) },
                 chooseStream = { withTarget(it, onChooseStream) },
-                toggleMyList = viewModel::toggleMyList,
+                toggleMyList = { viewModel.toggleMyList() },
                 chooseSeason = viewModel::chooseSeason,
                 mark = { name, scope, watched ->
                     viewModel.viewModelScope.launch {
@@ -147,7 +151,32 @@ internal fun DetailsScreen(
         } else {
             null
         }
-    DetailsPage(state, actions, downloads, onBack, now, modifier)
+    // As values: the page builds its rows anew only when what they are made of is another one.
+    val extras = viewModel.extras.collectAsStateWithLifecycle().value
+    val myList = viewModel.myList.collectAsStateWithLifecycle().value
+    DetailsPage(state, extras, actions, downloads, onBack, now, modifier) {
+        val on = extras as? DetailsExtras.On
+        when (on?.answered ?: extras) {
+            DetailsExtras.Undecided -> {
+                row(OFFER_ROW) { ExtrasOffer(isLoading = on != null, viewModel::answerExtras) }
+            }
+
+            DetailsExtras.Declined -> {
+                row(OFF_ROW) { ExtrasOff(isLoading = on != null) { viewModel.answerExtras(true) } }
+            }
+
+            else -> {}
+        }
+        on?.series?.let {
+            row("collection") { ExtraTitles(it.name, "collection", it.titles, myList, onOpen, viewModel::toggleMyList) }
+        }
+        if (on != null && on.similar.isNotEmpty()) {
+            row("related") {
+                val name = stringResource(Res.string.extras_similar)
+                ExtraTitles(name, "related", on.similar, myList, onOpen, viewModel::toggleMyList)
+            }
+        }
+    }
 }
 
 private class DetailsActions(
@@ -165,15 +194,17 @@ private class DetailsActions(
 @Composable
 private fun DetailsPage(
     state: DetailsState,
+    extras: DetailsExtras,
     actions: DetailsActions,
     downloads: DetailsDownloads?,
     onBack: () -> Unit,
     now: Long,
     modifier: Modifier = Modifier,
+    moreRows: DodoStageRowScope.() -> Unit,
 ) {
     val hasNothingToPlay = state.action is MainAction.Wait || (state.action == null && state.isIncomplete)
     DodoTitlePage(
-        title = state.title.toStageTitle().copy(isComplete = !state.isLoading),
+        title = state.title.toStageTitle().with(state.certification, extras).copy(isComplete = !state.isLoading),
         badge = if (state.hasNewEpisode) stringResource(Res.string.home_new_episode) else null,
         onBack = onBack,
         mainAction = { width ->
@@ -244,6 +275,7 @@ private fun DetailsPage(
         }
         if (state.people.isNotEmpty()) row("people") { People(state.people, actions.searchPerson) }
         if (state.trailers.isNotEmpty()) row("trailers") { Trailers(state.trailers) }
+        moreRows()
     }
 }
 
