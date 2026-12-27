@@ -2,6 +2,7 @@ package app.dodora.dodostream.shared.feature.player
 
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.download.Downloads
+import app.dodora.dodostream.core.data.intro.AniSkipStore
 import app.dodora.dodostream.core.data.intro.IntroStore
 import app.dodora.dodostream.core.data.library.JournalRepository
 import app.dodora.dodostream.core.data.platform.Connectivity
@@ -35,6 +36,7 @@ internal class Playback(
     private val journal: JournalRepository,
     private val sources: TrackSources,
     private val intros: IntroStore,
+    private val aniSkip: AniSkipStore,
     private val downloads: Downloads,
     private val store: UserStore,
     private val connectivity: Connectivity,
@@ -94,6 +96,7 @@ internal class Playback(
                 journal = journal,
                 sources = sources,
                 intros = intros,
+                aniSkip = aniSkip,
                 downloads = downloads,
                 online = connectivity.online,
                 times = times,

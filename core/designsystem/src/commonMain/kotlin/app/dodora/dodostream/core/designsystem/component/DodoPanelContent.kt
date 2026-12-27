@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -23,7 +25,11 @@ fun DodoPanelContent(
     actions: @Composable () -> Unit,
 ) {
     Column(modifier.fillMaxWidth().padding(start = DodoDimens.spacing.l, end = DodoDimens.spacing.l, bottom = DodoDimens.spacing.l)) {
-        Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
+        // In a low window the text scrolls, and the buttons stay in sight.
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
+        ) {
             DodoText(text = title, style = DodoTheme.typography.title)
             if (text != null) {
                 DodoText(text = text, style = DodoTheme.typography.body, color = DodoTheme.colors.onSurfaceVariant)

@@ -36,6 +36,7 @@ import app.dodora.dodostream.core.data.playback.PlaybackRecorder
 import app.dodora.dodostream.core.data.playback.PlaybackReporter
 import app.dodora.dodostream.core.data.playback.PlayedItem
 import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.stremio.StremioQueries
 import app.dodora.dodostream.core.data.testing.AddonCall
 import app.dodora.dodostream.core.data.testing.AddonReply
@@ -64,6 +65,12 @@ import kotlinx.serialization.json.putJsonArray
 import okio.FileSystem
 import org.junit.Assume.assumeTrue
 import org.koin.core.context.GlobalContext
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.Font
+import java.awt.Graphics2D
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.File
 import java.net.URI
 import javax.imageio.ImageIO
@@ -109,6 +116,9 @@ abstract class MediaKitCapture : AppTest() {
     /** One of the downloaded films has been started. */
     protected var withStartedDownload = false
     protected var withChannels = false
+
+    /** An anime has been started, and the question about AniSkip is answered. */
+    protected var withAnime = false
 
     /** Home is not as it came: rows moved, renamed and hidden. */
     protected var withOwnHome = false
@@ -186,6 +196,10 @@ abstract class MediaKitCapture : AppTest() {
             Listed.forEachIndexed { index, (type, slug) ->
                 ListStore(koin.get()) { NOW_MILLIS - index * 60_000L }.add(know(type, "dodo:$slug"))
             }
+        }
+        if (withAnime) {
+            play(Anime, NOW_MILLIS)
+            koin.get<SettingsStore>().setAsksAniSkip(false)
         }
         if (withOwnHome) arrangeHome(profile, koin.get())
         if (withPin) koin.get<ProfileStore>().setPin(profile, "5528")
@@ -294,8 +308,14 @@ abstract class MediaKitCapture : AppTest() {
         slug: String,
         minutes: Int,
         isLive: Boolean = false,
+        draw: Graphics2D.(BufferedImage) -> Unit = {},
     ) {
         val file = folder?.let { File(it, "artwork/backdrop/$slug.jpg") } ?: return
+        val picture = ImageIO.read(file)
+        picture.createGraphics().run {
+            draw(picture)
+            dispose()
+        }
         val minute = 60_000L
         val length = minutes * minute
         videos[if (isLive) CHANNEL else FILM] =
@@ -306,9 +326,42 @@ abstract class MediaKitCapture : AppTest() {
                     listOf("Intro" to 0.02, "Arrival" to 0.05, "The Signal" to 0.27, "Low Water" to 0.52, "The Longest Night" to 0.74)
                         .map { (title, share) -> ChapterMark((length * share).toLong(), title = title) } +
                         ChapterMark(length - 4 * minute, title = "Credits"),
-                picture = ImageIO.read(file).toComposeImageBitmap(),
+                picture = picture.toComposeImageBitmap(),
             )
     }
+
+    /**
+     * The opening of an anime with the text of its song, as a file with styled subtitles has it. The player of the
+     * tests shows no real video, so the text is part of the still.
+     */
+    protected fun playsAnOpening() =
+        plays("captain-comet-ramen", 23) { still ->
+            setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            val unit = still.width / 1920f
+            val font = Font.createFont(Font.TRUETYPE_FONT, File(FONT)).deriveFont(92 * unit)
+
+            fun line(
+                text: String,
+                y: Float,
+                colors: (part: Int) -> Color,
+            ) {
+                var x = 110 * unit
+                text.split("|").forEachIndexed { part, words ->
+                    val glyphs = font.createGlyphVector(fontRenderContext, words)
+                    val shape = glyphs.getOutline(x, y * unit)
+                    stroke = BasicStroke(font.size2D / 6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+                    color = Color.BLACK
+                    draw(shape)
+                    color = colors(part)
+                    fill(shape)
+                    x += glyphs.logicalBounds.width.toFloat()
+                }
+            }
+            // What has been sung is filled with colour.
+            line("One more bowl,", 270f) { Color.YELLOW }
+            line("my |captain,", 380f) { part -> if (part == 0) Color.YELLOW else Color.WHITE }
+            line("the stars can wait!", 490f) { Color.WHITE }
+        }
 
     /** Both steps of the first start. The pictures are [device]-setup-name, -setup-add-on and -first-home. */
     protected fun setup(
@@ -449,7 +502,7 @@ abstract class MediaKitCapture : AppTest() {
         val share: Double,
         val episode: EpisodeKey = EpisodeKey.Title,
     ) {
-        val id = "dodo:$slug"
+        val id = if (slug.startsWith("tt")) slug else "dodo:$slug"
     }
 
     private class Saved(
@@ -466,6 +519,7 @@ abstract class MediaKitCapture : AppTest() {
         const val CHANNEL = "https://files.test/channel"
         val Picture = Regex("""http://localhost:\d+/assets/([\w/.-]+)""")
 
+        const val FONT = "../core/designsystem/src/commonMain/composeResources/font/outfit_bold.ttf"
         const val EVENING = "1-series-running"
         val Catalogs =
             listOf("movie-featured", "movie-films", "series-series", "movie-new", "series-running", "movie-wide", "series-anime") +
@@ -479,6 +533,9 @@ abstract class MediaKitCapture : AppTest() {
                 Item("movie", "neon-monsoon", 118, 0.62),
                 Item("series", "salt-and-static", 52, 0.4, EpisodeKey.of(2, 3)),
             )
+
+        /** Captain Comet Ramen! */
+        val Anime = Item("series", "tt9999990004", 23, 0.4, EpisodeKey.of(1, 7))
 
         /** So many hours ago. */
         val Seen =
@@ -562,6 +619,24 @@ class TvMediaKitCapture : TvCapture() {
             save("tv-episodes")
             pressBack()
             waitForIdle()
+            leavePlayer()
+        }
+    }
+
+    @Test
+    fun `an anime`() {
+        withAnime = true
+        playsAnOpening()
+        capture(Tv, DENSITY) {
+            waitUntilFocusedHero()
+            openPage("home-continue-tt9999990004")
+            waitUntilFocused("details-action")
+            rest()
+            save("tv-anime-details")
+            watch(23, 0.03)
+            waitUntilFocused("player-skip")
+            rest()
+            save("tv-anime")
             leavePlayer()
         }
     }
@@ -779,6 +854,18 @@ class PhoneMediaKitCapture : MediaKitCapture() {
             rest()
             save("phone-series")
         }
+
+    @Test
+    fun `an anime`() {
+        withAnime = true
+        capture(Phone, DENSITY) {
+            start(Phone)
+            openPage("home-continue-tt9999990004")
+            waitForTag("details-action")
+            rest()
+            save("phone-anime")
+        }
+    }
 
     @Test
     fun streams() =

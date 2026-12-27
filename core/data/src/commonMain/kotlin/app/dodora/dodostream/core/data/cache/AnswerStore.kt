@@ -122,7 +122,13 @@ internal class AnswerStore(
         }
 
     /** The address of an add-on may hold a personal key and is therefore not stored. */
-    private fun source(request: AddonRequest) = if (request.kind == RequestKind.Intro) INTRO_DB else source(request.manifestUrl)
+    private fun source(request: AddonRequest) =
+        when (request.kind) {
+            RequestKind.Intro -> INTRO_DB
+            RequestKind.AnimeIds -> ARM
+            RequestKind.SkipTimes -> ANI_SKIP
+            else -> source(request.manifestUrl)
+        }
 
     private fun source(manifestUrl: String) = manifestUrl.encodeUtf8().sha256().hex()
 
@@ -136,6 +142,8 @@ internal class AnswerStore(
 
     internal companion object {
         const val INTRO_DB = "introdb"
+        const val ARM = "arm"
+        const val ANI_SKIP = "aniskip"
         const val LARGEST_BODY = 1_500_000
 
         /** What a row takes besides its body, roughly. Without it, "nothing found" would cost nothing. */

@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Iniciar el primer stream automáticamente</string>
     <string name="settings_playback_audio">Idiomas de audio</string>
     <string name="settings_playback_subtitles">Idiomas de subtítulos</string>
+    <string name="settings_playback_aniskip">Botón para omitir en los anime con AniSkip</string>
+    <string name="settings_playback_aniskip_about">Envía el ID del anime a arm.haglund.dev, y su ID de MyAnimeList, el número de episodio y la duración del vídeo a api.aniskip.com. Ambos ven tu dirección IP. AniSkip no está pensado para menores de 13 años.</string>
     <string name="settings_playback_introdb">Buscar intros con IntroDB</string>
     <string name="settings_playback_introdb_about">Envía el ID de IMDb, la temporada y el número de episodio de lo que ves a introdb.app, un proyecto comunitario que también ve tu dirección IP. No conocemos ninguna política de privacidad. Condiciones: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Idioma del dispositivo</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Omitir intro</string>
     <string name="player_skip_recap">Omitir resumen</string>
     <string name="player_skip_preview">Omitir avance</string>
+    <string name="player_skip_credits">Omitir créditos</string>
+    <string name="aniskip_question">¿Mostrar un botón para omitir en los anime?</string>
+    <string name="aniskip_question_about">AniSkip suele saber cuándo suenan el opening y el ending. El reproductor muestra entonces un botón para omitirlos. Puedes cambiarlo en los ajustes.</string>
+    <string name="aniskip_question_yes">Activar AniSkip</string>
+    <string name="aniskip_question_no">Dejar desactivado</string>
     <string name="player_picture_fill">Llenar pantalla</string>
     <string name="player_picture_whole">Mostrar imagen completa</string>
     <string name="player_playing">Reproduciendo</string>

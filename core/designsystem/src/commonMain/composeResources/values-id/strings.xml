@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Mulai stream pertama secara otomatis</string>
     <string name="settings_playback_audio">Bahasa suara</string>
     <string name="settings_playback_subtitles">Bahasa subtitle</string>
+    <string name="settings_playback_aniskip">Tombol lewati untuk anime dengan AniSkip</string>
+    <string name="settings_playback_aniskip_about">Mengirim ID anime ke arm.haglund.dev, serta ID MyAnimeList, nomor episode, dan durasi videonya ke api.aniskip.com. Keduanya melihat alamat IP. AniSkip tidak ditujukan untuk anak di bawah 13 tahun.</string>
     <string name="settings_playback_introdb">Temukan intro dengan IntroDB</string>
     <string name="settings_playback_introdb_about">Mengirim ID IMDb, nomor musim dan episode dari yang ditonton ke introdb.app, proyek komunitas yang juga melihat alamat IP. Tidak diketahui adanya kebijakan privasi. Ketentuan: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Bahasa perangkat</string>
@@ -418,6 +420,11 @@
     <string name="player_skip_intro">Lewati intro</string>
     <string name="player_skip_recap">Lewati rangkuman</string>
     <string name="player_skip_preview">Lewati pratinjau</string>
+    <string name="player_skip_credits">Lewati kredit</string>
+    <string name="aniskip_question">Tampilkan tombol lewati untuk anime?</string>
+    <string name="aniskip_question_about">Untuk banyak episode, AniSkip tahu kapan opening dan ending diputar. Pemutar lalu menampilkan tombol untuk melewatinya. Ini dapat diubah di pengaturan.</string>
+    <string name="aniskip_question_yes">Aktifkan AniSkip</string>
+    <string name="aniskip_question_no">Biarkan nonaktif</string>
     <string name="player_picture_fill">Isi layar</string>
     <string name="player_picture_whole">Tampilkan gambar penuh</string>
     <string name="player_playing">Sedang diputar</string>

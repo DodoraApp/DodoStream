@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">Start første strøm automatisk</string>
     <string name="settings_playback_audio">Lydspråk</string>
     <string name="settings_playback_subtitles">Språk for undertekster</string>
+    <string name="settings_playback_aniskip">Hopp over-knapp for anime med AniSkip</string>
+    <string name="settings_playback_aniskip_about">Sender ID-en til animen til arm.haglund.dev, og MyAnimeList-ID-en, episodenummeret og videolengden til api.aniskip.com. Begge ser IP-adressen din. AniSkip er ikke ment for barn under 13 år.</string>
     <string name="settings_playback_introdb">Finn introer med IntroDB</string>
     <string name="settings_playback_introdb_about">Sender IMDb-ID, sesong og episodenummer for det du ser på til introdb.app, et fellesskapsprosjekt som også ser IP-adressen din. Vi kjenner ikke til noen personvernerklæring. Vilkår: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Enhetens språk</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Hopp over introen</string>
     <string name="player_skip_recap">Hopp over oppsummeringen</string>
     <string name="player_skip_preview">Hopp over forhåndsvisningen</string>
+    <string name="player_skip_credits">Hopp over rulleteksten</string>
+    <string name="aniskip_question">Vise en hopp over-knapp for anime?</string>
+    <string name="aniskip_question_about">For mange episoder vet AniSkip når intro og outro spilles. Spilleren viser da en knapp for å hoppe over. Du kan endre dette i innstillingene.</string>
+    <string name="aniskip_question_yes">Slå på AniSkip</string>
+    <string name="aniskip_question_no">La det være av</string>
     <string name="player_picture_fill">Fyll skjermen</string>
     <string name="player_picture_whole">Vis hele bildet</string>
     <string name="player_playing">Spilles av</string>

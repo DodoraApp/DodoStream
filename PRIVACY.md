@@ -25,10 +25,14 @@ Every server that the app talks to sees your IP address, as with any website. Do
 | **Servers of videos and pictures** | When a video plays or downloads, or a picture is shown | The request for that file. Add-ons decide which servers these are.                                                                               |
 | **Trakt and Simkl**                | Only if you connect them, for each profile             | What you watch, when, and how far you got; your list and your history. The app reads the same from there. Also the version of the app.           |
 | **IntroDB**                        | Only if you switch it on for the device                | IMDb ID, season and episode number of what you watch, to find the intro.                                                                         |
+| **AniSkip**                        | Only if you switch it on for the device                | MyAnimeList ID, episode number and video length of the anime you watch, to find recap, opening and ending.                                       |
+| **ARM**                            | Only if you switch on AniSkip                          | The ID of the anime you watch (from IMDb, Kitsu, AniList or AniDB), to find its MyAnimeList ID.                                                  |
 | **YouTube**                        | When the page of a title shows trailers                | The request for the preview picture. The trailer itself opens outside the app, after you press it.                                               |
 | **GitHub**                         | When the app looks for a new version or downloads it   | The request for the list of versions or the file.                                                                                                |
 
-These services handle what they receive under their own rules: [Trakt](https://trakt.tv/privacy), [Simkl](https://simkl.com/about/policies/privacy/), [IntroDB](https://introdb.app), [Google](https://policies.google.com/privacy), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). For an add-on, ask whoever runs it.
+These services handle what they receive under their own rules: [Trakt](https://trakt.tv/privacy), [Simkl](https://simkl.com/about/policies/privacy/), [IntroDB](https://introdb.app), [AniSkip](https://github.com/aniskip/aniskip-extension/wiki/Privacy-Policy), [Google](https://policies.google.com/privacy), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). For an add-on, ask whoever runs it. AniSkip says that children under 13 may not use it. For [ARM](https://arm.haglund.dev/docs) we know of no privacy policy.
+
+The first time you play an anime, the app pauses and asks whether you want AniSkip. Before you agree, neither AniSkip nor ARM receives anything. You can change your answer in the settings, under Playback of the device.
 
 ## Setting up a TV with your phone
 

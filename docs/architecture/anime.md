@@ -61,11 +61,20 @@ Simkl keeps one entry per broadcast block and names the season and episode of th
 
 Films and extras often carry the IDs of their show. They are never treated as a part of it. An extra episode without a place in the show is left out rather than guessed. Several blocks of one show are one entry in My List: it leaves when the last one does.
 
+## Skipping parts of an episode
+
+AniSkip counts by the blocks of MyAnimeList. The app asks it only for an anime: a title with an ID of an anime list, the genre "Anime", or animation from Japan.
+
+- **IDs of Kitsu, AniList, AniDB and MyAnimeList** name one block, so the episode number fits as it is. A season other than the first is not asked for.
+- **IMDb** names the whole show. The number fits only if ARM lists exactly one block for the season. Several blocks for one season, extras, or one long row beyond the first season: no button. Nothing is guessed, because a wrong time skips the story.
+
+Chapters in the file come first, for each part separately.
+
 ## Limits
 
 - If a new season is a title of its own (Kitsu), the app does not know that it follows. Continue Watching ends with the block. That needs a relation from an add-on or a mapping list.
 - An anime title without per-episode references is not connected to its show. Nothing is wrong then, only separate.
-- The app ships no mapping list. It would be large, ages quickly, and the lists contradict each other.
+- The app ships no mapping list. It would be large, ages quickly, and the lists contradict each other. Only for skipping it asks [ARM](api-limits.md#arm), where a mistake costs no more than a button.
 
 ## Test cases
 

@@ -10,26 +10,30 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.ForwardingExtractor
 import androidx.media3.extractor.ForwardingExtractorOutput
 import androidx.media3.extractor.ForwardingTrackOutput
 import androidx.media3.extractor.TrackOutput
+import androidx.media3.extractor.mkv.EbmlProcessor
 import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleParser
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegLibrary
 
 /**
  * The usual readers of video files. They also tell the frame rate of Matroska files, which Media3 reads and keeps to
- * itself, and pass on Dolby Vision with two layers as the HDR10 it contains where the device cannot show it.
+ * itself, and the fonts in them. Dolby Vision with two layers is passed on as the HDR10 it contains where the device
+ * cannot show it.
  */
 @OptIn(UnstableApi::class)
 internal class VideoExtractorsFactory(
     private val showsTwoLayers: () -> Boolean = ::hasTwoLayerDecoder,
 ) : ExtractorsFactory {
     private val usual = DefaultExtractorsFactory()
-    private var subtitles: SubtitleParser.Factory = SubtitlesReadEarly
+    private var subtitles: SubtitleParser.Factory = SubtitlesReadEarly()
 
     override fun setSubtitleParserFactory(subtitleParserFactory: SubtitleParser.Factory): ExtractorsFactory {
         subtitles = subtitleParserFactory
@@ -47,17 +51,61 @@ internal class VideoExtractorsFactory(
     private fun Array<Extractor>.adapted(): Array<Extractor> =
         map { extractor ->
             val rates = mutableMapOf<Int, Float>()
-            val reader = if (extractor is MatroskaExtractor) FrameRateReader(subtitles, rates) else extractor
-            AdaptingExtractor(reader) { track, format -> format.withFrameRate(rates[track]).withoutSecondLayer(showsTwoLayers) }
+            val fonts = FileFonts()
+            val reader = if (extractor is MatroskaExtractor) MatroskaReader(subtitles, rates, fonts) else extractor
+            AdaptingExtractor(reader, fonts) { track, format -> format.withFrameRate(rates[track]).withoutSecondLayer(showsTwoLayers) }
         }.toTypedArray()
 }
 
-/** Writes the frame rate of each video track into [rates] before its format is told. */
+/** Writes the frame rate of each video track into [rates] before its format is told, and collects the [fonts]. */
 @OptIn(UnstableApi::class)
-private class FrameRateReader(
+private class MatroskaReader(
     subtitles: SubtitleParser.Factory,
     private val rates: MutableMap<Int, Float>,
+    private val fonts: FileFonts,
 ) : MatroskaExtractor(subtitles) {
+    private var attachedAt = 0L
+
+    override fun getElementType(id: Int): Int =
+        when (id) {
+            ATTACHMENTS, ATTACHED_FILE -> EbmlProcessor.ELEMENT_TYPE_MASTER
+            FILE_DATA -> EbmlProcessor.ELEMENT_TYPE_BINARY
+            else -> super.getElementType(id)
+        }
+
+    override fun isLevel1Element(id: Int) = id == ATTACHMENTS || super.isLevel1Element(id)
+
+    override fun startMasterElement(
+        id: Int,
+        contentPosition: Long,
+        contentSize: Long,
+    ) {
+        if (id == ATTACHED_FILE) attachedAt = contentPosition
+        super.startMasterElement(id, contentPosition, contentSize)
+    }
+
+    override fun binaryElement(
+        id: Int,
+        contentSize: Int,
+        input: ExtractorInput,
+    ) {
+        when {
+            id != FILE_DATA -> {
+                super.binaryElement(id, contentSize, input)
+            }
+
+            attachedAt in fonts || !fonts.takes(contentSize) -> {
+                input.skipFully(contentSize)
+            }
+
+            else -> {
+                val file = ByteArray(contentSize)
+                input.readFully(file, 0, contentSize)
+                fonts.add(attachedAt, file)
+            }
+        }
+    }
+
     override fun endMasterElement(id: Int) {
         if (id == TRACK_ENTRY) {
             val track = getCurrentTrack(id)
@@ -67,10 +115,14 @@ private class FrameRateReader(
             }
         }
         super.endMasterElement(id)
+        if (id == ATTACHMENTS) fonts.tellAgain()
     }
 
     private companion object {
         const val TRACK_ENTRY = 0xAE
+        const val ATTACHMENTS = 0x1941A469
+        const val ATTACHED_FILE = 0x61A7
+        const val FILE_DATA = 0x465C
         const val NANOS_PER_SECOND = 1_000_000_000f
 
         // Files with a changing rate say nothing useful here.
@@ -81,6 +133,7 @@ private class FrameRateReader(
 @OptIn(UnstableApi::class)
 private class AdaptingExtractor(
     extractor: Extractor,
+    private val fonts: FileFonts,
     private val adapt: (track: Int, Format) -> Format,
 ) : ForwardingExtractor(extractor) {
     override fun init(output: ExtractorOutput) =
@@ -91,6 +144,7 @@ private class AdaptingExtractor(
                     type: Int,
                 ): TrackOutput {
                     val track = super.track(id, type)
+                    if (type == C.TRACK_TYPE_TEXT) return fonts.toldTo(track)
                     if (type != C.TRACK_TYPE_VIDEO) return track
                     return object : ForwardingTrackOutput(track) {
                         override fun format(format: Format) = super.format(adapt(id, format))
@@ -126,15 +180,19 @@ private fun hasTwoLayerDecoder(): Boolean =
 
 /**
  * Text is read while the file loads. Subtitles that are pictures wait until they are shown: unpacked, those of a whole
- * film ahead would take more memory than the film.
+ * film ahead would take more memory than the film. Those with their own look go on as they are to what [drawsStyles].
  */
 @OptIn(UnstableApi::class)
-internal object SubtitlesReadEarly : SubtitleParser.Factory {
+internal class SubtitlesReadEarly(
+    private val drawsStyles: () -> Boolean = FfmpegLibrary::isAvailable,
+) : SubtitleParser.Factory {
     private val all = DefaultSubtitleParserFactory()
     private val pictures =
         setOf(MimeTypes.APPLICATION_PGS, MimeTypes.APPLICATION_VOBSUB, MimeTypes.APPLICATION_DVBSUBS)
 
-    override fun supportsFormat(format: Format) = format.sampleMimeType !in pictures && all.supportsFormat(format)
+    override fun supportsFormat(format: Format) = !isReadLate(format.sampleMimeType) && all.supportsFormat(format)
+
+    private fun isReadLate(type: String?) = type in pictures || (type == MimeTypes.TEXT_SSA && drawsStyles())
 
     override fun getCueReplacementBehavior(format: Format) = all.getCueReplacementBehavior(format)
 

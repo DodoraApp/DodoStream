@@ -143,6 +143,8 @@
     <string name="settings_playback_first_stream">İlk akışı otomatik başlat</string>
     <string name="settings_playback_audio">Ses dilleri</string>
     <string name="settings_playback_subtitles">Altyazı dilleri</string>
+    <string name="settings_playback_aniskip">Animeler için AniSkip ile atlama düğmesi</string>
+    <string name="settings_playback_aniskip_about">Animenin kimliğini arm.haglund.dev adresine; MyAnimeList kimliğini, bölüm numarasını ve video süresini api.aniskip.com adresine gönderir. İkisi de IP adresini görür. AniSkip 13 yaşından küçük çocuklar için değildir.</string>
     <string name="settings_playback_introdb">IntroDB ile açılış jeneriklerini bul</string>
     <string name="settings_playback_introdb_about">İzlediğin içeriğin IMDb kimliğini, sezon ve bölüm numarasını, aynı zamanda IP adresini de gören bir topluluk projesi olan introdb.app'e gönderir. Bir gizlilik politikası bilmiyoruz. Koşullar: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Cihaz dili</string>
@@ -419,6 +421,11 @@
     <string name="player_skip_intro">Jeneriği atla</string>
     <string name="player_skip_recap">Önceki bölüm özetini atla</string>
     <string name="player_skip_preview">Önizlemeyi atla</string>
+    <string name="player_skip_credits">Kapanış jeneriğini atla</string>
+    <string name="aniskip_question">Animelerde atlama düğmesi gösterilsin mi?</string>
+    <string name="aniskip_question_about">AniSkip birçok bölümde açılış ve kapanışın ne zaman oynadığını bilir. Oynatıcı o sırada atlamak için bir düğme gösterir. Bunu ayarlardan değiştirebilirsin.</string>
+    <string name="aniskip_question_yes">AniSkip'i aç</string>
+    <string name="aniskip_question_no">Kapalı kalsın</string>
     <string name="player_picture_fill">Ekranı doldur</string>
     <string name="player_picture_whole">Tüm görüntüyü göster</string>
     <string name="player_playing">Oynatılıyor</string>

@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.mp4': 'video/mp4',
   '.mkv': 'video/x-matroska',
+  '.m2ts': 'video/mp2t',
   '.mpegts': 'video/mp2t',
 };
 

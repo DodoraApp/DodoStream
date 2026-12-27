@@ -37,19 +37,9 @@ class IntroStore(
         contentId: String,
         videoId: String,
     ): IntroTimes? {
-        val place = place(title, episode) ?: ownPlace(contentId, videoId)?.takeIf { it.source == IdSource.Imdb }?.place ?: return null
+        val place = store.imdbPlace(title, episode, contentId, videoId) ?: return null
         return (cache.observe(query(place), Importance.Opened).first { it.settled } as? Cached.Found)?.value
     }
-
-    private suspend fun place(
-        title: TitleId,
-        episode: EpisodeKey,
-    ): EpisodePlace? =
-        store.read {
-            val row = titleQueriesQueries.imdbPlace(title.value, episode.value).executeAsOneOrNull()
-            // The query asks for a place, and the table knows only whole ones.
-            if (row == null) null else EpisodePlace(row.series, row.season!!.toInt(), row.number!!.toInt())
-        }
 
     companion object {
         const val URL = "https://api.introdb.app"
@@ -70,3 +60,16 @@ class IntroStore(
             (this[name] as? JsonPrimitive)?.doubleOrNull?.toLong() ?: throw SerializationException("The answer has no $name")
     }
 }
+
+/** The numbers of an episode at IMDb, from the add-on that names them or from the IDs themselves. */
+internal suspend fun UserStore.imdbPlace(
+    title: TitleId,
+    episode: EpisodeKey,
+    contentId: String,
+    videoId: String,
+): EpisodePlace? =
+    read {
+        val row = titleQueriesQueries.imdbPlace(title.value, episode.value).executeAsOneOrNull()
+        // The query asks for a place, and the table knows only whole ones.
+        if (row == null) null else EpisodePlace(row.series, row.season!!.toInt(), row.number!!.toInt())
+    } ?: ownPlace(contentId, videoId)?.takeIf { it.source == IdSource.Imdb }?.place

@@ -8,9 +8,12 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.upstream.Loader
 import androidx.media3.test.utils.ExoPlayerTestRunner
 import androidx.media3.test.utils.FakeMediaSource
 import androidx.media3.test.utils.FakeMediaSourceFactory
@@ -18,6 +21,7 @@ import androidx.media3.test.utils.FakePlayer
 import androidx.media3.test.utils.FakeRenderer
 import androidx.media3.test.utils.FakeTimeline
 import androidx.media3.test.utils.TestExoPlayerBuilder
+import androidx.media3.test.utils.robolectric.RobolectricUtil
 import androidx.media3.test.utils.robolectric.TestPlayerRunHelper
 import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.shared.feature.player.PlaybackRequest
@@ -211,6 +215,87 @@ class Media3PlayerEngineTest {
         assertEquals(7, engine.state.value.id)
         assertEquals(StreamFailure.Unreachable, engine.state.value.failure)
         engine.release()
+    }
+
+    /** The first [times] attempts get a file that is no video. */
+    private fun damaged(
+        times: Int,
+        opened: MutableList<Boolean>,
+        ffmpeg: FfmpegChoice,
+    ) = TestExoPlayerBuilder(RuntimeEnvironment.getApplication())
+        .setMediaSourceFactory(
+            object : MediaSource.Factory by FakeMediaSourceFactory() {
+                private val damaged =
+                    ProgressiveMediaSource.Factory({ ByteArrayDataSource(ByteArray(50_000) { 7 }) }, VideoExtractorsFactory { false })
+
+                override fun createMediaSource(mediaItem: MediaItem): MediaSource {
+                    opened += ffmpeg.readsFile
+                    return if (opened.size <= times) {
+                        damaged.createMediaSource(mediaItem)
+                    } else {
+                        FakeMediaSource(FakeTimeline(), ExoPlayerTestRunner.VIDEO_FORMAT, ExoPlayerTestRunner.AUDIO_FORMAT)
+                    }
+                }
+            },
+        ).build()
+
+    private fun engine(
+        player: Player,
+        ffmpeg: FfmpegChoice,
+    ) = Media3PlayerEngine(
+        player = player,
+        connection = PlayerConnection(OkHttpClient()),
+        ffmpeg = ffmpeg,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+    )
+
+    @Test
+    fun `a file that Media3 cannot read is read by FFmpeg from the same place`() {
+        val opened = mutableListOf<Boolean>()
+        val ffmpeg = FfmpegChoice()
+        val player = damaged(times = 1, opened, ffmpeg)
+        val engine = engine(player, ffmpeg)
+        engine.open(request(positionMs = 5_000))
+        RobolectricUtil.runMainLooperUntil { player.playbackState == Player.STATE_READY }
+        ShadowLooper.idleMainLooper()
+        assertEquals(listOf(false, true), opened)
+        assertEquals(null, engine.state.value.failure)
+        assertTrue(engine.clock.value.positionMs >= 5_000)
+
+        // The next stream starts with Media3 again.
+        engine.open(request())
+        assertEquals(listOf(false, true, false), opened)
+        engine.release()
+    }
+
+    @Test
+    fun `a file that nobody can read fails after two attempts`() {
+        val opened = mutableListOf<Boolean>()
+        val ffmpeg = FfmpegChoice()
+        val player = damaged(times = 9, opened, ffmpeg)
+        val engine = engine(player, ffmpeg)
+        engine.open(request())
+        RobolectricUtil.runMainLooperUntil { engine.state.value.failure != null }
+        assertEquals(listOf(false, true), opened)
+        assertEquals(StreamFailure.Unreadable, engine.state.value.failure)
+        engine.release()
+    }
+
+    @Test
+    fun `playlists and lost connections stay with Media3`() {
+        fun isFile(url: String) = MediaItem.fromUri(url).isFile
+        assertTrue(isFile("https://example.com/video.m2ts"))
+        assertFalse(isFile("https://example.com/channel.m3u8"))
+
+        fun error(
+            code: Int,
+            cause: Throwable? = null,
+        ) = PlaybackException("error", cause, code)
+        assertFalse(error(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED).isUnreadableFile)
+        assertFalse(error(PlaybackException.ERROR_CODE_DECODING_FAILED).isUnreadableFile)
+        val stumbled = error(PlaybackException.ERROR_CODE_IO_UNSPECIFIED, Loader.UnexpectedLoaderException(IllegalStateException()))
+        assertTrue(stumbled.isUnreadableFile)
+        assertEquals(StreamFailure.Unreadable, stumbled.toStreamFailure())
     }
 
     @Test

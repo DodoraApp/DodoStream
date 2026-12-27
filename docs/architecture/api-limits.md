@@ -75,6 +75,16 @@ Sources: [API rules](https://api.simkl.org/api-rules.md), [sync guide](https://a
 
 `/intro` takes an IMDb ID, season and episode; 404 means that nothing is known. One request per episode, stored locally, including the negative answer for a limited time. Movies and titles without an IMDb ID have no data. The app asks only for a file without an intro chapter, once for each episode, keeps an answer for 30 days and "nothing known" for 3 days, and does not ask at all when the switch under Playback of the device is off. The request holds the IMDb ID, season and episode, nothing else.
 
+## AniSkip
+
+`GET /v2/skip-times/{MyAnimeList ID}/{episode}` with the wanted types and `episodeLength` returns one result per type; 404 means that nothing is known. Measured on 2026-12-26: 120 requests per minute. The server accepts results of files that differ by more than 10 seconds, and without a length it mixes different cuts. So the app sends the real length and drops every result whose own length differs by more than 3 seconds. It asks for `op`, `ed` and `recap`; `mixed-op` and `mixed-ed` are left out, because the story goes on in them.
+
+The app asks once for each episode and length, keeps an answer for 30 days and "nothing known" for one day. It asks only for series that count as [anime](anime.md#skipping-parts-of-an-episode), and not at all without consent. The request holds the MyAnimeList ID, the episode number and the length, nothing else. The [privacy policy](https://github.com/aniskip/aniskip-extension/wiki/Privacy-Policy) says that children under 13 may not use the service; the question in the app repeats that. We found no terms for apps of others.
+
+## ARM
+
+`arm.haglund.dev` translates the ID of an anime into others: `/api/v2/ids` for Kitsu, AniList and AniDB, `/api/v2/imdb` for all blocks of a show at IMDb, an empty list if it is no anime. An unknown ID is answered with 400. The app asks only for the MyAnimeList ID, season and kind, only when AniSkip is on, and keeps the answer for 7 days. The server is open source (AGPL-3.0); we found neither terms nor a privacy policy for the public instance.
+
 ## What this means for the product
 
 1. **The local journal is the truth.** Trakt can mirror it completely, Simkl only in part on free accounts.

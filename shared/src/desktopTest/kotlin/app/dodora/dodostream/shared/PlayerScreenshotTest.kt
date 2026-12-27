@@ -156,6 +156,21 @@ class PlayerScreenshotTest : WindowScreenshotTest() {
     }
 
     @Test
+    fun `the question about AniSkip at the first anime`() {
+        stoppedAt = NOW_MILLIS
+        withCinema = true
+        withStreams = true
+        withAnime = true
+        listOf("tv" to Tv, "phone" to PhoneLandscape).forEach { (name, size) ->
+            forgetEverything()
+            runApp(size, density = SCREENSHOT_DENSITY) {
+                openAniSkipQuestion(size)
+                assertScreenshot("$name/player-aniskip")
+            }
+        }
+    }
+
+    @Test
     fun `sound and subtitles over the player`() {
         stoppedAt = NOW_MILLIS
         withCinema = true
