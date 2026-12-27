@@ -517,6 +517,22 @@ class PlayerTest : AppTest() {
             assertTrue(pictureHeight() < screen / 2)
         }
 
+    @Test
+    fun `an arrow leaves the player for fingers`() =
+        runApp(Phone) {
+            waitForTag("hero-action")
+            useTouch()
+            openCard("hero-action-1")
+            waitForTag("details-action")
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            showControls()
+            press("player-close")
+            waitForTag("details-action")
+            assertTrue(engines.single().isReleased)
+        }
+
     /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */
     private fun restless(): ScriptedAddon {
         val manifest = StreamAddons.addon("restless") { emptyList() }.manifest
