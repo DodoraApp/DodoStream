@@ -10,11 +10,16 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import app.dodora.dodostream.core.data.testing.AddonReply
+import app.dodora.dodostream.core.data.testing.ScriptedAddon
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.model.DodoJson
+import app.dodora.dodostream.core.model.Manifest
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.shared.feature.player.SimulatedStream
+import kotlinx.serialization.json.jsonObject
 import org.koin.core.context.GlobalContext
 import java.text.DateFormat
 import java.util.Date
@@ -26,7 +31,7 @@ import kotlin.test.assertTrue
 /** From the page of a title to the picture and back. */
 @OptIn(ExperimentalTestApi::class)
 class PlayerTest : AppTest() {
-    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false })) + StreamAddons.all())
+    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false }), restless()) + StreamAddons.all())
 
     override suspend fun prepare() {
         val koin = GlobalContext.get()
@@ -58,6 +63,17 @@ class PlayerTest : AppTest() {
             assertEquals("https://files.test/1080", again.url)
             assertTrue((again.positionMs ?: 0) >= 1_800_000)
             assertEquals(emptyList(), requests.drop(asked))
+        }
+
+    @Test
+    fun `a chosen stream plays although its add-on names another address in every answer`() =
+        onDetails {
+            install(ProfileId(1), "restless")
+            press("details-action")
+            choose("Restless 1080p")
+            waitUntilPlaying()
+            assertEquals("https://files.test/answer-1", engines.last().opened.single().url)
+            assertEquals(1, requests.count { "restless.test/stream/" in it })
         }
 
     @Test
@@ -500,6 +516,15 @@ class PlayerTest : AppTest() {
             waitUntilPlaying()
             assertTrue(pictureHeight() < screen / 2)
         }
+
+    /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */
+    private fun restless(): ScriptedAddon {
+        val manifest = StreamAddons.addon("restless") { emptyList() }.manifest
+        return ScriptedAddon("restless", DodoJson.encodeToJsonElement(Manifest.serializer(), manifest).jsonObject) { call ->
+            val stream = """{"name":"Restless 1080p","url":"https://files.test/answer-${call.count}"}"""
+            AddonReply.Json("""{"cacheMaxAge":0,"streams":[$stream]}""")
+        }
+    }
 
     private fun SkikoComposeUiTest.showControls() {
         onNodeWithTag("player-picture").performTouchInput { click(center) }

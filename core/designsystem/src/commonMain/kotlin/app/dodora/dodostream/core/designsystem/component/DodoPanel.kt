@@ -59,7 +59,7 @@ class DodoPanelState {
 
 /**
  * A layer over the page it was opened from, for a choice that belongs to that page: a floating side panel on wide
- * windows, a bottom sheet on the others. The first control in [content] takes initial focus unless the content focuses
+ * windows, a bottom sheet on the others; it stays what it opened as. The first control in [content] takes initial focus unless the content focuses
  * one itself; Back and a tap outside call [onDismissRequest].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,7 +70,11 @@ fun DodoPanel(
     state: DodoPanelState = remember { DodoPanelState() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (DodoTheme.windowSizeClass.usesSidePanel) {
+    // Chosen when the panel opens and kept: the other form is another window, which composes [content] a second time
+    // beside the first one and crashes. The player turns a phone while the panel it was started from still closes.
+    val isWide = DodoTheme.windowSizeClass.usesSidePanel
+    val isSidePanel = remember { isWide }
+    if (isSidePanel) {
         SidePanel(onDismissRequest, state, modifier, content)
     } else {
         val sheetState = rememberDodoSheetState()
