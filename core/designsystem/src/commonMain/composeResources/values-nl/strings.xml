@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Eerste stream automatisch starten</string>
     <string name="settings_playback_audio">Talen voor audio</string>
     <string name="settings_playback_subtitles">Talen voor ondertitels</string>
-    <string name="settings_playback_aniskip">Knop om over te slaan bij anime met AniSkip</string>
-    <string name="settings_playback_aniskip_about">Stuurt het ID van de anime naar arm.haglund.dev, en het MyAnimeList-ID, afleveringsnummer en de videolengte naar api.aniskip.com. Beide zien je IP-adres. AniSkip is niet bedoeld voor kinderen onder de 13.</string>
-    <string name="settings_playback_introdb">Intro's zoeken met IntroDB</string>
-    <string name="settings_playback_introdb_about">Stuurt het IMDb-ID, seizoen en afleveringsnummer van wat je kijkt naar introdb.app, een gemeenschapsproject dat ook je IP-adres ziet. We kennen geen privacybeleid. Voorwaarden: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Onlinediensten</string>
+    <string name="settings_online_aniskip">Knop om over te slaan bij anime met AniSkip</string>
+    <string name="settings_online_aniskip_about">Stuurt het ID van de anime naar arm.haglund.dev, en het MyAnimeList-ID, afleveringsnummer en de videolengte naar api.aniskip.com. Beide zien je IP-adres. AniSkip is niet bedoeld voor kinderen onder de 13.</string>
+    <string name="settings_online_introdb">Intro's zoeken met IntroDB</string>
+    <string name="settings_online_introdb_about">Stuurt het IMDb-ID, seizoen en afleveringsnummer van wat je kijkt naar introdb.app, een gemeenschapsproject dat ook je IP-adres ziet. We kennen geen privacybeleid. Voorwaarden: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Taal van apparaat</string>
     <string name="settings_playback_add_language">Taal toevoegen</string>
     <string name="settings_playback_off">Uit</string>
@@ -423,7 +424,7 @@
     <string name="player_skip_preview">Voorvertoning overslaan</string>
     <string name="player_skip_credits">Aftiteling overslaan</string>
     <string name="extras_question">Beoordelingen, filmreeksen en vergelijkbare titels tonen?</string>
-    <string name="extras_question_about">Ze komen van de onlinedienst Trakt. Van elke titel die je opent, ontvangt die het IMDb-ID en ziet die je IP-adres. Wat je afspeelt, wordt hiervoor niet verstuurd. Dit geldt voor alle profielen op dit apparaat en je kunt het uitschakelen in de instellingen.</string>
+    <string name="extras_source">Van de onlinedienst Trakt, zonder account.</string>
     <string name="extras_dialog">Trakt inschakelen?</string>
     <string name="extras_dialog_adds">Wat erbij komt</string>
     <string name="extras_dialog_adds_about">Beoordelingen, zender en status, filmreeksen en vergelijkbare titels. Je hebt geen account nodig.</string>
@@ -431,7 +432,7 @@
     <string name="extras_dialog_sends_about">Het IMDb-ID van elke titel waarvan je de pagina opent, je IP-adres en de naam en versie van de app.</string>
     <string name="extras_dialog_keeps">Wat hiervoor niet wordt verstuurd</string>
     <string name="extras_dialog_keeps_about">Je profiel, je add-ons en wat je afspeelt. Ook een verbonden Trakt-account wordt hiervoor niet gebruikt.</string>
-    <string name="extras_dialog_scope">Geldt voor alle profielen op dit apparaat. Je kunt het uitschakelen in de instellingen onder Verbindingen. Zo gaat Trakt met gegevens om: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Geldt voor alle profielen op dit apparaat. Je kunt het uitschakelen in de instellingen onder Onlinediensten. Zo gaat Trakt met gegevens om: trakt.tv/privacy</string>
     <string name="extras_yes">Inschakelen</string>
     <string name="extras_no">Nee, bedankt</string>
     <string name="extras_off">Beoordelingen, filmreeksen en vergelijkbare titels van Trakt staan uit</string>
@@ -440,7 +441,6 @@
     <string name="extras_status_ended">Afgelopen</string>
     <string name="extras_status_cancelled">Stopgezet</string>
     <string name="extras_setting">Beoordelingen, filmreeksen en vergelijkbare titels</string>
-    <string name="extras_setting_about">Op de pagina's van titels, van Trakt en zonder account. Trakt ontvangt het IMDb-ID van elke titel die je opent en ziet je IP-adres. Geldt voor alle profielen op dit apparaat.</string>
     <string name="aniskip_question">Een knop tonen om over te slaan bij anime?</string>
     <string name="aniskip_question_about">AniSkip weet van veel afleveringen wanneer de opening en ending spelen. De speler toont dan een knop om ze over te slaan. Je kunt dit wijzigen in de instellingen.</string>
     <string name="aniskip_question_yes">AniSkip inschakelen</string>

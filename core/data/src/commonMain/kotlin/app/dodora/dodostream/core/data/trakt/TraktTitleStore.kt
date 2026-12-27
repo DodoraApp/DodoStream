@@ -22,7 +22,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.time.Duration.Companion.days
 
-enum class RatingSource { Imdb, RottenTomatoes, Metacritic, Letterboxd, Trakt }
+enum class RatingSource { Imdb, RottenTomatoes, Trakt }
 
 /** What the people or critics at [source] think, on its own scale. */
 data class SourceRating(
@@ -167,16 +167,12 @@ class TraktTitleStore(
     private class RatingsAnswer(
         val trakt: Rating? = null,
         val imdb: Rating? = null,
-        val metascore: Rating? = null,
         @SerialName("rotten_tomatoes") val rottenTomatoes: Rating? = null,
-        val letterboxd: Rating? = null,
     ) {
         fun ratings() =
             listOf(
                 RatingSource.Imdb to imdb,
                 RatingSource.RottenTomatoes to rottenTomatoes,
-                RatingSource.Metacritic to metascore,
-                RatingSource.Letterboxd to letterboxd,
                 RatingSource.Trakt to trakt,
             ).mapNotNull { (source, rating) -> rating?.rating?.takeIf { it > 0 }?.let { SourceRating(source, it) } }
     }

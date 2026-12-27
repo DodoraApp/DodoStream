@@ -57,11 +57,11 @@ class TraktTitleStoreTest : LibraryTest() {
     }
 
     @Test
-    fun `the ratings keep their scales, and what is missing or zero is left out`() {
+    fun `the ratings keep their scales, and what is missing, zero or of another source is left out`() {
         json(
             "/movies/tt1/ratings",
-            """{"trakt":{"rating":8.2},"imdb":{"rating":7.1,"link":null},"tmdb":{"rating":7},"metascore":{"rating":null},
-            "rotten_tomatoes":{"rating":0},"letterboxd":null}""",
+            """{"trakt":{"rating":8.2},"imdb":{"rating":7.1,"link":null},"tmdb":{"rating":7},"metascore":{"rating":79},
+            "rotten_tomatoes":{"rating":0},"letterboxd":{"rating":3.7}}""",
         )
         test { store ->
             assertEquals(

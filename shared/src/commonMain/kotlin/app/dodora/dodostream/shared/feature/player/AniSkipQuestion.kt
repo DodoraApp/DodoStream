@@ -17,7 +17,7 @@ import app.dodora.dodostream.core.designsystem.resources.aniskip_question
 import app.dodora.dodostream.core.designsystem.resources.aniskip_question_about
 import app.dodora.dodostream.core.designsystem.resources.aniskip_question_no
 import app.dodora.dodostream.core.designsystem.resources.aniskip_question_yes
-import app.dodora.dodostream.core.designsystem.resources.settings_playback_aniskip_about
+import app.dodora.dodostream.core.designsystem.resources.settings_online_aniskip_about
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,7 +41,7 @@ internal fun AniSkipQuestion(onDecide: (isWanted: Boolean) -> Unit) {
                 title = stringResource(Res.string.aniskip_question),
                 text =
                     stringResource(Res.string.aniskip_question_about) + "\n" +
-                        stringResource(Res.string.settings_playback_aniskip_about),
+                        stringResource(Res.string.settings_online_aniskip_about),
             ) {
                 DodoButton(
                     text = stringResource(Res.string.aniskip_question_yes),

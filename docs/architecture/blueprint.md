@@ -108,8 +108,8 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - The description shows three lines. If there is more, pressing it opens the whole text.
 - Order below: episodes, cast, trailers, film series, similar titles.
 - "Mark as watched" exists for an episode, a season and a series, covers released episodes only and leaves specials out. "Mark as unwatched" exists for the same three. Both can be undone.
-- **From Trakt, without an account:** a line of ratings below the facts, network and status of a series, the other films of a film series by date of release, and similar titles. The facts and the IMDb rating of the add-ons come first. The line of ratings has its room from the start, so that no button moves when it fills. A card appears only if an add-on of the profile can answer for the title.
-- **Asked once:** a card below the trailers says what comes and what Trakt learns. A yes holds for all titles and profiles of the device, and only then is Trakt asked. After a no, a quiet line stays in the same place, and its button explains everything again before anything is switched on. The switch is under Connections. A title without an IMDb ID, a channel and a build without a client ID show none of it, and what Trakt cannot answer is left out without a word.
+- **From Trakt, without an account:** a line of ratings (IMDb, Rotten Tomatoes, Trakt) below the facts, network and status of a series, the other films of a film series by date of release, and similar titles. The facts and the IMDb rating of the add-ons come first. The line of ratings has its room from the start, so that no button moves when it fills. A card appears only if an add-on of the profile can answer for the title.
+- **Asked once:** a card below the trailers offers it in one sentence. Every way to turn it on opens a dialog first, which says what comes and what Trakt learns. A yes holds for all titles and profiles of the device, and only then is Trakt asked. After a no, a quiet line stays in the same place. The switch is under Online services of the device. A title without an IMDb ID, a channel and a build without a client ID show none of it, and what Trakt cannot answer is left out without a word.
 
 ### Stream selection
 
@@ -240,21 +240,22 @@ Computed from the journal, the positions and the stored episodes. It is not a st
 
 ### Settings
 
-One page with two sections: what belongs to the active profile, under its name, and "This device" with Downloads, Remote setup, Playback and About.
+One page with two sections: what belongs to the active profile, under its name, and "This device" with Downloads, Remote setup, Playback, Online services and About.
 
-| Page             | Content                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Profile          | Name, avatar, PIN, theme, language                                                                                                                |
-| Playback         | Start first stream automatically (on by default), audio and subtitle languages in order of preference                                             |
-| Subtitles        | Preset and size with preview; font, colours and position under "Advanced"                                                                         |
-| Home             | Hero, order, names and visibility of the rows, removed titles, reset                                                                              |
-| Add-ons          | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove |
-| Connections      | Trakt, Simkl, and what Trakt adds to the details page (for the device)                                                                            |
-| Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                   |
-| Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                       |
-| Playback, device | Match frame rate (on by default on a TV), tunneling, AniSkip, IntroDB                                                                             |
-| Advanced         | Audio passthrough, clear caches                                                                                                                   |
-| About            | Version, update, licences, attributions                                                                                                           |
+| Page             | Content                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile          | Name, avatar, PIN, theme, language                                                                                                                 |
+| Playback         | Start first stream automatically (on by default), audio and subtitle languages in order of preference                                              |
+| Subtitles        | Preset and size with preview; font, colours and position under "Advanced"                                                                          |
+| Home             | Hero, order, names and visibility of the rows, removed titles, reset                                                                               |
+| Add-ons          | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove  |
+| Connections      | Trakt and Simkl                                                                                                                                    |
+| Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                    |
+| Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                        |
+| Playback, device | Match frame rate (on by default on a TV), tunneling                                                                                                |
+| Online services  | What the device asks without an account: ratings, film series and similar titles from Trakt (only in a build with its client ID), IntroDB, AniSkip |
+| Advanced         | Audio passthrough, clear caches                                                                                                                    |
+| About            | Version, update, licences, attributions                                                                                                            |
 
 Theme and language each are a row with the current choice; a press opens a panel with all of them, at the chosen one. A press there applies it and closes the panel.
 

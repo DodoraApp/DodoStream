@@ -43,6 +43,7 @@ import app.dodora.dodostream.core.designsystem.resources.remote_connected
 import app.dodora.dodostream.core.designsystem.resources.remote_title
 import app.dodora.dodostream.core.designsystem.resources.settings_about_title
 import app.dodora.dodostream.core.designsystem.resources.settings_device
+import app.dodora.dodostream.core.designsystem.resources.settings_online_title
 import app.dodora.dodostream.core.designsystem.resources.settings_playback_title
 import app.dodora.dodostream.core.designsystem.resources.settings_subtitles_title
 import app.dodora.dodostream.core.designsystem.resources.settings_update_available
@@ -58,6 +59,7 @@ import app.dodora.dodostream.shared.navigation.ConnectionsRoute
 import app.dodora.dodostream.shared.navigation.DevicePlaybackRoute
 import app.dodora.dodostream.shared.navigation.DownloadSettingsRoute
 import app.dodora.dodostream.shared.navigation.EditHomeRoute
+import app.dodora.dodostream.shared.navigation.OnlineServicesRoute
 import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
 import app.dodora.dodostream.shared.navigation.ProfileSettingsRoute
 import app.dodora.dodostream.shared.navigation.ProfilesRoute
@@ -66,6 +68,7 @@ import app.dodora.dodostream.shared.navigation.SubtitleSettingsRoute
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.CircleUserRound
 import com.composables.icons.lucide.Download
+import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.House
 import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Link
@@ -192,6 +195,12 @@ private fun DeviceSection(onOpen: (NavKey) -> Unit) {
             onClick = { onOpen(DevicePlaybackRoute) },
             leading = { DodoIcon(Lucide.MonitorPlay, contentDescription = null) },
             modifier = Modifier.screenFocus("device-playback").testTag("settings-device-playback"),
+        )
+        DodoListItem(
+            title = stringResource(Res.string.settings_online_title),
+            onClick = { onOpen(OnlineServicesRoute) },
+            leading = { DodoIcon(Lucide.Globe, contentDescription = null) },
+            modifier = Modifier.screenFocus("online").testTag("settings-online"),
         )
         DodoListItem(
             title = stringResource(Res.string.settings_about_title),

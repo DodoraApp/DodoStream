@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">İlk akışı otomatik başlat</string>
     <string name="settings_playback_audio">Ses dilleri</string>
     <string name="settings_playback_subtitles">Altyazı dilleri</string>
-    <string name="settings_playback_aniskip">Animeler için AniSkip ile atlama düğmesi</string>
-    <string name="settings_playback_aniskip_about">Animenin kimliğini arm.haglund.dev adresine; MyAnimeList kimliğini, bölüm numarasını ve video süresini api.aniskip.com adresine gönderir. İkisi de IP adresini görür. AniSkip 13 yaşından küçük çocuklar için değildir.</string>
-    <string name="settings_playback_introdb">IntroDB ile açılış jeneriklerini bul</string>
-    <string name="settings_playback_introdb_about">İzlediğin içeriğin IMDb kimliğini, sezon ve bölüm numarasını, aynı zamanda IP adresini de gören bir topluluk projesi olan introdb.app'e gönderir. Bir gizlilik politikası bilmiyoruz. Koşullar: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Çevrimiçi hizmetler</string>
+    <string name="settings_online_aniskip">Animeler için AniSkip ile atlama düğmesi</string>
+    <string name="settings_online_aniskip_about">Animenin kimliğini arm.haglund.dev adresine; MyAnimeList kimliğini, bölüm numarasını ve video süresini api.aniskip.com adresine gönderir. İkisi de IP adresini görür. AniSkip 13 yaşından küçük çocuklar için değildir.</string>
+    <string name="settings_online_introdb">IntroDB ile açılış jeneriklerini bul</string>
+    <string name="settings_online_introdb_about">İzlediğin içeriğin IMDb kimliğini, sezon ve bölüm numarasını, aynı zamanda IP adresini de gören bir topluluk projesi olan introdb.app'e gönderir. Bir gizlilik politikası bilmiyoruz. Koşullar: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Cihaz dili</string>
     <string name="settings_playback_add_language">Dil ekle</string>
     <string name="settings_playback_off">Kapalı</string>
@@ -423,7 +424,7 @@
     <string name="player_skip_preview">Önizlemeyi atla</string>
     <string name="player_skip_credits">Kapanış jeneriğini atla</string>
     <string name="extras_question">Puanlar, film serileri ve benzer yapımlar gösterilsin mi?</string>
-    <string name="extras_question_about">Bunlar çevrimiçi hizmet Trakt'tan gelir. Açtığın her yapımın IMDb kimliğini alır ve IP adresini görür. Ne oynattığın bunun için gönderilmez. Bu cihazdaki tüm profiller için geçerlidir ve ayarlardan kapatabilirsin.</string>
+    <string name="extras_source">Çevrimiçi hizmet Trakt'tan, hesapsız.</string>
     <string name="extras_dialog">Trakt açılsın mı?</string>
     <string name="extras_dialog_adds">Neler eklenir</string>
     <string name="extras_dialog_adds_about">Puanlar, kanal ve durum, film serileri ve benzer yapımlar. Hesap gerekmez.</string>
@@ -431,7 +432,7 @@
     <string name="extras_dialog_sends_about">Sayfasını açtığın her yapımın IMDb kimliğini, IP adresini, uygulamanın adını ve sürümünü.</string>
     <string name="extras_dialog_keeps">Bunun için ne gönderilmez</string>
     <string name="extras_dialog_keeps_about">Profilin, eklentilerin ve ne oynattığın. Bağlı bir Trakt hesabı da bunun için kullanılmaz.</string>
-    <string name="extras_dialog_scope">Bu cihazdaki tüm profiller için geçerlidir. Ayarlarda Bağlantılar bölümünden kapatabilirsin. Trakt verileri nasıl işler: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Bu cihazdaki tüm profiller için geçerlidir. Ayarlarda Çevrimiçi hizmetler bölümünden kapatabilirsin. Trakt verileri nasıl işler: trakt.tv/privacy</string>
     <string name="extras_yes">Aç</string>
     <string name="extras_no">Hayır, teşekkürler</string>
     <string name="extras_off">Trakt'tan gelen puanlar, film serileri ve benzer yapımlar kapalı</string>
@@ -440,7 +441,6 @@
     <string name="extras_status_ended">Sona erdi</string>
     <string name="extras_status_cancelled">İptal edildi</string>
     <string name="extras_setting">Puanlar, film serileri ve benzer yapımlar</string>
-    <string name="extras_setting_about">Yapımların sayfalarında, Trakt'tan ve hesapsız. Trakt açtığın her yapımın IMDb kimliğini alır ve IP adresini görür. Bu cihazdaki tüm profiller için geçerlidir.</string>
     <string name="aniskip_question">Animelerde atlama düğmesi gösterilsin mi?</string>
     <string name="aniskip_question_about">AniSkip birçok bölümde açılış ve kapanışın ne zaman oynadığını bilir. Oynatıcı o sırada atlamak için bir düğme gösterir. Bunu ayarlardan değiştirebilirsin.</string>
     <string name="aniskip_question_yes">AniSkip'i aç</string>

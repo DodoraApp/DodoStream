@@ -108,18 +108,23 @@ class SettingsTest : AppTest() {
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { !settings.matchesFrameRate.first() } }
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("playback-tunnel")
-            pressAndWait(Key.DirectionDown)
-            waitUntilFocused("playback-aniskip")
-            onNodeWithTag("playback-aniskip").assertIsOff()
-            pressKey(Key.Enter)
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksAniSkip.first() == true } }
-            pressAndWait(Key.DirectionDown)
-            waitUntilFocused("playback-introdb")
-            onNodeWithTag("playback-introdb").assertIsOff()
-            pressKey(Key.Enter)
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksIntroDb.first() } }
             pressBack()
             waitUntilFocused("settings-device-playback")
+            pressAndWait(Key.DirectionDown)
+            waitUntilFocused("settings-online")
+            pressKey(Key.Enter)
+            // This build cannot ask Trakt, so its switch is missing.
+            waitUntilFocused("online-introdb")
+            onNodeWithTag("online-introdb").assertIsOff()
+            pressKey(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksIntroDb.first() } }
+            pressAndWait(Key.DirectionDown)
+            waitUntilFocused("online-aniskip")
+            onNodeWithTag("online-aniskip").assertIsOff()
+            pressKey(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksAniSkip.first() == true } }
+            pressBack()
+            waitUntilFocused("settings-online")
             pressAndWait(Key.DirectionDown)
             waitUntilFocused("settings-about")
         }

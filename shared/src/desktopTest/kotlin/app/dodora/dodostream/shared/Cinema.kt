@@ -343,8 +343,7 @@ object Cinema {
             AddonReply.Json(
                 when {
                     call.path.endsWith("/ratings") -> {
-                        val letterboxd = if (isMovie) ""","letterboxd":{"rating":3.76}""" else ""
-                        """{"trakt":{"rating":8.22},"imdb":{"rating":7.1},"metascore":{"rating":79},"rotten_tomatoes":{"rating":94}$letterboxd}"""
+                        """{"trakt":{"rating":8.22},"imdb":{"rating":7.1},"rotten_tomatoes":{"rating":94}}"""
                     }
 
                     call.path.endsWith("/related") -> {

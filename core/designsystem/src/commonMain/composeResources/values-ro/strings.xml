@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Pornește automat primul stream</string>
     <string name="settings_playback_audio">Limbi audio</string>
     <string name="settings_playback_subtitles">Limbi pentru subtitrări</string>
-    <string name="settings_playback_aniskip">Buton de omitere la anime cu AniSkip</string>
-    <string name="settings_playback_aniskip_about">Trimite ID-ul anime-ului către arm.haglund.dev, iar ID-ul său MyAnimeList, numărul episodului și durata videoclipului către api.aniskip.com. Ambele îți văd adresa IP. AniSkip nu este destinat copiilor sub 13 ani.</string>
-    <string name="settings_playback_introdb">Găsește introduceri cu IntroDB</string>
-    <string name="settings_playback_introdb_about">Trimite ID-ul IMDb, sezonul și numărul episodului a ceea ce vizionezi către introdb.app, un proiect comunitar care îți vede și adresa IP. Nu cunoaștem nicio politică de confidențialitate. Termeni: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Servicii online</string>
+    <string name="settings_online_aniskip">Buton de omitere la anime cu AniSkip</string>
+    <string name="settings_online_aniskip_about">Trimite ID-ul anime-ului către arm.haglund.dev, iar ID-ul său MyAnimeList, numărul episodului și durata videoclipului către api.aniskip.com. Ambele îți văd adresa IP. AniSkip nu este destinat copiilor sub 13 ani.</string>
+    <string name="settings_online_introdb">Găsește introduceri cu IntroDB</string>
+    <string name="settings_online_introdb_about">Trimite ID-ul IMDb, sezonul și numărul episodului a ceea ce vizionezi către introdb.app, un proiect comunitar care îți vede și adresa IP. Nu cunoaștem nicio politică de confidențialitate. Termeni: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Limba dispozitivului</string>
     <string name="settings_playback_add_language">Adaugă limbă</string>
     <string name="settings_playback_off">Dezactivat</string>
@@ -424,7 +425,7 @@
     <string name="player_skip_preview">Sari peste previzualizare</string>
     <string name="player_skip_credits">Sari peste generic</string>
     <string name="extras_question">Afișezi evaluări, serii de filme și titluri similare?</string>
-    <string name="extras_question_about">Provin de la serviciul online Trakt. Pentru fiecare titlu pe care îl deschizi, acesta primește ID-ul IMDb și îți vede adresa IP. Ce redai nu este trimis pentru asta. Este valabil pentru toate profilurile de pe acest dispozitiv și se poate dezactiva în setări.</string>
+    <string name="extras_source">De la serviciul online Trakt, fără cont.</string>
     <string name="extras_dialog">Activezi Trakt?</string>
     <string name="extras_dialog_adds">Ce se adaugă</string>
     <string name="extras_dialog_adds_about">Evaluări, post TV și stare, serii de filme și titluri similare. Nu ai nevoie de cont.</string>
@@ -432,7 +433,7 @@
     <string name="extras_dialog_sends_about">ID-ul IMDb al fiecărui titlu a cărui pagină o deschizi, adresa ta IP, numele și versiunea aplicației.</string>
     <string name="extras_dialog_keeps">Ce nu este trimis pentru asta</string>
     <string name="extras_dialog_keeps_about">Profilul tău, add-onurile tale și ce redai. Nici un cont Trakt conectat nu este folosit pentru asta.</string>
-    <string name="extras_dialog_scope">Este valabil pentru toate profilurile de pe acest dispozitiv. Poți dezactiva în setări, la Conexiuni. Cum tratează Trakt datele: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Este valabil pentru toate profilurile de pe acest dispozitiv. Poți dezactiva în setări, la Servicii online. Cum tratează Trakt datele: trakt.tv/privacy</string>
     <string name="extras_yes">Activează</string>
     <string name="extras_no">Nu, mulțumesc</string>
     <string name="extras_off">Evaluările, seriile de filme și titlurile similare de la Trakt sunt dezactivate</string>
@@ -441,7 +442,6 @@
     <string name="extras_status_ended">Încheiat</string>
     <string name="extras_status_cancelled">Anulat</string>
     <string name="extras_setting">Evaluări, serii de filme și titluri similare</string>
-    <string name="extras_setting_about">Pe paginile titlurilor, de la Trakt și fără cont. Trakt primește ID-ul IMDb al fiecărui titlu pe care îl deschizi și îți vede adresa IP. Este valabil pentru toate profilurile de pe acest dispozitiv.</string>
     <string name="aniskip_question">Afișezi un buton de omitere la anime?</string>
     <string name="aniskip_question_about">Pentru multe episoade, AniSkip știe când rulează openingul și endingul. Playerul afișează atunci un buton pentru a sări peste ele. Poți schimba asta în setări.</string>
     <string name="aniskip_question_yes">Activează AniSkip</string>

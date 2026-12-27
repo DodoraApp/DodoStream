@@ -33,7 +33,7 @@ Every server that the app talks to sees your IP address, as with any website. Do
 
 These services handle what they receive under their own rules: [Trakt](https://trakt.tv/privacy), [Simkl](https://simkl.com/about/policies/privacy/), [IntroDB](https://introdb.app), [AniSkip](https://github.com/aniskip/aniskip-extension/wiki/Privacy-Policy), [Google](https://policies.google.com/privacy), [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). For an add-on, ask whoever runs it. AniSkip says that children under 13 may not use it. For [ARM](https://arm.haglund.dev/docs) we know of no privacy policy.
 
-The first time you play an anime, the app pauses and asks whether you want AniSkip. Before you agree, neither AniSkip nor ARM receives anything. You can change your answer in the settings, under Playback of the device.
+The first time you play an anime, the app pauses and asks whether you want AniSkip. Before you agree, neither AniSkip nor ARM receives anything. You can change your answer in the settings, under Online services.
 
 The page of a title offers ratings, film series and similar titles from Trakt. Until you agree, Trakt receives nothing for this. Afterwards it applies to all profiles of the device:
 
@@ -42,7 +42,7 @@ The page of a title offers ratings, film series and similar titles from Trakt. U
 - The pictures of the films and series it suggests come from Trakt's servers.
 - Answers stay on the device for a while, so opening the same page again soon asks for nothing.
 
-You can switch it off at any time in the settings, under Connections. From then on the app asks Trakt for none of this. What Trakt has recorded by then is up to its own [privacy policy](https://trakt.tv/privacy).
+You can switch it off at any time in the settings, under Online services. From then on the app asks Trakt for none of this. What Trakt has recorded by then is up to its own [privacy policy](https://trakt.tv/privacy).
 
 ## Setting up a TV with your phone
 

@@ -52,13 +52,13 @@ Sources, read at commit `d228bb3`: [rate limits](https://github.com/trakt/trakt-
 
 What the details page shows beyond the add-ons, only after consent. Measured on 2026-12-27, with the client ID and no token:
 
-| Request                                         | What it gives                                                                                            | What follows                                                                        |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/movies/{id}/ratings?extended=all`, `/shows/…` | IMDb, Rotten Tomatoes, Metacritic, Letterboxd (films only) and Trakt, each on its own scale, some `null` | Shown as they are, never averaged. Zero counts as missing.                          |
-| `/shows/{id}?extended=full`                     | Network and status. The certification is always the one of the USA.                                      | The certification comes from the add-on alone.                                      |
-| `/movies/{id}/related`, `/shows/…`              | 15 to 20 titles, with IMDb ID                                                                            | A title without an IMDb ID is left out.                                             |
-| `/movies/{id}/lists/official/popular`           | Film series, but also charts and awards                                                                  | Only a list whose slug ends in `-collection` is a series. Of several, the smallest. |
-| `/lists/{id}/items/movie`                       | The films of the series                                                                                  | Shown in the order of release.                                                      |
+| Request                                         | What it gives                                                                                     | What follows                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/movies/{id}/ratings?extended=all`, `/shows/…` | Among others IMDb, Rotten Tomatoes and Trakt, which are shown, each on its own scale, some `null` | Shown as they are, never averaged. Zero counts as missing.                          |
+| `/shows/{id}?extended=full`                     | Network and status. The certification is always the one of the USA.                               | The certification comes from the add-on alone.                                      |
+| `/movies/{id}/related`, `/shows/…`              | 15 to 20 titles, with IMDb ID                                                                     | A title without an IMDb ID is left out.                                             |
+| `/movies/{id}/lists/official/popular`           | Film series, but also charts and awards                                                           | Only a list whose slug ends in `-collection` is a series. Of several, the smallest. |
+| `/lists/{id}/items/movie`                       | The films of the series                                                                           | Shown in the order of release.                                                      |
 
 - Every address takes the IMDb ID. An unknown one is answered with 204 and no body, which counts as "nothing found".
 - Addresses of pictures come without `https://`.

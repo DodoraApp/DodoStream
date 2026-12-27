@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Avvia automaticamente il primo stream</string>
     <string name="settings_playback_audio">Lingue audio</string>
     <string name="settings_playback_subtitles">Lingue dei sottotitoli</string>
-    <string name="settings_playback_aniskip">Pulsante per saltare negli anime con AniSkip</string>
-    <string name="settings_playback_aniskip_about">Invia l'ID dell'anime a arm.haglund.dev, e il suo ID MyAnimeList, il numero dell'episodio e la durata del video a api.aniskip.com. Entrambi vedono il tuo indirizzo IP. AniSkip non è pensato per i minori di 13 anni.</string>
-    <string name="settings_playback_introdb">Trova le intro con IntroDB</string>
-    <string name="settings_playback_introdb_about">Invia a introdb.app, un progetto della community, l'ID IMDb, la stagione e il numero dell'episodio di ciò che guardi; vedrà anche il tuo indirizzo IP. Non conosciamo alcuna informativa sulla privacy. Condizioni: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Servizi online</string>
+    <string name="settings_online_aniskip">Pulsante per saltare negli anime con AniSkip</string>
+    <string name="settings_online_aniskip_about">Invia l'ID dell'anime a arm.haglund.dev, e il suo ID MyAnimeList, il numero dell'episodio e la durata del video a api.aniskip.com. Entrambi vedono il tuo indirizzo IP. AniSkip non è pensato per i minori di 13 anni.</string>
+    <string name="settings_online_introdb">Trova le intro con IntroDB</string>
+    <string name="settings_online_introdb_about">Invia a introdb.app, un progetto della community, l'ID IMDb, la stagione e il numero dell'episodio di ciò che guardi; vedrà anche il tuo indirizzo IP. Non conosciamo alcuna informativa sulla privacy. Condizioni: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Lingua del dispositivo</string>
     <string name="settings_playback_add_language">Aggiungi lingua</string>
     <string name="settings_playback_off">Disattivato</string>
@@ -423,7 +424,7 @@
     <string name="player_skip_preview">Salta anteprima</string>
     <string name="player_skip_credits">Salta titoli di coda</string>
     <string name="extras_question">Mostrare valutazioni, saghe e titoli simili?</string>
-    <string name="extras_question_about">Provengono dal servizio online Trakt. Per ogni titolo che apri riceve l'ID IMDb e vede il tuo indirizzo IP. Ciò che riproduci non viene inviato per questo. Vale per tutti i profili di questo dispositivo e puoi disattivarlo nelle impostazioni.</string>
+    <string name="extras_source">Dal servizio online Trakt, senza account.</string>
     <string name="extras_dialog">Attivare Trakt?</string>
     <string name="extras_dialog_adds">Che cosa si aggiunge</string>
     <string name="extras_dialog_adds_about">Valutazioni, rete e stato, saghe di film e titoli simili. Non serve un account.</string>
@@ -431,7 +432,7 @@
     <string name="extras_dialog_sends_about">L'ID IMDb di ogni titolo di cui apri la pagina, il tuo indirizzo IP, il nome e la versione dell'app.</string>
     <string name="extras_dialog_keeps">Che cosa non viene inviato per questo</string>
     <string name="extras_dialog_keeps_about">Il tuo profilo, i tuoi add-on e ciò che riproduci. Non viene usato nemmeno un account Trakt connesso.</string>
-    <string name="extras_dialog_scope">Vale per tutti i profili di questo dispositivo. Puoi disattivarlo nelle impostazioni, in Connessioni. Come Trakt tratta i dati: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Vale per tutti i profili di questo dispositivo. Puoi disattivarlo nelle impostazioni, in Servizi online. Come Trakt tratta i dati: trakt.tv/privacy</string>
     <string name="extras_yes">Attiva</string>
     <string name="extras_no">No, grazie</string>
     <string name="extras_off">Valutazioni, saghe e titoli simili di Trakt sono disattivati</string>
@@ -440,7 +441,6 @@
     <string name="extras_status_ended">Conclusa</string>
     <string name="extras_status_cancelled">Cancellata</string>
     <string name="extras_setting">Valutazioni, saghe e titoli simili</string>
-    <string name="extras_setting_about">Nelle pagine dei titoli, da Trakt e senza account. Trakt riceve l'ID IMDb di ogni titolo che apri e vede il tuo indirizzo IP. Vale per tutti i profili di questo dispositivo.</string>
     <string name="aniskip_question">Mostrare un pulsante per saltare negli anime?</string>
     <string name="aniskip_question_about">Per molti episodi AniSkip sa quando vanno in onda la sigla iniziale e finale. Il player mostra allora un pulsante per saltarle. Puoi cambiare idea nelle impostazioni.</string>
     <string name="aniskip_question_yes">Attiva AniSkip</string>

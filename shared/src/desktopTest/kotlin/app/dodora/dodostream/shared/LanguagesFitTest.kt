@@ -80,10 +80,11 @@ class LanguagesFitTest : WindowScreenshotTest() {
             waitForTag("title-ratings")
             pressBack()
             press(if (size == Tv) "nav-settings" else "tab-settings")
-            waitForTag("settings-connections")
-            press("settings-connections")
-            waitForTag("connections-extras")
-            everyLanguage("connections")
+            waitForTag("settings-online")
+            everyLanguage("settings")
+            press("settings-online")
+            waitForTag("online-trakt")
+            everyLanguage("online services")
         }
         assertEquals("", problems.joinToString("\n"))
     }

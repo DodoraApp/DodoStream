@@ -7,15 +7,20 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
@@ -51,6 +56,9 @@ class TraktExtrasTest : AppTest() {
             pressDownTo("details-extras-offer")
             assertEquals(emptyList(), asked, "Trakt learns nothing before the answer")
             pressKey(Key.Enter)
+            waitForTag("extras-dialog")
+            assertEquals(emptyList(), asked, "nor while the dialog explains it")
+            pressInDialog(Key.Enter)
             waitUntilFocused("details-collection-${Cinema.imdbOf("carto")}")
             assertNone("details-extras-offer")
             pressKey(Key.DirectionRight)
@@ -88,17 +96,56 @@ class TraktExtrasTest : AppTest() {
             pressKey(Key.Enter)
             waitForTag("extras-dialog")
             click("No thanks")
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("extras-dialog").fetchSemanticsNodes().isEmpty() }
+            waitForNoDialog()
             waitUntilFocused("details-extras-off")
             assertEquals(false, settings.asksTrakt.first())
             assertEquals(emptyList(), asked)
 
             pressKey(Key.Enter)
             waitForTag("extras-dialog")
-            waitForIdle()
-            onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Enter) }
+            pressInDialog(Key.Enter)
             waitUntilFocused("details-collection-${Cinema.imdbOf("carto")}")
             assertNone("details-extras-off")
+        }
+
+    @Test
+    fun `a no in the dialog of the card counts, and leaving it with Back does not`() =
+        onMovie(Tv) {
+            pressDownTo("details-extras-offer")
+            pressKey(Key.Enter)
+            waitForTag("extras-dialog")
+            pressBack()
+            waitForNoDialog()
+            waitUntilFocused("offer-accept")
+            assertEquals(null, settings.asksTrakt.first())
+
+            pressKey(Key.Enter)
+            waitForTag("extras-dialog")
+            clickInDialog("No thanks")
+            waitUntilFocused("details-extras-off")
+            assertEquals(false, settings.asksTrakt.first())
+            assertEquals(emptyList(), asked)
+        }
+
+    @Test
+    fun `the settings of the device explain it as well before they turn it on`() =
+        runApp(Tv) {
+            useRemote()
+            press("nav-settings")
+            waitForTag("settings-online")
+            onNodeWithTag("settings-online").requestFocus()
+            pressKey(Key.Enter)
+            waitUntilFocused("online-trakt")
+            pressKey(Key.Enter)
+            waitForTag("extras-dialog")
+            assertEquals(null, settings.asksTrakt.first())
+            pressInDialog(Key.Enter)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksTrakt.first() } == true }
+            waitForNoDialog()
+            waitUntilFocused("online-trakt")
+            onNodeWithTag("online-trakt").assertIsOn()
+            pressBack()
+            waitUntilFocused("settings-online")
         }
 
     @Test
@@ -107,6 +154,8 @@ class TraktExtrasTest : AppTest() {
         onMovie(Tv) {
             pressDownTo("details-extras-offer")
             pressKey(Key.Enter)
+            waitForTag("extras-dialog")
+            pressInDialog(Key.Enter)
             waitUntilFocused("details-trailers")
             for (tag in listOf("details-extras-offer", "details-extras-off", "details-collection", "details-related")) assertNone(tag)
             assertTrue(asked.isNotEmpty())
@@ -156,20 +205,22 @@ class TraktExtrasTest : AppTest() {
             waitForTag("details-people")
             onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-offer"))
             press("offer-accept")
+            waitForTag("extras-dialog")
+            clickInDialog("Turn on")
             waitForTag("title-ratings")
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("details-extras-offer").fetchSemanticsNodes().isEmpty() }
             onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
             pressBack()
             press("tab-settings")
-            waitForTag("settings-connections")
-            press("settings-connections")
-            waitForTag("connections-extras")
+            waitForTag("settings-online")
+            press("settings-online")
+            waitForTag("online-trakt")
             waitForIdle()
-            onNodeWithTag("connections-extras").assertIsOn()
-            press("connections-extras")
+            onNodeWithTag("online-trakt").assertIsOn()
+            press("online-trakt")
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { settings.asksTrakt.first() } == false }
             waitForIdle()
-            onNodeWithTag("connections-extras").assertIsOff()
+            onNodeWithTag("online-trakt").assertIsOff()
             pressBack()
             press("tab-home")
             waitForTag("hero-action")
@@ -180,6 +231,19 @@ class TraktExtrasTest : AppTest() {
         }
 
     private fun SkikoComposeUiTest.assertNone(tag: String) = assertEquals(0, onAllNodesWithTag(tag).fetchSemanticsNodes().size, tag)
+
+    private fun SkikoComposeUiTest.waitForNoDialog() =
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("extras-dialog").fetchSemanticsNodes().isEmpty() }
+
+    /** A dialog is a window of its own, with its own focus. */
+    private fun SkikoComposeUiTest.pressInDialog(key: Key) {
+        waitForIdle()
+        onAllNodes(isFocused()).onLast().performKeyInput { pressKey(key) }
+    }
+
+    /** The card behind the dialog has the same labels. */
+    private fun SkikoComposeUiTest.clickInDialog(label: String) =
+        onNode(hasClickAction() and hasText(label) and hasAnyAncestor(hasTestTag("extras-dialog"))).performClick()
 
     /** Past the cast and the trailers. */
     private fun SkikoComposeUiTest.pressDownTo(tag: String) {

@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Automaticky spustit první stream</string>
     <string name="settings_playback_audio">Jazyky zvuku</string>
     <string name="settings_playback_subtitles">Jazyky titulků</string>
-    <string name="settings_playback_aniskip">Tlačítko k přeskočení u anime pomocí AniSkip</string>
-    <string name="settings_playback_aniskip_about">Odešle ID anime na arm.haglund.dev a jeho ID na MyAnimeList, číslo dílu a délku videa na api.aniskip.com. Oba vidí tvou IP adresu. AniSkip není určen dětem do 13 let.</string>
-    <string name="settings_playback_introdb">Vyhledávat úvodní sekvence pomocí IntroDB</string>
-    <string name="settings_playback_introdb_about">Odešle IMDb ID, číslo sezóny a dílu sledovaného obsahu na introdb.app, komunitní projekt, který vidí také tvou IP adresu. Zásady ochrany soukromí neznáme. Podmínky: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Online služby</string>
+    <string name="settings_online_aniskip">Tlačítko k přeskočení u anime pomocí AniSkip</string>
+    <string name="settings_online_aniskip_about">Odešle ID anime na arm.haglund.dev a jeho ID na MyAnimeList, číslo dílu a délku videa na api.aniskip.com. Oba vidí tvou IP adresu. AniSkip není určen dětem do 13 let.</string>
+    <string name="settings_online_introdb">Vyhledávat úvodní sekvence pomocí IntroDB</string>
+    <string name="settings_online_introdb_about">Odešle IMDb ID, číslo sezóny a dílu sledovaného obsahu na introdb.app, komunitní projekt, který vidí také tvou IP adresu. Zásady ochrany soukromí neznáme. Podmínky: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Jazyk zařízení</string>
     <string name="settings_playback_add_language">Přidat jazyk</string>
     <string name="settings_playback_off">Vyp.</string>
@@ -425,7 +426,7 @@
     <string name="player_skip_preview">Přeskočit ukázku</string>
     <string name="player_skip_credits">Přeskočit titulky</string>
     <string name="extras_question">Zobrazovat hodnocení, filmové série a podobné tituly?</string>
-    <string name="extras_question_about">Pocházejí z online služby Trakt. Ke každému titulu, který otevřeš, dostane IMDb ID a vidí tvou IP adresu. Co přehráváš, se kvůli tomu neodesílá. Platí to pro všechny profily v tomto zařízení a můžeš to vypnout v nastavení.</string>
+    <string name="extras_source">Z online služby Trakt, bez účtu.</string>
     <string name="extras_dialog">Zapnout Trakt?</string>
     <string name="extras_dialog_adds">Co přibude</string>
     <string name="extras_dialog_adds_about">Hodnocení, stanice a stav, filmové série a podobné tituly. Účet nepotřebuješ.</string>
@@ -433,7 +434,7 @@
     <string name="extras_dialog_sends_about">IMDb ID každého titulu, jehož stránku otevřeš, tvou IP adresu a název a verzi aplikace.</string>
     <string name="extras_dialog_keeps">Co se kvůli tomu neodesílá</string>
     <string name="extras_dialog_keeps_about">Tvůj profil, tvé doplňky a co přehráváš. Nepoužívá se k tomu ani připojený účet Trakt.</string>
-    <string name="extras_dialog_scope">Platí pro všechny profily v tomto zařízení. Vypnout to můžeš v nastavení v části Připojení. Jak Trakt nakládá s údaji: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Platí pro všechny profily v tomto zařízení. Vypnout to můžeš v nastavení v části Online služby. Jak Trakt nakládá s údaji: trakt.tv/privacy</string>
     <string name="extras_yes">Zapnout</string>
     <string name="extras_no">Ne, díky</string>
     <string name="extras_off">Hodnocení, filmové série a podobné tituly z Traktu jsou vypnuté</string>
@@ -442,7 +443,6 @@
     <string name="extras_status_ended">Ukončeno</string>
     <string name="extras_status_cancelled">Zrušeno</string>
     <string name="extras_setting">Hodnocení, filmové série a podobné tituly</string>
-    <string name="extras_setting_about">Na stránkách titulů, z Traktu a bez účtu. Trakt dostane IMDb ID každého titulu, který otevřeš, a vidí tvou IP adresu. Platí pro všechny profily v tomto zařízení.</string>
     <string name="aniskip_question">Zobrazovat u anime tlačítko k přeskočení?</string>
     <string name="aniskip_question_about">AniSkip u mnoha dílů ví, kdy běží úvodní a závěrečná znělka. Přehrávač pak zobrazí tlačítko k přeskočení. Můžeš to změnit v nastavení.</string>
     <string name="aniskip_question_yes">Zapnout AniSkip</string>

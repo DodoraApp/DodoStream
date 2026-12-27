@@ -569,9 +569,9 @@ abstract class MediaKitCapture : AppTest() {
 
     private companion object {
         const val FILM_RATINGS =
-            """{"imdb":{"rating":7.9},"rotten_tomatoes":{"rating":93},"metascore":{"rating":81},"letterboxd":{"rating":4.1},"trakt":{"rating":8.3}}"""
+            """{"imdb":{"rating":7.9},"rotten_tomatoes":{"rating":93},"trakt":{"rating":8.3}}"""
         const val SERIES_RATINGS =
-            """{"imdb":{"rating":8.6},"rotten_tomatoes":{"rating":96},"metascore":{"rating":84},"trakt":{"rating":8.7}}"""
+            """{"imdb":{"rating":8.6},"rotten_tomatoes":{"rating":96},"trakt":{"rating":8.7}}"""
         const val FILM_SERIES =
             """[{"name":"Port Sarai Collection","item_count":4,"ids":{"trakt":1,"slug":"port-sarai-collection"}}]"""
         val FilmSeries = listOf("blue-hour-getaway", "low-tide-detectives", "eleven-kinds-of-rain", "neon-monsoon")

@@ -3,7 +3,6 @@ package app.dodora.dodostream.core.designsystem.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -377,7 +376,7 @@ private fun RatingItem(rating: DodoRating) {
         horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(RatingDot).background(rating.tone.color, CircleShape).border(1.dp, rating.tone.edge, CircleShape))
+        Box(Modifier.size(RatingDot).background(rating.tone.color, CircleShape))
         DodoText(rating.value, style = style.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface, maxLines = 1)
         DodoText(rating.label, style = style, color = colors.onSurfaceVariant, maxLines = 1)
     }

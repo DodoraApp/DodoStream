@@ -1,11 +1,7 @@
 package app.dodora.dodostream.shared.feature.details
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -20,40 +16,26 @@ import app.dodora.dodostream.core.data.trakt.SeriesStatus
 import app.dodora.dodostream.core.data.trakt.SourceRating
 import app.dodora.dodostream.core.data.trakt.TraktFacts
 import app.dodora.dodostream.core.data.trakt.TraktTitle
-import app.dodora.dodostream.core.designsystem.component.DodoDialog
-import app.dodora.dodostream.core.designsystem.component.DodoDialogAction
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
 import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoOfferCard
 import app.dodora.dodostream.core.designsystem.component.DodoRating
 import app.dodora.dodostream.core.designsystem.component.DodoStageTitle
-import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.titlePageGutter
 import app.dodora.dodostream.core.designsystem.resources.Res
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_adds
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_adds_about
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_keeps
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_keeps_about
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_scope
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_sends
-import app.dodora.dodostream.core.designsystem.resources.extras_dialog_sends_about
 import app.dodora.dodostream.core.designsystem.resources.extras_no
 import app.dodora.dodostream.core.designsystem.resources.extras_off
 import app.dodora.dodostream.core.designsystem.resources.extras_question
-import app.dodora.dodostream.core.designsystem.resources.extras_question_about
+import app.dodora.dodostream.core.designsystem.resources.extras_source
 import app.dodora.dodostream.core.designsystem.resources.extras_status_cancelled
 import app.dodora.dodostream.core.designsystem.resources.extras_status_ended
 import app.dodora.dodostream.core.designsystem.resources.extras_status_running
 import app.dodora.dodostream.core.designsystem.resources.extras_yes
-import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoRatingTone
-import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.TitleCard
 import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -135,8 +117,6 @@ private fun SourceRating.shown(): DodoRating =
     when (source) {
         RatingSource.Imdb -> DodoRating("IMDb", "IMDb", value.oneDecimal(), DodoRatingTone.Imdb)
         RatingSource.RottenTomatoes -> DodoRating("Rotten Tomatoes", "RT", "${value.roundToInt()}%", DodoRatingTone.RottenTomatoes)
-        RatingSource.Metacritic -> DodoRating("Metacritic", "MC", value.roundToInt().toString(), DodoRatingTone.Metacritic)
-        RatingSource.Letterboxd -> DodoRating("Letterboxd", "LB", "${value.oneDecimal()}/5", DodoRatingTone.Letterboxd)
         RatingSource.Trakt -> DodoRating("Trakt", "Trakt", "${(value * PERCENT_PER_POINT).roundToInt()}%", DodoRatingTone.Trakt)
     }
 
@@ -152,17 +132,21 @@ internal const val OFF_ROW = "extras-off"
 internal fun ExtrasOffer(
     isLoading: Boolean,
     onAnswer: (Boolean) -> Unit,
-) = DodoOfferCard(
-    title = stringResource(Res.string.extras_question),
-    text = stringResource(Res.string.extras_question_about),
-    acceptLabel = stringResource(Res.string.extras_yes),
-    onAccept = { onAnswer(true) },
-    declineLabel = stringResource(Res.string.extras_no),
-    onDecline = { onAnswer(false) },
-    focusRow = OFFER_ROW,
-    loading = isLoading,
-    modifier = Modifier.padding(horizontal = titlePageGutter()).testTag("details-extras-offer"),
-)
+) {
+    var isAsking by rememberSaveable { mutableStateOf(false) }
+    DodoOfferCard(
+        title = stringResource(Res.string.extras_question),
+        text = stringResource(Res.string.extras_source),
+        acceptLabel = stringResource(Res.string.extras_yes),
+        onAccept = { isAsking = true },
+        declineLabel = stringResource(Res.string.extras_no),
+        onDecline = { onAnswer(false) },
+        focusRow = OFFER_ROW,
+        loading = isLoading,
+        modifier = Modifier.padding(horizontal = titlePageGutter()).testTag("details-extras-offer"),
+    )
+    if (isAsking) ExtrasDialog(onAnswer, onClose = { isAsking = false })
+}
 
 @Composable
 internal fun ExtrasOff(
@@ -179,45 +163,7 @@ internal fun ExtrasOff(
         focusRow = OFF_ROW,
         modifier = Modifier.padding(horizontal = titlePageGutter()).testTag("details-extras-off"),
     )
-    if (isAsking) ExtrasDialog(onTurnOn, onClose = { isAsking = false })
-}
-
-/** Says in full what Trakt gets, before somebody who has declined turns it on after all. */
-@Composable
-private fun ExtrasDialog(
-    onTurnOn: () -> Unit,
-    onClose: () -> Unit,
-) = DodoDialog(
-    title = stringResource(Res.string.extras_dialog),
-    onDismissRequest = onClose,
-    confirm =
-        DodoDialogAction(stringResource(Res.string.extras_yes)) {
-            onClose()
-            onTurnOn()
-        },
-    modifier = Modifier.testTag("extras-dialog"),
-    dismiss = DodoDialogAction(stringResource(Res.string.extras_no), onClose),
-    wide = true,
-) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
-        ExtrasTerm(Res.string.extras_dialog_adds, Res.string.extras_dialog_adds_about)
-        ExtrasTerm(Res.string.extras_dialog_sends, Res.string.extras_dialog_sends_about)
-        ExtrasTerm(Res.string.extras_dialog_keeps, Res.string.extras_dialog_keeps_about)
-        DodoText(
-            stringResource(Res.string.extras_dialog_scope),
-            style = DodoTheme.typography.bodySmall,
-            color = DodoTheme.colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun ExtrasTerm(
-    name: StringResource,
-    about: StringResource,
-) = Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs)) {
-    DodoText(stringResource(name), style = DodoTheme.typography.subtitle, color = DodoTheme.colors.onSurface)
-    DodoText(stringResource(about), style = DodoTheme.typography.bodySmall, color = DodoTheme.colors.onSurfaceVariant)
+    if (isAsking) ExtrasDialog({ if (it) onTurnOn() }, onClose = { isAsking = false })
 }
 
 @Composable

@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Start første stream automatisk</string>
     <string name="settings_playback_audio">Sprog for lyd</string>
     <string name="settings_playback_subtitles">Sprog for undertekster</string>
-    <string name="settings_playback_aniskip">Knap til at springe over i anime med AniSkip</string>
-    <string name="settings_playback_aniskip_about">Sender animens id til arm.haglund.dev og dens MyAnimeList-id, afsnitsnummer og videolængde til api.aniskip.com. Begge kan se din IP-adresse. AniSkip er ikke beregnet til børn under 13 år.</string>
-    <string name="settings_playback_introdb">Find introer med IntroDB</string>
-    <string name="settings_playback_introdb_about">Sender IMDb-id, sæson og afsnitsnummer for det, du ser, til introdb.app, et fællesskabsprojekt, som også kan se din IP-adresse. Vi kender ingen privatlivspolitik. Vilkår: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Onlinetjenester</string>
+    <string name="settings_online_aniskip">Knap til at springe over i anime med AniSkip</string>
+    <string name="settings_online_aniskip_about">Sender animens id til arm.haglund.dev og dens MyAnimeList-id, afsnitsnummer og videolængde til api.aniskip.com. Begge kan se din IP-adresse. AniSkip er ikke beregnet til børn under 13 år.</string>
+    <string name="settings_online_introdb">Find introer med IntroDB</string>
+    <string name="settings_online_introdb_about">Sender IMDb-id, sæson og afsnitsnummer for det, du ser, til introdb.app, et fællesskabsprojekt, som også kan se din IP-adresse. Vi kender ingen privatlivspolitik. Vilkår: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Enhedens sprog</string>
     <string name="settings_playback_add_language">Tilføj sprog</string>
     <string name="settings_playback_off">Fra</string>
@@ -423,7 +424,7 @@
     <string name="player_skip_preview">Spring forsmag over</string>
     <string name="player_skip_credits">Spring rulletekster over</string>
     <string name="extras_question">Vis bedømmelser, filmserier og lignende titler?</string>
-    <string name="extras_question_about">De kommer fra onlinetjenesten Trakt. For hver titel, du åbner, får den IMDb-id'et og kan se din IP-adresse. Det, du afspiller, sendes ikke til dette. Det gælder for alle profiler på denne enhed, og du kan slå det fra i indstillingerne.</string>
+    <string name="extras_source">Fra onlinetjenesten Trakt, uden konto.</string>
     <string name="extras_dialog">Slå Trakt til?</string>
     <string name="extras_dialog_adds">Det kommer til</string>
     <string name="extras_dialog_adds_about">Bedømmelser, kanal og status, filmserier og lignende titler. Du behøver ingen konto.</string>
@@ -431,7 +432,7 @@
     <string name="extras_dialog_sends_about">IMDb-id'et på hver titel, hvis side du åbner, din IP-adresse samt appens navn og version.</string>
     <string name="extras_dialog_keeps">Det sendes ikke til dette</string>
     <string name="extras_dialog_keeps_about">Din profil, dine add-ons og det, du afspiller. En forbundet Trakt-konto bruges heller ikke til det.</string>
-    <string name="extras_dialog_scope">Gælder for alle profiler på denne enhed. Du kan slå det fra i indstillingerne under Forbindelser. Sådan behandler Trakt data: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Gælder for alle profiler på denne enhed. Du kan slå det fra i indstillingerne under Onlinetjenester. Sådan behandler Trakt data: trakt.tv/privacy</string>
     <string name="extras_yes">Slå til</string>
     <string name="extras_no">Nej tak</string>
     <string name="extras_off">Bedømmelser, filmserier og lignende titler fra Trakt er slået fra</string>
@@ -440,7 +441,6 @@
     <string name="extras_status_ended">Afsluttet</string>
     <string name="extras_status_cancelled">Aflyst</string>
     <string name="extras_setting">Bedømmelser, filmserier og lignende titler</string>
-    <string name="extras_setting_about">På titlernes sider, fra Trakt og uden konto. Trakt får IMDb-id'et på hver titel, du åbner, og kan se din IP-adresse. Gælder for alle profiler på denne enhed.</string>
     <string name="aniskip_question">Vis en knap til at springe over i anime?</string>
     <string name="aniskip_question_about">AniSkip ved for mange afsnit, hvornår intro og outro afspilles. Afspilleren viser så en knap til at springe over. Du kan ændre det i indstillingerne.</string>
     <string name="aniskip_question_yes">Slå AniSkip til</string>

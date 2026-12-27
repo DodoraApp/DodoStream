@@ -143,10 +143,11 @@
     <string name="settings_playback_first_stream">Mulai stream pertama secara otomatis</string>
     <string name="settings_playback_audio">Bahasa suara</string>
     <string name="settings_playback_subtitles">Bahasa subtitle</string>
-    <string name="settings_playback_aniskip">Tombol lewati untuk anime dengan AniSkip</string>
-    <string name="settings_playback_aniskip_about">Mengirim ID anime ke arm.haglund.dev, serta ID MyAnimeList, nomor episode, dan durasi videonya ke api.aniskip.com. Keduanya melihat alamat IP. AniSkip tidak ditujukan untuk anak di bawah 13 tahun.</string>
-    <string name="settings_playback_introdb">Temukan intro dengan IntroDB</string>
-    <string name="settings_playback_introdb_about">Mengirim ID IMDb, nomor musim dan episode dari yang ditonton ke introdb.app, proyek komunitas yang juga melihat alamat IP. Tidak diketahui adanya kebijakan privasi. Ketentuan: introdb.app/docs/terms</string>
+    <string name="settings_online_title">Layanan online</string>
+    <string name="settings_online_aniskip">Tombol lewati untuk anime dengan AniSkip</string>
+    <string name="settings_online_aniskip_about">Mengirim ID anime ke arm.haglund.dev, serta ID MyAnimeList, nomor episode, dan durasi videonya ke api.aniskip.com. Keduanya melihat alamat IP. AniSkip tidak ditujukan untuk anak di bawah 13 tahun.</string>
+    <string name="settings_online_introdb">Temukan intro dengan IntroDB</string>
+    <string name="settings_online_introdb_about">Mengirim ID IMDb, nomor musim dan episode dari yang ditonton ke introdb.app, proyek komunitas yang juga melihat alamat IP. Tidak diketahui adanya kebijakan privasi. Ketentuan: introdb.app/docs/terms</string>
     <string name="settings_playback_device_language">Bahasa perangkat</string>
     <string name="settings_playback_add_language">Tambah bahasa</string>
     <string name="settings_playback_off">Nonaktif</string>
@@ -422,7 +423,7 @@
     <string name="player_skip_preview">Lewati pratinjau</string>
     <string name="player_skip_credits">Lewati kredit</string>
     <string name="extras_question">Tampilkan rating, seri film, dan judul serupa?</string>
-    <string name="extras_question_about">Semuanya berasal dari layanan online Trakt. Untuk setiap judul yang dibuka, Trakt menerima ID IMDb dan melihat alamat IP. Apa yang diputar tidak dikirim untuk ini. Ini berlaku untuk semua profil di perangkat ini dan dapat dinonaktifkan di pengaturan.</string>
+    <string name="extras_source">Dari layanan online Trakt, tanpa akun.</string>
     <string name="extras_dialog">Aktifkan Trakt?</string>
     <string name="extras_dialog_adds">Yang ditambahkan</string>
     <string name="extras_dialog_adds_about">Rating, jaringan dan status, seri film, dan judul serupa. Tidak perlu akun.</string>
@@ -430,7 +431,7 @@
     <string name="extras_dialog_sends_about">ID IMDb setiap judul yang halamannya dibuka, alamat IP, serta nama dan versi aplikasi.</string>
     <string name="extras_dialog_keeps">Yang tidak dikirim untuk ini</string>
     <string name="extras_dialog_keeps_about">Profil, add-on, dan apa yang diputar. Akun Trakt yang terhubung juga tidak digunakan untuk ini.</string>
-    <string name="extras_dialog_scope">Berlaku untuk semua profil di perangkat ini. Dapat dinonaktifkan di pengaturan pada bagian Koneksi. Cara Trakt menangani data: trakt.tv/privacy</string>
+    <string name="extras_dialog_scope">Berlaku untuk semua profil di perangkat ini. Dapat dinonaktifkan di pengaturan pada bagian Layanan online. Cara Trakt menangani data: trakt.tv/privacy</string>
     <string name="extras_yes">Aktifkan</string>
     <string name="extras_no">Tidak, terima kasih</string>
     <string name="extras_off">Rating, seri film, dan judul serupa dari Trakt nonaktif</string>
@@ -439,7 +440,6 @@
     <string name="extras_status_ended">Tamat</string>
     <string name="extras_status_cancelled">Dibatalkan</string>
     <string name="extras_setting">Rating, seri film, dan judul serupa</string>
-    <string name="extras_setting_about">Di halaman judul, dari Trakt dan tanpa akun. Trakt menerima ID IMDb setiap judul yang dibuka dan melihat alamat IP. Berlaku untuk semua profil di perangkat ini.</string>
     <string name="aniskip_question">Tampilkan tombol lewati untuk anime?</string>
     <string name="aniskip_question_about">Untuk banyak episode, AniSkip tahu kapan opening dan ending diputar. Pemutar lalu menampilkan tombol untuk melewatinya. Ini dapat diubah di pengaturan.</string>
     <string name="aniskip_question_yes">Aktifkan AniSkip</string>

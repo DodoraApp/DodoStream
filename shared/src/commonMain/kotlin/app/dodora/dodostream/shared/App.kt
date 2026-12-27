@@ -105,6 +105,7 @@ import app.dodora.dodostream.shared.feature.search.SearchScreen
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
 import app.dodora.dodostream.shared.feature.settings.DevicePlaybackPage
 import app.dodora.dodostream.shared.feature.settings.DownloadsSettingsPage
+import app.dodora.dodostream.shared.feature.settings.OnlineServicesPage
 import app.dodora.dodostream.shared.feature.settings.PlaybackPage
 import app.dodora.dodostream.shared.feature.settings.SubtitlesPage
 import app.dodora.dodostream.shared.feature.setup.SetupFlow
@@ -137,6 +138,7 @@ import app.dodora.dodostream.shared.navigation.GalleryPushedRoute
 import app.dodora.dodostream.shared.navigation.LicensesRoute
 import app.dodora.dodostream.shared.navigation.NewProfileAddonsRoute
 import app.dodora.dodostream.shared.navigation.NewProfileRoute
+import app.dodora.dodostream.shared.navigation.OnlineServicesRoute
 import app.dodora.dodostream.shared.navigation.PanelSceneStrategy
 import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
 import app.dodora.dodostream.shared.navigation.PlayerRoute
@@ -543,6 +545,9 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<DevicePlaybackRoute> {
                                 DodoScreenFocus { DevicePlaybackPage(onBack = navigator::back) }
+                            }
+                            entry<OnlineServicesRoute> {
+                                DodoScreenFocus { OnlineServicesPage(onBack = navigator::back) }
                             }
                             entry<DownloadSettingsRoute> {
                                 DodoScreenFocus { DownloadsSettingsPage(onBack = navigator::back) }
