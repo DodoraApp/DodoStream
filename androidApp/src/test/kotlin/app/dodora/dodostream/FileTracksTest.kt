@@ -186,7 +186,7 @@ class FileTracksTest {
                         if (MimeTypes.isVideo(format.sampleMimeType)) C.FORMAT_UNSUPPORTED_TYPE else C.FORMAT_HANDLED,
                     )
             }
-        val renderer = StyledSubtitlesRenderer(everything, OffsetRenderer(), SubtitleDelay(), PictureArea())
+        val renderer = StyledSubtitlesRenderer(everything, OffsetRenderer(), SubtitleDelay(), PictureArea(), StyledPictures())
 
         fun support(type: String) =
             RendererCapabilities.getFormatSupport(
@@ -221,7 +221,7 @@ class FileTracksTest {
         val offset = OffsetRenderer()
         val delay = SubtitleDelay()
         val area = PictureArea()
-        val renderer = StyledSubtitlesRenderer(drawing, offset, delay, area)
+        val renderer = StyledSubtitlesRenderer(drawing, offset, delay, area, StyledPictures())
         renderer.render(10_000_000, 0)
         area.size = Size(1920, 800)
         delay.micros = 1_500_000

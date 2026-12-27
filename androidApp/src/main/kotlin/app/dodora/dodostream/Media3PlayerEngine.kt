@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -120,6 +121,7 @@ class Media3PlayerEngine(
     private val subtitleDelay: SubtitleDelay = SubtitleDelay(),
     private val ffmpeg: FfmpegChoice = FfmpegChoice(),
     private val area: PictureArea = PictureArea(),
+    private val styledPictures: StyledPictures = StyledPictures(),
     private val display: VideoDisplay = VideoDisplay { null },
     private val meter: PlaybackMeter? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -374,6 +376,7 @@ class Media3PlayerEngine(
             Box(Modifier.resizeWithContentScale(scale, presentation.videoSizeDp).onSizeChanged { area.size = Size(it.width, it.height) }) {
                 PlayerSurface(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_SURFACE_VIEW)
                 Canvas(Modifier.fillMaxSize()) { pictures.forEach(::drawCue) }
+                Spacer(Modifier.fillMaxSize().styledPictures(styledPictures))
             }
             // A picture that fills the screen reaches beyond its edge, and what is over it must not.
             val visible = if (isFilling) Modifier.matchParentSize() else Modifier.resizeWithContentScale(scale, presentation.videoSizeDp)
@@ -472,6 +475,7 @@ class Media3PlayerEngineFactory(
         val delay = SubtitleDelay()
         val ffmpeg = FfmpegChoice()
         val area = PictureArea()
+        val pictures = StyledPictures()
         val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
         val bufferBytes = bufferBytes(Runtime.getRuntime().maxMemory())
         val meter = PlaybackMeter(allocator, bufferBytes, display)
@@ -479,7 +483,7 @@ class Media3PlayerEngineFactory(
         val media = DefaultMediaSourceFactory(dataSources, VideoExtractorsFactory(), SubtitlesReadEarly())
         val player =
             ExoPlayer
-                .Builder(context, DodoRenderersFactory(context, delay, ffmpeg, area))
+                .Builder(context, DodoRenderersFactory(context, delay, ffmpeg, area, pictures))
                 .setMediaSourceFactory(ReadingMediaSources(media.setLoadErrorHandlingPolicy(StreamRetries()), dataSources, ffmpeg))
                 .setLoadControl(
                     DefaultLoadControl
@@ -499,7 +503,8 @@ class Media3PlayerEngineFactory(
                 ).setHandleAudioBecomingNoisy(true)
                 .build()
         player.addAnalyticsListener(meter)
-        return Media3PlayerEngine(player, connection, delay, ffmpeg, area, display, meter)
+        player.setVideoFrameMetadataListener(pictures)
+        return Media3PlayerEngine(player, connection, delay, ffmpeg, area, pictures, display, meter)
     }
 
     private companion object {

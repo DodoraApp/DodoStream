@@ -33,6 +33,7 @@ internal class DodoRenderersFactory(
     private val delay: SubtitleDelay,
     choice: FfmpegChoice,
     private val area: PictureArea,
+    private val pictures: StyledPictures,
 ) : DefaultRenderersFactory(context) {
     init {
         val _ = setEnableDecoderFallback(true)
@@ -101,8 +102,9 @@ internal class DodoRenderersFactory(
         out: ArrayList<Renderer>,
     ) {
         // Before the one of Media3, which would show these subtitles as plain text.
-        val styled = FfmpegTextRenderer(context, output, outputLooper)
-        out += StyledSubtitlesRenderer(styled, styled, delay, area)
+        // Without the detour over the main thread, which would bring them too late.
+        val styled = FfmpegTextRenderer(context, pictures, null)
+        out += StyledSubtitlesRenderer(styled, styled, delay, area, pictures)
         val text = TextRenderer(output, outputLooper)
         // The only way to unpack subtitles that are pictures when they are shown, see SubtitlesReadEarly.
         @Suppress("DEPRECATION")
