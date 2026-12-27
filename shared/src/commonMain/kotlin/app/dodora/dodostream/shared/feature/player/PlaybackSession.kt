@@ -345,9 +345,16 @@ internal class PlaybackSession(
         val target = video.target
         val chosen = video.chosen
         if (chosen != null) {
-            // The list was just open, so this costs no request.
-            val answer = streams.streams(video.request).first { list -> list.find { it.addon == chosen.addon }?.answer?.settled ?: true }
-            answer.forEach(::list)
+            // The list was just open, so what was chosen there is still known and costs no request.
+            streams.lastAnswers(video.request).forEach(::list)
+            if (chosen !in video.listed) {
+                // Android ended the app in between.
+                val answer =
+                    streams.streams(video.request).first { list ->
+                        list.find { it.addon == chosen.addon }?.answer?.settled ?: true
+                    }
+                answer.forEach(::list)
+            }
             return video.listed[chosen]?.option?.takeIf { it.link != null }?.let(StreamStart::Chosen)
         }
         downloads.localStream(target.library, target.episode)?.let {
