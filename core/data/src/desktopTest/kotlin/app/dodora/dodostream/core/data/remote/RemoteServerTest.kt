@@ -4,11 +4,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -16,8 +18,9 @@ import java.net.URI
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** With real sockets, on this computer only. */
 class RemoteServerTest {
@@ -43,6 +46,19 @@ class RemoteServerTest {
 
     private suspend fun Job.end() = cancelAndJoin()
 
+    /** The system may take connections for a moment longer, but nobody gets an answer any more. */
+    private suspend fun assertGone(url: String) =
+        withTimeout(10.seconds) {
+            while (true) {
+                try {
+                    assertEquals("", ask(url, URI(url).authority))
+                } catch (_: IOException) {
+                    break
+                }
+                delay(10.milliseconds)
+            }
+        }
+
     @Test
     fun `it serves the page as long as it runs`() =
         runBlocking {
@@ -53,7 +69,7 @@ class RemoteServerTest {
             assertContains(answer, "text/html")
             assertContains(ask(url, line = "GET /other.js"), "404 ")
             run.end()
-            val _ = assertFailsWith<IOException> { ask(url, URI(url).authority) }
+            assertGone(url)
         }
 
     @Test
@@ -90,7 +106,7 @@ class RemoteServerTest {
             val url = url()
             address.value = null
             val _ = server.state.first { it == RemoteState.NoNetwork }
-            val _ = assertFailsWith<IOException> { ask(url, URI(url).authority) }
+            assertGone(url)
             run.end()
         }
 
