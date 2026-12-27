@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.dodora.dodostream.core.designsystem.focus.isRepeat
@@ -102,6 +104,7 @@ fun DodoPlayerControls(
     time: () -> DodoVideoTime,
     onTogglePlay: () -> Unit,
     onSeek: (Long) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     chapters: List<DodoVideoChapter> = emptyList(),
@@ -166,7 +169,7 @@ fun DodoPlayerControls(
                 .focusProperties { canFocus = state.isVisible }
                 .testTag("player-controls"),
         ) {
-            Heading(title, subtitle) {
+            Heading(title, subtitle, onBack) {
                 if (clock != null) TimeOfDay(clock, isShown = isVisible, endsIn = if (live == null) seek::leftMs else null)
             }
             Spacer(Modifier.weight(1f))
@@ -233,6 +236,7 @@ internal fun playerControlsHeight() = if (isNarrow()) DodoDimens.player.controls
 private fun Heading(
     title: String,
     subtitle: String?,
+    onBack: () -> Unit,
     corner: @Composable () -> Unit,
 ) {
     val scrim = DodoTheme.colors.scrim
@@ -245,6 +249,7 @@ private fun Heading(
             .padding(top = DodoDimens.player.edge, bottom = DodoDimens.player.fade),
         horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.l),
     ) {
+        PlayerBackButton(onBack)
         Column(Modifier.weight(1f)) {
             DodoText(title, style = DodoTheme.typography.title, maxLines = 1)
             if (subtitle != null) {
@@ -253,6 +258,16 @@ private fun Heading(
         }
         corner()
     }
+}
+
+/** The way out for fingers. A remote has a key for it. */
+@Composable
+internal fun PlayerBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalInputModeManager.current.inputMode != InputMode.Touch) return
+    DodoBackButton(onBack, modifier.testTag("player-close"))
 }
 
 /** Follows the clock only while somebody sees it. [endsIn] is null for something without an end. */

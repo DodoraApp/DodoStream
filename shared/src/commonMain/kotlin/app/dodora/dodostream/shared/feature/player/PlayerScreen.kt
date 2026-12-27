@@ -157,9 +157,10 @@ internal fun PlayerScreen(
                 onChooseStream = { onChooseStream(state.target) },
                 onChooseTracks,
                 onChooseEpisode,
+                currentOnBack,
             )
         } else {
-            Opening(session, state)
+            Opening(session, state, currentOnBack)
         }
         if (state.asksForAniSkip) AniSkipQuestion(onDecide = session::decideAniSkip)
     }
@@ -235,6 +236,7 @@ private fun Playing(
     onChooseStream: () -> Unit,
     onChooseTracks: (TracksKind) -> Unit,
     onChooseEpisode: () -> Unit,
+    onBack: () -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -253,6 +255,7 @@ private fun Playing(
             time = time,
             onTogglePlay = remember(session) { session::togglePlay },
             onSeek = remember(session) { session::seekTo },
+            onBack = onBack,
             chapters = remember(state.chapters) { state.chapters.map { DodoVideoChapter(it.startMs, it.title) } },
             skip = state.skippable?.let { DodoPlayerSkip(stringResource(it.kind.skipText), session::skip) },
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
@@ -355,6 +358,7 @@ private const val BEHIND_MILLIS = 8_000L
 private fun Opening(
     session: PlaybackSession,
     state: SessionState,
+    onBack: () -> Unit,
 ) {
     val target = state.target
     BackdropScaffold(
@@ -367,6 +371,7 @@ private fun Opening(
             subtitle = target.episodeText(),
             note = if (isOffline) stringResource(Res.string.player_offline) else attemptText(state),
             isLoading = !isOffline,
+            onBack = onBack,
             actions =
                 buildList {
                     if (isOffline) {
