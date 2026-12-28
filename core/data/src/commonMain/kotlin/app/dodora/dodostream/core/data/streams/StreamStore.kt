@@ -23,6 +23,7 @@ import app.dodora.dodostream.core.model.attempts.StreamOption
 import app.dodora.dodostream.core.model.streams.ListedStream
 import app.dodora.dodostream.core.model.streams.StreamFilter
 import app.dodora.dodostream.core.model.supportsResource
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -54,6 +55,8 @@ data class RememberedStreams(
     val forSeries: RememberedStream? = null,
 )
 
+private val log = Logger.withTag("Streams")
+
 /** The streams of a video: one request for each add-on, kept in memory only. */
 class StreamStore(
     private val addons: AddonStore,
@@ -65,11 +68,31 @@ class StreamStore(
     fun streams(video: VideoRequest): Flow<List<AddonStreams>> =
         asked(video)
             .flatMapLatest { asked ->
+                val places = places(video, asked)
                 if (asked.isEmpty()) return@flatMapLatest flowOf(emptyList())
+                val logged = mutableMapOf<AddonId, String>()
                 combine(asked.map { cache.observe(query(it.url, video), Importance.Opened) }) { answers ->
-                    asked.zip(answers.asList()) { addon, answer -> AddonStreams(addon.id, addon.name, answer) }
+                    asked.zip(answers.asList()) { addon, answer ->
+                        val line = answerLine(places.getValue(addon.id), answer)
+                        if (line != null && logged.put(addon.id, line) != line) log.i { line }
+                        AddonStreams(addon.id, addon.name, answer)
+                    }
                 }
             }.distinctUntilChanged()
+
+    /** The place of every add-on as the Add-ons page lists them, and a line about which of them are asked. */
+    private suspend fun places(
+        video: VideoRequest,
+        asked: List<Asked>,
+    ): Map<AddonId, Int> {
+        val installed = addons.installed.first()
+        val places = installed.mapIndexed { index, addon -> addon.id to index + 1 }.toMap()
+        val ids = asked.map { it.id }.toSet()
+        val (used, off) = installed.partition { video.profile in it.users }
+        val (with, without) = used.map { it.id }.partition { it in ids }
+        log.i { askedLine(video, with.map(places::getValue), without.map(places::getValue), off.map { places.getValue(it.id) }) }
+        return places
+    }
 
     /**
      * The streams of [video] as they were answered last, also when that answer no longer counts as fresh: the list the
