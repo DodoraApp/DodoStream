@@ -46,6 +46,19 @@ Checkpoint: <Conventional Commit subject, or “single-slice final commit”>
 
 If a check fails, enter **DEBUG**: rerun the same reproduction, narrow the failure using the relevant diff/log/hierarchy, state one causal hypothesis, change one causal area, and rerun the targeted check. After three consecutive attempts without new evidence, return to `SLICE_PLAN` and split or replace the remaining slice, add diagnostic evidence, or escalate only if the current level cannot observe it. Completed checkpoints remain valid unless their contract is disproven. Revise only unstarted slice records when understanding changes.
 
+## Delegation
+
+Where the agents `implementer` and `device-check` exist (`.claude/agents/`), the main session plans, decides and reviews, and they do the work that fills the context. Without them, do the same steps yourself.
+
+- **Small change** (one clear place): do it directly. A handover costs more than it saves.
+- **Planned slice**: give it to `implementer`, one at a time, because all share the checkout. Read its diff yourself, then commit. Send corrections to the same agent; if it is blocked or the second correction fails, take over.
+- **Migration, focus architecture or a bug with an unknown cause**: keep it in the main session.
+- **Device check**: get the user's approval first, then give device, expectations and APK to `device-check`. Do not call `agent-device` in the main session when this agent is available. Pass screenshots on to the user as files without opening them, unless a finding is unclear.
+
+A task for an agent contains the slice record, the files and symbols already found, what must stay untouched, and the checks to run. The agent does not see the conversation. Its report is no proof: compare it with the diff and with the checks it names.
+
+Keep the plan of a larger feature in `docs/plan/` up to date after each checkpoint, so that a fresh session can continue from it.
+
 ## Verification ladder
 
 The levels L0 to L5 are in [AGENTS.md](../../../AGENTS.md#verification-ladder). Select the first level that observes the stated behavior; higher levels are for newly exposed boundaries, not ceremony. Skip L4 for logic and for flows the desktop tests can observe. Enter it before claiming behavior of the real remote, the on-screen keyboard, players, system UI, lifecycle or speed.
