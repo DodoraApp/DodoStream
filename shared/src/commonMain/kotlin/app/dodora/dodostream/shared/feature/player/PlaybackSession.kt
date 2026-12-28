@@ -400,6 +400,7 @@ internal class PlaybackSession(
     private fun tell(event: AttemptEvent) {
         val attempts = attempts ?: return
         if (isClosed) return
+        if (event is AttemptEvent.Failed) log.i { "playback: attempt ${event.attempt.value} failed: ${event.failure}" }
         carryOut(attempts.on(event, times.elapsedMillis()))
     }
 
