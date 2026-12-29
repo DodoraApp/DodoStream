@@ -189,11 +189,27 @@ export const checkJavaVersion = (toolVersions, catalog) => {
   ];
 };
 
+/** Every language of the app has its link in README.md; `folders` are those next to the English `values`. */
+export const checkLanguageTable = (readme, folders) =>
+  folders
+    .filter((folder) => folder.startsWith('values-'))
+    .filter((folder) => !readme.includes(`/composeResources/${folder}/strings.xml`))
+    .map((folder) => ({
+      path: 'README.md',
+      line: 1,
+      rule: 'language-table',
+      message: `The table of languages lacks a link to ${folder}/strings.xml.`,
+    }));
+
 /** Violations across the repository, sorted by path and line. */
 export const checkRepository = (root = ROOT) => {
   const read = (path) => readFileSync(join(root, path), 'utf8');
   return [
     ...checkJavaVersion(read('.tool-versions'), read('gradle/libs.versions.toml')),
+    ...checkLanguageTable(
+      read('README.md'),
+      readdirSync(join(root, 'core/designsystem/src/commonMain/composeResources'))
+    ),
     ...sourceFiles(root).flatMap((file) =>
       checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
     ),
