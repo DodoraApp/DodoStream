@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      screenshots: ${{ steps.screenshots.outputs.differ }}
+      screenshots: ${{ steps.screenshots.outputs.changed }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,15 +119,6 @@ jobs:
       - name: Test
         run: ./gradlew dodoTests --continue
 
-      # A failed comparison leaves its images there.
-      - name: Note differing screenshots
-        id: screenshots
-        if: failure()
-        run: |
-          if [ -n "$(find shared/build/screenshots -name '*.png' -print -quit 2>/dev/null)" ]; then
-            echo 'differ=true' >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Keep the reports of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -139,59 +130,93 @@ jobs:
             **/build/screenshots/
           retention-days: 7
 
-  # For contributors without a Mac: the images as macOS draws them. A person looks at them and commits them.
-  screenshots:
-    name: Record the screenshots
-    needs: tests
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.tests.outputs.screenshots == 'true' }}
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # A failed comparison leaves its images there. The CI is the only place that draws the images of the repository.
+      - name: Note differing screenshots
+        id: differ
+        if: failure()
+        run: |
+          if [ -n "$(find shared/build/screenshots -name '*.png' -print -quit 2>/dev/null)" ]; then
+            echo 'differ=true' >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Set up Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version-file: .tool-versions
-
-      - name: Set up the Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-
-      # All tests, not only the classes named after screenshots: others compare images too.
-      - name: Record
+      - name: Record the screenshots anew
+        if: failure() && steps.differ.outputs.differ == 'true'
+        # Another test may fail again; what was recorded helps all the same.
+        continue-on-error: true
         run: ./gradlew :shared:desktopTest -Pdodo.recordScreenshots=true
 
-      # Also after another test has failed: what was recorded helps all the same.
       - name: Collect the changed images
-        if: ${{ !cancelled() }}
+        id: screenshots
+        if: failure() && steps.differ.outputs.differ == 'true'
         run: |
-          git add --all shared/src/desktopTest/screenshots
+          directory=shared/src/desktopTest/screenshots
+          git add --all "$directory"
           mkdir "$RUNNER_TEMP/recorded"
-          git diff --cached --name-only --diff-filter=AM | while read -r file; do
+          git diff --cached --name-only --diff-filter=AM --relative="$directory" | while read -r file; do
             mkdir -p "$RUNNER_TEMP/recorded/$(dirname "$file")"
-            cp "$file" "$RUNNER_TEMP/recorded/$file"
+            cp "$directory/$file" "$RUNNER_TEMP/recorded/$file"
           done
-          {
-            echo 'Unpack the artifact "screenshots" at the root of your branch, look at every image and commit them.'
-            echo
-            git diff --cached --name-only --diff-filter=AM | sed 's/^/- /'
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$(find "$RUNNER_TEMP/recorded" -type f -print -quit)" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Keep them
-        if: ${{ !cancelled() }}
+      - name: Keep the changed images
+        if: failure() && steps.screenshots.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots
           path: ${{ runner.temp }}/recorded/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
+
+  # Apart from the tests, so that the token never meets what the build runs. Not for Renovate: its patches merge
+  # themselves, and nobody would look at the images.
+  screenshots:
+    name: Commit the screenshots
+    needs: tests
+    if: >-
+      ${{ !cancelled() && needs.tests.outputs.screenshots == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'renovate[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Fetch the images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/recorded
+
+      - name: Commit them to the pull request
+        env:
+          # A push with the token of the workflow would not start the CI again.
+          GH_TOKEN: ${{ secrets.PICTURES_PAT }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          message='test: record the screenshots'
+          if [ -z "$GH_TOKEN" ]; then
+            echo 'The secret PICTURES_PAT is missing. The new images are in the artifact "screenshots".' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$(git log -1 --format=%s)" = "$message" ]; then
+            echo 'The images differ again right after recording: a test draws differently each time.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/recorded" && find . -type f -name '*.png') | while read -r file; do
+            mkdir -p "shared/src/desktopTest/screenshots/$(dirname "$file")"
+            cp "$RUNNER_TEMP/recorded/$file" "shared/src/desktopTest/screenshots/$file"
+          done
+          git add shared/src/desktopTest/screenshots
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "$message"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
 
   # The release-like build: it stops a pull request that R8 would break, and lets anyone try the change.
   apk:

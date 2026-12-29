@@ -35,7 +35,7 @@ kotlin {
     }
 }
 
-// Screenshots are compared with the reviewed images in the repository. Record new ones with -Pdodo.recordScreenshots=true.
+// The CI compares screenshots with the images in the repository, and records new ones with -Pdodo.recordScreenshots=true.
 val screenshotDirectory = layout.projectDirectory.dir("src/desktopTest/screenshots")
 val screenshotOutput = layout.buildDirectory.dir("screenshots")
 val recordScreenshots = providers.gradleProperty("dodo.recordScreenshots").map(String::toBoolean).orElse(false)
