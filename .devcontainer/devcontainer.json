@@ -1,0 +1,9 @@
+{
+  "name": "DodoStream",
+  "build": { "dockerfile": "Dockerfile" },
+  "runArgs": ["--platform=linux/amd64"],
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "corepack enable && pnpm install"
+}

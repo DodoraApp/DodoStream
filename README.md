@@ -29,7 +29,7 @@
 <p align="center">
   <a href="https://github.com/DodoraApp/DodoStream/releases/latest">Download</a> ·
   <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml">Report a bug</a> ·
-  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.md">Request a feature</a> ·
+  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.yml">Request a feature</a> ·
   <a href="https://discord.gg/fMSNVmxKfN">Discord</a> ·
   <a href="media/README.md">Media kit</a>
 </p>

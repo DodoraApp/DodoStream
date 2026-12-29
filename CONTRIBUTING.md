@@ -26,6 +26,12 @@ pnpm install
 ```
 
 ```bash
+pnpm check:setup
+```
+
+The second says what is missing. Without these tools installed, open the folder in the [dev container](.devcontainer/devcontainer.json): it can build and run the desktop tests, but has no emulator. Building it accepts the licences of the Android SDK.
+
+```bash
 ./gradlew :androidApp:assembleDebug
 ```
 
@@ -76,7 +82,7 @@ SIMKL_CLIENT_ID=…
 pnpm verify
 ```
 
-The first runs one test class, the second everything that needs no device. `./gradlew spotlessApply` formats Kotlin; a commit hook does it too.
+The first runs one test class, the second everything that needs no device. `./gradlew spotlessApply` formats Kotlin; a commit hook does it too, and before a push a hook checks the format and the repository rules. Android Studio offers the test add-ons, the desktop tests, recording the screenshots and the release-like APK as run configurations.
 
 Some tests compare screenshots. After an intended change record them again, look at every changed image, and commit them:
 

@@ -75,7 +75,7 @@ private enum class AboutLink(
     val icon: ImageVector,
     val url: String,
 ) {
-    Feature(Res.string.about_feature, Lucide.Lightbulb, "$REPOSITORY/issues/new?labels=enhancement&template=feature_request.md"),
+    Feature(Res.string.about_feature, Lucide.Lightbulb, "$REPOSITORY/issues/new?labels=enhancement&template=feature_request.yml"),
     Discord(Res.string.about_discord, Lucide.MessagesSquare, "https://discord.gg/fMSNVmxKfN"),
     Source(Res.string.about_source, Lucide.Code, REPOSITORY),
     Privacy(Res.string.about_privacy, Lucide.ShieldCheck, "$REPOSITORY/blob/main/PRIVACY.md"),
