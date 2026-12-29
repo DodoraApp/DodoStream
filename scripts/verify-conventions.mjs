@@ -174,11 +174,31 @@ const sourceFiles = (dir) =>
     return SCANNED_FILE.test(entry.name) ? [join(dir, entry.name)] : [];
   });
 
+/** `.tool-versions` sets up the CI, the version catalog the build: both name the same Java. */
+export const checkJavaVersion = (toolVersions, catalog) => {
+  const tool = /^java\s+(?:\S*-)?(\d+)/m.exec(toolVersions)?.[1];
+  const jdk = /^jdk\s*=\s*"(\d+)"/m.exec(catalog)?.[1];
+  if (tool && tool === jdk) return [];
+  return [
+    {
+      path: '.tool-versions',
+      line: 1,
+      rule: 'java-version',
+      message: `Java ${tool ?? '(none)'} here, but jdk is ${jdk ?? '(none)'} in gradle/libs.versions.toml.`,
+    },
+  ];
+};
+
 /** Violations across the repository, sorted by path and line. */
-export const checkRepository = (root = ROOT) =>
-  sourceFiles(root).flatMap((file) =>
-    checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
-  );
+export const checkRepository = (root = ROOT) => {
+  const read = (path) => readFileSync(join(root, path), 'utf8');
+  return [
+    ...checkJavaVersion(read('.tool-versions'), read('gradle/libs.versions.toml')),
+    ...sourceFiles(root).flatMap((file) =>
+      checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
+    ),
+  ];
+};
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const violations = checkRepository();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkFile } from '../verify-conventions.mjs';
+import { checkFile, checkJavaVersion } from '../verify-conventions.mjs';
 
 const FEATURE = 'shared/src/commonMain/kotlin/app/dodora/dodostream/feature/home/Home.kt';
 const THEME =
@@ -165,4 +165,11 @@ test('requires a reason comment above every suppression', () => {
     ),
     []
   );
+});
+
+test('keeps the Java of .tool-versions and of the version catalog the same', () => {
+  const catalog = '[versions]\njdk = "21"\n';
+  assert.deepEqual(checkJavaVersion('java temurin-21.0.13+9.0.LTS\nnodejs 22.24.0\n', catalog), []);
+  assert.equal(checkJavaVersion('java temurin-25.0.1+8.0.LTS\n', catalog)[0].rule, 'java-version');
+  assert.equal(checkJavaVersion('nodejs 22.24.0\n', catalog)[0].rule, 'java-version');
 });

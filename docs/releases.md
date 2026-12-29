@@ -34,4 +34,4 @@ Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a T
 
 ## Dependencies
 
-Dependabot proposes updates once a week, a few days after they were published. Kotlin, AGP, Gradle and Compose come together, the format tools together, Media3 on its own. Player, Compose and Kotlin always need a look on a device.
+[Renovate](../renovate.json) proposes updates once a week, GitHub Actions once a month, five days after they were published. Kotlin, AGP, Gradle and Compose come together, the format tools together, Media3 on its own. Player, Compose and Kotlin always need a look on a device. A new major of Java or Node is raised by hand, in `.tool-versions` and, for Java, as `jdk` in the version catalog. Security alerts stay with GitHub.

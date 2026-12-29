@@ -1,0 +1,96 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticPrefixChore"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "5 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The images that check the workflows, pinned by digest",
+      "managerFilePatterns": ["/^package\\.json$/", "/^\\.github/workflows/security\\.yaml$/"],
+      "matchStrings": [
+        "(?<depName>rhysd/actionlint|ghcr\\.io/zizmorcore/zizmor)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "currentValueTemplate": "latest"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "A digest has no release date to wait from",
+      "matchManagers": ["custom.regex"],
+      "groupName": "workflow checkers",
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Kotlin, AGP, Gradle and Compose Multiplatform have a joint compatibility range",
+      "matchPackageNames": ["org.jetbrains.kotlin**", "org.jetbrains.compose**", "com.android.**"],
+      "groupName": "kotlin toolchain"
+    },
+    {
+      "matchManagers": ["gradle-wrapper"],
+      "groupName": "kotlin toolchain"
+    },
+    {
+      "description": "ktlint and the Compose rule set must target the ktlint API that Spotless runs",
+      "matchPackageNames": [
+        "com.diffplug.spotless**",
+        "com.pinterest.ktlint**",
+        "io.nlopez.compose.rules**"
+      ],
+      "groupName": "format tooling"
+    },
+    {
+      "description": "The player needs a look on a device, and FFmpeg for it is built against one Media3",
+      "matchPackageNames": ["androidx.media3**", "io.github.anilbeesetti**"],
+      "groupName": "media3"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "tooling"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "groupName": "actions",
+      "schedule": ["before 6am on the first day of the month"]
+    },
+    {
+      "description": "Kotlin 2.5.0 supports AGP up to 9.4.1. Raise the limit together with Kotlin",
+      "matchPackageNames": ["com.android.**"],
+      "allowedVersions": "<9.4.2"
+    },
+    {
+      "description": "Kotlin 2.5.0 supports Gradle up to 9.8.1. Raise the limit together with Kotlin",
+      "matchManagers": ["gradle-wrapper"],
+      "allowedVersions": "<9.8.2"
+    },
+    {
+      "description": "0.7 needs ktlint 2, which Spotless does not run yet",
+      "matchPackageNames": ["io.nlopez.compose.rules:ktlint"],
+      "allowedVersions": "<0.7.0"
+    },
+    {
+      "description": "typescript-eslint supports TypeScript only below 6.1",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "A new major of Java or Node is raised by hand, together with what depends on it",
+      "matchManagers": ["asdf"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "The types follow the version of Node that runs the tools",
+      "matchPackageNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
