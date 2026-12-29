@@ -36,10 +36,14 @@ No order and no promise.
 
 - **Discover:** films and series by genre, year, rating, language or person. It needs a source such as TMDB, because add-ons filter only their own catalogs.
 - **Pick something for me:** one suggestion from My List that fits the time you have.
+- **Choose together:** random titles from My List. Everybody scans a QR code on the TV and swipes yes or no on their phone; the first title that all like wins.
 - **New episodes:** a row on Home and a notification for the series you watch. Open: how to ask the add-ons rarely enough.
 - **Calendar:** what airs this week.
-- **Programme guide for Live TV:** what is on now and next, and a grid of channels and times, for add-ons that supply a schedule.
 - **Your own collections:** tiles on Home that open a group of catalogs you choose. Those that add-ons supply are [supported](architecture/extended-addon-sdk.md).
+
+**Sources**
+
+- **Your own media server** as a source: Jellyfin, Plex and others. Open: sign-in, and how their titles and watch state fit beside those of add-ons.
 
 **Devices and services**
 
@@ -47,7 +51,7 @@ No order and no promise.
 - **Phone as remote:** search on the phone, play and pause on the TV.
 - **Casting** from the phone to a Chromecast.
 - **Continue on another device:** the resume position travels through Trakt or Simkl, within their [limits](architecture/api-limits.md).
-- **Continue Watching on the home screen** of Android TV.
+- **Widgets** for the home screen of phones and tablets. Open: what they show.
 - **MDBList** beside Trakt and Simkl.
 - **Backup and restore** of profiles, add-ons and settings ([#29](https://github.com/DodoraApp/DodoStream/issues/29)).
 - **Other places to install from,** such as Obtainium or IzzyOnDroid.
@@ -57,8 +61,8 @@ No order and no promise.
 **Look**
 
 - **Black theme** for OLED screens.
-- **Screensaver** with artwork from My List.
-- **Your year:** a look back at what you watched.
+- **Screensaver:** artwork from My List, full screen.
+- **Your year:** a recap of what you watched, at the end of the year.
 
 ## No date
 
