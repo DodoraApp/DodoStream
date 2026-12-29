@@ -31,6 +31,8 @@ pnpm install
 
 The APK is `androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk`. It has an app ID of its own, so it stands beside an installed release. Or open the folder in Android Studio and run `androidApp`.
 
+**Trying a pull request** needs no build: its run has a test APK, "DodoStream (Test)", linked in a comment or in the summary of the run. A debug build of your own has the same app ID and another signature, so uninstall one before you install the other.
+
 **Content to test with:** `pnpm test-addons normal` starts local add-ons with an invented catalog, invented artwork and clips made by code, and prints their install links. See [packages/test-addons](packages/test-addons/README.md). Please use them for screenshots as well, never real titles or posters.
 
 **Trakt and Simkl** need client IDs of your own. Without them a build does not offer the services. Put them into a file `.env` in this folder, which Git ignores:

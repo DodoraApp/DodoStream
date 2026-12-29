@@ -128,11 +128,119 @@ jobs:
             **/build/screenshots/
           retention-days: 7
 
+  # The release-like build: it stops a pull request that R8 would break, and lets anyone try the change.
+  apk:
+    name: Test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # A pull request from a fork gets no secrets, so its file has a debug key of this run.
+      - name: Unpack the test key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DODO_TEST_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/test.jks"
+            echo "DODO_TEST_KEYSTORE_FILE=$RUNNER_TEMP/test.jks" >> "$GITHUB_ENV"
+            echo 'signed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'signed=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      # Without the client IDs of Trakt and Simkl, so the file does not offer them.
+      - name: Build
+        env:
+          DODO_TEST_KEYSTORE_PASSWORD: ${{ secrets.DODO_TEST_KEYSTORE_PASSWORD }}
+          DODO_TEST_KEYSTORE_ALIAS: ${{ secrets.DODO_TEST_KEYSTORE_ALIAS }}
+          DODO_TEST_KEYSTORE_KEY_PASSWORD: ${{ secrets.DODO_TEST_KEYSTORE_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:assembleE2e -Pdodo.testRelease=true
+
+      - name: Remove the test key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/test.jks"
+
+      - name: Name the file
+        env:
+          NAME: DodoStream-test-${{ github.event.pull_request.number || github.run_number }}.apk
+        run: |
+          cp androidApp/build/outputs/apk/e2e/androidApp-universal-e2e.apk "$RUNNER_TEMP/$NAME"
+          echo "APK=$RUNNER_TEMP/$NAME" >> "$GITHUB_ENV"
+
+      - name: Keep the file
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.APK }}
+          # The APK itself, not a ZIP around it.
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Say how to install it
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          {
+            echo "[Download the test APK]($URL). It needs a GitHub login."
+            echo
+            if [ "$SIGNED" = true ]; then
+              echo 'It is signed with the test key and installs over the test APK of another run.'
+            else
+              echo 'It is signed with a debug key of this run: uninstall DodoStream (Test) before you install it.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Only for branches of this repository: the token of a fork cannot write a comment.
+  apk-link:
+    name: Link the test APK
+    needs: apk
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ needs.apk.outputs.url }}
+          SIGNED: ${{ needs.apk.outputs.signed }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          note='It installs over the test APK of another run.'
+          [ "$SIGNED" = true ] || note='Uninstall DodoStream (Test) before you install it.'
+          gh pr comment "$PR" --edit-last --create-if-none \
+            --body "[Test APK]($URL) of ${SHA:0:8}, for 14 days. It needs a GitHub login. $note"
+
   # The one check the protection of main asks for, whatever the jobs above are called.
   ci:
     name: CI
     if: always()
-    needs: [tools, checks, tests]
+    needs: [tools, checks, tests, apk]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -142,7 +250,7 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          [ "$RESULTS" = "success success success" ]
+          [ "$RESULTS" = "success success success success" ]
 
   # Tells GitHub which libraries the app contains, so that Dependabot can warn about them.
   dependencies:

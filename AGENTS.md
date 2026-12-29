@@ -57,7 +57,7 @@ Beside the app, `packages/test-addons` holds local add-ons for tests (TypeScript
 
 ## Builds
 
-- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `e2e` with `-Pdodo.testRelease=true` is the file for tests on real devices: as a release, without the gallery and named "DodoStream (Test)". `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
+- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the key in `DODO_TEST_KEYSTORE_*` where set, otherwise with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `e2e` with `-Pdodo.testRelease=true` is the file for tests on real devices: as a release, without the gallery and named "DodoStream (Test)". `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
 - The version is in `version.properties`. The release workflow writes it; do not change it by hand. See [releases](docs/releases.md).
 - Trakt and Simkl are offered only in a build with their client IDs: `TRAKT_CLIENT_ID` and `SIMKL_CLIENT_ID` in the ignored `.env`, or `-Pdodo.traktClientId` and `-Pdodo.simklClientId`, which come first.
 - The first start as an update of the versions up to 0.12 takes over profiles and add-ons, see [takeover](docs/architecture/takeover.md).
@@ -92,7 +92,7 @@ pnpm install # tools and commit hooks
 ./gradlew dodoVerify # gate of the app
 ./gradlew spotlessApply # format Kotlin and Gradle scripts (also a commit hook)
 ./gradlew :androidApp:assembleDebug # debug APKs
-./gradlew :androidApp:assembleE2e # release-like APKs, signed with the debug key
+./gradlew :androidApp:assembleE2e # release-like APKs, signed with the test or debug key
 ./gradlew :core:designsystem:compileKotlinDesktop -Pdodo.composeReports=true # Compose stability reports
 pnpm test-addons normal # local add-ons, see packages/test-addons/README.md
 pnpm verify # everything that needs no device

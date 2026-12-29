@@ -10,6 +10,11 @@ plugins {
 val releaseSigningEnvironment = listOf("DODO_KEYSTORE_FILE", "DODO_KEYSTORE_PASSWORD", "DODO_KEY_ALIAS", "DODO_KEY_PASSWORD")
 val releaseSigning = releaseSigningEnvironment.associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
 
+// The key of the test builds, from the environment too. Without it the e2e build is signed with the debug key.
+val testSigningEnvironment =
+    listOf("DODO_TEST_KEYSTORE_FILE", "DODO_TEST_KEYSTORE_PASSWORD", "DODO_TEST_KEYSTORE_ALIAS", "DODO_TEST_KEYSTORE_KEY_PASSWORD")
+val testSigning = testSigningEnvironment.associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+
 // When the source was last changed, in epoch milliseconds. A TV can start with a date in the past; the app then uses this one.
 val changedAt =
     providers
@@ -61,17 +66,25 @@ android {
             keyAlias = releaseSigning["DODO_KEY_ALIAS"]
             keyPassword = releaseSigning["DODO_KEY_PASSWORD"]
         }
+        testSigning["DODO_TEST_KEYSTORE_FILE"]?.let { keystore ->
+            create("test") {
+                storeFile = file(keystore)
+                storePassword = testSigning["DODO_TEST_KEYSTORE_PASSWORD"]
+                keyAlias = testSigning["DODO_TEST_KEYSTORE_ALIAS"]
+                keyPassword = testSigning["DODO_TEST_KEYSTORE_KEY_PASSWORD"]
+            }
+        }
     }
 
     // Builds for development stand beside the released app.
     val developmentSuffix = ".next"
     val channelType = "app.dodora.dodostream.core.data.platform.AppChannel"
     buildTypes {
-        // Release-like (R8, not debuggable) but debug-signed and on the Dev channel, for checks on a device and of performance.
+        // Release-like (R8, not debuggable) but signed with a test or debug key and on the Dev channel, for checks on a device and of performance.
         // Created before the channel fields below, so it inherits only the release build configuration.
         create("e2e") {
             initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("test") ?: signingConfigs.getByName("debug")
             applicationIdSuffix = developmentSuffix
             resValue("string", "app_name", if (testRelease) "DodoStream (Test)" else "DodoStream (Dev)")
             buildConfigField(channelType, "CHANNEL", if (testRelease) "$channelType.Release" else "$channelType.Dev")

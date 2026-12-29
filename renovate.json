@@ -60,6 +60,26 @@
       "schedule": ["before 6am on the first day of the month"]
     },
     {
+      "description": "A patch with a green CI merges itself",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "description": "The toolchain and the player always need a look on a device",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin**",
+        "org.jetbrains.compose**",
+        "com.android.**",
+        "androidx.media3**",
+        "io.github.anilbeesetti**"
+      ],
+      "automerge": false
+    },
+    {
+      "matchManagers": ["gradle-wrapper"],
+      "automerge": false
+    },
+    {
       "description": "Kotlin 2.5.0 supports AGP up to 9.4.1. Raise the limit together with Kotlin",
       "matchPackageNames": ["com.android.**"],
       "allowedVersions": "<9.4.2"

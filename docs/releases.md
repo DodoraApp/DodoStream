@@ -19,19 +19,26 @@ Start the workflow "Release" by hand. It builds and checks the signed file and k
 
 There are no prereleases: an installation below 1.0 would be offered them.
 
+## Test APKs of pull requests
+
+Every pull request and every push to `main` builds the `e2e` APK as "DodoStream (Test)" and keeps it with the run for 14 days; a pull request from a branch of this repository gets a comment with the link. It has no client IDs for Trakt and Simkl.
+
+It is signed with a test key of its own, never with the release key, so the files of two runs install over each other. A pull request from a fork gets no secrets and has a debug key of its run: uninstall before installing. A local debug build has the same app ID and another signature, so one of the two has to be uninstalled first.
+
 ## Old names
 
 Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a TV `…-production_tv-<abi>.apk`. So every version up to 1.2 carries the same file under these eight names too, and its notes begin with what moves along: the workflow adds that to a patch, a person to the notes of 1.1.0 and 1.2.0. Whoever updates later gets the page of the release and installs it by hand once.
 
 ## What the repository needs
 
-| Setting                                  | Content                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Environment `release`, limited to `main` | Secrets `DODO_KEYSTORE_BASE64`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`, `TRAKT_CLIENT_ID`, `SIMKL_CLIENT_ID` |
-| Secret `RELEASE_PAT`                     | A fine-grained token for this repository only: contents, issues and pull requests, read and write                                     |
-| Secret `DISCORD_WEBHOOK_URL`             | The channel for releases                                                                                                              |
-| Ruleset for `main`                       | Requires the check `CI`                                                                                                               |
+| Setting                                                                                                                           | Content                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Environment `release`, limited to `main`                                                                                          | Secrets `DODO_KEYSTORE_BASE64`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`, `TRAKT_CLIENT_ID`, `SIMKL_CLIENT_ID` |
+| Secrets `DODO_TEST_KEYSTORE_BASE64`, `DODO_TEST_KEYSTORE_PASSWORD`, `DODO_TEST_KEYSTORE_ALIAS`, `DODO_TEST_KEYSTORE_KEY_PASSWORD` | The test key for the APKs of pull requests                                                                                            |
+| Secret `RELEASE_PAT`                                                                                                              | A fine-grained token for this repository only: contents, issues and pull requests, read and write                                     |
+| Secret `DISCORD_WEBHOOK_URL`                                                                                                      | The channel for releases                                                                                                              |
+| Ruleset for `main`                                                                                                                | Requires the check `CI`, allows auto-merge                                                                                            |
 
 ## Dependencies
 
-[Renovate](../renovate.json) proposes updates once a week, GitHub Actions once a month, five days after they were published. Kotlin, AGP, Gradle and Compose come together, the format tools together, Media3 on its own. Player, Compose and Kotlin always need a look on a device. A new major of Java or Node is raised by hand, in `.tool-versions` and, for Java, as `jdk` in the version catalog. Security alerts stay with GitHub.
+[Renovate](../renovate.json) proposes updates once a week, GitHub Actions once a month, five days after they were published. Kotlin, AGP, Gradle and Compose come together, the format tools together, Media3 on its own. Player, Compose and Kotlin always need a look on a device. A patch with a green CI merges itself, but never one of Kotlin, AGP, Gradle, Compose or Media3. A new major of Java or Node is raised by hand, in `.tool-versions` and, for Java, as `jdk` in the version catalog. Security alerts stay with GitHub.
