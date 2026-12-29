@@ -29,7 +29,7 @@ Pictures of DodoStream for articles, videos and posts. You may use them when you
 
 ## Make the pictures again
 
-The screens come from the real app, drawn in print size by a desktop test. That test plays no video: what the player shows is a still, and in the pictures of the anime the styled subtitles are drawn on it. You need Python 3 with Pillow and numpy.
+The screens come from the real app, drawn in print size by a desktop test. That test plays no video: what the player shows is a still, and in the pictures of the anime the styled subtitles are drawn on it. You need Python 3 with Pillow and numpy (`pip install -r media/scripts/requirements.txt`). When the reference images of the screenshot tests change on `main`, a [workflow](../.github/workflows/pictures.yml) runs these steps and opens a pull request if the pictures differ.
 
 ```bash
 pnpm install

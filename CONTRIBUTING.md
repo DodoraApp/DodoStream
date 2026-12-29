@@ -81,10 +81,12 @@ The first runs one test class, the second everything that needs no device. `./gr
 Some tests compare screenshots. After an intended change record them again, look at every changed image, and commit them:
 
 ```bash
-./gradlew :shared:desktopTest --tests '*ScreenshotTest' -Pdodo.recordScreenshots=true
+./gradlew :shared:desktopTest -Pdodo.recordScreenshots=true
 ```
 
-This works only on macOS, because other systems draw letters a little differently. Without a Mac, leave the images as they are and say so in the pull request; we record them for you.
+This works only on macOS, because other systems draw letters a little differently. A failed comparison leaves the current image in `shared/build/screenshots`, with the expected one and the difference beside it.
+
+Without a Mac, leave the images as they are and open the pull request. When a comparison fails there, the run keeps those three images in `reports-tests`, and records new ones on macOS into the artifact `screenshots`. Unpack it at the root of your branch, look at every image, and commit them. CI never accepts an image by itself.
 
 ## Translating the app
 

@@ -72,7 +72,7 @@ private val SkikoComposeUiTest.surface: Surface
 
 /**
  * Compares the whole window, dialogs included, with the reviewed image [name]. A missing or different image fails and
- * leaves the current one in `build/screenshots`.
+ * leaves the current one in `build/screenshots`, for a different one also the expected image and the difference.
  *
  * The images come from macOS. Other systems smooth the edges of letters differently, so there [difference] looks at the
  * neighbours too, and an image with a font of the system is only checked for its size.
@@ -87,14 +87,20 @@ internal fun SkikoComposeUiTest.assertScreenshot(name: String) {
         actual.writeTo(expectedFile)
         return
     }
+    val expected = expectedFile.takeIf(File::exists)?.let(ImageIO::read)
     val problem =
         when {
-            !expectedFile.exists() -> "has no reviewed image"
-            !onMac && name.substringAfter('/') in WithSystemFont -> sizeDifference(ImageIO.read(expectedFile), actual)
-            else -> difference(ImageIO.read(expectedFile), actual, sameLetters = onMac)
+            expected == null -> "has no reviewed image"
+            !onMac && name.substringAfter('/') in WithSystemFont -> sizeDifference(expected, actual)
+            else -> difference(expected, actual, sameLetters = onMac)
         } ?: return
-    val actualFile = File(System.getProperty("dodo.screenshotOutput"), "$name.png")
+    val output = System.getProperty("dodo.screenshotOutput")
+    val actualFile = File(output, "$name.png")
     actual.writeTo(actualFile)
+    if (expected != null) {
+        expected.writeTo(File(output, "$name-expected.png"))
+        differenceImage(expected, actual, sameLetters = onMac).writeTo(File(output, "$name-difference.png"))
+    }
     fail("$name $problem. Current image: $actualFile. If the change is intended, record with -Pdodo.recordScreenshots=true.")
 }
 
@@ -112,14 +118,42 @@ internal fun difference(
     var changed = 0
     for (y in 0 until actual.height) {
         for (x in 0 until actual.width) {
-            val same =
-                similar(expected.getRGB(x, y), actual.getRGB(x, y)) ||
-                    (!sameLetters && actual.fitsInto(expected, x, y) && expected.fitsInto(actual, x, y))
-            if (!same) changed++
+            if (!samePixel(expected, actual, x, y, sameLetters)) changed++
         }
     }
     return if (changed > actual.width * actual.height * ALLOWED_SHARE) "differs in $changed pixels" else null
 }
+
+/** The current image, faded, with every differing pixel in red. What only one of the two images covers differs. */
+internal fun differenceImage(
+    expected: BufferedImage,
+    actual: BufferedImage,
+    sameLetters: Boolean = true,
+): BufferedImage {
+    val width = maxOf(expected.width, actual.width)
+    val height = maxOf(expected.height, actual.height)
+    val result = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+            val inBoth = x < minOf(expected.width, actual.width) && y < minOf(expected.height, actual.height)
+            val same = inBoth && samePixel(expected, actual, x, y, sameLetters)
+            result.setRGB(x, y, if (same) faded(actual.getRGB(x, y)) else DIFFERENCE_RGB)
+        }
+    }
+    return result
+}
+
+/** A quarter of the brightness, so that the red stands out. */
+private fun faded(pixel: Int) = pixel shr 2 and 0x3F3F3F
+
+private fun samePixel(
+    expected: BufferedImage,
+    actual: BufferedImage,
+    x: Int,
+    y: Int,
+    sameLetters: Boolean,
+) = similar(expected.getRGB(x, y), actual.getRGB(x, y)) ||
+    (!sameLetters && actual.fitsInto(expected, x, y) && expected.fitsInto(actual, x, y))
 
 private fun sizeDifference(
     expected: BufferedImage,
@@ -160,6 +194,8 @@ private fun BufferedImage.writeTo(file: File) {
 }
 
 private const val ALLOWED_STEP = 12
+
+private const val DIFFERENCE_RGB = 0xFF0000
 
 /** Small enough that a moved line of text or a missing focus ring fails. */
 private const val ALLOWED_SHARE = 0.0002

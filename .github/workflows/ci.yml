@@ -92,6 +92,8 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      screenshots: ${{ steps.screenshots.outputs.differ }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +119,15 @@ jobs:
       - name: Test
         run: ./gradlew dodoTests --continue
 
+      # A failed comparison leaves its images there.
+      - name: Note differing screenshots
+        id: screenshots
+        if: failure()
+        run: |
+          if [ -n "$(find shared/build/screenshots -name '*.png' -print -quit 2>/dev/null)" ]; then
+            echo 'differ=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Keep the reports of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -127,6 +138,60 @@ jobs:
             **/build/evidence/
             **/build/screenshots/
           retention-days: 7
+
+  # For contributors without a Mac: the images as macOS draws them. A person looks at them and commits them.
+  screenshots:
+    name: Record the screenshots
+    needs: tests
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.tests.outputs.screenshots == 'true' }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # All tests, not only the classes named after screenshots: others compare images too.
+      - name: Record
+        run: ./gradlew :shared:desktopTest -Pdodo.recordScreenshots=true
+
+      # Also after another test has failed: what was recorded helps all the same.
+      - name: Collect the changed images
+        if: ${{ !cancelled() }}
+        run: |
+          git add --all shared/src/desktopTest/screenshots
+          mkdir "$RUNNER_TEMP/recorded"
+          git diff --cached --name-only --diff-filter=AM | while read -r file; do
+            mkdir -p "$RUNNER_TEMP/recorded/$(dirname "$file")"
+            cp "$file" "$RUNNER_TEMP/recorded/$file"
+          done
+          {
+            echo 'Unpack the artifact "screenshots" at the root of your branch, look at every image and commit them.'
+            echo
+            git diff --cached --name-only --diff-filter=AM | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep them
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/recorded/
+          if-no-files-found: warn
+          retention-days: 14
 
   # The release-like build: it stops a pull request that R8 would break, and lets anyone try the change.
   apk:
