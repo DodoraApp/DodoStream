@@ -80,6 +80,7 @@ data class MetaPreview(
     val description: String? = null,
     val releaseInfo: String? = null,
     val genres: List<String>? = null,
+    @Serializable(with = ProviderIdsSerializer::class) val ids: Map<String, String>? = null,
     // Not part of the protocol, but many add-ons send them with a catalog. They save a request for the details.
     val runtime: String? = null,
     val imdbRating: String? = null,
@@ -130,6 +131,8 @@ data class MetaVideo(
     val season: Int? = null,
     val trailer: String? = null,
     val overview: String? = null,
+    @Serializable(with = ProviderIdsSerializer::class) val ids: Map<String, String>? = null,
+    @Serializable(with = DoubleTextOrNumberSerializer::class) val rating: Double? = null,
     /** Not part of the protocol: the show and the numbers of this episode at IMDb, named by the Kitsu add-on. */
     @SerialName("imdb_id") val imdbId: String? = null,
     val imdbSeason: Int? = null,
@@ -157,6 +160,7 @@ data class MetaDetail(
     val description: String? = null,
     val releaseInfo: String? = null,
     val genres: List<String>? = null,
+    @Serializable(with = ProviderIdsSerializer::class) val ids: Map<String, String>? = null,
     val director: List<String>? = null,
     val cast: List<String>? = null,
     val imdbRating: String? = null,
@@ -194,6 +198,7 @@ data class MetaDetail(
             description = description,
             releaseInfo = releaseInfo,
             genres = genres,
+            ids = ids,
             runtime = runtime,
             imdbRating = imdbRating,
             behaviorHints = behaviorHints,
