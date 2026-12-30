@@ -90,6 +90,7 @@ Never weaken a gate to hide a failure; fix it, or record the debt explicitly. Ru
 ```bash
 pnpm install # tools and commit hooks
 pnpm check:setup # which tools are missing
+pnpm pictures # draw the pictures in media/ again, on a Mac
 ./gradlew dodoVerify # gate of the app
 ./gradlew spotlessApply # format Kotlin and Gradle scripts (also a commit hook)
 ./gradlew :androidApp:assembleDebug # debug APKs

@@ -29,20 +29,12 @@ Pictures of DodoStream for articles, videos and posts. You may use them when you
 
 ## Make the pictures again
 
-The screens come from the real app, drawn in print size by a desktop test. That test plays no video: what the player shows is a still, and in the pictures of the anime the styled subtitles are drawn on it. You need Python 3 with Pillow and numpy (`pip install -r media/scripts/requirements.txt`). When the reference images of the screenshot tests change on `main`, a [workflow](../.github/workflows/pictures.yml) runs these steps and opens a pull request if the pictures differ.
+The screens come from the real app, drawn in print size by a desktop test. That test plays no video: what the player shows is a still, and in the pictures of the anime the styled subtitles are drawn on it.
+
+On a Mac with ffmpeg and Python 3.12 or newer, one command does everything, from the test add-ons to the finished pictures:
 
 ```bash
-pnpm install
-pnpm test-addons --only main,live --now 2027-01-15T08:00:00Z
+pnpm pictures
 ```
 
-Leave the add-ons running and, in a second terminal at the root of the repository:
-
-```bash
-export DODO_MEDIA_KIT="$PWD/build/media-kit"
-(cd packages/test-addons && npx tsx scripts/media-kit-artwork.ts "$DODO_MEDIA_KIT/artwork")
-./gradlew :shared:desktopTest --tests '*MediaKitCapture*'
-python3 media/scripts/compose.py "$DODO_MEDIA_KIT"
-```
-
-`compose.py` also takes names, such as `compose.py <folder> home tv-player`, and then builds only those.
+It also takes names, such as `pnpm pictures home tv-player`, and then puts only those together.
