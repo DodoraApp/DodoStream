@@ -451,6 +451,9 @@
     <string name="player_ends_at">Slutar %1$s</string>
     <string name="player_label_streams">Streamar</string>
     <string name="player_label_next">Nästa</string>
+    <string name="player_open_external">Öppna i extern spelare</string>
+    <string name="player_label_external">Extern</string>
+    <string name="player_external_none">Ingen extern spelare hittades.</string>
     <string name="player_label_more">Mer</string>
     <string name="player_label_play">Spela</string>
     <string name="player_label_back">-%1$ss</string>

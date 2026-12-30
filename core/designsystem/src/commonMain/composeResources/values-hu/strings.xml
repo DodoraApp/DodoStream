@@ -451,6 +451,9 @@
     <string name="player_ends_at">Vége: %1$s</string>
     <string name="player_label_streams">Streamek</string>
     <string name="player_label_next">Következő</string>
+    <string name="player_open_external">Megnyitás külső lejátszóban</string>
+    <string name="player_label_external">Külső</string>
+    <string name="player_external_none">Nem található külső lejátszó.</string>
     <string name="player_label_more">Továbbiak</string>
     <string name="player_label_play">Lejátszás</string>
     <string name="player_label_back">-%1$s mp</string>

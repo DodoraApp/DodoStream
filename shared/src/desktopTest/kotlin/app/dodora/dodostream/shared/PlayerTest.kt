@@ -533,6 +533,40 @@ class PlayerTest : AppTest() {
             assertTrue(engines.single().isReleased)
         }
 
+    @Test
+    fun `opening in an external player hands off the stream, releases the player and returns to the stream list`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            engines.last().seekTo(123_000)
+            waitForIdle()
+            pressKey(Key.DirectionUp)
+            waitForTag("player-external")
+            press("player-external")
+            waitForTag("streams-list")
+            assertTrue(engines.last().isReleased)
+            val call = window.externalCalls.single()
+            assertEquals("https://files.test/1080", call.url)
+            assertTrue(call.title.contains("S2 E4"))
+            assertTrue(call.positionMs >= 123_000L)
+        }
+
+    @Test
+    fun `when no external player is installed, playback stays open and a message explains why`() =
+        onDetails {
+            window.hasExternalPlayer = false
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            waitForTag("player-external")
+            press("player-external")
+            waitForText("No external player found.")
+            assertFalse(engines.last().isReleased)
+            waitForTag("player")
+        }
+
     /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */
     private fun restless(): ScriptedAddon {
         val manifest = StreamAddons.addon("restless") { emptyList() }.manifest

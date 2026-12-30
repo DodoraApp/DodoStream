@@ -451,6 +451,9 @@
     <string name="player_ends_at">Slutter kl. %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Næste</string>
+    <string name="player_open_external">Åbn i ekstern afspiller</string>
+    <string name="player_label_external">Ekstern</string>
+    <string name="player_external_none">Ingen ekstern afspiller fundet.</string>
     <string name="player_label_more">Mere</string>
     <string name="player_label_play">Afspil</string>
     <string name="player_label_back">-%1$ss</string>

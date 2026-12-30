@@ -451,6 +451,9 @@
     <string name="player_ends_at">Se termine à %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Suivant</string>
+    <string name="player_open_external">Ouvrir dans un lecteur externe</string>
+    <string name="player_label_external">Externe</string>
+    <string name="player_external_none">Aucun lecteur externe trouvé.</string>
     <string name="player_label_more">Plus</string>
     <string name="player_label_play">Lire</string>
     <string name="player_label_back">-%1$ss</string>

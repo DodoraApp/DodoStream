@@ -21,4 +21,12 @@ interface PlatformUi {
         text: String,
         label: String,
     )
+
+    /** Hands a video stream over to another player app. False when no app can open it. */
+    fun openExternalPlayer(
+        url: String,
+        title: String,
+        headers: Map<String, String>,
+        positionMs: Long,
+    ): Boolean
 }

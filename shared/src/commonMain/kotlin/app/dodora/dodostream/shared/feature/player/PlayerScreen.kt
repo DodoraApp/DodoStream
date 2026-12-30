@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.designsystem.component.BackdropImage
 import app.dodora.dodostream.core.designsystem.component.BackdropScaffold
@@ -50,10 +51,13 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
+import app.dodora.dodostream.core.designsystem.resources.player_external_none
+import app.dodora.dodostream.core.designsystem.resources.player_label_external
 import app.dodora.dodostream.core.designsystem.resources.player_label_next
 import app.dodora.dodostream.core.designsystem.resources.player_label_streams
 import app.dodora.dodostream.core.designsystem.resources.player_next_episode
 import app.dodora.dodostream.core.designsystem.resources.player_offline
+import app.dodora.dodostream.core.designsystem.resources.player_open_external
 import app.dodora.dodostream.core.designsystem.resources.player_picture_fill
 import app.dodora.dodostream.core.designsystem.resources.player_picture_whole
 import app.dodora.dodostream.core.designsystem.resources.player_skip_credits
@@ -74,6 +78,8 @@ import app.dodora.dodostream.core.model.settings.SubtitleStyle
 import app.dodora.dodostream.core.model.tracks.PictureFit
 import app.dodora.dodostream.shared.feature.settings.look
 import app.dodora.dodostream.shared.feature.tracks.TracksKind
+import app.dodora.dodostream.shared.message.AppMessage
+import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.time.rememberTimeFormat
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.episodeText
@@ -81,6 +87,7 @@ import com.composables.icons.lucide.AudioLines
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.ChartNoAxesColumn
 import com.composables.icons.lucide.Expand
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.GalleryVerticalEnd
 import com.composables.icons.lucide.ListVideo
 import com.composables.icons.lucide.Lucide
@@ -148,6 +155,9 @@ internal fun PlayerScreen(
         )
         if (next != null) return@Box
         if (isPlaying) {
+            val platformUi = koinInject<PlatformUi>()
+            val messages = koinInject<AppMessages>()
+            val externalTitle = listOfNotNull(state.target.title.name, state.target.episodeText()).joinToString(" · ")
             Playing(
                 session,
                 state,
@@ -157,6 +167,17 @@ internal fun PlayerScreen(
                 onChooseStream = { onChooseStream(state.target) },
                 onChooseTracks,
                 onChooseEpisode,
+                onOpenExternal = {
+                    val external = session.externalPlayback(externalTitle)
+                    if (external != null &&
+                        platformUi.openExternalPlayer(external.url, external.title, external.headers, external.positionMs)
+                    ) {
+                        viewModel.close()
+                        currentOnListOpen(state.target)
+                    } else {
+                        messages.show(AppMessage(Res.string.player_external_none, isError = true))
+                    }
+                },
                 currentOnBack,
             )
         } else {
@@ -236,6 +257,7 @@ private fun Playing(
     onChooseStream: () -> Unit,
     onChooseTracks: (TracksKind) -> Unit,
     onChooseEpisode: () -> Unit,
+    onOpenExternal: () -> Unit,
     onBack: () -> Unit,
 ) {
     NavigationBackHandler(
@@ -260,7 +282,7 @@ private fun Playing(
             skip = state.skippable?.let { DodoPlayerSkip(stringResource(it.kind.skipText), session::skip) },
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
             leading = trackActions(session, onChooseTracks),
-            trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
+            trailing = videoActions(session, state, onChooseEpisode, onOpenExternal, onChooseStream),
             more = moreItems(session, onStatisticsToggle = { showsStatistics = !showsStatistics }),
         )
         if (showsStatistics) {
@@ -303,6 +325,7 @@ private fun videoActions(
     session: PlaybackSession,
     state: SessionState,
     onChooseEpisode: () -> Unit,
+    onOpenExternal: () -> Unit,
     onChooseStream: () -> Unit,
 ): List<DodoPlayerAction> =
     listOfNotNull(
@@ -315,6 +338,13 @@ private fun videoActions(
             onClick = session::playNext,
             description = stringResource(Res.string.player_next_episode),
         ).takeIf { state.next != null },
+        DodoPlayerAction(
+            id = "external",
+            icon = Lucide.ExternalLink,
+            label = stringResource(Res.string.player_label_external),
+            onClick = onOpenExternal,
+            description = stringResource(Res.string.player_open_external),
+        ).takeIf { state.canOpenExternal },
         DodoPlayerAction(
             id = "streams",
             icon = Lucide.ListVideo,

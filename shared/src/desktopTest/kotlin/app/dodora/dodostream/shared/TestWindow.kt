@@ -42,4 +42,27 @@ class TestWindow : PlatformUi {
     ) {
         shared = text
     }
+
+    /** Calls that handed a stream over to another player app. */
+    data class ExternalCall(
+        val url: String,
+        val title: String,
+        val headers: Map<String, String>,
+        val positionMs: Long,
+    )
+
+    var hasExternalPlayer = true
+
+    var externalCalls: List<ExternalCall> = emptyList()
+        private set
+
+    override fun openExternalPlayer(
+        url: String,
+        title: String,
+        headers: Map<String, String>,
+        positionMs: Long,
+    ): Boolean {
+        externalCalls = externalCalls + ExternalCall(url, title, headers, positionMs)
+        return hasExternalPlayer
+    }
 }

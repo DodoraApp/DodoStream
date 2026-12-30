@@ -452,6 +452,9 @@
     <string name="player_ends_at">Se termină la %1$s</string>
     <string name="player_label_streams">Stream-uri</string>
     <string name="player_label_next">Următorul</string>
+    <string name="player_open_external">Deschide într-un player extern</string>
+    <string name="player_label_external">Extern</string>
+    <string name="player_external_none">Nu a fost găsit niciun player extern.</string>
     <string name="player_label_more">Mai mult</string>
     <string name="player_label_play">Redă</string>
     <string name="player_label_back">-%1$ss</string>

@@ -1,6 +1,7 @@
 package app.dodora.dodostream
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -77,6 +78,22 @@ class AndroidPlatformUi : PlatformUi {
         activity.startActivity(Intent.createChooser(send, label))
     }
 
+    override fun openExternalPlayer(
+        url: String,
+        title: String,
+        headers: Map<String, String>,
+        positionMs: Long,
+    ): Boolean {
+        val activity = activityRef?.get() ?: return false
+        val intent = externalPlayerIntent(url, title, headers, positionMs) ?: return false
+        return try {
+            activity.startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
     override suspend fun allowHomeNetwork(): Boolean {
         // Older versions of Android do not guard it.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) return true
@@ -107,5 +124,25 @@ class AndroidPlatformUi : PlatformUi {
     private companion object {
         /** Android TV answers for a missing browser with a package of this name, which only shows a message. */
         const val PLACEHOLDER = ".frameworkpackagestubs"
+    }
+}
+
+/** Builds an ACTION_VIEW intent for an HTTP(S) video stream, or null for unsupported schemes. */
+internal fun externalPlayerIntent(
+    url: String,
+    title: String,
+    headers: Map<String, String>,
+    positionMs: Long,
+): Intent? {
+    val uri = url.toUri()
+    if (uri.scheme?.lowercase() !in setOf("http", "https")) return null
+    return Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "video/*")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        putExtra(Intent.EXTRA_TITLE, title)
+        putExtra("position", positionMs.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt())
+        if (headers.isNotEmpty()) {
+            putExtra("headers", headers.flatMap { (name, value) -> listOf(name, value) }.toTypedArray())
+        }
     }
 }

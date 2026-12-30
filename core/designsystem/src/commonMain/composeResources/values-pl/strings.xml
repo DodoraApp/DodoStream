@@ -453,6 +453,9 @@
     <string name="player_ends_at">Koniec o %1$s</string>
     <string name="player_label_streams">Streamy</string>
     <string name="player_label_next">Dalej</string>
+    <string name="player_open_external">Otwórz w zewnętrznym odtwarzaczu</string>
+    <string name="player_label_external">Zewnętrzny</string>
+    <string name="player_external_none">Nie znaleziono zewnętrznego odtwarzacza.</string>
     <string name="player_label_more">Więcej</string>
     <string name="player_label_play">Odtwórz</string>
     <string name="player_label_back">-%1$ss</string>
