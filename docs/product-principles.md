@@ -10,7 +10,7 @@ DodoStream is opinionated. It does not aim for maximum configurability: it just 
 6. **Two clicks to the picture** when continuing, from app start to the running episode.
 7. **Something to see at once.** Stored content first, fresh content arrives quietly, nothing jumps.
 8. **Easy on other people's servers.** Every idea states its requests. What can run locally, runs locally.
-9. **Streams belong to the add-ons.** We show them in their order and do not rank them.
+9. **Streams belong to the add-ons.** We show them in their order and do not rank them. Filtering or another order is the choice of the viewer.
 
 ## Decisions that follow
 

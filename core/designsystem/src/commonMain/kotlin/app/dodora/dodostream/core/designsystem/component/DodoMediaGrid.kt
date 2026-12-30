@@ -145,7 +145,7 @@ fun DodoGridCard(
 
 /** A lazy list holds on to its first visible item. At the very top that would hide what arrives before it. */
 @Composable
-internal fun StayAtTop(
+fun StayAtTop(
     keys: List<String>,
     isAtTop: () -> Boolean,
     toTop: () -> Unit,

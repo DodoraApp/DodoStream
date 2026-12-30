@@ -25,6 +25,7 @@ private const val NOW = 1_800_000_000_000L
 class StreamListTest {
     private val addon = AddonId(1)
     private val other = AddonId(2)
+    private val bySize = listOf(StreamSort.AsSent, StreamSort.Largest, StreamSort.Smallest)
 
     private fun stream(
         name: String,
@@ -83,7 +84,7 @@ class StreamListTest {
         assertTrue(filterChoices(one, StreamFilter(), NOW).isEmpty)
         val two = mapOf(addon to listOf(StreamFacts(720, GIGABYTE), StreamFacts(2160, 12 * GIGABYTE)), other to listOf(StreamFacts()))
         assertEquals(
-            StreamFilterChoices(listOf(addon, other), listOf(2160, 720), listOf(2, 5, 10).map { it * GIGABYTE }),
+            StreamFilterChoices(listOf(addon, other), listOf(2160, 720), listOf(2, 5, 10).map { it * GIGABYTE }, sorts = bySize),
             filterChoices(two, StreamFilter(), NOW),
         )
         val used = StreamFilter(resolution = 480, maxBytes = 2 * GIGABYTE)
@@ -249,7 +250,7 @@ class StreamListTest {
             ),
         )
         assertEquals(
-            StreamFilterChoices(maxAgeDays = listOf(30, 365)),
+            StreamFilterChoices(maxAgeDays = listOf(30, 365), sorts = listOf(StreamSort.AsSent, StreamSort.Newest)),
             choices(StreamFacts(publishedMillis = NOW - 20 * day), StreamFacts(publishedMillis = NOW - 800 * day)),
         )
         // 8 and 80 Mbit/s.
@@ -272,6 +273,52 @@ class StreamListTest {
             ),
             choices(StreamFacts(service = "harbour"), filter = used),
         )
+    }
+
+    @Test
+    fun `an order is offered only if it can move something, or is in use`() {
+        val (asSent, largest, smallest, newest) = StreamSort.entries
+        val cases =
+            listOf(
+                Triple(listOf(StreamFacts(), StreamFacts()), asSent, emptyList()),
+                Triple(
+                    listOf(StreamFacts(bytes = 1, publishedMillis = 1), StreamFacts(bytes = 1, publishedMillis = 1)),
+                    asSent,
+                    emptyList(),
+                ),
+                Triple(listOf(StreamFacts(bytes = 1), StreamFacts()), asSent, emptyList()),
+                Triple(listOf(StreamFacts(bytes = 1), StreamFacts(bytes = 2)), asSent, listOf(asSent, largest, smallest)),
+                Triple(listOf(StreamFacts(publishedMillis = 1), StreamFacts(publishedMillis = 2)), asSent, listOf(asSent, newest)),
+                Triple(
+                    listOf(StreamFacts(bytes = 1, publishedMillis = 1), StreamFacts(bytes = 2, publishedMillis = 2)),
+                    asSent,
+                    listOf(asSent, largest, smallest, newest),
+                ),
+                Triple(listOf(StreamFacts()), smallest, listOf(asSent, smallest)),
+                Triple(listOf(StreamFacts(bytes = 1), StreamFacts(bytes = 2)), newest, listOf(asSent, largest, smallest, newest)),
+            )
+        for ((facts, used, expected) in cases) {
+            val choices = filterChoices(mapOf(addon to facts), StreamFilter(sort = used), NOW)
+            assertEquals(expected, choices.sorts, "$facts $used")
+        }
+    }
+
+    @Test
+    fun `there is nothing to offer only if no chip is left`() {
+        assertTrue(StreamFilterChoices().isEmpty)
+        val chips =
+            listOf(
+                StreamFilterChoices(addons = listOf(addon)),
+                StreamFilterChoices(resolutions = listOf(720)),
+                StreamFilterChoices(maxBytes = listOf(1)),
+                StreamFilterChoices(readyOnly = true),
+                StreamFilterChoices(services = listOf("Harbour")),
+                StreamFilterChoices(sources = listOf("Tide")),
+                StreamFilterChoices(maxAgeDays = listOf(7)),
+                StreamFilterChoices(maxBitsPerSecond = listOf(1)),
+                StreamFilterChoices(sorts = listOf(StreamSort.AsSent, StreamSort.Newest)),
+            )
+        for (choices in chips) assertFalse(choices.isEmpty, "$choices")
     }
 
     private val sized =
@@ -368,7 +415,7 @@ class StreamListTest {
         val listed = listStreams(addon, streams)
         assertEquals(listOf("1080p", "unknown", "720p"), names(listed))
         assertEquals(
-            StreamFilterChoices(resolutions = listOf(1080, 720), maxBytes = listOf(2, 5).map { it * GIGABYTE }),
+            StreamFilterChoices(resolutions = listOf(1080, 720), maxBytes = listOf(2, 5).map { it * GIGABYTE }, sorts = bySize),
             filterChoices(mapOf(addon to listed.map { it.facts }), StreamFilter(), NOW),
         )
     }

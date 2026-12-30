@@ -113,7 +113,7 @@ All of these are fields of a stream's `behaviorHints`.
 
 A field counts before a guess from the text, and nothing is guessed for these. Services and sources are compared without regard to case. None of these fields makes a peer-to-peer stream playable, and on such a stream only `folderName` is read, so it is always counted.
 
-**Filters and order.** A series can keep "ready to play" (`cached: false` is hidden), a service, a source, an age of up to a week, a month or a year, a data rate of up to 10, 25 or 50 Mbit/s, and an order: as the add-on sends them, largest, smallest or newest first. A filter keeps streams without the value under "Not specified"; an order puts them last, within each add-on, and leaves equal ones as sent. Attempts after a failed stream and "Start first stream automatically" follow that list; the remembered stream and the `bingeGroup` come first. The panel does not offer these choices yet, see [the plan](../plan/extended-addon-sdk.md#phase-11-more-filters-for-streams).
+**Filters and order.** A series can keep "ready to play" (`cached: false` is hidden), a service, a source, an age of up to a week, a month or a year, a data rate of up to 10, 25 or 50 Mbit/s, and an order: as the add-on sends them, largest, smallest or newest first. A filter keeps streams without the value under "Not specified"; an order puts them last, within each add-on, and leaves equal ones as sent. Attempts after a failed stream and "Start first stream automatically" follow that list; the remembered stream and the `bingeGroup` come first. The panel offers each of them only if it separates the streams that are there, and the one in use; "Clear filters" keeps the order.
 
 ## Catalogs and types
 

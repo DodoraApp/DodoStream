@@ -123,10 +123,12 @@ internal fun streamsState(
                 }
             }
         }
+    // Only what can show may offer a filter.
+    val facts = listed.mapValues { (_, streams) -> streams.filterNot { it.stream.isPeerToPeer }.map { it.facts } }
     return StreamsState(
         entries = entries,
         filter = filter,
-        choices = filterChoices(listed.mapValues { (_, streams) -> streams.map { it.facts } }, filter, nowMillis),
+        choices = filterChoices(facts, filter, nowMillis),
         addonNames = sections.associate { it.addon to it.name },
         isFilteredOut = entries.isEmpty() && found.values.any { it.isNotEmpty() },
         // A stream that has just failed is the last one to offer again.

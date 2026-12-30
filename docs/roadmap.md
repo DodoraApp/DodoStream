@@ -62,7 +62,7 @@ No order and no promise.
 
 ## No date
 
-- **Ranking streams.** They stay in the order of the add-ons, which give no reliable facts about quality to sort by.
+- **Ranking streams.** They stay in the order of the add-ons unless somebody chooses one by size or date. Add-ons give no reliable facts about quality to rank by.
 - **Search while typing.** Each letter would ask every catalog of every add-on. It needs a source of our own.
 - **Person pages.** Hardly any add-on offers them.
 - **Kids profile.** Age ratings from add-ons are too incomplete to promise protection.

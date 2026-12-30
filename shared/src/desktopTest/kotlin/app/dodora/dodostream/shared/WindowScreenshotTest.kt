@@ -79,7 +79,7 @@ abstract class WindowScreenshotTest : AppTest() {
                 Cinema.trakt(),
                 Cinema.similar(),
             ) +
-                StreamAddons.all() + StreamAddons.chorus() + listOf(collectionFixture.addon),
+                StreamAddons.all() + StreamAddons.chorus() + StreamAddons.reef(NOW_MILLIS) + listOf(collectionFixture.addon),
         )
     }
 
@@ -88,6 +88,9 @@ abstract class WindowScreenshotTest : AppTest() {
     /** Home has something to show; everywhere else it only stands behind what the picture is about. */
     protected var withCinema = false
     protected var withStreams = false
+
+    /** With [withStreams], an add-on that says enough about its streams for every filter. */
+    protected var withExtendedStreams = false
 
     /** A series of the cinema says all an extended add-on can. */
     protected var withRich = false
@@ -122,6 +125,7 @@ abstract class WindowScreenshotTest : AppTest() {
         if (withSimilar) install(ProfileId(1), "likes")
         asksTrakt?.let { koin.get<SettingsStore>().setAsksTrakt(it) }
         if (withStreams) install(ProfileId(1), *StreamAddons.all().map { it.name }.toTypedArray())
+        if (withExtendedStreams) install(ProfileId(1), "reef")
         if (withSubtitles) {
             install(ProfileId(1), "chorus")
             koin.get<ProfileStore>().load()

@@ -276,6 +276,27 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
         }
     }
 
+    @Test
+    fun `the streams of an episode with all filters`() {
+        withCinema = true
+        withStreams = true
+        withExtendedStreams = true
+        onWindows(Windows.filter { it.size == Tv || it.size == Phone }, "streams-filters") { window ->
+            openDetails(window)
+            waitForText("Resume S2 E4 · 18 min left")
+            press("details-action")
+            waitForText("Lantern\n4K HDR")
+            press("streams-filter-ready")
+            onNode(hasClickAction() and hasAnyAncestor(hasTestTag("streams-filter-sort")))
+                .performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            click("Largest first")
+            // The end of the row, with the chips of an extended add-on.
+            onNodeWithTag("streams-filters").performScrollToNode(hasTestTag("streams-filter-clear"))
+            rest()
+        }
+    }
+
     /** Without a [card] the title of the hero. */
     private fun SkikoComposeUiTest.openDetails(
         window: Window,

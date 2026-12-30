@@ -77,9 +77,10 @@ data class StreamFilterChoices(
     val sources: List<String> = emptyList(),
     val maxAgeDays: List<Int> = emptyList(),
     val maxBitsPerSecond: List<Long> = emptyList(),
+    /** [StreamSort.AsSent] first. Empty if there is no other order to choose. */
+    val sorts: List<StreamSort> = emptyList(),
 ) {
-    /** Of the filters that the panel draws so far. */
-    val isEmpty: Boolean get() = addons.isEmpty() && resolutions.isEmpty() && maxBytes.isEmpty()
+    val isEmpty: Boolean get() = this == StreamFilterChoices()
 }
 
 fun filterChoices(
@@ -100,7 +101,27 @@ fun filterChoices(
         sources = names(facts.mapNotNull { it.source }, filter.source),
         maxAgeDays = limits(AGE_LIMITS, filter.maxAgeDays, ages) { it * MILLIS_PER_DAY },
         maxBitsPerSecond = limits(RATE_LIMITS, filter.maxBitsPerSecond, facts.mapNotNull { it.bitsPerSecond }) { it },
+        sorts = sorts(facts, filter.sort),
     )
+}
+
+/** The orders that would tell at least two of the streams apart, and the one in use. */
+private fun sorts(
+    facts: List<StreamFacts>,
+    used: StreamSort,
+): List<StreamSort> {
+    val hasSizes = facts.mapNotNull { it.bytes }.distinct().size > 1
+    val hasDates = facts.mapNotNull { it.publishedMillis }.distinct().size > 1
+    val sorts =
+        StreamSort.entries.filter { sort ->
+            sort == used ||
+                when (sort) {
+                    StreamSort.AsSent -> true
+                    StreamSort.Largest, StreamSort.Smallest -> hasSizes
+                    StreamSort.Newest -> hasDates
+                }
+        }
+    return if (sorts.size > 1) sorts else emptyList()
 }
 
 /** The [limits] that some of the [values] are within and others are not, and the one in use. */
