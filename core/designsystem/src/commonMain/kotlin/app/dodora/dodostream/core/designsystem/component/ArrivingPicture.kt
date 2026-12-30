@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -53,6 +54,7 @@ internal fun ArrivingPicture(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     arrival: PictureArrival = rememberPictureArrival(url),
+    alignment: Alignment = Alignment.Center,
 ) {
     AsyncImage(
         model = url,
@@ -60,5 +62,6 @@ internal fun ArrivingPicture(
         onState = arrival::onState,
         modifier = modifier.fillMaxSize().graphicsLayer { fadeTo(arrival.progress) },
         contentScale = contentScale,
+        alignment = alignment,
     )
 }

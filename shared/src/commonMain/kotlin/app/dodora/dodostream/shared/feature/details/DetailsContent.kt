@@ -48,7 +48,7 @@ internal data class Marks(
 
 /**
  * [numbers] in the order of the list; null stands for episodes without a season. [names] are those the add-on gives
- * them, [overview] is about the selected one.
+ * them, [overview] and [posterUrl] belong to the selected one.
  */
 @Immutable
 internal data class DetailsSeasons(
@@ -60,6 +60,7 @@ internal data class DetailsSeasons(
     val marks: Marks,
     val names: Map<Int?, String> = emptyMap(),
     val overview: String? = null,
+    val posterUrl: String? = null,
 )
 
 /** [video] is what the add-on says about the episode beyond the library. */

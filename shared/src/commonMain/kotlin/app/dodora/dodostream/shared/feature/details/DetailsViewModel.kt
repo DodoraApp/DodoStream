@@ -31,6 +31,7 @@ import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
 import app.dodora.dodostream.core.model.rules.seasonNames
+import app.dodora.dodostream.core.model.rules.seasonPoster
 import app.dodora.dodostream.core.model.rules.titleFacts
 import app.dodora.dodostream.core.model.rules.titleIds
 import app.dodora.dodostream.shared.title.MyListTitles
@@ -348,6 +349,7 @@ internal class DetailsViewModel(
                                 ?.find { it.season == season }
                                 ?.overview
                                 ?.trim(),
+                        posterUrl = merged?.seasonPoster(season),
                     )
                 },
             people = merged?.people().orEmpty(),

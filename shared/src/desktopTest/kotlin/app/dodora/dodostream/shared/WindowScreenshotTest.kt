@@ -69,7 +69,13 @@ abstract class WindowScreenshotTest : AppTest() {
                 LineUps.main(),
                 LineUps.overlap(),
                 LineUps.streams(),
-                Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt, isRich = withRich, isExtended = { withExtended }),
+                Cinema.addon(
+                    isAnime = withAnime,
+                    hasImdbIds = withTrakt,
+                    isRich = withRich,
+                    isExtended = { withExtended },
+                    seasonPosters = { seasonPosters },
+                ),
                 Cinema.trakt(),
                 Cinema.similar(),
             ) +
@@ -88,6 +94,9 @@ abstract class WindowScreenshotTest : AppTest() {
 
     /** It has named seasons, people with roles and facts about episodes. */
     protected var withExtended = false
+
+    /** The series of the cinema has posters of its seasons. */
+    protected var seasonPosters = Cinema.SeasonPosters.None
 
     /** Another add-on lists similar titles. */
     protected var withSimilar = false

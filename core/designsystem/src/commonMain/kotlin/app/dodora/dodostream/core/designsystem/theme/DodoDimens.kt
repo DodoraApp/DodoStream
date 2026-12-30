@@ -198,6 +198,10 @@ object DodoDimens {
 
         val portrait: Dp = 88.dp
         val personWidth: Dp = 112.dp
+
+        /** The part of a season's poster behind the head of its episodes, down to a little behind their cards. */
+        val seasonArtWidth: Dp = 280.dp
+        val seasonArtHeight: Dp = 200.dp
     }
 
     /** The controls over a video. */

@@ -239,6 +239,8 @@ object Cinema {
         isRich: Boolean = false,
         /** Its series has named seasons, people with roles and facts about episodes. Asked for each answer. */
         isExtended: () -> Boolean = { false },
+        /** The first season of its series has a poster, the second one only if this says so. Asked for each answer. */
+        seasonPosters: () -> SeasonPosters = { SeasonPosters.None },
         /** A trailer of every title that is no video of YouTube. Asked for each answer. */
         webTrailer: () -> String? = { null },
     ) = ScriptedAddon("cinema", manifest) { call ->
@@ -261,6 +263,7 @@ object Cinema {
                 all.find { it.id == call.id && !it.isPoor }?.let {
                     AddonReply.Json(
                         meta(it, imdbId, isAnime, moreText(), hasImdbIds, isRich && it == Salt, isExtended() && it == Salt, webTrailer())
+                            .withSeasonPosters(if (it == Salt) seasonPosters() else SeasonPosters.None)
                             .toString(),
                     )
                 }
@@ -434,6 +437,21 @@ object Cinema {
         "criticRating":91,"ratings":[{"source":"imdb","value":8.1},{"source":"tomatoesAudience","value":"84"},
         {"source":"metacritic","value":77},{"source":"letterboxd","value":4.1},{"source":"rogerebert","value":3.5},
         {"source":"tmdb","value":82,"scale":100}]}"""
+
+    /** Which seasons of the first series have a poster. */
+    enum class SeasonPosters { None, First, Both }
+
+    private fun JsonObject.withSeasonPosters(posters: SeasonPosters): JsonObject {
+        if (posters == SeasonPosters.None) return this
+        val byNumber =
+            buildJsonObject {
+                put("1", art("poster", "kite"))
+                if (posters == SeasonPosters.Both) put("2", art("poster", "moth"))
+            }
+        val extras = buildJsonObject { put("seasonPosters", byNumber) }
+        val meta = getValue("meta").jsonObject
+        return JsonObject(this + ("meta" to JsonObject(meta + ("app_extras" to extras))))
+    }
 
     private fun card(entry: Entry): JsonObject =
         buildJsonObject {

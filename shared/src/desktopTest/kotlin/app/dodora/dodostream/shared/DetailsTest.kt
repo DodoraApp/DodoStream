@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
@@ -36,6 +37,7 @@ class DetailsTest : AppTest() {
     private var isRich = false
     private var isExtended = false
     private var webTrailer: String? = null
+    private var seasonPosters = Cinema.SeasonPosters.None
 
     private var hasSimilar = false
     private var similarFilms = listOf("thunder", "glasshouse", "kite")
@@ -59,6 +61,7 @@ class DetailsTest : AppTest() {
                     isRich = isRich,
                     isExtended = { isExtended },
                     webTrailer = { webTrailer },
+                    seasonPosters = { seasonPosters },
                 ),
             ),
         )
@@ -165,6 +168,51 @@ class DetailsTest : AppTest() {
             press(Key.DirectionDown)
             waitUntilFocused("details-episode-s1e1")
         }
+
+    @Test
+    fun `the poster of the chosen season lies behind the head of the episodes`() {
+        seasonPosters = Cinema.SeasonPosters.First
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            onAllNodesWithTag("season-art").assertCountEquals(0)
+            press(Key.DirectionDown)
+            waitUntilFocused("details-seasons")
+            press(Key.DirectionLeft)
+            press(Key.Enter)
+            waitForTag("season-art")
+            val section = onNodeWithTag("details-episodes").getUnclippedBoundsInRoot()
+            val art = onNodeWithTag("season-art").getUnclippedBoundsInRoot()
+            assertEquals(section.top, art.top)
+            assertEquals(section.right, art.right)
+            assertTrue(art.bottom <= section.bottom)
+        }
+    }
+
+    @Test
+    fun `the poster changes with the season and takes no room`() {
+        val heights =
+            listOf(Cinema.SeasonPosters.None, Cinema.SeasonPosters.Both).map { posters ->
+                seasonPosters = posters
+                var height = 0.dp
+                onTv("hero-details") {
+                    waitForTag("details-episode-s2e4")
+                    onAllNodesWithTag("season-art").assertCountEquals(if (posters == Cinema.SeasonPosters.None) 0 else 1)
+                    height = onNodeWithTag("details-episodes").getUnclippedBoundsInRoot().height
+                }
+                forgetEverything()
+                height
+            }
+        assertEquals(heights.first(), heights.last())
+    }
+
+    @Test
+    fun `a narrow window has no poster of a season`() {
+        seasonPosters = Cinema.SeasonPosters.Both
+        onPhone("hero-action-1") {
+            waitForTag("details-episode-s2e4")
+            onAllNodesWithTag("season-art").assertCountEquals(0)
+        }
+    }
 
     @Test
     fun `an extended series names its seasons and says what an episode and a person are`() {

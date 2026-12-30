@@ -116,7 +116,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 
 - **One main action that is always right:** "Play", "Continue S2 E4 · 18 min left", "Play S2 E5", or "Out on 3 January" without playback.
 - Seasons are chips. The page opens with the season somebody is in, also while its next episode is still to come, and with the first one if nothing or everything is watched. The next episode is in view.
-- Where an add-on sends them, seasons have their own names and a short overview above the episodes, an episode says whether it is filler or a recap and how it is rated, and everybody in the cast and crew has a role.
+- Where an add-on sends them, seasons have their own names and a short overview above the episodes, an episode says whether it is filler or a recap and how it is rated, and everybody in the cast and crew has a role. A poster of the chosen season lies faintly behind the head of the episodes and takes no room; a narrow window has none.
 - The description shows three lines. If there is more, pressing it opens the whole text.
 - Order below: episodes, cast, trailers, film series, similar titles.
 - **Similar titles** of a film or series come from the add-ons that list them for it, else from Trakt, and only after its yes. They are asked for when their row comes near; until then it shows its name and the room of its cards, and without any it goes. The title itself and the films of the series above are not repeated. A channel and a collection have none.
