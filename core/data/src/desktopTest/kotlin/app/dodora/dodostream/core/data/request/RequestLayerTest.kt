@@ -165,6 +165,35 @@ class RequestLayerTest {
         }
 
     @Test
+    fun `a successful answer with a wait is asked for again after that time`() =
+        runTest {
+            val body = """{"meta":{"name":"Movie 1"}}"""
+            val addons =
+                ScriptedAddons(
+                    listOf(
+                        addon(delayMillis = 0) {
+                            if (it.count < 3) AddonReply.Status(200, retryAfterSeconds = 3) else AddonReply.Json(body)
+                        },
+                    ),
+                )
+            val answer = layer(addons).fetch(request("one"), Importance.Visible)
+            assertEquals(body, answer.body)
+            assertEquals(3, addons.requests.size)
+            assertEquals(6_000, currentTime)
+        }
+
+    @Test
+    fun `a successful answer without a wait is answered normally`() =
+        runTest {
+            val body = """{"meta":{"name":"Movie 1"}}"""
+            val addons = ScriptedAddons(listOf(addon(delayMillis = 0) { AddonReply.Json(body) }))
+            val answer = layer(addons).fetch(request("one"), Importance.Visible)
+            assertEquals(body, answer.body)
+            assertEquals(1, addons.requests.size)
+            assertEquals(0, currentTime)
+        }
+
+    @Test
     fun `without a hint the distance grows, and three tries are the end`() =
         runTest {
             val times = mutableListOf<Long>()
