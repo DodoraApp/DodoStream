@@ -389,6 +389,10 @@
     <string name="streams_up_to">Legfeljebb %1$d GB</string>
     <string name="streams_external">Másik alkalmazásban nyílik meg</string>
     <string name="streams_unsupported">Ez a stream egy torrent vagy magnet link. A DodoStream nem használ peer-to-peer hálózatot — válassz másik streamet.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Vendég: %1$s</item>
+        <item quantity="other">Vendégek: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer stream nem támogatott</item>
         <item quantity="other">%1$d peer-to-peer stream nem támogatott</item>

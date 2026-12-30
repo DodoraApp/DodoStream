@@ -103,3 +103,17 @@ object LenientSeasons : LenientSerializer<List<MetaSeason>>(
         }
     },
 )
+
+/** Also in the form of a stream. */
+object LenientTrailers : LenientSerializer<List<MetaTrailer>>(
+    ListSerializer(MetaTrailer.serializer()),
+    { list ->
+        list.listOfFitting { element ->
+            val trailer = element as? JsonObject
+            val source = listOf("source", "ytId", "url", "externalUrl").firstNotNullOfOrNull { trailer?.get(it).text() }
+            source?.let {
+                MetaTrailer(it, trailer?.get("type").text(), trailer?.get("name").text() ?: trailer?.get("title").text())
+            }
+        }
+    },
+)

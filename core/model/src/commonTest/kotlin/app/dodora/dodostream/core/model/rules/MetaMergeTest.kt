@@ -1,6 +1,7 @@
 package app.dodora.dodostream.core.model.rules
 
 import app.dodora.dodostream.core.model.CollectionBlock
+import app.dodora.dodostream.core.model.DodoJson
 import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.MetaPerson
 import app.dodora.dodostream.core.model.MetaRating
@@ -94,5 +95,14 @@ class MetaMergeTest {
         val merged = mergeMeta(listOf(first, second))
         assertEquals(second.copy(ids = mapOf("imdb" to "tt1", "tmdb" to "2")), merged)
         assertEquals(second, mergeMeta(listOf(second, MetaDetail(originalTitle = "Other", criticRating = 1.0))))
+    }
+
+    @Test
+    fun `trailers come from the first add-on that has any, as a whole`() {
+        fun meta(fields: String) = DodoJson.decodeFromString<MetaDetail>("""{"id":"a"$fields}""")
+        val second = meta(""","trailers":[{"source":"sample-0001"},{"source":"sample-0002"}]""")
+        val third = meta(""","trailers":[{"source":"sample-0003"}]""")
+        assertEquals(second.trailers, mergeMeta(listOf(meta(""), second, third))?.trailers)
+        assertEquals(third.trailers, mergeMeta(listOf(third, second))?.trailers)
     }
 }

@@ -4,13 +4,14 @@ import app.dodora.dodostream.core.model.AddonId
 import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.MetaVideo
+import app.dodora.dodostream.core.model.baseType
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** What a title of the add-on's [type] is for the app. A type nobody knows plays like a movie. */
 fun titleKindOf(type: String): TitleKind =
-    when (type.lowercase()) {
+    when (baseType(type)) {
         "series", "anime" -> TitleKind.Series
         "tv", "channel" -> TitleKind.Channel
         else -> TitleKind.Movie

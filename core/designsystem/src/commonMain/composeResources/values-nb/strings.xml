@@ -389,6 +389,10 @@
     <string name="streams_up_to">Opptil %1$d GB</string>
     <string name="streams_external">Åpnes i en annen app</string>
     <string name="streams_unsupported">Denne strømmen er en torrent eller magnetlenke. DodoStream bruker ikke peer-to-peer — velg en annen strøm.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gjesterolle: %1$s</item>
+        <item quantity="other">Gjesteroller: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer-strøm støttes ikke</item>
         <item quantity="other">%1$d peer-to-peer-strømmer støttes ikke</item>

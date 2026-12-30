@@ -389,6 +389,10 @@
     <string name="streams_up_to">En fazla %1$d GB</string>
     <string name="streams_external">Başka bir uygulamada açılır</string>
     <string name="streams_unsupported">Bu akış bir torrent veya magnet bağlantısı. DodoStream peer-to-peer kullanmaz — başka bir akış seç.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Konuk oyuncu: %1$s</item>
+        <item quantity="other">Konuk oyuncular: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer akış desteklenmiyor</item>
         <item quantity="other">%1$d peer-to-peer akış desteklenmiyor</item>

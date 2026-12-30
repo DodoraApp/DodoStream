@@ -13,6 +13,7 @@ import app.dodora.dodostream.core.data.request.Importance
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.model.EpisodeKey
+import app.dodora.dodostream.core.model.PersonRole
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.download.Download
@@ -308,7 +309,13 @@ internal class DetailsViewModel(
                 val known = journal.journal(profile, title).first()
                 known.episodes.find { it.key == key } ?: known.next?.episode?.takeIf { it.key == key } ?: JournalEpisode.of(key)
             }
-        return playTarget(state.value.title, title, fields?.defaultVideoId, episode)
+        val target = playTarget(state.value.title, title, fields?.defaultVideoId, episode)
+        val video =
+            answers.value.merged
+                ?.videos
+                ?.find { it.id == target.videoId }
+        val guests = video?.people.orEmpty().filter { it.role == PersonRole.GuestStar }
+        return target.copy(guestStars = guests.map { it.name }.distinct().take(MOST_GUESTS))
     }
 
     /** For release days in words. */
@@ -321,5 +328,6 @@ internal class DetailsViewModel(
     private companion object {
         /** A turn of the device or a short look at another app asks nobody again. */
         const val KEEP_MILLIS = 5_000L
+        const val MOST_GUESTS = 3
     }
 }

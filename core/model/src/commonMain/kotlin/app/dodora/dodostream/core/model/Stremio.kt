@@ -110,6 +110,14 @@ data class TrailerStream(
     val thumbnail: String? = null,
 )
 
+/** A trailer as extended add-ons name it: [source] is a video of YouTube or an address. */
+@Serializable
+data class MetaTrailer(
+    val source: String,
+    val type: String? = null,
+    val name: String? = null,
+)
+
 @Serializable
 data class AppExtras(
     val cast: List<CastMember>? = null,
@@ -144,6 +152,7 @@ data class MetaVideo(
     @Serializable(with = LenientNumber::class) val rating: Double? = null,
     @Serializable(with = LenientFlag::class) val filler: Boolean? = null,
     @Serializable(with = LenientFlag::class) val recap: Boolean? = null,
+    @Serializable(with = LenientPeople::class) val people: List<MetaPerson>? = null,
 )
 
 @Serializable
@@ -227,6 +236,7 @@ data class MetaDetail(
     @Serializable(with = LenientPeople::class) val people: List<MetaPerson>? = null,
     @Serializable(with = LenientSeasons::class) val seasons: List<MetaSeason>? = null,
     @Serializable(with = LenientTexts::class) val countries: List<String>? = null,
+    @Serializable(with = LenientTrailers::class) val trailers: List<MetaTrailer>? = null,
     // Not part of the protocol: other IDs of the same title.
     @SerialName("imdb_id") val imdbId: String? = null,
     @SerialName("moviedb_id") val tmdbId: String? = null,
@@ -297,6 +307,10 @@ data class Subtitle(
     val id: String = "",
     val url: String = "",
     val lang: String = "",
+    // Sent by extended add-ons. A wrong value is left out on its own.
+    @Serializable(with = LenientText::class) val label: String? = null,
+    @Serializable(with = LenientFlag::class) val forced: Boolean? = null,
+    @Serializable(with = LenientFlag::class) val hearingImpaired: Boolean? = null,
     val addonId: String? = null,
     val addonName: String? = null,
     val addonManifestUrl: String? = null,

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
@@ -175,7 +176,11 @@ internal fun DetailsScreen(
     // As values: the page builds its rows anew only when what they are made of is another one.
     val extras = viewModel.extras.collectAsStateWithLifecycle().value
     val myList = viewModel.myList.collectAsStateWithLifecycle().value
-    DetailsPage(state, extras, actions, downloads, onBack, now, modifier) {
+    // Only YouTube may have an app of its own where there is no browser.
+    val platform = koinInject<PlatformUi>()
+    val hasBrowser = remember(platform) { platform.hasBrowser() }
+    val page = if (hasBrowser) state else state.copy(trailers = state.trailers.filter { it.youTubeId != null })
+    DetailsPage(page, extras, actions, downloads, onBack, now, modifier) {
         val on = extras as? DetailsExtras.On
         when (on?.answered ?: extras) {
             DetailsExtras.Undecided -> {
@@ -546,7 +551,7 @@ private fun Trailers(trailers: List<DetailsTrailer>) {
     DodoMediaRail(
         title = stringResource(Res.string.details_trailers),
         items = trailers,
-        key = { it.youTubeId },
+        key = { it.url },
         cardSize = MediaCardSize.Landscape,
         contentPadding = PaddingValues(horizontal = titlePageGutter()),
         focusId = "trailers",
@@ -563,7 +568,7 @@ private fun Trailers(trailers: List<DetailsTrailer>) {
                     messages.show(AppMessage(Res.string.addons_no_browser, isError = true))
                 }
             },
-            modifier = Modifier.testTag("details-trailer-${trailer.youTubeId}"),
+            modifier = Modifier.testTag("details-trailer-${trailer.youTubeId ?: "web"}"),
         )
     }
 }

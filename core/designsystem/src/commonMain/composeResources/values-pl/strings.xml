@@ -389,6 +389,12 @@
     <string name="streams_up_to">Do %1$d GB</string>
     <string name="streams_external">Otwiera się w innej aplikacji</string>
     <string name="streams_unsupported">Ten stream to torrent lub link magnet. DodoStream nie używa peer-to-peer — wybierz inny stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gościnnie: %1$s</item>
+        <item quantity="few">Gościnnie: %1$s</item>
+        <item quantity="many">Gościnnie: %1$s</item>
+        <item quantity="other">Gościnnie: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer nieobsługiwany</item>
         <item quantity="few">%1$d streamy peer-to-peer nieobsługiwane</item>

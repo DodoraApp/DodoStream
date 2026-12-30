@@ -389,6 +389,12 @@
     <string name="streams_up_to">Až %1$d GB</string>
     <string name="streams_external">Otevře se v jiné aplikaci</string>
     <string name="streams_unsupported">Tento stream je torrent nebo magnetický odkaz. DodoStream nepoužívá peer-to-peer — vyberte jiný stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Hostující role: %1$s</item>
+        <item quantity="few">Hostující role: %1$s</item>
+        <item quantity="many">Hostující role: %1$s</item>
+        <item quantity="other">Hostující role: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer stream nepodporován</item>
         <item quantity="few">%1$d peer-to-peer streamy nepodporovány</item>

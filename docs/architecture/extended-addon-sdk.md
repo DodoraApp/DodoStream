@@ -25,6 +25,7 @@ What the pages do with them is in [the blueprint](blueprint.md), what they cost 
 | `studios`, `networks`, `countries`    | strings                                                                                                          | Facts; `countries` before `country` to recognise an anime |
 | `endDate`, `airDays`, `airTime`       | date, weekday names, "21:00"                                                                                     | Years and airing times                                    |
 | `seasons`                             | **`season`**, `name`, `overview`                                                                                 | Season names and overviews                                |
+| `trailers`                            | **`source`** (YouTube ID or address), `type`, `name`; also stream objects                                        | Trailers                                                  |
 
 A `landscapePoster` alone does not make a row landscape: that follows `posterShape`. Continue Watching keeps its stored picture.
 
@@ -34,7 +35,9 @@ A `landscapePoster` alone does not make a row landscape: that follows `posterSha
 
 **Seasons.** A name is shown if it says more than the number, so "Season 2" or "2. Staffel" stays the app's own "Season 2". The first entry of a season counts.
 
-**Several add-ons.** `people` and `seasons` come from the first add-on in the user's order that sends them, like `countries`. Episodes come from one add-on as a whole, so a season name of another add-on applies only where the number is the same.
+**Trailers.** A stream object gives its `ytId`, `url` or `externalUrl` as the source and its `title` or `name` as the name. An address of a video at YouTube counts as its ID; any other http or https address opens in the browser, and everything else is left out. `trailers` come first, `trailerStreams` add the videos that are missing. Without a `name`, a `type` of one word other than "Trailer" names the video.
+
+**Several add-ons.** `trailers` come from the first add-on that sends them, as a whole. `people` and `seasons` come from the first add-on in the user's order that sends them, like `countries`. Episodes come from one add-on as a whole, so a season name of another add-on applies only where the number is the same.
 
 ## Episodes
 
@@ -43,6 +46,7 @@ A `landscapePoster` alone does not make a row landscape: that follows `posterSha
 | `rating`          | 0–10, number or text | "8.4/10" on the episode; `0` counts as none              |
 | `filler`, `recap` | true or false        | A word on the episode                                    |
 | `ids`             | as for titles        | Recognising the episode in a new list (IMDb, TMDB, TVDB) |
+| `people`          | as for titles        | Guest stars above the streams of the episode             |
 
 An ID that several episodes of a title name belongs to the show and is ignored.
 
@@ -78,3 +82,17 @@ Comparing addresses ignores the scheme and a trailing `/manifest.json`. Items th
 ## The older form
 
 A `movie` title without a block, from a catalog whose identity names collections ("collection" in type, ID or name), whose `videos` hold IDs of other titles: its videos become items of type `movie`. All conditions are required, so a normal film stays a film. Where the catalog is unknown, as from a link, the older form is not guessed.
+
+## Subtitles
+
+Also those inside a stream.
+
+| Field             | Shape         | Use                                                          |
+| ----------------- | ------------- | ------------------------------------------------------------ |
+| `label`           | string        | Name of the choice, if it says more than the language        |
+| `forced`          | true or false | Before the guess from the language text; `false` also counts |
+| `hearingImpaired` | true or false | As `forced`                                                  |
+
+## Catalogs and types
+
+Catalogs of type `person` are not searched. A dotted type says its kind with its last part, in any case: `x.series` and `x.anime` are series, `x.movie` and `x.film` films, `x.tv` and `x.channel` channels. Requests keep the type as the add-on writes it.

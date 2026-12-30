@@ -24,6 +24,7 @@ import app.dodora.dodostream.core.model.ProfileId
 import org.koin.core.context.GlobalContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The page of a title, opened from Home. */
 @OptIn(ExperimentalTestApi::class)
@@ -32,6 +33,7 @@ class DetailsTest : AppTest() {
     private var moreText = ""
     private var isRich = false
     private var isExtended = false
+    private var webTrailer: String? = null
 
     override val addons by lazy {
         ScriptedAddons(
@@ -41,6 +43,7 @@ class DetailsTest : AppTest() {
                     moreText = { moreText },
                     isRich = isRich,
                     isExtended = { isExtended },
+                    webTrailer = { webTrailer },
                 ),
             ),
         )
@@ -169,6 +172,40 @@ class DetailsTest : AppTest() {
             listOf("Creator" to "Nils Aker", "Director" to "Ola Brandvik", "Night host" to "Ines Aldercott").forEach { (role, name) ->
                 onNode(hasText(name) and hasText(role)).assertExists()
             }
+        }
+    }
+
+    @Test
+    fun `the streams of an episode name its first three guest stars`() {
+        isExtended = true
+        onTv("hero-details") {
+            waitForText("The Storm Season")
+            press("details-action")
+            waitForTag("streams")
+            onNodeWithText("Guest stars: Ari Sol, Bo Reed, Cleo Vann").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `without a browser a trailer that is no video of YouTube is left out`() {
+        webTrailer = "https://videos.example/salt.mp4"
+        window.hasBrowser = false
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-trailers"))
+            onAllNodesWithTag("details-trailer-web").assertCountEquals(0)
+            onNodeWithTag("details-trailer-sample-0000").assertExists()
+        }
+    }
+
+    @Test
+    fun `a trailer that is no video of YouTube stands with the others`() {
+        webTrailer = "https://videos.example/salt.mp4"
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-trailers"))
+            val own = onNodeWithTag("details-trailer-web").assertExists().getUnclippedBoundsInRoot()
+            assertTrue(own.left < onNodeWithTag("details-trailer-sample-0000").getUnclippedBoundsInRoot().left)
         }
     }
 

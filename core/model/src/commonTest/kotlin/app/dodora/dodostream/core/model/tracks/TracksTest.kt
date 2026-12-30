@@ -1,6 +1,7 @@
 package app.dodora.dodostream.core.model.tracks
 
 import app.dodora.dodostream.core.model.AddonId
+import app.dodora.dodostream.core.model.DodoJson
 import app.dodora.dodostream.core.model.Subtitle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,6 +47,27 @@ class TracksTest {
         assertEquals(listOf(false, true, false, false), options.map { it.isForHardOfHearing })
         assertEquals(listOf(false, false, true, false), options.map { it.isForced })
         assertEquals(listOf(null, null, null, "klingon"), options.map { it.label })
+    }
+
+    @Test
+    fun `what an add-on says about its subtitles beats the guess from the language`() {
+        fun read(fields: String) = sent(DodoJson.decodeFromString<Subtitle>("""{"url":"https://subs.test/a.srt",$fields}""")).single()
+        val named = read(""""lang":"eng","label":"Fansub","forced":true,"hearingImpaired":true""")
+        assertEquals("Fansub", named.label)
+        assertTrue(named.isForced && named.isForHardOfHearing)
+        val denied = read(""""lang":"eng forced sdh","forced":false,"hearingImpaired":false""")
+        assertFalse(denied.isForced || denied.isForHardOfHearing)
+        // Each field on its own.
+        val half = read(""""lang":"eng forced sdh","forced":false""")
+        assertFalse(half.isForced)
+        assertTrue(half.isForHardOfHearing)
+        // A label that only names the language says nothing more than today.
+        assertEquals("eng Fansub", read(""""lang":"eng Fansub","label":"English"""").label)
+        assertEquals("Forced", read(""""lang":"eng","label":"Forced"""").label)
+        val wrong = read(""""lang":"eng forced","label":7,"forced":"false","hearingImpaired":1""")
+        assertNull(wrong.label)
+        assertTrue(wrong.isForced)
+        assertEquals(read(""""lang":"eng"""").key, named.key)
     }
 
     @Test

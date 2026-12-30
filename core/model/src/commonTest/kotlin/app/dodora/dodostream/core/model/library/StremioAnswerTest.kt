@@ -11,6 +11,15 @@ class StremioAnswerTest {
     private fun MetaDetail.ownIds() = toTitleAnswer(TitleKind.Series).ownIds().filter { it.source != IdSource.Addon }
 
     @Test
+    fun `the last part of a dotted type says the kind`() {
+        mapOf(
+            TitleKind.Series to listOf("series", "shop.series", "Shop.Series", "a.b.anime", "anime"),
+            TitleKind.Movie to listOf("movie", "shop.movie", "shop.FILM", "shop.other", "series.movie", "shop."),
+            TitleKind.Channel to listOf("tv", "channel", "shop.tv", "shop.Channel"),
+        ).forEach { (kind, types) -> types.forEach { assertEquals(kind, titleKindOf(it), it) } }
+    }
+
+    @Test
     fun `the IDs of the list come before the single fields`() {
         val meta =
             MetaDetail(

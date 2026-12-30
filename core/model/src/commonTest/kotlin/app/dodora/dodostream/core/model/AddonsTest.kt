@@ -99,4 +99,19 @@ class AddonsTest {
             assertEquals(case.eligible, found.isNotEmpty(), case.description)
         }
     }
+
+    @Test
+    fun `people are not searched among the titles`() {
+        fun catalog(type: String) = ManifestCatalog(type, "find", extra = listOf(ManifestExtra("search")))
+        val manifest = Manifest(catalogs = listOf(catalog("movie"), catalog("person"), catalog("Person")))
+        assertEquals(listOf("movie"), manifest.searchableCatalogs().map { it.type })
+    }
+
+    @Test
+    fun `a dotted type offers what its last part says`() {
+        fun offers(type: String) = Manifest(catalogs = listOf(ManifestCatalog(type, "all"))).offers()
+        assertEquals(listOf(AddonOffer.Series), offers("shop.series"))
+        assertEquals(listOf(AddonOffer.Movies), offers("shop.Movie"))
+        assertEquals(listOf(AddonOffer.LiveTv), offers("shop.tv"))
+    }
 }

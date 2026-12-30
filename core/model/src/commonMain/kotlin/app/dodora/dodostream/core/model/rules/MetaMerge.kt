@@ -50,6 +50,7 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         people = people or other.people,
         seasons = seasons or other.seasons,
         countries = countries or other.countries,
+        trailers = trailers or other.trailers,
     )
 
 private infix fun String?.or(other: String?): String? = if (isNullOrBlank()) other else this

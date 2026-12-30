@@ -1,11 +1,14 @@
 package app.dodora.dodostream.core.data.library
 
+import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.library.IdSource
 import app.dodora.dodostream.core.model.library.LibraryTitle
 import app.dodora.dodostream.core.model.library.TitleFields
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.TitleSource
+import app.dodora.dodostream.core.model.library.titleKindOf
+import app.dodora.dodostream.core.model.library.toTitleAnswer
 import kotlinx.coroutines.flow.first
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +33,16 @@ class TitleStoreTest : TitleTest() {
             assertEquals(title, hint(series("own:1", IdSource.Tvdb to "6")))
             // Known by its own ID from now on.
             assertEquals(title, hint(series("own:1")))
+        }
+
+    @Test
+    fun `a title keeps its kind when an answer of a dotted type says another one`() =
+        test {
+            // Stored while every unknown type counted as a film.
+            val title = hint(movie("shop:1"))
+            val answer = MetaDetail(id = "shop:1", type = "shop.series", name = "Salt").toTitleAnswer(titleKindOf("shop.series"))
+            titles.refresh(title, TitleSource.Loaded(listOf(answer), everyAddonAnswered = true))
+            assertEquals(TitleKind.Movie, titles.title(title).first()?.kind)
         }
 
     @Test

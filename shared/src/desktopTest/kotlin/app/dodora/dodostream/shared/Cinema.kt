@@ -238,6 +238,8 @@ object Cinema {
         isRich: Boolean = false,
         /** Its series has named seasons, people with roles and facts about episodes. Asked for each answer. */
         isExtended: () -> Boolean = { false },
+        /** A trailer of every title that is no video of YouTube. Asked for each answer. */
+        webTrailer: () -> String? = { null },
     ) = ScriptedAddon("cinema", manifest) { call ->
         if (isSilentAbout(call.resource)) return@ScriptedAddon AddonReply.Status(500)
         when (call.resource) {
@@ -257,7 +259,8 @@ object Cinema {
             "meta" -> {
                 all.find { it.id == call.id && !it.isPoor }?.let {
                     AddonReply.Json(
-                        meta(it, imdbId, isAnime, moreText(), hasImdbIds, isRich && it == Salt, isExtended() && it == Salt).toString(),
+                        meta(it, imdbId, isAnime, moreText(), hasImdbIds, isRich && it == Salt, isExtended() && it == Salt, webTrailer())
+                            .toString(),
                     )
                 }
                     ?: AddonReply.Status(404)
@@ -377,6 +380,11 @@ object Cinema {
         "The mast comes down in the first storm, and the caller moves closer to the coast with every night. " +
             "The station has six nights to find out who is speaking, and which of the ships is next."
 
+    /** The people of one episode: more guest stars than the panel names, and somebody else. */
+    private const val GUESTS =
+        """[{"name":"Ari Sol","role":"guestStar"},{"name":"Bo Reed","role":"GuestStar"},{"name":"Kit Moor","role":"writer"},
+            {"name":"Cleo Vann","role":"guestStar"},{"name":"Dov Lind","role":"guestStar"}]"""
+
     private const val SEASONS =
         """[{"season":1,"name":"The First Calls"},{"season":2,"name":"The Storm Season","overview":"$SEASON_OVERVIEW"}]"""
 
@@ -428,6 +436,7 @@ object Cinema {
         hasImdbId: Boolean = false,
         isRich: Boolean = false,
         isExtended: Boolean = false,
+        webTrailer: String? = null,
     ): JsonObject =
         buildJsonObject {
             put(
@@ -451,6 +460,7 @@ object Cinema {
                             )
                         }
                     }
+                    webTrailer?.let { put("trailers", buildJsonArray { add(buildJsonObject { put("source", it) }) }) }
                     putJsonArray("director") { add("Ola Brandvik") }
                     if (entry.seasons.isNotEmpty()) put("videos", episodes(entry, imdbId, isExtended))
                     if (isExtended) {
@@ -505,6 +515,7 @@ object Cinema {
                             if (index == 3) put("filler", true)
                             put("rating", listOf("7.6", "8.1", "7.9", "8.4", "8.0", "9.1")[index])
                         }
+                        if (isExtended && season == 1 && index == 3) put("people", DodoJson.parseToJsonElement(GUESTS))
                     },
                 )
             }

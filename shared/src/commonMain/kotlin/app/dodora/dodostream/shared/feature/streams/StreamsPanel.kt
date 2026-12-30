@@ -49,6 +49,7 @@ import app.dodora.dodostream.core.designsystem.resources.streams_clear_filters
 import app.dodora.dodostream.core.designsystem.resources.streams_external
 import app.dodora.dodostream.core.designsystem.resources.streams_failed
 import app.dodora.dodostream.core.designsystem.resources.streams_filtered
+import app.dodora.dodostream.core.designsystem.resources.streams_guest_stars
 import app.dodora.dodostream.core.designsystem.resources.streams_last_used
 import app.dodora.dodostream.core.designsystem.resources.streams_no_addon
 import app.dodora.dodostream.core.designsystem.resources.streams_no_stream_addon
@@ -136,6 +137,13 @@ private fun Heading(target: PlayTarget) {
         DodoText(text = target.title.name, style = DodoTheme.typography.title, maxLines = 1)
         val episode = target.episodeText() ?: return@Column
         DodoText(text = episode, style = DodoTheme.typography.bodySmall, color = DodoTheme.colors.onSurfaceVariant, maxLines = 1)
+        val guests = target.guestStars.ifEmpty { return@Column }
+        DodoText(
+            text = pluralStringResource(Res.plurals.streams_guest_stars, guests.size, guests.joinToString(", ")),
+            style = DodoTheme.typography.bodySmall,
+            color = DodoTheme.colors.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
