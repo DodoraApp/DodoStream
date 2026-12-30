@@ -111,6 +111,8 @@ data object SubtitleSettingsRoute : NavKey
 @Serializable
 internal data class DetailsRoute(
     val title: ShownTitle,
+    /** The episode a link asked for. */
+    val videoId: String? = null,
 ) : NavKey
 
 /** The parts of a collection. */

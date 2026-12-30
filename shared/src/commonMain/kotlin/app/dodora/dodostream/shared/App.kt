@@ -52,7 +52,9 @@ import app.dodora.dodostream.core.designsystem.resources.message_settings_reset
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.designsystem.theme.DodoThemePresets
+import app.dodora.dodostream.core.model.AppLink
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.isCollectionType
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.sync.TrackingService
@@ -229,9 +231,7 @@ fun App(modifier: Modifier = Modifier) {
     OfflineMessageEffect(koinInject<Connectivity>(), messages)
     // Everybody starts at Home, with pages of their own.
     val navigator = key(active?.id) { rememberAppNavigator() }
-    val openTitle: (ShownTitle) -> Unit = { title ->
-        navigator.open(if (title.isCollection) CollectionRoute(title) else DetailsRoute(title))
-    }
+    val openTitle: (ShownTitle) -> Unit = { navigator.open(pageOf(it)) }
     val play: (PlayTarget) -> Unit = { target ->
         scope.launch {
             val isKnown = playback.knowsWhatToPlay(target)
@@ -310,10 +310,10 @@ fun App(modifier: Modifier = Modifier) {
                     DownloadDialogs(active.id, onChooseStream = { navigator.open(DownloadRoute(it, emptyList())) })
                 }
                 // Never over a film or a page somebody just opened.
-                if (link != null) {
+                if (link is AppLink.Install) {
                     key(link) {
                         AddonLinkPanel(
-                            link = link,
+                            link = link.address,
                             onInstall = {
                                 val _ = addonStore.install(active.id, it)
                                 messages.show(AppMessage(Res.string.addons_installed, it.manifest.name))
@@ -321,13 +321,20 @@ fun App(modifier: Modifier = Modifier) {
                             onClose = addonLinks::close,
                         )
                     }
-                } else if (top == TabsRoute) {
+                } else if (link == null && top == TabsRoute) {
                     UpdateDialog(
                         onOpenSettings = {
                             navigator.selectTab(AppTab.Settings)
                             navigator.open(AboutRoute)
                         },
                     )
+                }
+                // A page never takes the place of the player; it waits until that is closed.
+                if (link != null && link !is AppLink.Install && navigator.backStack.none { it is PlayerRoute }) {
+                    LaunchedEffect(link) {
+                        routeOf(link)?.let(navigator::open)
+                        addonLinks.close()
+                    }
                 }
                 NavDisplay(
                     backStack = navigator.backStack,
@@ -393,7 +400,8 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<DetailsRoute> { route ->
                                 val koin = currentKoinScope()
-                                val details = viewModel { koin.get<DetailsViewModel> { parametersOf(active.id, route.title) } }
+                                val details =
+                                    viewModel { koin.get<DetailsViewModel> { parametersOf(active.id, route.title, route.videoId) } }
                                 DodoScreenFocus {
                                     DetailsScreen(
                                         viewModel = details,
@@ -650,6 +658,29 @@ fun App(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The page of what a card shows. */
+private fun pageOf(
+    title: ShownTitle,
+    videoId: String? = null,
+): NavKey = if (title.isCollection) CollectionRoute(title) else DetailsRoute(title, videoId)
+
+/** The page a link asks for. It knows no name; the page learns it from the add-ons. An install link asks on its own. */
+private fun routeOf(link: AppLink): NavKey? =
+    when (link) {
+        is AppLink.Detail -> {
+            val title = ShownTitle(link.type, link.id, name = "", isCollection = isCollectionType(link.type))
+            pageOf(title, link.videoId)
+        }
+
+        is AppLink.Search -> {
+            SearchRoute(link.text)
+        }
+
+        is AppLink.Install -> {
+            null
+        }
+    }
 
 /** What the update from the old app brought. It comes before everything else, in the look of a new app. */
 @Composable

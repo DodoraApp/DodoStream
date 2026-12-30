@@ -67,6 +67,8 @@ import kotlinx.coroutines.launch
 internal class DetailsViewModel(
     private val profile: ProfileId,
     private val shown: ShownTitle,
+    /** The episode a link asked for: the page shows its season and starts the row at it. */
+    private val linkedVideoId: String?,
     private val details: DetailsStore,
     private val titles: TitleRepository,
     private val journal: JournalRepository,
@@ -279,8 +281,14 @@ internal class DetailsViewModel(
                 }
             combine(known, answers, chosen, ::Triple).flatMapLatest { (known, answers, chosen) ->
                 val action = action(known, answers)
-                val season = if (chosen == null) known.journal.openingSeason(action ?: MainAction.Play()) else chosen.number
-                episodes(known, season).map { state(known, answers, action, season, it) }
+                val linked = linkedVideoId?.let { wanted -> known.journal.episodes.find { it.videoId == wanted } }
+                val season =
+                    when {
+                        chosen != null -> chosen.number
+                        linked != null -> linked.season
+                        else -> known.journal.openingSeason(action ?: MainAction.Play())
+                    }
+                episodes(known, season).map { state(known, answers, action, season, linked?.key, it) }
             }
         }
 
@@ -305,6 +313,7 @@ internal class DetailsViewModel(
         answers: Details,
         action: MainAction?,
         season: Int?,
+        linked: EpisodeKey?,
         episodes: List<EpisodeState>,
     ): DetailsState {
         val now = nowMillis()
@@ -327,7 +336,10 @@ internal class DetailsViewModel(
                         numbers = journal.episodes.map { it.season }.distinct(),
                         selected = season,
                         episodes = episodes.map { DetailsEpisode(it, it.episode.isReleased(now), videos[it.episode.videoId]) },
-                        next = (action as? MainAction.Play)?.episode?.key ?: (action as? MainAction.Wait)?.episode?.key,
+                        next =
+                            linked
+                                ?: (action as? MainAction.Play)?.episode?.key
+                                ?: (action as? MainAction.Wait)?.episode?.key,
                         marks = journal.marks(shown.kind, MarkScope.Season(season), now),
                         names = merged?.seasonNames().orEmpty(),
                         overview =

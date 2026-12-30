@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.data.addons
 
+import app.dodora.dodostream.core.model.AppLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -18,10 +19,10 @@ class AddonLinksTest {
         assertNull(links.waiting.value)
 
         links.open(link)
-        assertEquals(link, links.waiting.value)
+        assertEquals(AppLink.Install(link), links.waiting.value)
 
         links.open("stremio://other.test/tt123")
-        assertEquals(link, links.waiting.value)
+        assertEquals(AppLink.Install(link), links.waiting.value)
         links.close()
         assertNull(links.waiting.value)
     }
@@ -31,6 +32,23 @@ class AddonLinksTest {
         val links = AddonLinks()
         links.open(link)
         links.open("STREMIO://other.test/manifest.json?key=1")
-        assertEquals("STREMIO://other.test/manifest.json?key=1", links.waiting.value)
+        assertEquals(AppLink.Install("STREMIO://other.test/manifest.json?key=1"), links.waiting.value)
+    }
+
+    @Test
+    fun `the newest link waits, whether it installs or opens a page`() {
+        val links = AddonLinks()
+        links.open(link)
+        links.open("stremio:///search?search=salt")
+        assertEquals(AppLink.Search("salt"), links.waiting.value)
+
+        links.open("stremio:///detail/movie/tt1")
+        assertEquals(AppLink.Detail("movie", "tt1"), links.waiting.value)
+
+        links.open("stremio:///detail/movie")
+        assertEquals(AppLink.Detail("movie", "tt1"), links.waiting.value)
+
+        links.open(link)
+        assertEquals(AppLink.Install(link), links.waiting.value)
     }
 }

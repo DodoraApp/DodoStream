@@ -99,6 +99,10 @@ internal fun ShownTitle.filledWith(details: MetaDetail): ShownTitle {
 
 internal fun ShownTitle.filledWith(other: ShownTitle) =
     copy(
+        // Only a link opens a page without a name, and then without a poster as well.
+        name = name.ifBlank { other.name },
+        posterUrl = posterUrl ?: other.posterUrl.takeIf { name.isBlank() },
+        posterShape = posterShape ?: other.posterShape.takeIf { name.isBlank() },
         backdropUrl = backdropUrl ?: other.backdropUrl,
         logoUrl = logoUrl ?: other.logoUrl,
         landscapeUrl = landscapeUrl ?: other.landscapeUrl,
@@ -120,7 +124,8 @@ internal fun ShownTitle.toAnswer() =
         contentId = id,
         fields =
             TitleFields(
-                name = name,
+                // A page opened by a link has none yet.
+                name = name.ifBlank { null },
                 year = year?.take(YEAR_DIGITS)?.toIntOrNull(),
                 poster = posterUrl,
                 posterShape = posterShape,

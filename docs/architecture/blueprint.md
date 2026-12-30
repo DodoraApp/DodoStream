@@ -8,7 +8,7 @@ How the app works and how it is built. Binding until it is changed here. The rea
 - **Routes:** Tabs → Details → Player. A channel starts from its card. Catalog grid, the pages of the settings and profile editing are pushed. Stream selection is a panel over its origin (sheet on compact windows), not a page.
 - **Continue Watching starts playback directly.** Details opens from the "…" menu.
 - **Leaving the player** returns to where playback started, with the same card focused.
-- **Links:** A `stremio://` link whose path ends in `/manifest.json` is the install button of a website; it asks "Install …?" once a profile is active and installs the add-on. Other deep links only open the app.
+- **Links:** A `stremio://` link whose path ends in `/manifest.json` is the install button of a website; it asks "Install …?" once a profile is active and installs the add-on. `stremio:///detail/{type}/{id}` opens the page of a title, at its episode with `/{videoId}`, and `stremio:///search?search={text}` the search. Such a link only opens a page: it waits for the profile and its PIN and, while something plays, for the player to close. It is read strictly (the parts percent-encoded, with limits of length), and the newest link wins. Other links only open the app.
 
 ### Back
 

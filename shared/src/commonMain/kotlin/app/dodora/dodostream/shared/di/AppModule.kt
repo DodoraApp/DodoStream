@@ -178,8 +178,8 @@ fun appModule(
     factory { (profile: ProfileId) -> HistoryViewModel(profile, get(), nowMillis, io) }
     single { DownloadQuestions(get(), get(), get()) }
     factory { (profile: ProfileId) -> DownloadsViewModel(profile, get(), get(), io) }
-    factory { (profile: ProfileId, title: ShownTitle) ->
-        DetailsViewModel(profile, title, get(), get(), get(), get(), get(), get(), get(), get(), nowMillis)
+    factory { (profile: ProfileId, title: ShownTitle, videoId: String?) ->
+        DetailsViewModel(profile, title, videoId, get(), get(), get(), get(), get(), get(), get(), get(), nowMillis)
     }
     factory { (profile: ProfileId, title: ShownTitle) ->
         CollectionViewModel(profile, title, get(), MyListTitles(profile, get(), get()))
