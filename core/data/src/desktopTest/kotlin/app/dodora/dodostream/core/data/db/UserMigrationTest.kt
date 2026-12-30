@@ -43,6 +43,21 @@ class UserMigrationTest : DatabaseTest() {
         }
     }
 
+    @Test
+    fun `a series choice of version 1 has no stream filter and the order of the add-on`() {
+        files.createDirectories(directory)
+        files.copy(schemas / "1.db", userFile)
+        val old = JdbcSqliteDriver("jdbc:sqlite:$userFile")
+        old.run("PRAGMA user_version=1")
+        old.fill(1)
+        old.close()
+        val driver = drivers.openUser().driver
+        val columns = "filter_ready,filter_service,filter_source,filter_max_age_days,filter_max_bits,stream_order"
+        val set = columns.split(",").joinToString(" AND ") { "$it IS NULL" }
+        assertEquals("de", driver.queryText("SELECT audio_language FROM series_choice WHERE $set"))
+        driver.close()
+    }
+
     private fun SqlDriver.tables(): List<String> =
         checkNotNull(queryText("SELECT group_concat(name) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")).split(",")
 }

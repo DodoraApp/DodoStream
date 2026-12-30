@@ -171,6 +171,14 @@ export interface StreamBehaviorHints {
   videoHash?: string;
   videoSize?: number;
   filename?: string;
+  /** Extended SDK contract, streams. */
+  service?: string;
+  cached?: boolean;
+  indexer?: string;
+  publishDate?: string;
+  /** In seconds. */
+  duration?: number;
+  folderName?: string;
 }
 
 export interface Stream extends Omit<Sdk.Stream, 'behaviorHints' | 'subtitles'> {

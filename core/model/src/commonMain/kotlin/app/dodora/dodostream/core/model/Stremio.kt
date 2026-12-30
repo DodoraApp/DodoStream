@@ -289,6 +289,14 @@ data class StreamBehaviorHints(
     val filename: String? = null,
     val videoHash: String? = null,
     val videoSize: Long? = null,
+    // Sent by extended add-ons. A wrong value is left out on its own.
+    @Serializable(with = LenientText::class) val service: String? = null,
+    @Serializable(with = LenientFlag::class) val cached: Boolean? = null,
+    @Serializable(with = LenientText::class) val indexer: String? = null,
+    @Serializable(with = LenientText::class) val publishDate: String? = null,
+    /** In seconds. */
+    @Serializable(with = LenientNumber::class) val duration: Double? = null,
+    @Serializable(with = LenientText::class) val folderName: String? = null,
 )
 
 @Serializable

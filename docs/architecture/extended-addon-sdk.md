@@ -96,6 +96,23 @@ Also those inside a stream.
 | `forced`          | true or false | Before the guess from the language text; `false` also counts |
 | `hearingImpaired` | true or false | As `forced`                                                  |
 
+## Streams
+
+All of these are fields of a stream's `behaviorHints`.
+
+| Field         | Shape                                                           | Use                                                                  |
+| ------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `service`     | text                                                            | The service the stream comes from, shown as the add-on writes it     |
+| `cached`      | true or false                                                   | Whether the service has the file ready; missing means unknown        |
+| `indexer`     | text                                                            | Where the add-on found the stream                                    |
+| `publishDate` | date or date and time of ISO 8601; without a time, midnight UTC | Age; a date in the future counts as new                              |
+| `duration`    | seconds, more than 0, number or text                            | With the size of the file the data rate                              |
+| `folderName`  | text                                                            | Read for the resolution only if no other text of the stream names it |
+
+A field counts before a guess from the text, and nothing is guessed for these. Services and sources are compared without regard to case. None of these fields makes a peer-to-peer stream playable, and on such a stream only `folderName` is read, so it is always counted.
+
+**Filters and order.** A series can keep "ready to play" (`cached: false` is hidden), a service, a source, an age of up to a week, a month or a year, a data rate of up to 10, 25 or 50 Mbit/s, and an order: as the add-on sends them, largest, smallest or newest first. A filter keeps streams without the value under "Not specified"; an order puts them last, within each add-on, and leaves equal ones as sent. Attempts after a failed stream and "Start first stream automatically" follow that list; the remembered stream and the `bingeGroup` come first. The panel does not offer these choices yet, see [the plan](../plan/extended-addon-sdk.md#phase-11-more-filters-for-streams).
+
 ## Catalogs and types
 
 Catalogs of type `person` are not searched. A dotted type says its kind with its last part, in any case: `x.series` and `x.anime` are series, `x.movie` and `x.film` films, `x.tv` and `x.channel` channels. Requests keep the type as the add-on writes it.

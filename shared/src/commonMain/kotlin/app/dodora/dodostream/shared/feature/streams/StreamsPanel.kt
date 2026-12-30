@@ -123,7 +123,7 @@ internal fun StreamsPanel(
             if (!state.choices.isEmpty) Filters(state, viewModel::setFilter)
             val entries = state.entries ?: return@Column
             if (entries.isEmpty()) {
-                NothingThere(state, onClear = { viewModel.setFilter(StreamFilter()) }, onOpenAddons = onOpenAddons)
+                NothingThere(state, onClear = { viewModel.setFilter(StreamFilter(sort = state.filter.sort)) }, onOpenAddons = onOpenAddons)
             } else {
                 StreamList(entries, state.lastUsed, choose, onRetry = viewModel::retry)
             }

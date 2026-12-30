@@ -184,7 +184,7 @@ fun appModule(
     factory { (profile: ProfileId, title: ShownTitle) ->
         CollectionViewModel(profile, title, get(), MyListTitles(profile, get(), get()))
     }
-    factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get()) }
+    factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get(), nowMillis) }
     single { TrackSources(SubtitleStore(get(), get()), SubtitleFiles(get(), io), TrackChoiceStore(get()), get()) }
     single { IntroStore(get(), get()) }
     single { AniSkipStore(get(), get(), get()) }

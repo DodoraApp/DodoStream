@@ -22,7 +22,7 @@ The same add-ons exist scripted and local, with the same names. Each one has a s
 | ------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `main`             | Catalogs, metadata, streams, subtitles, similar titles, animated posters; fast and complete                | The normal case                                                      |
 | `overlap`          | Same titles as `main` with other names, artwork and missing fields                                         | Merging in add-on order, no duplicate cards or rows                  |
-| `streams`          | Streams with `bingeGroup` and `proxyHeaders`; locally also dozens of subtitles                             | Lists per add-on, next episode, long subtitle lists                  |
+| `streams`          | Streams with `bingeGroup`, `proxyHeaders` and the extended stream fields; locally also dozens of subtitles | Lists per add-on, next episode, long subtitle lists                  |
 | `twin-a`, `twin-b` | One manifest ID at two URLs with different settings                                                        | Identity by URL                                                      |
 | `slow`             | Correct answers after 8 seconds                                                                            | Nobody waits for it, late content does not move focus                |
 | `flaky`            | A fixed sequence: 500, 429 with `Retry-After`, then correct                                                | Retries, distance between them                                       |

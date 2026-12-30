@@ -110,6 +110,7 @@ Start `collections` together with `main`, `overlap`, `slow` and `down`, as in th
 | Specials, several seasons, a weekly running one  | Salt & Static: season 3 runs from 4 December 2026 to 5 February 2027 |
 | More than 1,000 episodes, seasons named by year  | The Long Ferry: 1,225 episodes                                       |
 | Next episode from the same source (`bingeGroup`) | Night Bus Diner, season 3, streams of Back Channel                   |
+| Service, ready to play, source, age, data rate   | The first three streams of Back Channel; the others say nothing      |
 | A whole season on one day                        | Fathom Nine                                                          |
 | A new episode every day                          | Tiny Courtroom                                                       |
 

@@ -84,12 +84,13 @@ internal fun streamsState(
     sections: List<AddonStreams>,
     filter: StreamFilter,
     lastUsed: StreamKey?,
+    nowMillis: Long,
     failed: Set<StreamKey> = emptySet(),
 ): StreamsState {
     fun item(stream: ListedStream) = StreamsEntry.Item(stream, stream.key == lastUsed, stream.key in failed)
 
     val found = sections.associate { it.addon to (it.answer as? Cached.Found)?.value.orEmpty() }
-    val listed = found.mapValues { (addon, streams) -> listStreams(addon, streams, filter) }
+    val listed = found.mapValues { (addon, streams) -> listStreams(addon, streams, filter, nowMillis) }
     val entries =
         sections.flatMap { section ->
             val heading = StreamsEntry.Heading(section.addon, section.name)
@@ -125,7 +126,7 @@ internal fun streamsState(
     return StreamsState(
         entries = entries,
         filter = filter,
-        choices = filterChoices(listed.mapValues { (_, streams) -> streams.map { it.facts } }, filter),
+        choices = filterChoices(listed.mapValues { (_, streams) -> streams.map { it.facts } }, filter, nowMillis),
         addonNames = sections.associate { it.addon to it.name },
         isFilteredOut = entries.isEmpty() && found.values.any { it.isNotEmpty() },
         // A stream that has just failed is the last one to offer again.

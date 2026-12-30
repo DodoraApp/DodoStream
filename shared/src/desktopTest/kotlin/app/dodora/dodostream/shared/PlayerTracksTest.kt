@@ -14,11 +14,19 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
+import app.dodora.dodostream.core.data.library.TitleRepository
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.settings.SettingsStore
+import app.dodora.dodostream.core.data.streams.StreamStore
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.library.TitleAnswer
+import app.dodora.dodostream.core.model.library.TitleFields
+import app.dodora.dodostream.core.model.library.TitleKind
+import app.dodora.dodostream.core.model.library.TitleSource
 import app.dodora.dodostream.core.model.settings.PlaybackSettings
+import app.dodora.dodostream.core.model.streams.StreamFilter
+import app.dodora.dodostream.core.model.streams.StreamSort
 import app.dodora.dodostream.shared.feature.player.SimulatedStream
 import app.dodora.dodostream.shared.feature.tracks.TracksCast
 import org.koin.core.context.GlobalContext
@@ -32,6 +40,8 @@ class PlayerTracksTest : AppTest() {
     override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false }), StreamAddons.lantern(), StreamAddons.chorus()))
     private var settings = PlaybackSettings(startsFirstStream = false, audioLanguages = listOf("de"), subtitleLanguages = listOf("de"))
 
+    private var sort = StreamSort.AsSent
+
     private val askedForSubtitles get() = requests.filter { "chorus.test/subtitles" in it }
 
     override suspend fun prepare() {
@@ -41,6 +51,9 @@ class PlayerTracksTest : AppTest() {
         // Settings belong to the active profile, which the app has not loaded yet.
         koin.get<ProfileStore>().load()
         koin.get<SettingsStore>().changePlayback { settings }
+        val series = TitleAnswer(TitleKind.Series, "series", "salt", fields = TitleFields(name = "Salt & Static"))
+        val title = koin.get<TitleRepository>().ensure(ProfileId(1), TitleSource.Hint(series))
+        koin.get<StreamStore>().setFilter(title, StreamFilter(sort = sort))
     }
 
     private fun film(
@@ -179,6 +192,17 @@ class PlayerTracksTest : AppTest() {
     private fun SkikoComposeUiTest.pressRow(tag: String) {
         onNodeWithTag("tracks-list").performScrollToNode(hasTestTag(tag))
         press(tag)
+    }
+
+    @Test
+    fun `the first stream that starts by itself is the first of the order chosen for the series`() {
+        settings = settings.copy(startsFirstStream = true)
+        sort = StreamSort.Smallest
+        onDetails {
+            press("details-action")
+            waitUntilPlaying()
+            assertEquals("https://files.test/720", engines.last().opened.single().url)
+        }
     }
 
     private fun onFilm(block: suspend SkikoComposeUiTest.() -> Unit) =

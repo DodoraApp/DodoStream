@@ -193,7 +193,13 @@ CREATE TABLE series_choice(
   subtitle_language TEXT,                -- NULL = never chosen, 'none' = off
   subtitle_delay_ms INTEGER, picture_fit TEXT,
   filter_addon_id INTEGER REFERENCES addon(id) ON DELETE SET NULL,
-  filter_resolution INTEGER, filter_max_bytes INTEGER
+  filter_resolution INTEGER, filter_max_bytes INTEGER,
+  -- Since version 2. NULL = no filter, the order of the add-on; unknown values are read the same way.
+  filter_ready INTEGER,                  -- 1 = only what the service has ready
+  filter_service TEXT, filter_source TEXT,
+  filter_max_age_days INTEGER,
+  filter_max_bits INTEGER,               -- bits per second
+  stream_order TEXT                      -- 'largest', 'smallest', 'newest'
 );
 
 CREATE TABLE user_list(
@@ -519,6 +525,7 @@ The stores of `library`, `playback`, `request` and `cache` hide the generated cl
 - `1.db` and `1.sql` belong to the released 1.0.0 and never change. Every change of the tables needs a migration.
 - `dodoVerify` runs `:core:data:verifySqlDelightMigration`.
 - A second test opens `1.db` with data, migrates and compares the content.
+- Version 2 added the stream filters and the order to `series_choice`.
 - `cache.db` has no migrations. A wrapper schema carries `CACHE_VERSION`; another version drops and recreates the tables. A test compares a checksum of the CREATE statements, so nobody forgets to raise it.
 
 ### 3.7 Damaged database
