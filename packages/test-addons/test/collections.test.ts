@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { manifestOf } from '../src/addons';
 import { mainManifest } from '../src/addons/main';
 import { ROLES } from '../src/cast';
-import { CatalogResponse, MetaDetail, MetaPreview } from '../src/protocol';
+import { CatalogResponse, MetaPreview } from '../src/protocol';
 import { withLineUp } from './helpers';
 
 const line = withLineUp(['collections', 'main', 'overlap', 'live', 'slow', 'down'], 24000, {
@@ -361,15 +361,5 @@ describe('extended scalar fields', () => {
     assert.equal(typeof mainSeries.videos?.[0].rating, 'string');
     assert.equal(typeof overlapSeries.videos?.[0].ids?.tvdb, 'string');
     assert.equal(typeof overlapSeries.videos?.[0].rating, 'number');
-  });
-
-  it('sends channel IDs and channel numbers in both scalar forms', async () => {
-    const channels = await line.catalog('live', 'tv/channels');
-    assert.ok(channels.some((channel) => typeof channel.channelNumber === 'string'));
-    assert.ok(channels.some((channel) => typeof channel.channelNumber === 'number'));
-    assert.ok(channels.every((channel) => channel.ids));
-    const detail: MetaDetail = await line.meta('live', 'tv', 'dodo:tv:kestrel-one');
-    assert.equal(detail.channelNumber, channels[0].channelNumber);
-    assert.deepEqual(detail.ids, channels[0].ids);
   });
 });

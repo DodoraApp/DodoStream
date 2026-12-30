@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.model.rules
 
+import app.dodora.dodostream.core.model.AppExtras
 import app.dodora.dodostream.core.model.CollectionBlock
 import app.dodora.dodostream.core.model.DodoJson
 import app.dodora.dodostream.core.model.MetaDetail
@@ -34,6 +35,19 @@ class MetaMergeTest {
         val merged =
             mergeMeta(listOf(MetaDetail(poster = "one"), MetaDetail(animatedPoster = "moving"), MetaDetail(animatedPoster = "other")))
         assertEquals("moving", merged?.animatedPoster)
+    }
+
+    @Test
+    fun `season posters of a second add-on fill what the first does not say`() {
+        val first = MetaDetail(seasons = listOf(MetaSeason(1, "One")), appExtras = AppExtras(certification = "12"))
+        val second =
+            MetaDetail(
+                seasons = listOf(MetaSeason(1, poster = "other")),
+                appExtras = AppExtras(certification = "16", seasonPosters = mapOf(1 to "one")),
+            )
+        val merged = mergeMeta(listOf(first, second))
+        assertEquals(AppExtras(certification = "12", seasonPosters = mapOf(1 to "one")), merged?.appExtras)
+        assertEquals("one", merged?.seasonPoster(1))
     }
 
     @Test

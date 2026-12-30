@@ -25,7 +25,7 @@ What the pages do with them is in [the blueprint](blueprint.md), what they cost 
 | `criticRating`                        | 0–100                                                                                                            | Rotten Tomatoes, before the same source in `ratings`      |
 | `studios`, `networks`, `countries`    | strings                                                                                                          | Facts; `countries` before `country` to recognise an anime |
 | `endDate`, `airDays`, `airTime`       | date, weekday names, "21:00"                                                                                     | Years and airing times                                    |
-| `seasons`                             | **`season`**, `name`, `overview`                                                                                 | Season names and overviews                                |
+| `seasons`                             | **`season`**, `name`, `overview`, `poster`                                                                       | Season names, overviews and posters                       |
 | `trailers`                            | **`source`** (YouTube ID or address), `type`, `name`; also stream objects                                        | Trailers                                                  |
 
 A `landscapePoster` alone does not make a row landscape: that follows `posterShape`. Continue Watching keeps its stored picture.
@@ -37,6 +37,8 @@ A `landscapePoster` alone does not make a row landscape: that follows `posterSha
 **People.** With at least one usable entry, `people` replaces the other sources of cast and crew as a whole. Directors and creators come first as given, then actors, guest stars, writers, producers and composers. A name appears once, with its first role. Actors show their character, everybody else the role. The `id` is kept and not used yet.
 
 **Seasons.** A name is shown if it says more than the number, so "Season 2" or "2. Staffel" stays the app's own "Season 2". The first entry of a season counts.
+
+**Season posters.** Many add-ons send `app_extras.seasonPosters`, an object of season number and address; the `poster` of `seasons` comes first, a list is ignored, and nothing wrong inside `app_extras` takes the title with it.
 
 **Trailers.** A stream object gives its `ytId`, `url` or `externalUrl` as the source and its `title` or `name` as the name. An address of a video at YouTube counts as its ID; any other http or https address opens in the browser, and everything else is left out. `trailers` come first, `trailerStreams` add the videos that are missing. Without a `name`, a `type` of one word other than "Trailer" names the video.
 

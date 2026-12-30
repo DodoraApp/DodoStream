@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.model
 
+import app.dodora.dodostream.core.model.rules.seasonPoster
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -91,6 +92,48 @@ class ExtendedMetaTest {
         assertEquals(listOf(MetaVideo(id = "e")), meta.videos)
         val preview = DodoJson.decodeFromString<MetaPreview>("""{"id":"a","landscapePoster":{}}""")
         assertNull(preview.landscapePoster)
+    }
+
+    @Test
+    fun `the posters of seasons are read from an object, and a wrong entry is left out`() {
+        val meta = read(""""app_extras":{"seasonPosters":{"0":"zero","1":"one","two":"b","3":4,"4":" ","5":{}}}""")
+        assertEquals("Kept", meta.name)
+        assertEquals(mapOf(0 to "zero", 1 to "one"), meta.appExtras?.seasonPosters)
+    }
+
+    @Test
+    fun `a list of season posters is accepted and ignored`() {
+        val meta = read(""""app_extras":{"seasonPosters":["a","b"],"certification":"12"}""")
+        assertEquals("12", meta.appExtras?.certification)
+        assertNull(meta.appExtras?.seasonPosters)
+    }
+
+    @Test
+    fun `nothing in app_extras takes the title along`() {
+        listOf("7", "\"text\"", "[]", "null", "{}", """{"seasonPosters":"a"}""").forEach {
+            val meta = read(""""app_extras":$it""")
+            assertEquals("Kept", meta.name)
+            assertNull(meta.appExtras, it)
+        }
+        val mixed =
+            read(
+                """"app_extras":{"cast":[{"name":"Ada","character":{},"photo":"p"},7,{"character":"x"}],"directors":"Bo",
+                "writers":{},"certification":[],"seasonPosters":{"1":"one"}}""",
+            )
+        assertEquals(AppExtras(cast = listOf(CastMember("Ada", photo = "p")), seasonPosters = mapOf(1 to "one")), mixed.appExtras)
+    }
+
+    @Test
+    fun `the poster of a season comes from seasons first and then from app_extras`() {
+        val meta =
+            read(
+                """"seasons":[{"season":1,"poster":"own"},{"season":2,"poster":7}],
+                "app_extras":{"seasonPosters":{"1":"other","2":"second"}}""",
+            )
+        assertEquals("own", meta.seasonPoster(1))
+        assertEquals("second", meta.seasonPoster(2))
+        assertNull(meta.seasonPoster(3))
+        assertNull(meta.seasonPoster(null))
     }
 
     @Test

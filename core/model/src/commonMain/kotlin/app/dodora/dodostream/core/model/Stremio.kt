@@ -128,7 +128,8 @@ data class AppExtras(
     val directors: List<CastMember>? = null,
     val writers: List<CastMember>? = null,
     val certification: String? = null,
-    val seasonPosters: List<String>? = null,
+    /** Poster addresses by season number. */
+    val seasonPosters: Map<Int, String>? = null,
 )
 
 @Serializable
@@ -193,6 +194,7 @@ data class MetaSeason(
     val season: Int,
     val name: String? = null,
     val overview: String? = null,
+    val poster: String? = null,
 )
 
 @Serializable
@@ -224,7 +226,9 @@ data class MetaDetail(
     @Serializable(with = LenientText::class) val animatedPoster: String? = null,
     val behaviorHints: MetaBehaviorHints? = null,
     @Serializable(with = CollectionBlockSerializer::class) val collection: CollectionBlock? = null,
-    @SerialName("app_extras") val appExtras: AppExtras? = null,
+    @SerialName("app_extras")
+    @Serializable(with = LenientAppExtras::class)
+    val appExtras: AppExtras? = null,
     // Sent by extended add-ons. A wrong value is left out on its own.
     @Serializable(with = LenientIds::class) val ids: Map<String, String>? = null,
     @Serializable(with = LenientText::class) val originalTitle: String? = null,

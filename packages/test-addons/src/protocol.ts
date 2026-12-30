@@ -18,7 +18,7 @@ export type CatalogType = Sdk.ContentType | 'anime' | 'collection';
 /** Titles keep their SDK type; a collection may also be the type of the title itself. */
 export type MetaType = Sdk.ContentType | 'collection';
 
-/** docs/plan/extended-addon-sdk.md, contract: provider IDs may be text or numbers. */
+/** docs/architecture/extended-addon-sdk.md: provider IDs may be text or numbers. */
 export type MetaIds = Partial<
   Record<
     'imdb' | 'tmdb' | 'tvdb' | 'mal' | 'anilist' | 'kitsu' | 'anidb' | 'simkl' | 'trakt',
@@ -85,8 +85,6 @@ export interface MetaPreview extends Omit<Sdk.MetaPreview, 'type'> {
   ids?: MetaIds;
   /** Extended SDK contract, collection block; an empty object still marks a collection. */
   collection?: CollectionBlock;
-  /** Extended SDK contract, channels. */
-  channelNumber?: string | number;
   /** Extended SDK contract, a moving version of the poster. */
   animatedPoster?: string;
   genres?: string[];
@@ -144,11 +142,13 @@ export interface MetaDetail extends Omit<Sdk.MetaDetail, 'behaviourHints' | 'vid
   ids?: MetaIds;
   /** Extended SDK contract, collection block; an empty object still marks a collection. */
   collection?: CollectionBlock;
-  /** Extended SDK contract, channels. */
-  channelNumber?: string | number;
   /** Extended SDK contract, a moving version of the poster. */
   animatedPoster?: string;
   videos?: MetaVideo[];
+  /** Extended SDK contract, seasons. */
+  seasons?: { season: number; poster?: string }[];
+  /** Not part of the protocol, many add-ons send it: poster addresses by season number. */
+  app_extras?: { seasonPosters?: Record<string, string> };
   trailers?: Trailer[];
   trailerStreams?: Stream[];
   behaviorHints?: MetaBehaviorHints;

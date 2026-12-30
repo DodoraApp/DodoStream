@@ -89,6 +89,17 @@ describe('main', () => {
     assert.ok((await large.arrayBuffer()).byteLength > 8_000_000);
   });
 
+  it('sends posters of seasons, one series in each of the two places', async () => {
+    const salt = await line.meta('main', 'series', 'dodo:salt-and-static');
+    const moth = await line.meta('main', 'series', 'dodo:moth-season');
+    const posters = [
+      ...Object.values(salt.app_extras?.seasonPosters ?? {}),
+      ...(moth.seasons ?? []).flatMap((season) => season.poster ?? []),
+    ];
+    assert.equal(posters.length, 4);
+    for (const poster of posters) assert.equal((await fetch(poster)).status, 200, poster);
+  });
+
   it('sends every field of a film', async () => {
     const film = await line.meta('main', 'movie', 'dodo:the-last-cartographer');
     for (const key of [

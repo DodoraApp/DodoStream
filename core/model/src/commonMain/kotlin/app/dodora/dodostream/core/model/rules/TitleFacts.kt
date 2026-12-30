@@ -76,6 +76,13 @@ fun MetaDetail.titleFacts(
     )
 }
 
+/** The poster of [season]: the one of `seasons` first, then the one of `app_extras`. */
+fun MetaDetail.seasonPoster(season: Int?): String? {
+    if (season == null) return null
+    val named = seasons?.find { it.season == season }?.poster
+    return listOf(named, appExtras?.seasonPosters?.get(season)).firstNotNullOfOrNull { it?.trim()?.ifEmpty { null } }
+}
+
 /** The names of the seasons that say more than their number, by number. */
 fun MetaDetail.seasonNames(): Map<Int?, String> =
     seasons

@@ -64,7 +64,7 @@ No order and no promise.
 
 - **Ranking streams.** They stay in the order of the add-ons, which give no reliable facts about quality to sort by.
 - **Search while typing.** Each letter would ask every catalog of every add-on. It needs a source of our own.
-- **Person pages.** Add-ons do not offer them.
+- **Person pages.** Hardly any add-on offers them.
 - **Kids profile.** Age ratings from add-ons are too incomplete to promise protection.
 - **Custom lists** beside My List.
 - **Smaller ideas:** voice search, accessibility, shuffle play, watch statistics, own skip length, less animation, suggestions from your history, news about updated add-ons.

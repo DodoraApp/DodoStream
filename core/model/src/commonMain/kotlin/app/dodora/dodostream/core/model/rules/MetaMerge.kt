@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.model.rules
 
+import app.dodora.dodostream.core.model.AppExtras
 import app.dodora.dodostream.core.model.MetaDetail
 
 /** The details of a title from several add-ons: per field the first one in the user's order that says something. */
@@ -34,7 +35,7 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         animatedPoster = animatedPoster or other.animatedPoster,
         behaviorHints = behaviorHints ?: other.behaviorHints,
         collection = collection ?: other.collection,
-        appExtras = appExtras ?: other.appExtras,
+        appExtras = appExtras?.filledWith(other.appExtras) ?: other.appExtras,
         // Per provider, so that each add-on adds what it knows.
         ids = (other.ids.orEmpty() + ids.orEmpty()).ifEmpty { null },
         originalTitle = originalTitle or other.originalTitle,
@@ -53,6 +54,9 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         countries = countries or other.countries,
         trailers = trailers or other.trailers,
     )
+
+/** The posters of seasons count like a field of their own, so another add-on can bring them. */
+private fun AppExtras.filledWith(other: AppExtras?) = copy(seasonPosters = seasonPosters ?: other?.seasonPosters)
 
 private infix fun String?.or(other: String?): String? = if (isNullOrBlank()) other else this
 

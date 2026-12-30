@@ -98,11 +98,40 @@ object LenientSeasons : LenientSerializer<List<MetaSeason>>(
         list.listOfFitting { element ->
             val season = element as? JsonObject
             season?.get("season").textOrNumber()?.toIntOrNull()?.let {
-                MetaSeason(it, season?.get("name").text(), season?.get("overview").text())
+                MetaSeason(it, season?.get("name").text(), season?.get("overview").text(), season?.get("poster").text())
             }
         }
     },
 )
+
+/** Not part of the protocol: what many add-ons put into `app_extras`. */
+object LenientAppExtras : LenientSerializer<AppExtras>(
+    AppExtras.serializer(),
+    { element ->
+        (element as? JsonObject)?.let { extras ->
+            AppExtras(
+                cast = extras["cast"].castMembers(),
+                directors = extras["directors"].castMembers(),
+                writers = extras["writers"].castMembers(),
+                certification = extras["certification"].text(),
+                seasonPosters = extras["seasonPosters"].seasonPosters(),
+            ).takeIf { it != AppExtras() }
+        }
+    },
+)
+
+private fun JsonElement?.castMembers(): List<CastMember>? =
+    listOfFitting { element ->
+        val member = element as? JsonObject
+        member?.get("name").text()?.let { CastMember(it, member?.get("character").text(), member?.get("photo").text()) }
+    }
+
+/** How a list would be numbered is unknown, so only an object with season numbers as its keys counts. */
+private fun JsonElement?.seasonPosters(): Map<Int, String>? =
+    (this as? JsonObject)
+        ?.mapNotNull { (season, poster) -> season.toIntOrNull()?.let { number -> poster.text()?.let { number to it } } }
+        ?.toMap()
+        ?.ifEmpty { null }
 
 /** Also in the form of a stream. */
 object LenientTrailers : LenientSerializer<List<MetaTrailer>>(
