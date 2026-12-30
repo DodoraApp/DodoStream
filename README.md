@@ -29,7 +29,7 @@
 <p align="center">
   <a href="https://github.com/DodoraApp/DodoStream/releases/latest">Download</a> ·
   <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml">Report a bug</a> ·
-  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.md">Request a feature</a> ·
+  <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.yml">Request a feature</a> ·
   <a href="https://discord.gg/fMSNVmxKfN">Discord</a> ·
   <a href="media/README.md">Media kit</a>
 </p>
@@ -160,7 +160,27 @@ Later versions are offered inside the app.
 
 ## Languages
 
-English, German, Portuguese, Spanish, French, Italian, Dutch, Polish, Turkish, Romanian, Czech, Hungarian, Swedish, Danish, Norwegian, Finnish and Indonesian. Corrections and more languages are welcome: see [translating the app](CONTRIBUTING.md#translating-the-app).
+| Language   | Correct a text                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| English    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values/strings.xml)    |
+| Czech      | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-cs/strings.xml) |
+| Danish     | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-da/strings.xml) |
+| Dutch      | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-nl/strings.xml) |
+| Finnish    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-fi/strings.xml) |
+| French     | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-fr/strings.xml) |
+| German     | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-de/strings.xml) |
+| Hungarian  | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-hu/strings.xml) |
+| Indonesian | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-id/strings.xml) |
+| Italian    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-it/strings.xml) |
+| Norwegian  | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-nb/strings.xml) |
+| Polish     | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-pl/strings.xml) |
+| Portuguese | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-pt/strings.xml) |
+| Romanian   | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-ro/strings.xml) |
+| Spanish    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-es/strings.xml) |
+| Swedish    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-sv/strings.xml) |
+| Turkish    | [Edit the texts](https://github.com/DodoraApp/DodoStream/edit/main/core/designsystem/src/commonMain/composeResources/values-tr/strings.xml) |
+
+To correct a text, follow its link: GitHub makes your copy of the repository and opens the pull request. English is the source of every other language. To add a language, see [translating the app](CONTRIBUTING.md#translating-the-app).
 
 ## Build it yourself
 

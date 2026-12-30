@@ -174,11 +174,47 @@ const sourceFiles = (dir) =>
     return SCANNED_FILE.test(entry.name) ? [join(dir, entry.name)] : [];
   });
 
+/** `.tool-versions` sets up the CI, the version catalog the build: both name the same Java. */
+export const checkJavaVersion = (toolVersions, catalog) => {
+  const tool = /^java\s+(?:\S*-)?(\d+)/m.exec(toolVersions)?.[1];
+  const jdk = /^jdk\s*=\s*"(\d+)"/m.exec(catalog)?.[1];
+  if (tool && tool === jdk) return [];
+  return [
+    {
+      path: '.tool-versions',
+      line: 1,
+      rule: 'java-version',
+      message: `Java ${tool ?? '(none)'} here, but jdk is ${jdk ?? '(none)'} in gradle/libs.versions.toml.`,
+    },
+  ];
+};
+
+/** Every language of the app has its link in README.md; `folders` are those next to the English `values`. */
+export const checkLanguageTable = (readme, folders) =>
+  folders
+    .filter((folder) => folder.startsWith('values-'))
+    .filter((folder) => !readme.includes(`/composeResources/${folder}/strings.xml`))
+    .map((folder) => ({
+      path: 'README.md',
+      line: 1,
+      rule: 'language-table',
+      message: `The table of languages lacks a link to ${folder}/strings.xml.`,
+    }));
+
 /** Violations across the repository, sorted by path and line. */
-export const checkRepository = (root = ROOT) =>
-  sourceFiles(root).flatMap((file) =>
-    checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
-  );
+export const checkRepository = (root = ROOT) => {
+  const read = (path) => readFileSync(join(root, path), 'utf8');
+  return [
+    ...checkJavaVersion(read('.tool-versions'), read('gradle/libs.versions.toml')),
+    ...checkLanguageTable(
+      read('README.md'),
+      readdirSync(join(root, 'core/designsystem/src/commonMain/composeResources'))
+    ),
+    ...sourceFiles(root).flatMap((file) =>
+      checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
+    ),
+  ];
+};
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const violations = checkRepository();

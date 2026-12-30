@@ -42,7 +42,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     checkDependencies = true
                     checkReleaseBuilds = true
                     // These compare against the newest published versions, so their result changes without a
-                    // code change. Dependabot owns version freshness.
+                    // code change. Renovate owns version freshness.
                     disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "OldTargetApi")
                 }
             }

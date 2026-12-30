@@ -26,10 +26,18 @@ pnpm install
 ```
 
 ```bash
+pnpm check:setup
+```
+
+The second says what is missing. Without these tools installed, open the folder in the [dev container](.devcontainer/devcontainer.json): it can build and run the desktop tests, but has no emulator. Building it accepts the licences of the Android SDK.
+
+```bash
 ./gradlew :androidApp:assembleDebug
 ```
 
 The APK is `androidApp/build/outputs/apk/debug/androidApp-universal-debug.apk`. It has an app ID of its own, so it stands beside an installed release. Or open the folder in Android Studio and run `androidApp`.
+
+**Trying a pull request** needs no build: its run has a test APK, "DodoStream (Test)", linked in a comment or in the summary of the run. A debug build of your own has the same app ID and another signature, so uninstall one before you install the other.
 
 **Content to test with:** `pnpm test-addons normal` starts local add-ons with an invented catalog, invented artwork and clips made by code, and prints their install links. See [packages/test-addons](packages/test-addons/README.md). Please use them for screenshots as well, never real titles or posters.
 
@@ -74,15 +82,11 @@ SIMKL_CLIENT_ID=…
 pnpm verify
 ```
 
-The first runs one test class, the second everything that needs no device. `./gradlew spotlessApply` formats Kotlin; a commit hook does it too.
+The first runs one test class, the second everything that needs no device. `./gradlew spotlessApply` formats Kotlin; a commit hook does it too, and before a push a hook checks the format and the repository rules. Android Studio offers the test add-ons, the desktop tests, the release-like APK as run configurations.
 
-Some tests compare screenshots. After an intended change record them again, look at every changed image, and commit them:
+Some tests compare screenshots. The CI draws the images, so you never record them yourself. Run on your computer, these tests only leave the current images in `shared/build/screenshots`.
 
-```bash
-./gradlew :shared:desktopTest --tests '*ScreenshotTest' -Pdodo.recordScreenshots=true
-```
-
-This works only on macOS, because other systems draw letters a little differently. Without a Mac, leave the images as they are and say so in the pull request; we record them for you.
+When a pull request changes what a screen looks like, the CI records the new images and commits them to your branch. Pull before you go on, and look at every changed image in the pull request: the commit accepts them as they are. A pull request from a fork gets them as the artifact `screenshots` of its run; unpack it in `shared/src/desktopTest/screenshots` and commit them.
 
 ## Translating the app
 

@@ -57,7 +57,7 @@ Beside the app, `packages/test-addons` holds local add-ons for tests (TypeScript
 
 ## Builds
 
-- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `e2e` with `-Pdodo.testRelease=true` is the file for tests on real devices: as a release, without the gallery and named "DodoStream (Test)". `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
+- The build type picks app ID and channel. `debug` and `e2e` (release-like with R8, signed with the key in `DODO_TEST_KEYSTORE_*` where set, otherwise with the debug key) are `app.dodora.dodostream.next`, the Dev channel with the gallery, and stand beside a released app. `e2e` with `-Pdodo.testRelease=true` is the file for tests on real devices: as a release, without the gallery and named "DodoStream (Test)". `release` is `app.dodora.dodostream`; its key comes from the environment (`DODO_KEYSTORE_FILE`, `DODO_KEYSTORE_PASSWORD`, `DODO_KEY_ALIAS`, `DODO_KEY_PASSWORD`).
 - The version is in `version.properties`. The release workflow writes it; do not change it by hand. See [releases](docs/releases.md).
 - Trakt and Simkl are offered only in a build with their client IDs: `TRAKT_CLIENT_ID` and `SIMKL_CLIENT_ID` in the ignored `.env`, or `-Pdodo.traktClientId` and `-Pdodo.simklClientId`, which come first.
 - The first start as an update of the versions up to 0.12 takes over profiles and add-ons, see [takeover](docs/architecture/takeover.md).
@@ -77,7 +77,7 @@ Select the first level that can observe the behavior.
 
 End-to-end tests run on the desktop target, without a device. A flow through the app extends `AppTest` (`:shared:desktopTest`): the real `App` with the real `appModule` at TV, tablet and phone size, where only network, player, connectivity and window are replaced. It answers add-on requests itself and can check how many were sent (`requests`). Android-only code gets Robolectric tests in `:androidApp`.
 
-`assertScreenshot` compares a window with the reviewed image in `shared/src/desktopTest/screenshots/`. Add one for a page or state whose look matters, not for every step. After an intended change, record with `./gradlew :shared:desktopTest --tests '*ScreenshotTest' -Pdodo.recordScreenshots=true`, look at every changed image, then commit it. Never raise the tolerance to get a test to pass. The images are recorded on macOS only. On Linux, as in the CI, the edges of letters may differ, and the few images with fonts of the system are checked only for their size; so run the gate on a Mac before a release.
+`assertScreenshot` compares a window with the image in `shared/src/desktopTest/screenshots/`. Add one for a page or state whose look matters, not for every step. Only the CI draws these images and compares them: never record or commit them on your machine. Locally the current images are in `shared/build/screenshots`. On a pull request the CI commits changed images to the branch, so pull, then look at every changed image and say in the pull request which changes are intended. Never raise the tolerance to get a test to pass.
 
 The desktop proves neither the real remote, process death by Android, the on-screen keyboard, video playback nor speed on weak TVs. Those belong to L4, once at the end of each feature, with screenshots for the maintainer. A dialog, sheet or menu is its own window on Android and needs `Modifier.windowTestTags()`, or agent-device finds none of its test tags.
 
@@ -89,10 +89,12 @@ Never weaken a gate to hide a failure; fix it, or record the debt explicitly. Ru
 
 ```bash
 pnpm install # tools and commit hooks
+pnpm check:setup # which tools are missing
+pnpm pictures # draw the pictures in media/ again, on a Mac
 ./gradlew dodoVerify # gate of the app
 ./gradlew spotlessApply # format Kotlin and Gradle scripts (also a commit hook)
 ./gradlew :androidApp:assembleDebug # debug APKs
-./gradlew :androidApp:assembleE2e # release-like APKs, signed with the debug key
+./gradlew :androidApp:assembleE2e # release-like APKs, signed with the test or debug key
 ./gradlew :core:designsystem:compileKotlinDesktop -Pdodo.composeReports=true # Compose stability reports
 pnpm test-addons normal # local add-ons, see packages/test-addons/README.md
 pnpm verify # everything that needs no device

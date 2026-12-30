@@ -1,0 +1,19 @@
+# Labels of pull requests by the paths they change, see workflows/labeler.yml.
+app:
+  - changed-files:
+      - any-glob-to-any-file: ['androidApp/**', 'shared/**', 'core/model/**', 'core/data/**']
+design system:
+  - changed-files:
+      - any-glob-to-any-file: 'core/designsystem/**'
+translations:
+  - changed-files:
+      - any-glob-to-any-file: 'core/designsystem/src/commonMain/composeResources/values*/strings.xml'
+tools:
+  - changed-files:
+      - any-glob-to-any-file: ['build-logic/**', 'gradle/**', 'packages/**', 'scripts/**']
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']

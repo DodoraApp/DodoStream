@@ -52,6 +52,7 @@ import java.awt.image.BufferedImage
 import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -68,20 +69,13 @@ class ScreenshotComparisonTest {
     }
 
     @Test
-    fun `on another system only the edges of letters may differ`() {
-        val stem = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(50, 0xFFFFFF, 0xFFFFFF, 0x404040) }
-        val smoother = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(50, 0xC0C0C0, 0xFFFFFF, 0x909090) }
-        val moved = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB).apply { column(53, 0xFFFFFF, 0xFFFFFF, 0x404040) }
-        val missing = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB)
-        assertNotNull(difference(stem, smoother))
-        assertNull(difference(stem, smoother, sameLetters = false))
-        assertNotNull(difference(stem, moved, sameLetters = false))
-        assertNotNull(difference(stem, missing, sameLetters = false))
-        assertNotNull(difference(missing, stem, sameLetters = false))
+    fun `the difference image marks what changed and what only one image covers`() {
+        val before = BufferedImage(20, 10, BufferedImage.TYPE_INT_ARGB)
+        val after = BufferedImage(30, 10, BufferedImage.TYPE_INT_ARGB).apply { setRGB(3, 3, 0xFFFFFF) }
+        val marked = differenceImage(before, after)
+        assertEquals(30, marked.width)
+        assertEquals(0xFF0000, marked.getRGB(3, 3) and 0xFFFFFF)
+        assertEquals(0xFF0000, marked.getRGB(25, 0) and 0xFFFFFF)
+        assertEquals(0, marked.getRGB(0, 0) and 0xFFFFFF)
     }
-
-    private fun BufferedImage.column(
-        x: Int,
-        vararg colors: Int,
-    ) = colors.forEachIndexed { index, color -> (0 until height).forEach { y -> setRGB(x + index, y, color) } }
 }

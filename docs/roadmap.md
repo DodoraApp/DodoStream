@@ -1,6 +1,6 @@
 # Roadmap
 
-What comes next for DodoStream, and ideas for later. An idea has to meet the [product principles](product-principles.md) and becomes a plan by a decision of the maintainers. Wishes are welcome as [feature requests](https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.md).
+What comes next for DodoStream, and ideas for later. An idea has to meet the [product principles](product-principles.md) and becomes a plan by a decision of the maintainers. Wishes are welcome as [feature requests](https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.yml).
 
 ## Next
 

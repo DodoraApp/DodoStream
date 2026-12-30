@@ -31,16 +31,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .tool-versions
           cache: pnpm
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
       # A pull request is squashed, so its title becomes the commit that the release notes are made from.
-      # Dependabot writes titles of its own, which never appear in them.
+      # Renovate writes titles of its own, which never appear in them.
       - name: Check the title of the pull request
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate[bot]'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$TITLE" | pnpm exec commitlint
@@ -66,7 +66,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version-file: .tool-versions
 
       - name: Set up the Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
@@ -92,6 +92,8 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      screenshots: ${{ steps.screenshots.outputs.changed }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,7 +104,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version-file: .tool-versions
 
       - name: Set up the Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
@@ -128,11 +130,207 @@ jobs:
             **/build/screenshots/
           retention-days: 7
 
+      # A failed comparison leaves its images there. The CI is the only place that draws the images of the repository.
+      - name: Note differing screenshots
+        id: differ
+        if: failure()
+        run: |
+          if [ -n "$(find shared/build/screenshots -name '*.png' -print -quit 2>/dev/null)" ]; then
+            echo 'differ=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record the screenshots anew
+        if: failure() && steps.differ.outputs.differ == 'true'
+        # Another test may fail again; what was recorded helps all the same.
+        continue-on-error: true
+        run: ./gradlew :shared:desktopTest -Pdodo.recordScreenshots=true
+
+      - name: Collect the changed images
+        id: screenshots
+        if: failure() && steps.differ.outputs.differ == 'true'
+        run: |
+          directory=shared/src/desktopTest/screenshots
+          git add --all "$directory"
+          mkdir "$RUNNER_TEMP/recorded"
+          git diff --cached --name-only --diff-filter=AM --relative="$directory" | while read -r file; do
+            mkdir -p "$RUNNER_TEMP/recorded/$(dirname "$file")"
+            cp "$directory/$file" "$RUNNER_TEMP/recorded/$file"
+          done
+          if [ -n "$(find "$RUNNER_TEMP/recorded" -type f -print -quit)" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the changed images
+        if: failure() && steps.screenshots.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/recorded/
+          if-no-files-found: error
+          retention-days: 14
+
+  # Apart from the tests, so that the token never meets what the build runs. Not for Renovate: its patches merge
+  # themselves, and nobody would look at the images.
+  screenshots:
+    name: Commit the screenshots
+    needs: tests
+    if: >-
+      ${{ !cancelled() && needs.tests.outputs.screenshots == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'renovate[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Fetch the images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/recorded
+
+      - name: Commit them to the pull request
+        env:
+          # A push with the token of the workflow would not start the CI again.
+          GH_TOKEN: ${{ secrets.PICTURES_PAT }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          message='test: record the screenshots'
+          if [ -z "$GH_TOKEN" ]; then
+            echo 'The secret PICTURES_PAT is missing. The new images are in the artifact "screenshots".' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$(git log -1 --format=%s)" = "$message" ]; then
+            echo 'The images differ again right after recording: a test draws differently each time.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/recorded" && find . -type f -name '*.png') | while read -r file; do
+            mkdir -p "shared/src/desktopTest/screenshots/$(dirname "$file")"
+            cp "$RUNNER_TEMP/recorded/$file" "shared/src/desktopTest/screenshots/$file"
+          done
+          git add shared/src/desktopTest/screenshots
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "$message"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+  # The release-like build: it stops a pull request that R8 would break, and lets anyone try the change.
+  apk:
+    name: Test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # A pull request from a fork gets no secrets, so its file has a debug key of this run.
+      - name: Unpack the test key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DODO_TEST_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/test.jks"
+            echo "DODO_TEST_KEYSTORE_FILE=$RUNNER_TEMP/test.jks" >> "$GITHUB_ENV"
+            echo 'signed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'signed=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      # Without the client IDs of Trakt and Simkl, so the file does not offer them.
+      - name: Build
+        env:
+          DODO_TEST_KEYSTORE_PASSWORD: ${{ secrets.DODO_TEST_KEYSTORE_PASSWORD }}
+          DODO_TEST_KEYSTORE_ALIAS: ${{ secrets.DODO_TEST_KEYSTORE_ALIAS }}
+          DODO_TEST_KEYSTORE_KEY_PASSWORD: ${{ secrets.DODO_TEST_KEYSTORE_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:assembleE2e -Pdodo.testRelease=true
+
+      - name: Remove the test key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/test.jks"
+
+      - name: Name the file
+        env:
+          NAME: DodoStream-test-${{ github.event.pull_request.number || github.run_number }}.apk
+        run: |
+          cp androidApp/build/outputs/apk/e2e/androidApp-universal-e2e.apk "$RUNNER_TEMP/$NAME"
+          echo "APK=$RUNNER_TEMP/$NAME" >> "$GITHUB_ENV"
+
+      - name: Keep the file
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.APK }}
+          # The APK itself, not a ZIP around it.
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Say how to install it
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          {
+            echo "[Download the test APK]($URL). It needs a GitHub login."
+            echo
+            if [ "$SIGNED" = true ]; then
+              echo 'It is signed with the test key and installs over the test APK of another run.'
+            else
+              echo 'It is signed with a debug key of this run: uninstall DodoStream (Test) before you install it.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Only for branches of this repository: the token of a fork cannot write a comment.
+  apk-link:
+    name: Link the test APK
+    needs: apk
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ needs.apk.outputs.url }}
+          SIGNED: ${{ needs.apk.outputs.signed }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          note='It installs over the test APK of another run.'
+          [ "$SIGNED" = true ] || note='Uninstall DodoStream (Test) before you install it.'
+          gh pr comment "$PR" --edit-last --create-if-none \
+            --body "[Test APK]($URL) of ${SHA:0:8}, for 14 days. It needs a GitHub login. $note"
+
   # The one check the protection of main asks for, whatever the jobs above are called.
   ci:
     name: CI
     if: always()
-    needs: [tools, checks, tests]
+    needs: [tools, checks, tests, apk]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -142,7 +340,7 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          [ "$RESULTS" = "success success success" ]
+          [ "$RESULTS" = "success success success success" ]
 
   # Tells GitHub which libraries the app contains, so that Dependabot can warn about them.
   dependencies:
@@ -162,7 +360,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version-file: .tool-versions
 
       - name: Set up the Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
