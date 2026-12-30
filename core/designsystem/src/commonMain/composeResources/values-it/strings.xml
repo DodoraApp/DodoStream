@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Salta anteprima</string>
     <string name="player_skip_credits">Salta titoli di coda</string>
     <string name="extras_question">Mostrare valutazioni, saghe e titoli simili?</string>
+    <string name="extras_question_without_similar">Mostrare valutazioni e saghe?</string>
     <string name="extras_source">Dal servizio online Trakt, senza account.</string>
     <string name="extras_dialog">Attivare Trakt?</string>
     <string name="extras_dialog_adds">Che cosa si aggiunge</string>
     <string name="extras_dialog_adds_about">Valutazioni, rete e stato, saghe di film e titoli simili. Non serve un account.</string>
+    <string name="extras_dialog_adds_about_without_similar">Valutazioni, rete e stato, e saghe di film. Non serve un account.</string>
     <string name="extras_dialog_sends">Che cosa riceve Trakt</string>
     <string name="extras_dialog_sends_about">L'ID IMDb di ogni titolo di cui apri la pagina, il tuo indirizzo IP, il nome e la versione dell'app.</string>
     <string name="extras_dialog_keeps">Che cosa non viene inviato per questo</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Attiva</string>
     <string name="extras_no">No, grazie</string>
     <string name="extras_off">Valutazioni, saghe e titoli simili di Trakt sono disattivati</string>
+    <string name="extras_off_without_similar">Valutazioni e saghe di Trakt sono disattivate</string>
     <string name="extras_similar">Titoli simili</string>
     <string name="extras_status_running">In corso</string>
     <string name="extras_status_ended">Conclusa</string>

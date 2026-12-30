@@ -71,6 +71,7 @@ abstract class WindowScreenshotTest : AppTest() {
                 LineUps.streams(),
                 Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt, isRich = withRich, isExtended = { withExtended }),
                 Cinema.trakt(),
+                Cinema.similar(),
             ) +
                 StreamAddons.all() + StreamAddons.chorus() + listOf(collectionFixture.addon),
         )
@@ -87,6 +88,9 @@ abstract class WindowScreenshotTest : AppTest() {
 
     /** It has named seasons, people with roles and facts about episodes. */
     protected var withExtended = false
+
+    /** Another add-on lists similar titles. */
+    protected var withSimilar = false
 
     /** The series of the cinema are anime, so the player asks about AniSkip. */
     protected var withAnime = false
@@ -106,6 +110,7 @@ abstract class WindowScreenshotTest : AppTest() {
         if (!withCinema) return
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")
+        if (withSimilar) install(ProfileId(1), "likes")
         asksTrakt?.let { koin.get<SettingsStore>().setAsksTrakt(it) }
         if (withStreams) install(ProfileId(1), *StreamAddons.all().map { it.name }.toTypedArray())
         if (withSubtitles) {

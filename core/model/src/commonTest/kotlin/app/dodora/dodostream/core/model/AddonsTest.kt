@@ -101,6 +101,23 @@ class AddonsTest {
     }
 
     @Test
+    fun `a catalog of similar titles is neither browsed nor searched`() {
+        val similar = ManifestExtra("similar", isRequired = true)
+        val manifest =
+            Manifest(
+                catalogs =
+                    listOf(
+                        ManifestCatalog(type = "movie", id = "like", extra = listOf(similar)),
+                        ManifestCatalog(type = "movie", id = "found", extra = listOf(similar, ManifestExtra("search"))),
+                        ManifestCatalog(type = "collection", id = "sets", extra = listOf(similar)),
+                    ),
+            )
+
+        assertEquals(emptyList(), manifest.eligibleCatalogs())
+        assertEquals(emptyList(), manifest.searchableCatalogs())
+    }
+
+    @Test
     fun `people are not searched among the titles`() {
         fun catalog(type: String) = ManifestCatalog(type, "find", extra = listOf(ManifestExtra("search")))
         val manifest = Manifest(catalogs = listOf(catalog("movie"), catalog("person"), catalog("Person")))

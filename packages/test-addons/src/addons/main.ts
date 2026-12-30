@@ -2,6 +2,8 @@ import { WIDE_FILMS } from '../assets';
 import { clock, JOBS, Options, PORTS, Role } from '../cast';
 import {
   buildAddon,
+  CatalogExtra,
+  CatalogType,
   Manifest,
   MetaDetail,
   MetaPreview,
@@ -44,6 +46,7 @@ const FEATURED = [
   'cathedral-of-wires',
   'how-to-fold-an-ocean',
 ];
+const SIMILAR = ['a-quiet-orbit', 'saint-of-the-shallows', 'the-glass-mountaineer', 'neon-monsoon'];
 const CURIOUS = ['captain-brack', 'o', 'todaimori', 'moon-over-the-port', 'cathedral-of-wires'];
 const SERIES_GENRES = [...new Set([...series, ...shows].flatMap((entry) => entry.genres))].sort();
 
@@ -148,6 +151,13 @@ const manifest: Manifest = {
       name: 'Found by person',
       extra: [{ name: 'search', isRequired: true }],
     },
+    ...(['movie', 'series'] as const).map((type) => ({
+      type,
+      id: 'similar',
+      name: 'More like this',
+      extra: [{ name: 'similar' as const, isRequired: true }],
+      idPrefixes: ['dodo:'],
+    })),
     { type: 'movie', id: 'curious', name: 'Unusual names' },
     { type: 'channel', id: 'uploads', name: 'Behind the scenes' },
     { type: 'tv', id: 'tv', name: 'Live now' },
@@ -342,9 +352,14 @@ export const mainAddon = (options: Options, manifestOf: (role: Role) => Manifest
     ['kestrel-one', 'nightjar-films', 'moss'].includes(channel.slug)
   );
 
+  /** Three others of the same kind, the same for every title but itself. */
+  const similarTo = (type: CatalogType, title: string): MetaPreview[] =>
+    (type === 'series' ? allSeries : pick(SIMILAR)).filter((one) => one.id !== title).slice(0, 3);
+
   const catalog = (
+    type: CatalogType,
     id: string,
-    extra: { search?: string; genre?: string; skip?: string | number },
+    extra: CatalogExtra,
     size: number
   ): MetaPreview[] => {
     switch (id) {
@@ -373,6 +388,8 @@ export const mainAddon = (options: Options, manifestOf: (role: Role) => Manifest
         return shows.map(showPreview);
       case 'by-genre':
         return extra.genre ? pageOf(ofGenre(allFilms, extra.genre), extra.skip, size) : [];
+      case 'similar':
+        return extra.similar ? similarTo(type, extra.similar) : [];
       case 'people':
         return extra.search
           ? matching(
@@ -421,9 +438,9 @@ export const mainAddon = (options: Options, manifestOf: (role: Role) => Manifest
 
   return routeOf(
     buildAddon(manifest, {
-      catalog: async ({ id, extra, config = {} }) => {
+      catalog: async ({ type, id, extra, config = {} }) => {
         const size = Math.min(100, Math.max(1, Number(config.page) || PAGE));
-        const metas = catalog(id, extra, size);
+        const metas = catalog(type, id, extra, size);
         return {
           metas: config.calm ? metas.filter((one) => !one.genres?.includes('Horror')) : metas,
           cacheMaxAge: 3600,

@@ -70,6 +70,7 @@ Clips need `ffmpeg` (with `libx264`; `libx265` for the 4K clip). Without it the 
 | Channel with uploads                                | Lantern Row Backstage                                                                    |
 | Trailer                                             | Any film. YouTube: Ø, second trailer                                                     |
 | Search, also in other scripts                       | "neon monsoon", "灯台"                                                                   |
+| Similar titles                                      | Any film or series with `main`: More like this, at the end of its page                   |
 | Catalogs that need a genre or a search              | `main` → Pick a genre first, Found by person (try "Marcus Obuya")                        |
 | Paging                                              | `main` → All films (20 per page), `large` → any row (100 per page)                       |
 | Add-on settings, all five kinds of field            | `http://127.0.0.1:8770/configure`                                                        |

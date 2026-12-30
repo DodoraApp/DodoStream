@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Előnézet kihagyása</string>
     <string name="player_skip_credits">Stáblista kihagyása</string>
     <string name="extras_question">Megjelenjenek az értékelések, filmsorozatok és hasonló címek?</string>
+    <string name="extras_question_without_similar">Megjelenjenek az értékelések és a filmsorozatok?</string>
     <string name="extras_source">A Trakt online szolgáltatásból, fiók nélkül.</string>
     <string name="extras_dialog">Bekapcsolod a Traktot?</string>
     <string name="extras_dialog_adds">Mi jelenik meg</string>
     <string name="extras_dialog_adds_about">Értékelések, csatorna és állapot, összetartozó filmek és hasonló címek. Fiók nem kell hozzá.</string>
+    <string name="extras_dialog_adds_about_without_similar">Értékelések, csatorna és állapot, valamint összetartozó filmek. Fiók nem kell hozzá.</string>
     <string name="extras_dialog_sends">Mit kap meg a Trakt</string>
     <string name="extras_dialog_sends_about">Minden cím IMDb-azonosítóját, amelynek megnyitod az oldalát, az IP-címedet, valamint az alkalmazás nevét és verzióját.</string>
     <string name="extras_dialog_keeps">Mit nem küld el ehhez az alkalmazás</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Bekapcsolás</string>
     <string name="extras_no">Nem, köszönöm</string>
     <string name="extras_off">A Trakt értékelései, filmsorozatai és hasonló címei ki vannak kapcsolva</string>
+    <string name="extras_off_without_similar">A Trakt értékelései és filmsorozatai ki vannak kapcsolva</string>
     <string name="extras_similar">Hasonló címek</string>
     <string name="extras_status_running">Fut</string>
     <string name="extras_status_ended">Befejeződött</string>

@@ -96,3 +96,14 @@ Also those inside a stream.
 ## Catalogs and types
 
 Catalogs of type `person` are not searched. A dotted type says its kind with its last part, in any case: `x.series` and `x.anime` are series, `x.movie` and `x.film` films, `x.tv` and `x.channel` channels. Requests keep the type as the add-on writes it.
+
+## Similar titles
+
+| Field                   | Shape             | Use                        |
+| ----------------------- | ----------------- | -------------------------- |
+| catalog extra `similar` | the ID of a title | Lists titles like that one |
+| catalog `idPrefixes`    | strings           | The IDs the catalog knows  |
+
+A catalog whose only required extra is `similar` (in any case) lists titles like another of its own type. It never appears on Home, on catalog pages, in search or in the row settings. It is asked with the first ID of the title that fits a prefix, in the order of the prefixes; without prefixes with the ID the title was opened with, and not at all if none fits. The IDs of a title are its own and those its details name, written as add-ons write them (`tt0111161`, `tmdb:278`).
+
+The add-ons are asked one after another, in the user's order, until one answers with titles; a failure or an empty list leads to the next. The title itself, collections and people are left out, and a title is shown once.

@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Spring forsmag over</string>
     <string name="player_skip_credits">Spring rulletekster over</string>
     <string name="extras_question">Vis bedømmelser, filmserier og lignende titler?</string>
+    <string name="extras_question_without_similar">Vis bedømmelser og filmserier?</string>
     <string name="extras_source">Fra onlinetjenesten Trakt, uden konto.</string>
     <string name="extras_dialog">Slå Trakt til?</string>
     <string name="extras_dialog_adds">Det kommer til</string>
     <string name="extras_dialog_adds_about">Bedømmelser, kanal og status, filmserier og lignende titler. Du behøver ingen konto.</string>
+    <string name="extras_dialog_adds_about_without_similar">Bedømmelser, kanal og status og filmserier. Du behøver ingen konto.</string>
     <string name="extras_dialog_sends">Det får Trakt</string>
     <string name="extras_dialog_sends_about">IMDb-id'et på hver titel, hvis side du åbner, din IP-adresse samt appens navn og version.</string>
     <string name="extras_dialog_keeps">Det sendes ikke til dette</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Slå til</string>
     <string name="extras_no">Nej tak</string>
     <string name="extras_off">Bedømmelser, filmserier og lignende titler fra Trakt er slået fra</string>
+    <string name="extras_off_without_similar">Bedømmelser og filmserier fra Trakt er slået fra</string>
     <string name="extras_similar">Lignende titler</string>
     <string name="extras_status_running">Kører</string>
     <string name="extras_status_ended">Afsluttet</string>

@@ -52,6 +52,7 @@ export interface CatalogExtra {
   /** Typed as a number in the SDK types, but it always arrives as text from the URL. */
   skip?: string | number;
   date?: string;
+  similar?: string;
 }
 
 /** `config` is passed on by the SDK (builder.js) and is missing in its types. */
@@ -192,13 +193,15 @@ export interface SubtitleArgs {
 }
 
 export interface ManifestExtra extends Omit<Sdk.ManifestExtra, 'name'> {
-  /** `date`: SDK docs, epg.md. */
-  name: Sdk.Extra | 'date';
+  /** `date`: SDK docs, epg.md. `similar`: the ID of a title, extended SDK. */
+  name: Sdk.Extra | 'date' | 'similar';
 }
 
 export interface ManifestCatalog extends Omit<Sdk.ManifestCatalog, 'type' | 'extra'> {
   type: CatalogType;
   extra?: ManifestExtra[];
+  /** Extended SDK: the IDs a catalog of similar titles knows. */
+  idPrefixes?: string[];
 }
 
 export interface Manifest extends Omit<Sdk.Manifest, 'types' | 'catalogs' | 'behaviorHints'> {

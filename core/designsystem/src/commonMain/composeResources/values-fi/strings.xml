@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Ohita esikatselu</string>
     <string name="player_skip_credits">Ohita lopputekstit</string>
     <string name="extras_question">Näytetäänkö arviot, elokuvasarjat ja samankaltaiset?</string>
+    <string name="extras_question_without_similar">Näytetäänkö arviot ja elokuvasarjat?</string>
     <string name="extras_source">Trakt-verkkopalvelusta, ilman tiliä.</string>
     <string name="extras_dialog">Otetaanko Trakt käyttöön?</string>
     <string name="extras_dialog_adds">Mitä tulee lisää</string>
     <string name="extras_dialog_adds_about">Arviot, kanava ja tila, elokuvasarjat ja samankaltaiset nimikkeet. Tiliä ei tarvita.</string>
+    <string name="extras_dialog_adds_about_without_similar">Arviot, kanava ja tila sekä elokuvasarjat. Tiliä ei tarvita.</string>
     <string name="extras_dialog_sends">Mitä Trakt saa</string>
     <string name="extras_dialog_sends_about">Jokaisen avatun nimikkeen IMDb-tunnuksen, IP-osoitteen sekä sovelluksen nimen ja version.</string>
     <string name="extras_dialog_keeps">Mitä ei lähetetä tätä varten</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Ota käyttöön</string>
     <string name="extras_no">Ei kiitos</string>
     <string name="extras_off">Traktin arviot, elokuvasarjat ja samankaltaiset nimikkeet ovat pois päältä</string>
+    <string name="extras_off_without_similar">Traktin arviot ja elokuvasarjat ovat pois päältä</string>
     <string name="extras_similar">Samankaltaisia</string>
     <string name="extras_status_running">Jatkuu</string>
     <string name="extras_status_ended">Päättynyt</string>

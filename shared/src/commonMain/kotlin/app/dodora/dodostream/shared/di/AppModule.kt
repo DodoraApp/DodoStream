@@ -175,7 +175,7 @@ fun appModule(
     single { DownloadQuestions(get(), get(), get()) }
     factory { (profile: ProfileId) -> DownloadsViewModel(profile, get(), get(), io) }
     factory { (profile: ProfileId, title: ShownTitle) ->
-        DetailsViewModel(profile, title, get(), get(), get(), get(), get(), get(), get(), nowMillis)
+        DetailsViewModel(profile, title, get(), get(), get(), get(), get(), get(), get(), get(), nowMillis)
     }
     factory { (profile: ProfileId, title: ShownTitle) ->
         CollectionViewModel(profile, title, get(), MyListTitles(profile, get(), get()))

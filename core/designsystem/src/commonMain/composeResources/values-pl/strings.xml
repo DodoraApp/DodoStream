@@ -439,10 +439,12 @@
     <string name="player_skip_preview">Pomiń zapowiedź</string>
     <string name="player_skip_credits">Pomiń napisy końcowe</string>
     <string name="extras_question">Pokazywać oceny, serie filmowe i podobne tytuły?</string>
+    <string name="extras_question_without_similar">Pokazywać oceny i serie filmowe?</string>
     <string name="extras_source">Z serwisu internetowego Trakt, bez konta.</string>
     <string name="extras_dialog">Włączyć Trakt?</string>
     <string name="extras_dialog_adds">Co dochodzi</string>
     <string name="extras_dialog_adds_about">Oceny, stacja i status, serie filmowe i podobne tytuły. Konto nie jest potrzebne.</string>
+    <string name="extras_dialog_adds_about_without_similar">Oceny, stacja i status oraz serie filmowe. Konto nie jest potrzebne.</string>
     <string name="extras_dialog_sends">Co otrzymuje Trakt</string>
     <string name="extras_dialog_sends_about">Identyfikator IMDb każdego tytułu, którego stronę otwierasz, twój adres IP oraz nazwę i wersję aplikacji.</string>
     <string name="extras_dialog_keeps">Co nie jest w tym celu wysyłane</string>
@@ -451,6 +453,7 @@
     <string name="extras_yes">Włącz</string>
     <string name="extras_no">Nie, dziękuję</string>
     <string name="extras_off">Oceny, serie filmowe i podobne tytuły z Trakt są wyłączone</string>
+    <string name="extras_off_without_similar">Oceny i serie filmowe z Trakt są wyłączone</string>
     <string name="extras_similar">Podobne tytuły</string>
     <string name="extras_status_running">Trwa</string>
     <string name="extras_status_ended">Zakończony</string>

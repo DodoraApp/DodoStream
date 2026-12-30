@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Skip preview</string>
     <string name="player_skip_credits">Skip credits</string>
     <string name="extras_question">Show ratings, film series and similar titles?</string>
+    <string name="extras_question_without_similar">Show ratings and film series?</string>
     <string name="extras_source">From the online service Trakt, without an account.</string>
     <string name="extras_dialog">Turn on Trakt?</string>
     <string name="extras_dialog_adds">What it adds</string>
     <string name="extras_dialog_adds_about">Ratings, network and status, film series and similar titles. You need no account.</string>
+    <string name="extras_dialog_adds_about_without_similar">Ratings, network and status, and film series. You need no account.</string>
     <string name="extras_dialog_sends">What Trakt receives</string>
     <string name="extras_dialog_sends_about">The IMDb ID of every title whose page you open, your IP address, and the name and version of the app.</string>
     <string name="extras_dialog_keeps">What is not sent for this</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Turn on</string>
     <string name="extras_no">No thanks</string>
     <string name="extras_off">Ratings, film series and similar titles from Trakt are off</string>
+    <string name="extras_off_without_similar">Ratings and film series from Trakt are off</string>
     <string name="extras_similar">Similar titles</string>
     <string name="extras_status_running">Running</string>
     <string name="extras_status_ended">Ended</string>

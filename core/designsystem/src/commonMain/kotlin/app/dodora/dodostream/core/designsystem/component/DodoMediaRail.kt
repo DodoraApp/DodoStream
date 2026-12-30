@@ -337,7 +337,8 @@ internal fun DodoFocusRow(
 
 /**
  * A rail of skeleton cards with the exact geometry of a loaded [DodoMediaRail], so nothing jumps when it arrives.
- * [captioned] leaves the room of [DodoGridCard], [hasMenu] that of the "…" beside the title.
+ * [captioned] leaves the room of [DodoGridCard], [hasMenu] that of the "…" beside the title. A [title] that is known
+ * already stands in place of its skeleton.
  */
 @Composable
 fun DodoMediaRailSkeleton(
@@ -346,22 +347,33 @@ fun DodoMediaRailSkeleton(
     contentPadding: PaddingValues = PaddingValues(horizontal = DodoTheme.windowSizeClass.pageGutter),
     captioned: Boolean = false,
     hasMenu: Boolean = false,
+    title: String? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val card = cardSize.dpSize()
     // Half of what the button adds to the height of the title goes above it and half below.
     val titleHeight = if (hasMenu) DodoDimens.components.buttonHeight else Dp.Unspecified
     Column(modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .padding(start = contentPadding.calculateStartPadding(layoutDirection))
-                .heightIn(min = titleHeight)
-                .wrapContentHeight()
-                .width(card.width),
-        ) {
-            // The empty title holds the height of the real one.
-            DodoText(text = "", style = DodoTheme.typography.title)
-            DodoSkeleton(Modifier.matchParentSize().padding(vertical = DodoDimens.spacing.xs))
+        if (title != null) {
+            DodoSectionHeader(
+                title,
+                Modifier.padding(
+                    start = contentPadding.calculateStartPadding(layoutDirection),
+                    end = contentPadding.calculateEndPadding(layoutDirection),
+                ),
+            )
+        } else {
+            Box(
+                Modifier
+                    .padding(start = contentPadding.calculateStartPadding(layoutDirection))
+                    .heightIn(min = titleHeight)
+                    .wrapContentHeight()
+                    .width(card.width),
+            ) {
+                // The empty title holds the height of the real one.
+                DodoText(text = "", style = DodoTheme.typography.title)
+                DodoSkeleton(Modifier.matchParentSize().padding(vertical = DodoDimens.spacing.xs))
+            }
         }
         DodoFocusRow(
             state = rememberLazyListState(),

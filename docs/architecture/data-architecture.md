@@ -87,7 +87,7 @@ Times come from the add-on (`cacheMaxAge`, `staleRevalidate`, `staleError`) with
 
 | Kind                                 | Fresh without a hint            | Bounds             | Usable on errors |
 | ------------------------------------ | ------------------------------- | ------------------ | ---------------- |
-| Catalog page                         | 1 hour                          | 5 minutes to 1 day | 7 days           |
+| Catalog page, also similar titles    | 1 hour                          | 5 minutes to 1 day | 7 days           |
 | Metadata, running series             | 12 hours                        | 1 hour to 7 days   | 30 days          |
 | Metadata, movies and finished series | 7 days                          | 1 hour to 30 days  | 90 days          |
 | Search                               | 15 minutes                      | 1 minute to 1 hour | –                |
@@ -120,6 +120,7 @@ One place for all sources.
 | Typing a search           | None                                                                  |
 | Submitting a search       | One per searchable catalog, three at a time                           |
 | Details                   | One per metadata add-on                                               |
+| Similar titles            | Usually one, when the row comes near; then one add-on after another   |
 | Collection page           | One for the collection, then one per visible part                     |
 | Stream list               | One per stream add-on                                                 |
 | Continue Watching         | None if the remembered link is still valid                            |

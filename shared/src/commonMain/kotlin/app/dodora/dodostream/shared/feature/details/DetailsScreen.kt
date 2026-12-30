@@ -65,7 +65,6 @@ import app.dodora.dodostream.core.designsystem.resources.details_recap
 import app.dodora.dodostream.core.designsystem.resources.details_trailer
 import app.dodora.dodostream.core.designsystem.resources.details_trailers
 import app.dodora.dodostream.core.designsystem.resources.details_writer
-import app.dodora.dodostream.core.designsystem.resources.extras_similar
 import app.dodora.dodostream.core.designsystem.resources.home_my_list
 import app.dodora.dodostream.core.designsystem.resources.home_new_episode
 import app.dodora.dodostream.core.designsystem.resources.streams_choose
@@ -176,6 +175,13 @@ internal fun DetailsScreen(
     // As values: the page builds its rows anew only when what they are made of is another one.
     val extras = viewModel.extras.collectAsStateWithLifecycle().value
     val myList = viewModel.myList.collectAsStateWithLifecycle().value
+    val similar = viewModel.similar.collectAsStateWithLifecycle().value
+    val films = (extras as? DetailsExtras.On)?.series
+    // A film of the series above does not stand here again.
+    val related =
+        remember(similar, films) {
+            similar.titles?.filterNot { title -> films?.titles.orEmpty().any { it.id == title.id } }
+        }
     // Only YouTube may have an app of its own where there is no browser.
     val platform = koinInject<PlatformUi>()
     val hasBrowser = remember(platform) { platform.hasBrowser() }
@@ -184,11 +190,11 @@ internal fun DetailsScreen(
         val on = extras as? DetailsExtras.On
         when (on?.answered ?: extras) {
             DetailsExtras.Undecided -> {
-                row(OFFER_ROW) { ExtrasOffer(isLoading = on != null, viewModel::answerExtras) }
+                row(OFFER_ROW) { ExtrasOffer(isLoading = on != null, similar.fromAddons, viewModel::answerExtras) }
             }
 
             DetailsExtras.Declined -> {
-                row(OFF_ROW) { ExtrasOff(isLoading = on != null) { viewModel.answerExtras(true) } }
+                row(OFF_ROW) { ExtrasOff(isLoading = on != null, similar.fromAddons) { viewModel.answerExtras(true) } }
             }
 
             else -> {}
@@ -196,10 +202,10 @@ internal fun DetailsScreen(
         on?.series?.let {
             row("collection") { ExtraTitles(it.name, "collection", it.titles, myList, onOpen, viewModel::toggleMyList) }
         }
-        if (on != null && on.similar.isNotEmpty()) {
+        if (related == null || related.isNotEmpty()) {
             row("related") {
-                val name = stringResource(Res.string.extras_similar)
-                ExtraTitles(name, "related", on.similar, myList, onOpen, viewModel::toggleMyList)
+                LaunchedEffect(viewModel) { viewModel.askSimilar() }
+                SimilarTitles(related, myList, onOpen, viewModel::toggleMyList)
             }
         }
     }

@@ -433,10 +433,12 @@
     <string name="player_skip_preview">Lewati pratinjau</string>
     <string name="player_skip_credits">Lewati kredit</string>
     <string name="extras_question">Tampilkan rating, seri film, dan judul serupa?</string>
+    <string name="extras_question_without_similar">Tampilkan rating dan seri film?</string>
     <string name="extras_source">Dari layanan online Trakt, tanpa akun.</string>
     <string name="extras_dialog">Aktifkan Trakt?</string>
     <string name="extras_dialog_adds">Yang ditambahkan</string>
     <string name="extras_dialog_adds_about">Rating, jaringan dan status, seri film, dan judul serupa. Tidak perlu akun.</string>
+    <string name="extras_dialog_adds_about_without_similar">Rating, jaringan dan status, serta seri film. Tidak perlu akun.</string>
     <string name="extras_dialog_sends">Yang diterima Trakt</string>
     <string name="extras_dialog_sends_about">ID IMDb setiap judul yang halamannya dibuka, alamat IP, serta nama dan versi aplikasi.</string>
     <string name="extras_dialog_keeps">Yang tidak dikirim untuk ini</string>
@@ -445,6 +447,7 @@
     <string name="extras_yes">Aktifkan</string>
     <string name="extras_no">Tidak, terima kasih</string>
     <string name="extras_off">Rating, seri film, dan judul serupa dari Trakt nonaktif</string>
+    <string name="extras_off_without_similar">Rating dan seri film dari Trakt nonaktif</string>
     <string name="extras_similar">Judul serupa</string>
     <string name="extras_status_running">Berjalan</string>
     <string name="extras_status_ended">Tamat</string>

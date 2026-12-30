@@ -172,6 +172,31 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
     }
 
     @Test
+    fun `the similar titles an add-on lists`() {
+        withCinema = true
+        withSimilar = true
+        onWindows(Windows.filter { it.size == Tv || it.size == Phone }, "details-similar") { window ->
+            openDetails(window, "home-continue-ferry")
+            waitForTag("details-people")
+            rest()
+            // The row is asked for only once it has come near.
+            if (window.touch) {
+                onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            } else {
+                pressKeys(Key.DirectionDown, times = 2)
+            }
+            waitForTag("details-related-thunder")
+            if (!window.touch) {
+                pressKeys(Key.DirectionDown)
+                waitUntilFocused("details-related-thunder")
+            } else {
+                onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            }
+            rest()
+        }
+    }
+
+    @Test
     fun `the offer of Trakt`() {
         withCinema = true
         withTrakt = true

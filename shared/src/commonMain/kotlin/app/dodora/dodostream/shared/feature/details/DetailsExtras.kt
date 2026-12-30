@@ -14,7 +14,9 @@ import app.dodora.dodostream.core.data.trakt.FilmSeries
 import app.dodora.dodostream.core.data.trakt.SeriesStatus
 import app.dodora.dodostream.core.data.trakt.TraktFacts
 import app.dodora.dodostream.core.data.trakt.TraktTitle
+import app.dodora.dodostream.core.designsystem.component.DodoLoadingFade
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
+import app.dodora.dodostream.core.designsystem.component.DodoMediaRailSkeleton
 import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoOfferCard
 import app.dodora.dodostream.core.designsystem.component.DodoRating
@@ -24,7 +26,10 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.date_weekdays
 import app.dodora.dodostream.core.designsystem.resources.extras_no
 import app.dodora.dodostream.core.designsystem.resources.extras_off
+import app.dodora.dodostream.core.designsystem.resources.extras_off_without_similar
 import app.dodora.dodostream.core.designsystem.resources.extras_question
+import app.dodora.dodostream.core.designsystem.resources.extras_question_without_similar
+import app.dodora.dodostream.core.designsystem.resources.extras_similar
 import app.dodora.dodostream.core.designsystem.resources.extras_source
 import app.dodora.dodostream.core.designsystem.resources.extras_status_cancelled
 import app.dodora.dodostream.core.designsystem.resources.extras_status_ended
@@ -61,7 +66,6 @@ internal sealed interface DetailsExtras {
         val ratings: List<SourceRating> = emptyList(),
         val facts: TraktFacts? = null,
         val series: TitleRow? = null,
-        val similar: List<ShownTitle> = emptyList(),
         /** What was answered with a yes on this page. It stays until the rows that take its place are known. */
         val answered: DetailsExtras? = null,
     ) : DetailsExtras
@@ -73,21 +77,34 @@ internal data class TitleRow(
     val titles: List<ShownTitle>,
 )
 
-/** The rows as they are shown: only [isKnown] titles, none twice, and a series only with another film than [imdbId]. */
+/** The row of similar titles. */
+@Immutable
+internal data class SimilarRow(
+    /** Null while somebody is asked. Without any there is no row. */
+    val titles: List<ShownTitle>? = emptyList(),
+    /** An add-on has a list of them for this title, so Trakt is not offered for them. */
+    val fromAddons: Boolean = false,
+    /** Whether a yes to Trakt is part of it. */
+    val asksTrakt: Boolean = false,
+)
+
+/** The film series as it is shown: only [isKnown] titles, none twice, and only with another film than [imdbId]. */
 internal fun DetailsExtras.On.withRows(
     imdbId: String,
     type: String,
     series: FilmSeries?,
-    similar: List<TraktTitle>,
     isKnown: (type: String, id: String) -> Boolean,
 ): DetailsExtras.On {
-    fun List<TraktTitle>.shown() = filter { it.imdbId != imdbId && isKnown(type, it.imdbId) }.map { it.toShownTitle(type) }
-    val films = series?.films.orEmpty().shown()
-    return copy(
-        series = if (series != null && films.isNotEmpty()) TitleRow(series.name, films) else null,
-        similar = similar.shown().filter { title -> films.none { it.key == title.key } },
-    )
+    val films = series?.films.orEmpty().shown(imdbId, type, isKnown)
+    return copy(series = if (series != null && films.isNotEmpty()) TitleRow(series.name, films) else null)
 }
+
+/** Only [isKnown] titles other than [imdbId]. */
+internal fun List<TraktTitle>.shown(
+    imdbId: String,
+    type: String,
+    isKnown: (type: String, id: String) -> Boolean,
+) = filter { it.imdbId != imdbId && isKnown(type, it.imdbId) }.map { it.toShownTitle(type) }
 
 private fun TraktTitle.toShownTitle(type: String) =
     ShownTitle(type = type, id = imdbId, name = name, posterUrl = posterUrl, year = year?.toString())
@@ -218,11 +235,12 @@ internal const val OFF_ROW = "extras-off"
 @Composable
 internal fun ExtrasOffer(
     isLoading: Boolean,
+    hasSimilar: Boolean,
     onAnswer: (Boolean) -> Unit,
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
     DodoOfferCard(
-        title = stringResource(Res.string.extras_question),
+        title = stringResource(if (hasSimilar) Res.string.extras_question_without_similar else Res.string.extras_question),
         text = stringResource(Res.string.extras_source),
         acceptLabel = stringResource(Res.string.extras_yes),
         onAccept = { isAsking = true },
@@ -232,17 +250,18 @@ internal fun ExtrasOffer(
         loading = isLoading,
         modifier = Modifier.padding(horizontal = titlePageGutter()).testTag("details-extras-offer"),
     )
-    if (isAsking) ExtrasDialog(onAnswer, onClose = { isAsking = false })
+    if (isAsking) ExtrasDialog(onAnswer, onClose = { isAsking = false }, hasSimilar)
 }
 
 @Composable
 internal fun ExtrasOff(
     isLoading: Boolean,
+    hasSimilar: Boolean,
     onTurnOn: () -> Unit,
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
     DodoNotice(
-        text = stringResource(Res.string.extras_off),
+        text = stringResource(if (hasSimilar) Res.string.extras_off_without_similar else Res.string.extras_off),
         icon = Lucide.Info,
         actionLabel = stringResource(Res.string.extras_yes),
         onRetry = { isAsking = true },
@@ -250,7 +269,30 @@ internal fun ExtrasOff(
         focusRow = OFF_ROW,
         modifier = Modifier.padding(horizontal = titlePageGutter()).testTag("details-extras-off"),
     )
-    if (isAsking) ExtrasDialog({ if (it) onTurnOn() }, onClose = { isAsking = false })
+    if (isAsking) ExtrasDialog({ if (it) onTurnOn() }, onClose = { isAsking = false }, hasSimilar)
+}
+
+/** Null [titles] are still on their way: the row keeps its name and the room of its cards. */
+@Composable
+internal fun SimilarTitles(
+    titles: List<ShownTitle>?,
+    myList: Set<String>,
+    onOpen: (ShownTitle) -> Unit,
+    onToggleMyList: (ShownTitle) -> Unit,
+) {
+    val name = stringResource(Res.string.extras_similar)
+    DodoLoadingFade(
+        isLoading = titles == null,
+        placeholder = {
+            DodoMediaRailSkeleton(
+                title = name,
+                contentPadding = PaddingValues(horizontal = titlePageGutter()),
+                captioned = true,
+                modifier = Modifier.testTag("details-related-loading"),
+            )
+        },
+        waits = false,
+    ) { ExtraTitles(name, "related", titles.orEmpty(), myList, onOpen, onToggleMyList) }
 }
 
 @Composable

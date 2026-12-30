@@ -11,8 +11,11 @@ import app.dodora.dodostream.core.model.Manifest
 import app.dodora.dodostream.core.model.ManifestCatalog
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.baseType
 import app.dodora.dodostream.core.model.eligibleCatalogs
 import app.dodora.dodostream.core.model.isCollection
+import app.dodora.dodostream.core.model.rules.SimilarRequest
+import app.dodora.dodostream.core.model.rules.similarRequests
 import app.dodora.dodostream.core.model.searchableCatalogs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -142,6 +145,45 @@ class CatalogStore(
 
     /** The first page of [catalog] if it is on the device. No add-on is asked. */
     suspend fun storedTitles(catalog: Catalog): List<MetaPreview>? = cache.stored(firstPage(catalog))
+
+    /** What the add-ons of [profile] can be asked for titles like one of [type] that goes by [ids]. Nobody is asked. */
+    fun similarRequests(
+        profile: ProfileId,
+        type: String,
+        ids: List<String>,
+    ): Flow<List<SimilarRequest>> =
+        addons
+            .addons(profile)
+            .map { list -> similarRequests(type, ids, list.map { it.url to it.manifest }) }
+            .distinctUntilChanged()
+
+    /**
+     * The titles of the first of [requests] that has any, one request after another. The title itself, which goes by
+     * [ids], is not one of them.
+     */
+    suspend fun similar(
+        requests: List<SimilarRequest>,
+        ids: List<String>,
+    ): List<MetaPreview> {
+        for (request in requests) {
+            val query =
+                StremioQueries.catalog(
+                    request.manifestUrl,
+                    request.type,
+                    request.catalogId,
+                    mapOf(request.extra to request.titleId),
+                )
+            val answer = cache.observe(query, Importance.Opened).first { it.settled }
+            val titles =
+                (answer as? Cached.Found)
+                    ?.value
+                    .orEmpty()
+                    .filter { it.id !in ids && !it.isCollection && baseType(it.type) != "person" }
+                    .distinctBy { it.type to it.id }
+            if (titles.isNotEmpty()) return titles
+        }
+        return emptyList()
+    }
 
     /** Asks the add-on of [catalog] again at once, for everything of it on the screen. */
     suspend fun retry(catalog: Catalog) = cache.retry(catalog.manifestUrl)

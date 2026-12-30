@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Önizlemeyi atla</string>
     <string name="player_skip_credits">Kapanış jeneriğini atla</string>
     <string name="extras_question">Puanlar, film serileri ve benzer yapımlar gösterilsin mi?</string>
+    <string name="extras_question_without_similar">Puanlar ve film serileri gösterilsin mi?</string>
     <string name="extras_source">Çevrimiçi hizmet Trakt'tan, hesapsız.</string>
     <string name="extras_dialog">Trakt açılsın mı?</string>
     <string name="extras_dialog_adds">Neler eklenir</string>
     <string name="extras_dialog_adds_about">Puanlar, kanal ve durum, film serileri ve benzer yapımlar. Hesap gerekmez.</string>
+    <string name="extras_dialog_adds_about_without_similar">Puanlar, kanal ve durum ile film serileri. Hesap gerekmez.</string>
     <string name="extras_dialog_sends">Trakt ne alır</string>
     <string name="extras_dialog_sends_about">Sayfasını açtığın her yapımın IMDb kimliğini, IP adresini, uygulamanın adını ve sürümünü.</string>
     <string name="extras_dialog_keeps">Bunun için ne gönderilmez</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Aç</string>
     <string name="extras_no">Hayır, teşekkürler</string>
     <string name="extras_off">Trakt'tan gelen puanlar, film serileri ve benzer yapımlar kapalı</string>
+    <string name="extras_off_without_similar">Trakt'tan gelen puanlar ve film serileri kapalı</string>
     <string name="extras_similar">Benzer yapımlar</string>
     <string name="extras_status_running">Sürüyor</string>
     <string name="extras_status_ended">Sona erdi</string>

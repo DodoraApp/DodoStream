@@ -45,6 +45,27 @@ describe('main', () => {
     assert.ok((await line.catalog('main', 'movie/people/search=Marcus%20Obuya')).length === 2);
   });
 
+  it('lists similar titles for a film and for a series, without the title itself', async () => {
+    const { catalogs } = await line.manifest('main');
+    const similar = catalogs.filter((one) => one.extra?.some((extra) => extra.name === 'similar'));
+    assert.deepEqual(
+      similar.map((one) => [one.type, one.idPrefixes]),
+      [
+        ['movie', ['dodo:']],
+        ['series', ['dodo:']],
+      ]
+    );
+    for (const [type, id] of [
+      ['movie', 'dodo:neon-monsoon'],
+      ['series', 'dodo:moth-season'],
+    ]) {
+      const found = await line.catalog('main', `${type}/similar/similar=${encodeURIComponent(id)}`);
+      assert.equal(found.length, 3);
+      assert.ok(found.every((one) => one.type === type && one.id !== id));
+    }
+    assert.deepEqual(await line.catalog('main', 'movie/similar'), []);
+  });
+
   it('sends every field of a film', async () => {
     const film = await line.meta('main', 'movie', 'dodo:the-last-cartographer');
     for (const key of [

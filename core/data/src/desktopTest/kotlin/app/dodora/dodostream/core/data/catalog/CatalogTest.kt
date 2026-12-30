@@ -13,6 +13,7 @@ import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.LineUps
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
+import app.dodora.dodostream.core.model.DodoJson
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.ProfileId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,6 +82,63 @@ class CatalogTest : LibraryTest() {
             }
             assertEquals(1, scripted.requests.size - before)
         }
+
+    @Test
+    fun `similar titles come from the first add-on that has any, and are stored`() {
+        val own = """{"id":"tt0100","type":"movie","name":"The title itself"}"""
+        val scripted =
+            ScriptedAddons(
+                listOf(
+                    similarAddon("broken") { AddonReply.Status(500) },
+                    similarAddon("empty") { AddonReply.Json("""{"metas":[]}""") },
+                    similarAddon("useless") {
+                        AddonReply.Json(
+                            """{"metas":[$own,{"id":"dodo:lamp","type":"movie","name":"The title itself"},
+                            {"id":"set","type":"collection","name":"A set"},{"id":"actor","type":"person","name":"Somebody"},
+                            {"id":"folder","type":"movie","name":"A folder","collection":{}}]}""",
+                        )
+                    },
+                    similarAddon("full") {
+                        AddonReply.Json(
+                            """{"metas":[$own,{"id":"b","type":"movie","name":"B"},{"id":"a","type":"movie","name":"A"},
+                            {"id":"b","type":"movie","name":"B"}]}""",
+                        )
+                    },
+                    similarAddon("spare") { AddonReply.Json("""{"metas":[{"id":"c","type":"movie","name":"C"}]}""") },
+                ),
+            )
+        test("broken.test", "empty.test", "useless.test", "full.test", "spare.test", scripted = scripted) {
+            val ids = listOf("dodo:lamp", "tt0100")
+            val asked = catalogs.similarRequests(ada, "movie", ids).first()
+            assertEquals(5, asked.size)
+            val before = scripted.requests.size
+
+            assertEquals(listOf("b", "a"), catalogs.similar(asked, ids).map { it.id })
+            val sent = scripted.requests.drop(before)
+            assertEquals(
+                listOf("broken", "empty", "useless", "full").map { "https://$it.test/catalog/movie/like/similar=dodo%3Alamp.json" },
+                // A server error is tried again by the request layer itself.
+                sent.distinct(),
+            )
+
+            assertEquals(listOf("b", "a"), catalogs.similar(asked.drop(1), ids).map { it.id })
+            assertEquals(sent.size, scripted.requests.size - before, "what is stored is not asked again")
+        }
+    }
+
+    private fun similarAddon(
+        name: String,
+        reply: () -> AddonReply,
+    ): ScriptedAddon {
+        val manifest =
+            DodoJson.parseToJsonElement(
+                """{"id":"test.$name","name":"$name","version":"1.0.0","types":["movie"],"resources":["catalog"],
+                "catalogs":[{"type":"movie","id":"like","name":"Like","extra":[{"name":"similar","isRequired":true}]}]}""",
+            ) as JsonObject
+        return ScriptedAddon(name, manifest) { call ->
+            if (call.resource == "manifest") AddonReply.Json(manifest.toString()) else reply()
+        }
+    }
 
     @Test
     fun `details ask each add-on that may know the title once, and the first in the order wins`() =

@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.height
+import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
 import org.koin.core.context.GlobalContext
@@ -35,10 +37,23 @@ class DetailsTest : AppTest() {
     private var isExtended = false
     private var webTrailer: String? = null
 
+    private var hasSimilar = false
+    private var similarFilms = listOf("thunder", "glasshouse", "kite")
+    private var similarSeries = listOf("moth", "engine")
+    private var asksTrakt: Boolean? = null
+    override var traktClientId: String? = null
+    private val likes = Cinema.similar({ similarFilms }, { similarSeries })
+    private val similarRequests get() = requests.filter { "/similar=" in it }
+    private val traktRequests get() = requests.filter { "api.trakt.tv" in it }
+    private val relatedRequests get() = traktRequests.filter { "/related" in it }
+
     override val addons by lazy {
         ScriptedAddons(
-            listOf(
+            listOfNotNull(
+                likes.takeIf { hasSimilar },
+                Cinema.trakt().takeIf { traktClientId != null },
                 Cinema.addon(
+                    hasImdbIds = traktClientId != null,
                     isSilentAbout = { it == "meta" && isBroken },
                     moreText = { moreText },
                     isRich = isRich,
@@ -54,6 +69,8 @@ class DetailsTest : AppTest() {
     override suspend fun prepare() {
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")
+        if (hasSimilar) install(ProfileId(1), "likes")
+        asksTrakt?.let { koin.get<SettingsStore>().setAsksTrakt(it) }
         if (hasWatched) Cinema.watch(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
     }
 
@@ -313,6 +330,159 @@ class DetailsTest : AppTest() {
             waitUntilFocused("details-action")
         }
     }
+
+    @Test
+    fun `similar titles come from an add-on, asked once the row is near, and a card is found again`() {
+        hasSimilar = true
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            mainClock.advanceTimeBy(5_000)
+            waitForIdle()
+            assertEquals(emptyList(), similarRequests, "nobody is asked with the page")
+
+            repeat(5) { press(Key.DirectionDown) }
+            waitForTag("details-related-moth")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-related-moth")
+            press(Key.DirectionRight)
+            waitUntilFocused("details-related-engine")
+            assertEquals(listOf("https://likes.test/catalog/series/like/similar=salt.json"), similarRequests)
+
+            press(Key.Enter)
+            waitUntilFocused("details-action")
+            // Longer than the page behind keeps its flows going.
+            mainClock.advanceTimeBy(20_000)
+            pressBack()
+            waitUntilFocused("details-related-engine")
+            assertEquals(1, similarRequests.size)
+        }
+    }
+
+    @Test
+    fun `a row that still loads holds no focus, and takes it once its cards are there`() {
+        hasSimilar = true
+        likes.delayMillis = 6_000
+        onTv("home-continue-ferry") {
+            waitForTag("details-people")
+            waitUntilFocused("details-action")
+            press(Key.DirectionDown)
+            waitForTag("details-related-loading")
+            onNodeWithText("Similar titles").assertExists()
+            repeat(3) { press(Key.DirectionDown) }
+            waitUntilFocused("details-trailers")
+            val loading = onNodeWithTag("details-related-loading").getUnclippedBoundsInRoot()
+            mainClock.advanceTimeBy(20_000)
+            waitForTag("details-related-thunder")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { isAbsent("details-related-loading") }
+            val loaded = onNodeWithTag("details-related").getUnclippedBoundsInRoot()
+            assertEquals(loading.height, loaded.height, "the cards take the room that was kept for them")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-related")
+        }
+    }
+
+    @Test
+    fun `without similar titles anywhere the row goes, and focus stays`() {
+        hasSimilar = true
+        similarFilms = emptyList()
+        likes.delayMillis = 6_000
+        onTv("home-continue-ferry") {
+            waitForTag("details-people")
+            waitUntilFocused("details-action")
+            repeat(4) { press(Key.DirectionDown) }
+            waitForTag("details-related-loading")
+            waitUntilFocused("details-trailers")
+            mainClock.advanceTimeBy(20_000)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { isAbsent("details-related-loading") }
+            waitUntilFocused("details-trailers")
+            assertTrue(isAbsent("details-related"))
+        }
+    }
+
+    @Test
+    fun `before an answer to Trakt an add-on fills the row, and the question leaves it out`() {
+        hasSimilar = true
+        traktClientId = "app"
+        onTv("home-continue-ferry") {
+            waitForTag("details-people")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            waitForTag("details-related-thunder")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-offer"))
+            onNodeWithText("Show ratings and film series?").assertExists()
+            press("offer-accept")
+            waitForTag("extras-dialog")
+            onNodeWithText("Ratings, network and status, and film series. You need no account.").assertExists()
+            assertEquals(emptyList(), traktRequests)
+        }
+    }
+
+    @Test
+    fun `after a no to Trakt an add-on fills the row, and the line about it leaves it out`() {
+        hasSimilar = true
+        traktClientId = "app"
+        asksTrakt = false
+        onTv("home-continue-ferry") {
+            waitForTag("details-people")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            waitForTag("details-related-thunder")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-off"))
+            onNodeWithText("Ratings and film series from Trakt are off").assertExists()
+            assertEquals(emptyList(), traktRequests)
+        }
+    }
+
+    @Test
+    fun `with titles from an add-on Trakt is not asked for similar ones, and no film stands twice`() {
+        hasSimilar = true
+        similarFilms = listOf(Cinema.imdbOf("carto"), "thunder")
+        traktClientId = "app"
+        asksTrakt = true
+        onTv("home-continue-ferry") {
+            waitForTag("title-ratings")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            waitForTag("details-related-thunder")
+            waitForTag("details-collection")
+            assertTrue(isAbsent("details-related-${Cinema.imdbOf("carto")}"))
+            assertEquals(emptyList(), relatedRequests)
+            assertEquals(1, similarRequests.size)
+        }
+    }
+
+    @Test
+    fun `Trakt fills the row when the add-ons have nothing and it may be asked`() {
+        hasSimilar = true
+        similarFilms = emptyList()
+        traktClientId = "app"
+        asksTrakt = true
+        onTv("home-continue-ferry") {
+            waitForTag("title-ratings")
+            assertEquals(emptyList(), similarRequests)
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            waitForTag("details-related-${Cinema.imdbOf("thunder")}")
+            assertEquals(1, similarRequests.size)
+            assertEquals(1, relatedRequests.size)
+        }
+    }
+
+    @Test
+    fun `a yes on the page brings the row of Trakt when the add-ons have nothing`() {
+        hasSimilar = true
+        similarFilms = emptyList()
+        traktClientId = "app"
+        onPhone("home-continue-ferry") {
+            waitForTag("details-people")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-extras-offer"))
+            onNodeWithText("Show ratings and film series?").assertExists()
+            press("offer-accept")
+            waitForTag("extras-dialog")
+            onNode(hasClickAction() and hasText("Turn on") and hasAnyAncestor(hasTestTag("extras-dialog"))).performClick()
+            waitForTag("title-ratings")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-related"))
+            waitForTag("details-related-${Cinema.imdbOf("thunder")}")
+        }
+    }
+
+    private fun SkikoComposeUiTest.isAbsent(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
 
     private fun onTv(
         card: String,

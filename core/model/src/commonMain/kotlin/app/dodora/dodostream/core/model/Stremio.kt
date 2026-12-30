@@ -45,6 +45,8 @@ data class ManifestCatalog(
     val id: String = "",
     val name: String = "",
     val extra: List<ManifestExtra>? = null,
+    /** The IDs the catalog knows, for one that takes the ID of a title. */
+    @Serializable(with = LenientTexts::class) val idPrefixes: List<String>? = null,
 )
 
 @Serializable

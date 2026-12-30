@@ -80,7 +80,13 @@ describe('everything that is listed', () => {
     for (const { type, id, extra = [] } of (await line.manifest(role)).catalogs) {
       const required = extra.find((one) => one.isRequired);
       const fixed =
-        required?.name === 'genre' ? `genre=${required.options?.[0]}` : required ? 'search=a' : '';
+        required?.name === 'genre'
+          ? `genre=${required.options?.[0]}`
+          : required?.name === 'similar'
+            ? 'similar=dodo%3Aneon-monsoon'
+            : required
+              ? 'search=a'
+              : '';
       const page = (skip: number) =>
         line.catalog(
           role,

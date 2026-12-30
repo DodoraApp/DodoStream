@@ -437,10 +437,12 @@
     <string name="player_skip_preview">Sari peste previzualizare</string>
     <string name="player_skip_credits">Sari peste generic</string>
     <string name="extras_question">Afișezi evaluări, serii de filme și titluri similare?</string>
+    <string name="extras_question_without_similar">Afișezi evaluări și serii de filme?</string>
     <string name="extras_source">De la serviciul online Trakt, fără cont.</string>
     <string name="extras_dialog">Activezi Trakt?</string>
     <string name="extras_dialog_adds">Ce se adaugă</string>
     <string name="extras_dialog_adds_about">Evaluări, post TV și stare, serii de filme și titluri similare. Nu ai nevoie de cont.</string>
+    <string name="extras_dialog_adds_about_without_similar">Evaluări, post TV și stare și serii de filme. Nu ai nevoie de cont.</string>
     <string name="extras_dialog_sends">Ce primește Trakt</string>
     <string name="extras_dialog_sends_about">ID-ul IMDb al fiecărui titlu a cărui pagină o deschizi, adresa ta IP, numele și versiunea aplicației.</string>
     <string name="extras_dialog_keeps">Ce nu este trimis pentru asta</string>
@@ -449,6 +451,7 @@
     <string name="extras_yes">Activează</string>
     <string name="extras_no">Nu, mulțumesc</string>
     <string name="extras_off">Evaluările, seriile de filme și titlurile similare de la Trakt sunt dezactivate</string>
+    <string name="extras_off_without_similar">Evaluările și seriile de filme de la Trakt sunt dezactivate</string>
     <string name="extras_similar">Titluri similare</string>
     <string name="extras_status_running">În difuzare</string>
     <string name="extras_status_ended">Încheiat</string>

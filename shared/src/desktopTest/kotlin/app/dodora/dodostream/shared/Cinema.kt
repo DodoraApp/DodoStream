@@ -21,6 +21,7 @@ import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.TitleSource
 import app.dodora.dodostream.core.model.library.titleKindOf
 import app.dodora.dodostream.core.model.library.toTitleAnswer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -277,6 +278,29 @@ object Cinema {
             else -> {
                 AddonReply.Status(404)
             }
+        }
+    }
+
+    /** Lists [films] as similar to any film and [series] as similar to any series, also by their [imdbOf]. */
+    fun similar(
+        films: () -> List<String> = { listOf("thunder", "glasshouse", "kite", "carto") },
+        series: () -> List<String> = { listOf("moth", "engine") },
+    ): ScriptedAddon {
+        val manifest =
+            DodoJson
+                .parseToJsonElement(
+                    """{"id":"test.likes","name":"Likes","version":"1.0.0","types":["movie","series"],"resources":["catalog"],"catalogs":[
+                    {"type":"movie","id":"like","name":"Like","extra":[{"name":"similar","isRequired":true}]},
+                    {"type":"series","id":"like","name":"Like","extra":[{"name":"similar","isRequired":true}]}]}""",
+                ).jsonObject
+        return ScriptedAddon("likes", manifest) { call ->
+            if (call.resource == "manifest") return@ScriptedAddon AddonReply.Json(manifest.toString())
+            val cards =
+                (if (call.type == "movie") films() else series()).map { id ->
+                    val entry = all.first { it.id == id || imdbOf(it.id) == id }
+                    JsonObject(card(entry) + ("id" to JsonPrimitive(id)))
+                }
+            AddonReply.Json(buildJsonObject { put("metas", JsonArray(cards)) }.toString())
         }
     }
 

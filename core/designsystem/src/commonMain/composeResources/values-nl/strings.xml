@@ -435,10 +435,12 @@
     <string name="player_skip_preview">Voorvertoning overslaan</string>
     <string name="player_skip_credits">Aftiteling overslaan</string>
     <string name="extras_question">Beoordelingen, filmreeksen en vergelijkbare titels tonen?</string>
+    <string name="extras_question_without_similar">Beoordelingen en filmreeksen tonen?</string>
     <string name="extras_source">Van de onlinedienst Trakt, zonder account.</string>
     <string name="extras_dialog">Trakt inschakelen?</string>
     <string name="extras_dialog_adds">Wat erbij komt</string>
     <string name="extras_dialog_adds_about">Beoordelingen, zender en status, filmreeksen en vergelijkbare titels. Je hebt geen account nodig.</string>
+    <string name="extras_dialog_adds_about_without_similar">Beoordelingen, zender en status, en filmreeksen. Je hebt geen account nodig.</string>
     <string name="extras_dialog_sends">Wat Trakt ontvangt</string>
     <string name="extras_dialog_sends_about">Het IMDb-ID van elke titel waarvan je de pagina opent, je IP-adres en de naam en versie van de app.</string>
     <string name="extras_dialog_keeps">Wat hiervoor niet wordt verstuurd</string>
@@ -447,6 +449,7 @@
     <string name="extras_yes">Inschakelen</string>
     <string name="extras_no">Nee, bedankt</string>
     <string name="extras_off">Beoordelingen, filmreeksen en vergelijkbare titels van Trakt staan uit</string>
+    <string name="extras_off_without_similar">Beoordelingen en filmreeksen van Trakt staan uit</string>
     <string name="extras_similar">Vergelijkbare titels</string>
     <string name="extras_status_running">Loopt</string>
     <string name="extras_status_ended">Afgelopen</string>

@@ -2,6 +2,7 @@ package app.dodora.dodostream.shared.feature.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dodora.dodostream.core.data.catalog.CatalogStore
 import app.dodora.dodostream.core.data.catalog.Details
 import app.dodora.dodostream.core.data.catalog.DetailsStore
 import app.dodora.dodostream.core.data.download.Downloads
@@ -31,12 +32,14 @@ import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
 import app.dodora.dodostream.core.model.rules.seasonNames
 import app.dodora.dodostream.core.model.rules.titleFacts
+import app.dodora.dodostream.core.model.rules.titleIds
 import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.playTarget
 import app.dodora.dodostream.shared.title.toAnswer
+import app.dodora.dodostream.shared.title.toShownTitle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -47,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -69,6 +73,7 @@ internal class DetailsViewModel(
     private val lists: ListRepository,
     private val downloads: Downloads,
     private val trakt: TraktTitleStore,
+    private val catalogs: CatalogStore,
     private val settings: SettingsStore,
     private val nowMillis: () -> Long,
 ) : ViewModel() {
@@ -122,6 +127,69 @@ internal class DetailsViewModel(
         viewModelScope.launch { settings.setAsksTrakt(wanted) }
     }
 
+    /** Nobody is asked for similar titles before their row has come near. */
+    private val isSimilarNear = MutableStateFlow(false)
+
+    /** The similar titles found last and whom they came from, so that coming back to the page finds the same row. */
+    private var foundSimilar: Pair<Any, List<ShownTitle>>? = null
+
+    fun askSimilar() {
+        isSimilarNear.value = true
+    }
+
+    /** The add-ons first. Trakt is asked only if they have none, and only after a yes. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val similar: StateFlow<SimilarRow> =
+        if (shown.kind == TitleKind.Channel) {
+            MutableStateFlow(SimilarRow())
+        } else {
+            // The IDs of the title are what the details say, once nobody is about to add one.
+            val ids =
+                answers
+                    .filter { it.settled }
+                    .map { news ->
+                        val isTitle = news.merged?.isCollection != true && news.merged?.behaviorHints?.isLive != true
+                        if (isTitle) titleIds(shown.kind, shown.id, news.answers.map { it.second }) else emptyList()
+                    }.distinctUntilChanged()
+            combine(library.filterNotNull(), ids, settings.asksTrakt, ::Triple)
+                .flatMapLatest { (title, ids, asks) -> similar(title, ids, asks == true) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), SimilarRow())
+        }
+
+    /** [ids] are empty for what has no similar titles. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun similar(
+        title: TitleId,
+        ids: List<String>,
+        asksTrakt: Boolean,
+    ): Flow<SimilarRow> {
+        if (ids.isEmpty()) return flowOf(SimilarRow(asksTrakt = asksTrakt))
+        return catalogs.similarRequests(profile, shown.type, ids).flatMapLatest { requests ->
+            flow {
+                val traktId = if (asksTrakt && trakt.isOffered) trakt.imdbId(title, shown.id) else null
+                val asked = requests to traktId
+                // Cards stay while somebody else is asked too; that there were none holds only for the same.
+                val before = foundSimilar?.let { (from, titles) -> titles.takeIf { from == asked || titles.isNotEmpty() } }
+                val row = SimilarRow(before, fromAddons = requests.isNotEmpty(), asksTrakt = asksTrakt)
+                if (requests.isEmpty() && traktId == null) {
+                    emit(row.copy(titles = emptyList()))
+                    return@flow
+                }
+                emit(row)
+                isSimilarNear.first { it }
+                val own = catalogs.similar(requests, ids).map { it.toShownTitle() }
+                val found = own.ifEmpty { traktId?.let { similarAtTrakt(it) }.orEmpty() }
+                foundSimilar = asked to found
+                emit(row.copy(titles = found))
+            }
+        }
+    }
+
+    private suspend fun similarAtTrakt(imdbId: String): List<ShownTitle> {
+        val found = trakt.similar(imdbId, shown.kind == TitleKind.Movie)
+        return found.shown(imdbId, shown.type, details.mayKnow(profile).first())
+    }
+
     /** The page never waits for it. Trakt is asked only after a yes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val extras: StateFlow<DetailsExtras> =
@@ -167,10 +235,14 @@ internal class DetailsViewModel(
                 val ratings = async { trakt.ratings(id, isMovie) }
                 val facts = async { if (isMovie) null else trakt.facts(id) }
                 val series = async { if (isMovie) trakt.filmSeries(id) else null }
-                val similar = async { trakt.similar(id, isMovie) }
                 val top = start.copy(ratings = ratings.await(), facts = facts.await())
                 emit(top)
-                val all = top.withRows(id, shown.type, series.await(), similar.await(), details.mayKnow(profile).first())
+                val all = top.withRows(id, shown.type, series.await(), details.mayKnow(profile).first())
+                // What takes the place of the offer is known only with the row of similar titles.
+                if (start.answered != null) {
+                    askSimilar()
+                    similar.first { it.asksTrakt && it.titles != null }
+                }
                 shownExtras = all.copy(answered = null)
                 answeredExtras = null
                 emit(all.copy(answered = null))
