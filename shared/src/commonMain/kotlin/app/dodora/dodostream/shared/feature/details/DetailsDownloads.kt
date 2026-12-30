@@ -83,7 +83,7 @@ internal fun seasonItems(
     val nextEpisode = missing.find { it.key == next }
     val season = nextEpisode?.state?.episode?.season
     val number = nextEpisode?.state?.episode?.number
-    val seasonName = seasonName(seasons.selected)
+    val seasonName = seasonName(seasons.selected, seasons.names[seasons.selected])
     return listOfNotNull(
         if (season != null && number != null) {
             DodoMenuItem(

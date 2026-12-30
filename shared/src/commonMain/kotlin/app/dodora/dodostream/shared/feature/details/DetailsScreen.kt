@@ -1,6 +1,7 @@
 package app.dodora.dodostream.shared.feature.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +33,8 @@ import app.dodora.dodostream.core.designsystem.component.DodoOverflowMenu
 import app.dodora.dodostream.core.designsystem.component.DodoPeopleRail
 import app.dodora.dodostream.core.designsystem.component.DodoPerson
 import app.dodora.dodostream.core.designsystem.component.DodoSeasonHeader
+import app.dodora.dodostream.core.designsystem.component.DodoSeasonOverview
+import app.dodora.dodostream.core.designsystem.component.DodoSectionHeader
 import app.dodora.dodostream.core.designsystem.component.DodoStageRowScope
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.DodoTitlePage
@@ -42,9 +45,13 @@ import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
 import app.dodora.dodostream.core.designsystem.resources.common_more_options
+import app.dodora.dodostream.core.designsystem.resources.details_composer
+import app.dodora.dodostream.core.designsystem.resources.details_creator
 import app.dodora.dodostream.core.designsystem.resources.details_director
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
 import app.dodora.dodostream.core.designsystem.resources.details_failed
+import app.dodora.dodostream.core.designsystem.resources.details_filler
+import app.dodora.dodostream.core.designsystem.resources.details_guest_star
 import app.dodora.dodostream.core.designsystem.resources.details_mark_season_unwatched
 import app.dodora.dodostream.core.designsystem.resources.details_mark_season_watched
 import app.dodora.dodostream.core.designsystem.resources.details_mark_unwatched
@@ -52,8 +59,11 @@ import app.dodora.dodostream.core.designsystem.resources.details_mark_watched
 import app.dodora.dodostream.core.designsystem.resources.details_marked_unwatched
 import app.dodora.dodostream.core.designsystem.resources.details_marked_watched
 import app.dodora.dodostream.core.designsystem.resources.details_people
+import app.dodora.dodostream.core.designsystem.resources.details_producer
+import app.dodora.dodostream.core.designsystem.resources.details_recap
 import app.dodora.dodostream.core.designsystem.resources.details_trailer
 import app.dodora.dodostream.core.designsystem.resources.details_trailers
+import app.dodora.dodostream.core.designsystem.resources.details_writer
 import app.dodora.dodostream.core.designsystem.resources.extras_similar
 import app.dodora.dodostream.core.designsystem.resources.home_my_list
 import app.dodora.dodostream.core.designsystem.resources.home_new_episode
@@ -69,6 +79,7 @@ import app.dodora.dodostream.core.designsystem.resources.title_watch_live
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.EpisodeKey
+import app.dodora.dodostream.core.model.PersonRole
 import app.dodora.dodostream.core.model.library.MarkScope
 import app.dodora.dodostream.core.model.rules.MainAction
 import app.dodora.dodostream.shared.feature.downloads.offersDownloads
@@ -96,6 +107,7 @@ import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Plus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -399,47 +411,61 @@ private fun Episodes(
     downloads: DetailsDownloads?,
     now: Long,
 ) {
-    val names = seasons.numbers.map { seasonName(it) }
-    val name = seasonName(seasons.selected)
+    val names = seasons.numbers.map { seasonName(it, seasons.names[it]) }
+    val name = seasonName(seasons.selected, seasons.names[seasons.selected])
     val marks = markActions(name, MarkScope.Season(seasons.selected), seasons.marks, actions)
     val more = marks + downloads?.let { seasonItems(seasons, it) }.orEmpty()
     val hasOverviews = seasons.episodes.any { it.overview != null }
+    // A mark or rating beside the time takes more than one line in many languages.
+    val metaLines = if (seasons.episodes.any { it.isFiller || it.isRecap || it.rating != null }) 2 else 1
+    val title = stringResource(Res.string.details_episodes)
     DodoMediaRail(
-        title = stringResource(Res.string.details_episodes),
+        title = title,
         items = seasons.episodes,
         key = { it.key.value },
         cardSize = MediaCardSize.Landscape,
         contentPadding = PaddingValues(horizontal = titlePageGutter()),
         startKey = seasons.next?.value,
-        focusId = "episodes-$name",
+        // The number, because a name may arrive later.
+        focusId = "episodes-${seasons.selected}",
         modifier = Modifier.testTag("details-episodes"),
         header =
-            if (names.size < 2) {
+            if (names.size < 2 && seasons.overview == null) {
                 null
             } else {
                 {
-                    DodoSeasonHeader(
-                        seasons = names,
-                        selectedIndex = seasons.numbers.indexOf(seasons.selected),
-                        onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
-                        menu = {
-                            DodoOverflowMenu(
-                                items = more,
-                                contentDescription = stringResource(Res.string.common_more_options),
-                                modifier = Modifier.testTag("details-season-more"),
+                    Column {
+                        if (names.size < 2) {
+                            DodoSectionHeader(title, Modifier.padding(horizontal = titlePageGutter()))
+                        } else {
+                            DodoSeasonHeader(
+                                seasons = names,
+                                selectedIndex = seasons.numbers.indexOf(seasons.selected),
+                                onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
+                                menu = {
+                                    DodoOverflowMenu(
+                                        items = more,
+                                        contentDescription = stringResource(Res.string.common_more_options),
+                                        modifier = Modifier.testTag("details-season-more"),
+                                    )
+                                },
+                                modifier = Modifier.testTag("details-seasons"),
                             )
-                        },
-                        modifier = Modifier.testTag("details-seasons"),
-                    )
+                        }
+                        seasons.overview?.let { DodoSeasonOverview(name, it) }
+                    }
                 }
             },
-    ) { episode -> EpisodeCard(episode, backdropUrl, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now) }
+    ) { episode ->
+        EpisodeCard(episode, backdropUrl, metaLines, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now)
+    }
 }
 
 @Composable
 private fun EpisodeCard(
     episode: DetailsEpisode,
     backdropUrl: String?,
+    metaLines: Int,
     overviewLines: Int,
     actions: DetailsActions,
     downloads: DetailsDownloads?,
@@ -452,6 +478,8 @@ private fun EpisodeCard(
     val play = DodoMenuItem(stringResource(Res.string.title_play), { actions.play(episode.key) }, icon = Lucide.Play)
     val chooseStream = chooseStreamItem(episode.key, actions)
     val download = downloads?.known?.get(episode.key)
+    val filler = stringResource(Res.string.details_filler)
+    val recap = stringResource(Res.string.details_recap)
     val items =
         listOf(play, chooseStream) + downloads?.let { episodeItems(name, episode, it) }.orEmpty() +
             markActions(name, MarkScope.Episode(episode.key), marks, actions)
@@ -460,7 +488,15 @@ private fun EpisodeCard(
             imageUrl = facts.image ?: backdropUrl,
             title = name,
             // An empty line keeps the cards equally high.
-            meta = listOfNotNull(download?.statusText(), episode.state.meta(now)).joinToString(" · "),
+            meta =
+                listOfNotNull(
+                    filler.takeIf { episode.isFiller },
+                    recap.takeIf { episode.isRecap },
+                    download?.statusText(),
+                    episode.state.meta(now),
+                    episode.rating?.let { "${it.oneDecimal()}/10" },
+                ).joinToString(" · "),
+            metaLines = metaLines,
             description = episode.overview,
             descriptionLines = overviewLines,
             progress = episode.state.position?.progress,
@@ -477,19 +513,30 @@ private fun People(
     people: List<DetailsPerson>,
     onSearch: (String) -> Unit,
 ) {
-    val director = stringResource(Res.string.details_director)
+    val roles = PersonRole.entries.associateWith { stringResource(it.label) }
     DodoPeopleRail(
         title = stringResource(Res.string.details_people),
         people =
-            remember(
-                people,
-                director,
-            ) { people.map { DodoPerson(it.name, if (it.isDirector) director else it.character, it.photoUrl) } },
+            remember(people, roles) {
+                people.map { DodoPerson(it.name, if (it.role == PersonRole.Actor) it.character else roles[it.role], it.photoUrl) }
+            },
         onClick = { onSearch(it.name) },
         focusId = "people",
         modifier = Modifier.testTag("details-people"),
     )
 }
+
+/** Below the name of everybody but actors, who have their character there. */
+private val PersonRole.label: StringResource
+    get() =
+        when (this) {
+            PersonRole.Actor, PersonRole.GuestStar -> Res.string.details_guest_star
+            PersonRole.Director -> Res.string.details_director
+            PersonRole.Writer -> Res.string.details_writer
+            PersonRole.Producer -> Res.string.details_producer
+            PersonRole.Composer -> Res.string.details_composer
+            PersonRole.Creator -> Res.string.details_creator
+        }
 
 @Composable
 private fun Trailers(trailers: List<DetailsTrailer>) {

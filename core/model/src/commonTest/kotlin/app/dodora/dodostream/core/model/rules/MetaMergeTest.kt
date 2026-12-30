@@ -2,8 +2,11 @@ package app.dodora.dodostream.core.model.rules
 
 import app.dodora.dodostream.core.model.CollectionBlock
 import app.dodora.dodostream.core.model.MetaDetail
+import app.dodora.dodostream.core.model.MetaPerson
 import app.dodora.dodostream.core.model.MetaRating
+import app.dodora.dodostream.core.model.MetaSeason
 import app.dodora.dodostream.core.model.MetaVideo
+import app.dodora.dodostream.core.model.PersonRole
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -31,6 +34,27 @@ class MetaMergeTest {
         val landscape = MetaDetail(poster = "two", posterShape = "landscape")
         assertNull(mergeMeta(listOf(withPoster, landscape))?.posterShape)
         assertEquals("landscape", mergeMeta(listOf(MetaDetail(posterShape = "square"), landscape))?.posterShape)
+    }
+
+    @Test
+    fun `people and season names come from the first add-on that has them, countries too`() {
+        val without = MetaDetail(people = emptyList())
+        val first =
+            MetaDetail(
+                people = listOf(MetaPerson("Ada", PersonRole.Actor)),
+                seasons = listOf(MetaSeason(1, "One")),
+                countries = listOf("Japan"),
+            )
+        val second =
+            MetaDetail(
+                people = listOf(MetaPerson("Bo", PersonRole.Director)),
+                seasons = listOf(MetaSeason(1, "Other")),
+                countries = listOf("France"),
+            )
+        val merged = checkNotNull(mergeMeta(listOf(without, first, second)))
+        assertEquals(first.people, merged.people)
+        assertEquals(first.seasons, merged.seasons)
+        assertEquals(first.countries, merged.countries)
     }
 
     @Test

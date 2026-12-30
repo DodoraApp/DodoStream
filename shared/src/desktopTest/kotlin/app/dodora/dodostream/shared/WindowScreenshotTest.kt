@@ -69,7 +69,7 @@ abstract class WindowScreenshotTest : AppTest() {
                 LineUps.main(),
                 LineUps.overlap(),
                 LineUps.streams(),
-                Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt, isRich = withRich),
+                Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt, isRich = withRich, isExtended = { withExtended }),
                 Cinema.trakt(),
             ) +
                 StreamAddons.all() + StreamAddons.chorus() + listOf(collectionFixture.addon),
@@ -84,6 +84,9 @@ abstract class WindowScreenshotTest : AppTest() {
 
     /** A series of the cinema says all an extended add-on can. */
     protected var withRich = false
+
+    /** It has named seasons, people with roles and facts about episodes. */
+    protected var withExtended = false
 
     /** The series of the cinema are anime, so the player asks about AniSkip. */
     protected var withAnime = false

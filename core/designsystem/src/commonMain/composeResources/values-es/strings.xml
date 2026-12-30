@@ -357,6 +357,13 @@
     <string name="details_episodes">Episodios</string>
     <string name="details_people">Reparto y equipo</string>
     <string name="details_director">Dirección</string>
+    <string name="details_creator">Creación</string>
+    <string name="details_guest_star">Artista invitado</string>
+    <string name="details_writer">Guion</string>
+    <string name="details_producer">Producción</string>
+    <string name="details_composer">Música</string>
+    <string name="details_filler">Relleno</string>
+    <string name="details_recap">Resumen</string>
     <string name="details_trailers">Tráileres</string>
     <string name="details_trailer">Tráiler</string>
     <string name="details_mark_watched">Marcar como visto</string>

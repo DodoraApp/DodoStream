@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.home.HomeLayoutStore
@@ -88,6 +89,39 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
             } else {
                 pressKeys(Key.DirectionDown, times = 2)
             }
+        }
+    }
+
+    @Test
+    fun `the episodes of a series of an extended add-on`() {
+        withCinema = true
+        withExtended = true
+        onWindows(Windows.filter { it.size == Tv || it.size == Phone }, "details-episodes-rich") { window ->
+            openDetails(window)
+            waitForTag("details-episode-s2e4")
+            if (window.touch) {
+                onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-episodes"))
+                onNodeWithTag("title-scroll").performTouchInput { swipeUp(startY = centerY, endY = centerY * 0.55f) }
+            } else {
+                pressKeys(Key.DirectionDown, times = 3)
+            }
+            rest()
+        }
+    }
+
+    @Test
+    fun `the people of a series of an extended add-on`() {
+        withCinema = true
+        withExtended = true
+        onWindows(Windows.filter { it.size == Tv || it.size == Phone }, "details-people-rich") { window ->
+            openDetails(window)
+            waitForTag("details-episode-s2e4")
+            if (window.touch) {
+                onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-trailers"))
+            } else {
+                pressKeys(Key.DirectionDown, times = 4)
+            }
+            rest()
         }
     }
 

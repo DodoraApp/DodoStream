@@ -357,6 +357,13 @@
     <string name="details_episodes">Jaksot</string>
     <string name="details_people">Näyttelijät ja tekijät</string>
     <string name="details_director">Ohjaaja</string>
+    <string name="details_creator">Luoja</string>
+    <string name="details_guest_star">Vierailija</string>
+    <string name="details_writer">Käsikirjoitus</string>
+    <string name="details_producer">Tuottaja</string>
+    <string name="details_composer">Säveltäjä</string>
+    <string name="details_filler">Täytejakso</string>
+    <string name="details_recap">Kertaus</string>
     <string name="details_trailers">Trailerit</string>
     <string name="details_trailer">Traileri</string>
     <string name="details_mark_watched">Merkitse katsotuksi</string>

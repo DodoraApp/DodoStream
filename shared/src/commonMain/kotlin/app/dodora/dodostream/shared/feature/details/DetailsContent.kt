@@ -3,12 +3,15 @@ package app.dodora.dodostream.shared.feature.details
 import androidx.compose.runtime.Immutable
 import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.MetaDetail
+import app.dodora.dodostream.core.model.MetaVideo
+import app.dodora.dodostream.core.model.PersonRole
 import app.dodora.dodostream.core.model.library.EpisodeState
 import app.dodora.dodostream.core.model.library.JournalEpisode
 import app.dodora.dodostream.core.model.library.MarkScope
 import app.dodora.dodostream.core.model.library.TitleJournal
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.rules.MainAction
+import app.dodora.dodostream.core.model.rules.RatingSource
 import app.dodora.dodostream.core.model.rules.SPECIALS
 import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.episodesToMark
@@ -41,7 +44,10 @@ internal data class Marks(
     val unwatched: Boolean = false,
 )
 
-/** [numbers] in the order of the list; null stands for episodes without a season. */
+/**
+ * [numbers] in the order of the list; null stands for episodes without a season. [names] are those the add-on gives
+ * them, [overview] is about the selected one.
+ */
 @Immutable
 internal data class DetailsSeasons(
     val numbers: List<Int?>,
@@ -50,22 +56,33 @@ internal data class DetailsSeasons(
     /** The episode the rail opens on. */
     val next: EpisodeKey?,
     val marks: Marks,
+    val names: Map<Int?, String> = emptyMap(),
+    val overview: String? = null,
 )
 
+/** [video] is what the add-on says about the episode beyond the library. */
 @Immutable
 internal data class DetailsEpisode(
     val state: EpisodeState,
     val isReleased: Boolean,
-    val overview: String?,
+    private val video: MetaVideo?,
 ) {
     val key: EpisodeKey get() = state.episode.key
+    val overview: String? get() = video?.overview?.trim()?.ifEmpty { null }
+    val isFiller: Boolean get() = video?.filler == true
+    val isRecap: Boolean get() = video?.recap == true
+
+    /** From 0 to 10. Add-ons write 0 for an episode nobody has rated. */
+    val rating: Double? get() = video?.rating?.takeIf { it > 0 && it <= RatingSource.Imdb.scale }
 }
 
 internal data class DetailsPerson(
     val name: String,
+    val role: PersonRole,
     val character: String? = null,
     val photoUrl: String? = null,
-    val isDirector: Boolean = false,
+    /** The add-on's ID of the person. Nothing uses it yet: it is for the page of a person. */
+    val id: String? = null,
 )
 
 internal data class DetailsTrailer(
@@ -76,18 +93,39 @@ internal data class DetailsTrailer(
     val imageUrl: String get() = "https://i.ytimg.com/vi/$youTubeId/mqdefault.jpg"
 }
 
-/** Directors first, then the cast in the order of the add-on. */
+/**
+ * The people an extended add-on names, directors and creators first. Without them, the directors and then the cast from
+ * the other fields of the add-on.
+ */
 internal fun MetaDetail.people(): List<DetailsPerson> {
+    val named = people.orEmpty()
+    if (named.isNotEmpty()) {
+        return named
+            .sortedBy { it.role.place }
+            .distinctBy { it.name }
+            .map { DetailsPerson(it.name, it.role, it.character, it.photo, it.id) }
+    }
     val directors =
-        appExtras?.directors.orEmpty().map { DetailsPerson(it.name, photoUrl = it.photo, isDirector = true) }.ifEmpty {
-            director.orEmpty().ifEmpty { linked("director") }.map { DetailsPerson(it, isDirector = true) }
+        appExtras?.directors.orEmpty().map { DetailsPerson(it.name, PersonRole.Director, photoUrl = it.photo) }.ifEmpty {
+            director.orEmpty().ifEmpty { linked("director") }.map { DetailsPerson(it, PersonRole.Director) }
         }
     val actors =
-        appExtras?.cast.orEmpty().map { DetailsPerson(it.name, it.character?.ifBlank { null }, it.photo) }.ifEmpty {
-            cast.orEmpty().ifEmpty { linked("actor", "cast") }.map { DetailsPerson(it) }
+        appExtras?.cast.orEmpty().map { DetailsPerson(it.name, PersonRole.Actor, it.character?.ifBlank { null }, it.photo) }.ifEmpty {
+            cast.orEmpty().ifEmpty { linked("actor", "cast") }.map { DetailsPerson(it, PersonRole.Actor) }
         }
-    return (directors + actors).filter { it.name.isNotBlank() }.distinctBy { it.name to it.isDirector }
+    return (directors + actors).filter { it.name.isNotBlank() }.distinctBy { it.name to it.role }
 }
+
+private val PersonRole.place: Int
+    get() =
+        when (this) {
+            PersonRole.Director, PersonRole.Creator -> 0
+            PersonRole.Actor -> 1
+            PersonRole.GuestStar -> 2
+            PersonRole.Writer -> 3
+            PersonRole.Producer -> 4
+            PersonRole.Composer -> 5
+        }
 
 /** Newer add-ons name people only as links, some of them in the plural. */
 private fun MetaDetail.linked(vararg categories: String): List<String> =

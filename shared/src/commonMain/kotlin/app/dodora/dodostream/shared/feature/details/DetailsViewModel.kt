@@ -28,6 +28,7 @@ import app.dodora.dodostream.core.model.rules.MainAction
 import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
+import app.dodora.dodostream.core.model.rules.seasonNames
 import app.dodora.dodostream.core.model.rules.titleFacts
 import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -235,7 +236,7 @@ internal class DetailsViewModel(
     ): DetailsState {
         val now = nowMillis()
         val merged = answers.merged
-        val overviews = merged?.videos.orEmpty().associate { it.id to it.overview?.trim()?.ifEmpty { null } }
+        val videos = merged?.videos.orEmpty().associateBy { it.id }
         val journal = known.journal
         val title = if (merged == null) shown else shown.filledWith(merged)
         return DetailsState(
@@ -252,9 +253,16 @@ internal class DetailsViewModel(
                     DetailsSeasons(
                         numbers = journal.episodes.map { it.season }.distinct(),
                         selected = season,
-                        episodes = episodes.map { DetailsEpisode(it, it.episode.isReleased(now), overviews[it.episode.videoId]) },
+                        episodes = episodes.map { DetailsEpisode(it, it.episode.isReleased(now), videos[it.episode.videoId]) },
                         next = (action as? MainAction.Play)?.episode?.key ?: (action as? MainAction.Wait)?.episode?.key,
                         marks = journal.marks(shown.kind, MarkScope.Season(season), now),
+                        names = merged?.seasonNames().orEmpty(),
+                        overview =
+                            merged
+                                ?.seasons
+                                ?.find { it.season == season }
+                                ?.overview
+                                ?.trim(),
                     )
                 },
             people = merged?.people().orEmpty(),

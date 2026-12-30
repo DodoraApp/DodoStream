@@ -357,6 +357,13 @@
     <string name="details_episodes">Afleveringen</string>
     <string name="details_people">Cast en crew</string>
     <string name="details_director">Regisseur</string>
+    <string name="details_creator">Bedenker</string>
+    <string name="details_guest_star">Gastrol</string>
+    <string name="details_writer">Scenario</string>
+    <string name="details_producer">Producent</string>
+    <string name="details_composer">Componist</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Terugblik</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Markeren als gezien</string>

@@ -357,6 +357,13 @@
     <string name="details_episodes">Díly</string>
     <string name="details_people">Obsazení a tvůrci</string>
     <string name="details_director">Režie</string>
+    <string name="details_creator">Tvůrce</string>
+    <string name="details_guest_star">Hostující role</string>
+    <string name="details_writer">Scénář</string>
+    <string name="details_producer">Produkce</string>
+    <string name="details_composer">Hudba</string>
+    <string name="details_filler">Výplň</string>
+    <string name="details_recap">Rekapitulace</string>
     <string name="details_trailers">Upoutávky</string>
     <string name="details_trailer">Upoutávka</string>
     <string name="details_mark_watched">Označit jako zhlédnuté</string>

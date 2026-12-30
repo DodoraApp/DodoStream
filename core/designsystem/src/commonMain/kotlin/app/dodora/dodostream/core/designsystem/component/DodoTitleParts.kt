@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -27,7 +28,7 @@ import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 
 /**
  * An episode, a trailer or another video of a title: a 16:9 picture with name, facts and a short [description] below.
- * [descriptionLines] keep their room without a description too, so all cards of a rail are equally high.
+ * [metaLines] and [descriptionLines] keep their room without that much text too, so all cards of a rail are equally high.
  */
 @Composable
 fun DodoVideoCard(
@@ -36,6 +37,7 @@ fun DodoVideoCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     meta: String? = null,
+    metaLines: Int = 1,
     description: String? = null,
     descriptionLines: Int = 0,
     badge: String? = null,
@@ -61,15 +63,26 @@ fun DodoVideoCard(
         )
         Column(Modifier.padding(horizontal = DodoDimens.spacing.xs)) {
             DodoText(text = title, style = DodoTheme.typography.label, color = colors.onSurface, maxLines = 1)
-            if (meta != null) DodoText(text = meta, style = style, color = colors.onSurfaceVariant, maxLines = 1)
-            if (descriptionLines > 0) {
-                DodoText(
-                    text = description.orEmpty(),
-                    style = style,
-                    color = colors.onSurfaceVariant,
-                    maxLines = descriptionLines,
-                    minLines = descriptionLines,
-                )
+            Box {
+                // The room of the longest text, so that a meta of one line leaves no gap above the description.
+                if (metaLines > 1) {
+                    Column(Modifier.clearAndSetSemantics {}) {
+                        DodoText(text = "", style = style, minLines = metaLines)
+                        if (descriptionLines > 0) DodoText(text = "", style = style, minLines = descriptionLines)
+                    }
+                }
+                Column {
+                    if (meta != null) DodoText(text = meta, style = style, color = colors.onSurfaceVariant, maxLines = metaLines)
+                    if (descriptionLines > 0) {
+                        DodoText(
+                            text = description.orEmpty(),
+                            style = style,
+                            color = colors.onSurfaceVariant,
+                            maxLines = descriptionLines,
+                            minLines = if (metaLines > 1) 1 else descriptionLines,
+                        )
+                    }
+                }
             }
         }
     }
@@ -98,6 +111,23 @@ fun DodoSeasonHeader(
         )
         menu()
     }
+}
+
+/** What a [season] is about, between its chips and episodes, as wide as the description of the page. */
+@Composable
+fun DodoSeasonOverview(
+    season: String,
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    DodoCutText(
+        title = season,
+        text = text,
+        lines = SEASON_OVERVIEW_LINES,
+        modifier = modifier.padding(horizontal = titlePageGutter()).widthIn(max = DodoDimens.stage.heroTextWidth),
+        color = DodoTheme.colors.onSurfaceVariant,
+        id = "season-overview",
+    )
 }
 
 /** Somebody who made a title. */
@@ -164,3 +194,4 @@ fun DodoPeopleRail(
 }
 
 private const val PERSON_NAME_LINES = 2
+private const val SEASON_OVERVIEW_LINES = 2

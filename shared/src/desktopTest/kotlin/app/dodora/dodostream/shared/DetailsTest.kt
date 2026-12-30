@@ -31,10 +31,18 @@ class DetailsTest : AppTest() {
     private var isBroken = false
     private var moreText = ""
     private var isRich = false
+    private var isExtended = false
 
     override val addons by lazy {
         ScriptedAddons(
-            listOf(Cinema.addon(isSilentAbout = { it == "meta" && isBroken }, moreText = { moreText }, isRich = isRich)),
+            listOf(
+                Cinema.addon(
+                    isSilentAbout = { it == "meta" && isBroken },
+                    moreText = { moreText },
+                    isRich = isRich,
+                    isExtended = { isExtended },
+                ),
+            ),
         )
     }
 
@@ -136,6 +144,41 @@ class DetailsTest : AppTest() {
             waitUntilFocused("details-seasons")
             press(Key.DirectionDown)
             waitUntilFocused("details-episode-s1e1")
+        }
+
+    @Test
+    fun `an extended series names its seasons and says what an episode and a person are`() {
+        isExtended = true
+        onTv("hero-details") {
+            waitForText("The Storm Season")
+            onNodeWithText("The First Calls").assertExists()
+            onNodeWithText(Cinema.SEASON_OVERVIEW).assertExists()
+            onNode(hasTestTag("details-episode-s2e4") and hasText("Filler · 18 min left · 8.4/10")).assertExists()
+            onNode(hasTestTag("details-episode-s2e3") and hasText("Recap · ", substring = true)).assertExists()
+            press(Key.DirectionDown)
+            waitUntilFocused("details-seasons")
+            press(Key.DirectionDown)
+            waitUntilFocused("season-overview")
+            press(Key.Enter)
+            waitForTag("whole-text")
+            pressBack()
+            waitUntilFocused("season-overview")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-episode-s2e4")
+            press(Key.DirectionDown)
+            listOf("Creator" to "Nils Aker", "Director" to "Ola Brandvik", "Night host" to "Ines Aldercott").forEach { (role, name) ->
+                onNode(hasText(name) and hasText(role)).assertExists()
+            }
+        }
+    }
+
+    @Test
+    fun `a series with nothing extra has numbered seasons and no overview`() =
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            listOf("Season 1", "Season 2").forEach { onNodeWithText(it).assertExists() }
+            onAllNodesWithTag("season-overview").assertCountEquals(0)
+            onNode(hasTestTag("details-episode-s2e4") and hasText("18 min left")).assertExists()
         }
 
     @Test

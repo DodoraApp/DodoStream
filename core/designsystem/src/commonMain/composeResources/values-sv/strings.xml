@@ -357,6 +357,13 @@
     <string name="details_episodes">Avsnitt</string>
     <string name="details_people">Skådespelare och team</string>
     <string name="details_director">Regissör</string>
+    <string name="details_creator">Skapare</string>
+    <string name="details_guest_star">Gästroll</string>
+    <string name="details_writer">Manus</string>
+    <string name="details_producer">Producent</string>
+    <string name="details_composer">Kompositör</string>
+    <string name="details_filler">Utfyllnad</string>
+    <string name="details_recap">Tillbakablick</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Markera som sett</string>

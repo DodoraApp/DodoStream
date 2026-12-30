@@ -28,6 +28,8 @@ internal data class ShownTitle(
     val backdropUrl: String? = null,
     val posterUrl: String? = null,
     val posterShape: String? = null,
+    /** For a landscape card, where the poster would be cropped. */
+    val landscapeUrl: String? = null,
     val logoUrl: String? = null,
     val rating: String? = null,
     val year: String? = null,
@@ -60,6 +62,7 @@ internal fun MetaPreview.toShownTitle(fromCollectionCatalog: Boolean = false) =
         backdropUrl = background.known(),
         posterUrl = poster.known(),
         posterShape = posterShape.known(),
+        landscapeUrl = landscapePoster.known(),
         logoUrl = logo.known(),
         rating = imdbRating.known(),
         // "2022-2024" and "2025-", as add-ons write them.
@@ -95,6 +98,7 @@ internal fun ShownTitle.filledWith(other: ShownTitle) =
     copy(
         backdropUrl = backdropUrl ?: other.backdropUrl,
         logoUrl = logoUrl ?: other.logoUrl,
+        landscapeUrl = landscapeUrl ?: other.landscapeUrl,
         rating = rating ?: other.rating,
         year = year ?: other.year,
         minutes = minutes ?: other.minutes,

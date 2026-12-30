@@ -357,6 +357,13 @@
     <string name="details_episodes">Epizódok</string>
     <string name="details_people">Szereplők és stáb</string>
     <string name="details_director">Rendező</string>
+    <string name="details_creator">Alkotó</string>
+    <string name="details_guest_star">Vendég</string>
+    <string name="details_writer">Író</string>
+    <string name="details_producer">Producer</string>
+    <string name="details_composer">Zeneszerző</string>
+    <string name="details_filler">Töltelék</string>
+    <string name="details_recap">Összefoglaló</string>
     <string name="details_trailers">Előzetesek</string>
     <string name="details_trailer">Előzetes</string>
     <string name="details_mark_watched">Megjelölés megnézettként</string>

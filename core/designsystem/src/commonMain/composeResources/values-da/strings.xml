@@ -357,6 +357,13 @@
     <string name="details_episodes">Afsnit</string>
     <string name="details_people">Medvirkende og crew</string>
     <string name="details_director">Instruktør</string>
+    <string name="details_creator">Skaber</string>
+    <string name="details_guest_star">Gæsterolle</string>
+    <string name="details_writer">Manuskript</string>
+    <string name="details_producer">Producent</string>
+    <string name="details_composer">Komponist</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Resumé</string>
     <string name="details_trailers">Trailere</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Markér som set</string>

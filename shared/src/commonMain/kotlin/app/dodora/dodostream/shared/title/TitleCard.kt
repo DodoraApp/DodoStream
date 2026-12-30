@@ -27,6 +27,9 @@ private const val SHAPE_SAMPLE = 20
 internal fun ShownTitle.cardSize(rowSize: MediaCardSize = MediaCardSize.Poster): MediaCardSize =
     if (rowSize == MediaCardSize.Poster && posterShape.equals("square", ignoreCase = true)) MediaCardSize.Square else rowSize
 
+/** The picture of a card. A wide one has its own, if the add-on sends it. */
+internal fun ShownTitle.picture(size: MediaCardSize): String? = landscapeUrl.takeIf { size == MediaCardSize.Landscape } ?: posterUrl
+
 /**
  * The one shape of a grid with these titles: landscape or square if most of the first ones are, otherwise poster. Only the
  * first [SHAPE_SAMPLE] count, so a later page never changes the shape.
@@ -77,7 +80,7 @@ internal fun TitleCard(
         }
     DodoMenuAnchor(items = actions) { openMenu ->
         DodoGridCard(
-            imageUrl = title.posterUrl,
+            imageUrl = title.picture(if (artwork.width > artwork.height) MediaCardSize.Landscape else MediaCardSize.Poster),
             title = title.name,
             subtitle = title.year,
             artwork = artwork,

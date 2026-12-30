@@ -357,6 +357,13 @@
     <string name="details_episodes">Episoade</string>
     <string name="details_people">Distribuție și echipă</string>
     <string name="details_director">Regizor</string>
+    <string name="details_creator">Creator</string>
+    <string name="details_guest_star">Invitat special</string>
+    <string name="details_writer">Scenariu</string>
+    <string name="details_producer">Producător</string>
+    <string name="details_composer">Compozitor</string>
+    <string name="details_filler">Umplutură</string>
+    <string name="details_recap">Recapitulare</string>
     <string name="details_trailers">Trailere</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Marchează ca vizionat</string>

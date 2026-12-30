@@ -357,6 +357,13 @@
     <string name="details_episodes">Episode</string>
     <string name="details_people">Pemeran dan kru</string>
     <string name="details_director">Sutradara</string>
+    <string name="details_creator">Pencipta</string>
+    <string name="details_guest_star">Bintang tamu</string>
+    <string name="details_writer">Penulis</string>
+    <string name="details_producer">Produser</string>
+    <string name="details_composer">Komposer</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Rekap</string>
     <string name="details_trailers">Trailer</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Tandai sudah ditonton</string>

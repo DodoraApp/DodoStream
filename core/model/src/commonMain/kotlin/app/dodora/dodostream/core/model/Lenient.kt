@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 
 /** Reads what fits and counts the rest as absent, so that a wrong value never takes the title with it. */
 abstract class LenientSerializer<T : Any>(
@@ -43,6 +44,11 @@ private fun JsonElement?.number(): Double? = textOrNumber()?.toDoubleOrNull()
 
 object LenientText : LenientSerializer<String>(String.serializer(), { it.text() })
 
+object LenientFlag : LenientSerializer<Boolean>(
+    Boolean.serializer(),
+    { element -> (element as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull },
+)
+
 object LenientNumber : LenientSerializer<Double>(Double.serializer(), { it.number() })
 
 object LenientTexts : LenientSerializer<List<String>>(ListSerializer(String.serializer()), { list -> list.listOfFitting { it.text() } })
@@ -66,6 +72,34 @@ object LenientRatings : LenientSerializer<List<MetaRating>>(
             val source = rating?.get("source").text()
             val value = rating?.get("value").number()
             if (source == null || value == null) null else MetaRating(source, value, rating?.get("scale").number())
+        }
+    },
+)
+
+object LenientPeople : LenientSerializer<List<MetaPerson>>(
+    ListSerializer(MetaPerson.serializer()),
+    { list ->
+        list.listOfFitting { element ->
+            val person = element as? JsonObject
+            val name = person?.get("name").text()
+            val role = person?.get("role").text()?.let { sent -> PersonRole.entries.find { it.name.equals(sent, ignoreCase = true) } }
+            if (name == null || role == null) {
+                null
+            } else {
+                MetaPerson(name, role, person?.get("character").text(), person?.get("photo").text(), person?.get("id").textOrNumber())
+            }
+        }
+    },
+)
+
+object LenientSeasons : LenientSerializer<List<MetaSeason>>(
+    ListSerializer(MetaSeason.serializer()),
+    { list ->
+        list.listOfFitting { element ->
+            val season = element as? JsonObject
+            season?.get("season").textOrNumber()?.toIntOrNull()?.let {
+                MetaSeason(it, season?.get("name").text(), season?.get("overview").text())
+            }
         }
     },
 )

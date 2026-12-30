@@ -357,6 +357,13 @@
     <string name="details_episodes">Folgen</string>
     <string name="details_people">Besetzung und Crew</string>
     <string name="details_director">Regie</string>
+    <string name="details_creator">Idee</string>
+    <string name="details_guest_star">Gastrolle</string>
+    <string name="details_writer">Drehbuch</string>
+    <string name="details_producer">Produktion</string>
+    <string name="details_composer">Musik</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Rückblick</string>
     <string name="details_trailers">Trailer</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Als gesehen markieren</string>

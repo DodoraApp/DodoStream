@@ -76,6 +76,23 @@ fun MetaDetail.titleFacts(
     )
 }
 
+/** The names of the seasons that say more than their number, by number. */
+fun MetaDetail.seasonNames(): Map<Int?, String> =
+    seasons
+        .orEmpty()
+        .distinctBy { it.season }
+        .mapNotNull { season ->
+            val name = season.name?.trim().orEmpty()
+            (season.season to name).takeIf { name.isNotEmpty() && !name.onlyCounts(season.season) }
+        }.toMap()
+
+/** "2", "Season 2", "2. Staffel" and "第2季", and "Specials" for those without a number. */
+private fun String.onlyCounts(number: Int): Boolean {
+    if (number == SPECIALS && equals("specials", ignoreCase = true)) return true
+    val counted = "0*$number"
+    return listOf("(\\p{L}+\\s*)?$counted", "$counted\\.\\s*\\p{L}+", "第\\s*$counted\\s*[季部期]").any { Regex(it).matches(this) }
+}
+
 /** "2019–2023" for a shown year that names only the start, or null if the shown one stays. */
 fun yearRange(
     shown: String?,

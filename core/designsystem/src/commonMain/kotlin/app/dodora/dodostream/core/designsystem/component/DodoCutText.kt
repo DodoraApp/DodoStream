@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +34,9 @@ internal fun DodoCutText(
     lines: Int,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    color: Color = Color.Unspecified,
+    /** For its focus and its test tag, one per text of a screen. */
+    id: String? = null,
 ) {
     var isCut by remember(text, lines) { mutableStateOf(false) }
     var isOpen by rememberSaveable { mutableStateOf(false) }
@@ -39,8 +44,8 @@ internal fun DodoCutText(
     val opens =
         if (isCut) {
             Modifier
-                .screenFocus("whole-text")
-                .testTag("title-description")
+                .screenFocus(id ?: "whole-text")
+                .testTag(id ?: "title-description")
                 .dodoClickable(
                     onClick = { isOpen = true },
                     indication = DodoFocusIndication.outline(RoundedCornerShape(DodoDimens.borderRadii.m)),
@@ -53,7 +58,11 @@ internal fun DodoCutText(
         // The ring has air around the text, which still begins where everything else does.
         modifier =
             modifier.offset(x = if (centered) 0.dp else -spacing.s).then(opens).padding(horizontal = spacing.s, vertical = spacing.xs),
-        style = DodoTheme.typography.body.copy(textAlign = if (centered) TextAlign.Center else TextAlign.Start),
+        style =
+            DodoTheme.typography.body.copy(
+                color = color.takeOrElse { DodoTheme.typography.body.color },
+                textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+            ),
         maxLines = lines,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { isCut = it.hasVisualOverflow },

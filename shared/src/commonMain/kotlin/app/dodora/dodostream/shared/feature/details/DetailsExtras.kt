@@ -209,7 +209,7 @@ private fun SourceRating.shown(): DodoRating {
 
 private const val MOST_NARROW_RATINGS = 3
 
-private fun Double.oneDecimal(): String = (this * 10).roundToInt().let { "${it / 10}.${it % 10}" }
+internal fun Double.oneDecimal(): String = (this * 10).roundToInt().let { "${it / 10}.${it % 10}" }
 
 /** Two rows, so that focus finds its way from one to the other. */
 internal const val OFFER_ROW = "extras-offer"

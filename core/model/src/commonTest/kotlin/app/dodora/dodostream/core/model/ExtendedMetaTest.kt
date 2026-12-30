@@ -54,6 +54,46 @@ class ExtendedMetaTest {
     }
 
     @Test
+    fun `people, seasons, countries and the facts of episodes are read`() {
+        val meta =
+            read(
+                """"people":[{"name":"Ada","role":"actor","character":"Host","photo":"p","id":7},{"name":"Bo","role":"guestStar"}],
+                "seasons":[{"season":1,"name":"One","overview":"About"},{"season":"2"}],"countries":["Japan"],
+                "videos":[{"id":"e","rating":"8.4","filler":true,"recap":false,"ids":{"tvdb":5}}]""",
+            )
+        assertEquals(
+            listOf(MetaPerson("Ada", PersonRole.Actor, "Host", "p", "7"), MetaPerson("Bo", PersonRole.GuestStar)),
+            meta.people,
+        )
+        assertEquals(listOf(MetaSeason(1, "One", "About"), MetaSeason(2)), meta.seasons)
+        assertEquals(listOf("Japan"), meta.countries)
+        val video = meta.videos.orEmpty().single()
+        assertEquals(8.4, video.rating)
+        assertEquals(true, video.filler)
+        assertEquals(false, video.recap)
+        assertEquals(mapOf("tvdb" to "5"), video.ids)
+        val preview = DodoJson.decodeFromString<MetaPreview>("""{"id":"a","landscapePoster":"wide"}""")
+        assertEquals("wide", preview.landscapePoster)
+    }
+
+    @Test
+    fun `a person, season or episode with wrong values loses only those`() {
+        val meta =
+            read(
+                """"people":[7,{"name":"No role"},{"role":"actor"},{"name":"X","role":"grip"},
+                {"name":"Ada","role":"actor","character":{},"photo":3,"id":[]}],
+                "seasons":[{"name":"No number"},{"season":1.5},{"season":2,"name":4,"overview":[]},null],"countries":"Japan",
+                "videos":[{"id":"e","rating":"good","filler":"true","recap":1,"ids":[]}]""",
+            )
+        assertEquals(listOf(MetaPerson("Ada", PersonRole.Actor)), meta.people)
+        assertEquals(listOf(MetaSeason(2)), meta.seasons)
+        assertNull(meta.countries)
+        assertEquals(listOf(MetaVideo(id = "e")), meta.videos)
+        val preview = DodoJson.decodeFromString<MetaPreview>("""{"id":"a","landscapePoster":{}}""")
+        assertNull(preview.landscapePoster)
+    }
+
+    @Test
     fun `wrong containers are absent`() {
         val meta = read(""""ids":[],"ratings":{},"studios":{},"airDays":null""")
         assertNull(meta.ids)

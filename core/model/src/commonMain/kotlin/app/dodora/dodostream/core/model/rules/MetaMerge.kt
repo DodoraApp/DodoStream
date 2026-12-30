@@ -47,6 +47,9 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         endDate = endDate or other.endDate,
         airDays = airDays or other.airDays,
         airTime = airTime or other.airTime,
+        people = people or other.people,
+        seasons = seasons or other.seasons,
+        countries = countries or other.countries,
     )
 
 private infix fun String?.or(other: String?): String? = if (isNullOrBlank()) other else this

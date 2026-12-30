@@ -115,6 +115,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 
 - **One main action that is always right:** "Play", "Continue S2 E4 · 18 min left", "Play S2 E5", or "Out on 3 January" without playback.
 - Seasons are chips. The page opens with the season somebody is in, also while its next episode is still to come, and with the first one if nothing or everything is watched. The next episode is in view.
+- Where an add-on sends them, seasons have their own names and a short overview above the episodes, an episode says whether it is filler or a recap and how it is rated, and everybody in the cast and crew has a role.
 - The description shows three lines. If there is more, pressing it opens the whole text.
 - Order below: episodes, cast, trailers, film series, similar titles.
 - "Mark as watched" exists for an episode, a season and a series, covers released episodes only and leaves specials out. "Mark as unwatched" exists for the same three. Both can be undone.

@@ -357,6 +357,13 @@
     <string name="details_episodes">Bölümler</string>
     <string name="details_people">Oyuncular ve ekip</string>
     <string name="details_director">Yönetmen</string>
+    <string name="details_creator">Yaratıcı</string>
+    <string name="details_guest_star">Konuk oyuncu</string>
+    <string name="details_writer">Senaryo</string>
+    <string name="details_producer">Yapımcı</string>
+    <string name="details_composer">Besteci</string>
+    <string name="details_filler">Dolgu</string>
+    <string name="details_recap">Özet</string>
     <string name="details_trailers">Fragmanlar</string>
     <string name="details_trailer">Fragman</string>
     <string name="details_mark_watched">İzlendi olarak işaretle</string>

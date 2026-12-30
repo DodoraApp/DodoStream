@@ -69,6 +69,7 @@ import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.cardSize
 import app.dodora.dodostream.shared.title.episodeText
 import app.dodora.dodostream.shared.title.filledWith
+import app.dodora.dodostream.shared.title.picture
 import app.dodora.dodostream.shared.title.timeLeft
 import app.dodora.dodostream.shared.title.toStageTitle
 import com.composables.icons.lucide.Check
@@ -403,7 +404,7 @@ private fun TitleRail(
         val items = titleActions(title, inMyList = title.key in rail.myList, actions = actions)
         DodoMenuAnchor(items = rail.cardMenu(items)) { openMenu ->
             MediaCard(
-                imageUrl = title.posterUrl,
+                imageUrl = title.picture(size),
                 title = title.name,
                 size = size,
                 onClick = { actions.open(title) },

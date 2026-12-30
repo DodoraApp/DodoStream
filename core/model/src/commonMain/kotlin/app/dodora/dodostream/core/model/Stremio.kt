@@ -80,6 +80,7 @@ data class MetaPreview(
     val description: String? = null,
     val releaseInfo: String? = null,
     val genres: List<String>? = null,
+    @Serializable(with = LenientText::class) val landscapePoster: String? = null,
     // Not part of the protocol, but many add-ons send them with a catalog. They save a request for the details.
     val runtime: String? = null,
     val imdbRating: String? = null,
@@ -137,6 +138,12 @@ data class MetaVideo(
     val imdbEpisode: Int? = null,
     /** Not part of the protocol: the ID of this episode at TVDB, named by Cinemeta. */
     @SerialName("tvdb_id") val tvdbId: String? = null,
+    // Sent by extended add-ons. A wrong value is left out on its own.
+    @Serializable(with = LenientIds::class) val ids: Map<String, String>? = null,
+    /** From 0 to 10. */
+    @Serializable(with = LenientNumber::class) val rating: Double? = null,
+    @Serializable(with = LenientFlag::class) val filler: Boolean? = null,
+    @Serializable(with = LenientFlag::class) val recap: Boolean? = null,
 )
 
 @Serializable
@@ -152,6 +159,27 @@ data class MetaRating(
     val source: String,
     val value: Double,
     val scale: Double? = null,
+)
+
+/** In the words of the protocol, whose case does not matter. */
+enum class PersonRole { Actor, Director, Writer, Producer, Composer, Creator, GuestStar }
+
+/** Somebody an extended add-on names with what they did. */
+@Serializable
+data class MetaPerson(
+    val name: String,
+    val role: PersonRole,
+    val character: String? = null,
+    val photo: String? = null,
+    val id: String? = null,
+)
+
+/** What an extended add-on says about one season. */
+@Serializable
+data class MetaSeason(
+    val season: Int,
+    val name: String? = null,
+    val overview: String? = null,
 )
 
 @Serializable
@@ -179,7 +207,7 @@ data class MetaDetail(
     val website: String? = null,
     val status: String? = null,
     val trailerStreams: List<TrailerStream>? = null,
-    val landscapePoster: String? = null,
+    @Serializable(with = LenientText::class) val landscapePoster: String? = null,
     val behaviorHints: MetaBehaviorHints? = null,
     @Serializable(with = CollectionBlockSerializer::class) val collection: CollectionBlock? = null,
     @SerialName("app_extras") val appExtras: AppExtras? = null,
@@ -196,6 +224,9 @@ data class MetaDetail(
     @Serializable(with = LenientText::class) val endDate: String? = null,
     @Serializable(with = LenientTexts::class) val airDays: List<String>? = null,
     @Serializable(with = LenientText::class) val airTime: String? = null,
+    @Serializable(with = LenientPeople::class) val people: List<MetaPerson>? = null,
+    @Serializable(with = LenientSeasons::class) val seasons: List<MetaSeason>? = null,
+    @Serializable(with = LenientTexts::class) val countries: List<String>? = null,
     // Not part of the protocol: other IDs of the same title.
     @SerialName("imdb_id") val imdbId: String? = null,
     @SerialName("moviedb_id") val tmdbId: String? = null,
@@ -217,6 +248,7 @@ data class MetaDetail(
             description = description,
             releaseInfo = releaseInfo,
             genres = genres,
+            landscapePoster = landscapePoster,
             runtime = runtime,
             imdbRating = imdbRating,
             behaviorHints = behaviorHints,

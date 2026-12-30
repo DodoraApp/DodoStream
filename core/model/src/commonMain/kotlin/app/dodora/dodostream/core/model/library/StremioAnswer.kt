@@ -55,7 +55,7 @@ fun MetaDetail.toTitleAnswer(
                 logo = logo,
                 defaultVideoId = behaviorHints?.defaultVideoId,
             ),
-        episodes = if (kind == TitleKind.Series) episodeList(id, videos.orEmpty().map { it.toListedVideo() }) else emptyList(),
+        episodes = if (kind == TitleKind.Series) episodeList(id, listedVideos()) else emptyList(),
         addon = addon,
     )
 }
@@ -76,7 +76,14 @@ internal fun MetaDetail.namedIds(): List<ExternalId> =
     ).mapNotNull { (source, value) -> if (source == null) null else value.asId()?.let { ExternalId(source, it) } }
         .distinctBy { it.source }
 
-private fun MetaVideo.toListedVideo(): ListedVideo {
+private fun MetaDetail.listedVideos(): List<ListedVideo> {
+    val videos = videos.orEmpty()
+    // An ID that several videos name is one of the show, not of an episode.
+    val shared = videos.flatMap { it.ids.orEmpty().toList() }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    return videos.map { video -> video.toListedVideo(video.ids.orEmpty().filter { it.toPair() !in shared }) }
+}
+
+private fun MetaVideo.toListedVideo(ownIds: Map<String, String>): ListedVideo {
     val show = imdbId.asId()
     val place = if (show != null && imdbSeason != null && imdbEpisode != null) EpisodePlace(show, imdbSeason, imdbEpisode) else null
     return ListedVideo(
@@ -87,10 +94,11 @@ private fun MetaVideo.toListedVideo(): ListedVideo {
         releasedAt = parseTime(released),
         image = thumbnail,
         refs =
-            listOfNotNull(
-                place?.let { EpisodeRef(IdSource.Imdb, place = it) },
-                tvdbId.asId()?.let { EpisodeRef(IdSource.Tvdb, externalId = it) },
-            ),
+            refSources.mapNotNull { source ->
+                val own = ownIds[source.key].asId() ?: tvdbId.asId().takeIf { source == IdSource.Tvdb }
+                val at = place.takeIf { source == IdSource.Imdb }
+                if (own == null && at == null) null else EpisodeRef(source, at, own)
+            },
     )
 }
 

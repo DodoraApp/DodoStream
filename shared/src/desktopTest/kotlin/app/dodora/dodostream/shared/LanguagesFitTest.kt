@@ -40,6 +40,28 @@ class LanguagesFitTest : WindowScreenshotTest() {
     fun `the pages on a phone`() = pages(Phone, "tab")
 
     @Test
+    fun `what an extended add-on says about a series on a TV`() = extended(Tv)
+
+    @Test
+    fun `what an extended add-on says about a series on a phone`() = extended(Phone)
+
+    private fun extended(size: Size) {
+        withCinema = true
+        withExtended = true
+        runApp(size, AppChannel.Release) {
+            waitForTag("hero-action")
+            if (size == Tv) useRemote() else useTouch()
+            openCard(if (size == Tv) "hero-details" else "hero-action-1")
+            waitForTag("details-episode-s2e4")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-episodes"))
+            everyLanguage("episodes")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-people"))
+            everyLanguage("people")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test
     fun `the player on a TV`() = player(Tv)
 
     @Test

@@ -357,6 +357,13 @@
     <string name="details_episodes">Odcinki</string>
     <string name="details_people">Obsada i ekipa</string>
     <string name="details_director">Reżyseria</string>
+    <string name="details_creator">Twórca</string>
+    <string name="details_guest_star">Gościnnie</string>
+    <string name="details_writer">Scenariusz</string>
+    <string name="details_producer">Produkcja</string>
+    <string name="details_composer">Muzyka</string>
+    <string name="details_filler">Zapychacz</string>
+    <string name="details_recap">Streszczenie</string>
     <string name="details_trailers">Zwiastuny</string>
     <string name="details_trailer">Zwiastun</string>
     <string name="details_mark_watched">Oznacz jako obejrzane</string>
