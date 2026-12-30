@@ -1,0 +1,64 @@
+package app.dodora.dodostream.core.model
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/** The fields of an extended add-on: what has the wrong type is left out on its own. */
+class ExtendedMetaTest {
+    private fun read(fields: String) = DodoJson.decodeFromString<MetaDetail>("""{"id":"a","name":"Kept",$fields}""")
+
+    @Test
+    fun `every field is read`() {
+        val meta =
+            read(
+                """"ids":{"imdb":"tt1","tmdb":42},"originalTitle":"Original","tagline":"Line","certification":"PG",
+                "certificationLocal":"12","ratings":[{"source":"imdb","value":8.1},{"source":"mal","value":"7","scale":"10"}],
+                "criticRating":"91","studios":["Studio"],"networks":["Network"],"endDate":"2023-05-01",
+                "airDays":["Monday"],"airTime":"21:00"""",
+            )
+        assertEquals(mapOf("imdb" to "tt1", "tmdb" to "42"), meta.ids)
+        assertEquals("Original", meta.originalTitle)
+        assertEquals("Line", meta.tagline)
+        assertEquals("PG", meta.certification)
+        assertEquals("12", meta.certificationLocal)
+        assertEquals(listOf(MetaRating("imdb", 8.1), MetaRating("mal", 7.0, 10.0)), meta.ratings)
+        assertEquals(91.0, meta.criticRating)
+        assertEquals(listOf("Studio"), meta.studios)
+        assertEquals(listOf("Network"), meta.networks)
+        assertEquals("2023-05-01", meta.endDate)
+        assertEquals(listOf("Monday"), meta.airDays)
+        assertEquals("21:00", meta.airTime)
+    }
+
+    @Test
+    fun `wrong values are left out one by one`() {
+        val meta =
+            read(
+                """"ids":{"imdb":"tt1","tmdb":{},"tvdb":"0","mal":true,"kitsu":""},"originalTitle":{},"tagline":3,
+                "certification":[],"ratings":[7,{"source":"imdb"},{"value":3},{"source":"tmdb","value":"high"},
+                {"source":"mal","value":8,"scale":{}}],"criticRating":"n/a","studios":["One",2,null," "],"networks":"Net",
+                "airDays":[{},"Friday"],"airTime":21""",
+            )
+        assertEquals("Kept", meta.name)
+        assertEquals(mapOf("imdb" to "tt1"), meta.ids)
+        assertNull(meta.originalTitle)
+        assertNull(meta.tagline)
+        assertNull(meta.certification)
+        assertEquals(listOf(MetaRating("mal", 8.0)), meta.ratings)
+        assertNull(meta.criticRating)
+        assertEquals(listOf("One"), meta.studios)
+        assertNull(meta.networks)
+        assertEquals(listOf("Friday"), meta.airDays)
+        assertNull(meta.airTime)
+    }
+
+    @Test
+    fun `wrong containers are absent`() {
+        val meta = read(""""ids":[],"ratings":{},"studios":{},"airDays":null""")
+        assertNull(meta.ids)
+        assertNull(meta.ratings)
+        assertNull(meta.studios)
+        assertNull(meta.airDays)
+    }
+}

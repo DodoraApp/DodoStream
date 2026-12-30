@@ -313,26 +313,29 @@ internal fun StageFacts(
     val colors = DodoTheme.colors
     val style = DodoTheme.typography.bodySmall
     val gap = DodoDimens.spacing.s
+    // In more than one line a dot ends a line, as in running text. In one line it goes with the fact after it, which may be left out.
+    val wraps = title.ratings == null
+    val dot = @Composable { Box(Modifier.size(DodoDimens.stage.factDot).alpha(FACT_DOT_ALPHA).background(colors.onSurface, CircleShape)) }
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(gap, if (centered) Alignment.CenterHorizontally else Alignment.Start),
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
         // With ratings below, what does not fit is left out from the end.
-        maxLines = if (title.ratings == null) Int.MAX_VALUE else 1,
+        maxLines = if (wraps) Int.MAX_VALUE else 1,
     ) {
         if (title.rating != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(DodoDimens.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 DodoIcon(imageVector = FilledStar, contentDescription = null, size = DodoDimens.stage.factStar)
                 DodoText(text = title.rating, style = style.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface, maxLines = 1)
+                if (wraps && title.facts.isNotEmpty()) Box(Modifier.padding(start = gap - DodoDimens.spacing.xs)) { dot() }
             }
         }
         title.facts.forEachIndexed { index, fact ->
             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-                if (index > 0 || title.rating != null) {
-                    Box(Modifier.size(DodoDimens.stage.factDot).alpha(FACT_DOT_ALPHA).background(colors.onSurface, CircleShape))
-                }
+                if (!wraps && (index > 0 || title.rating != null)) dot()
                 DodoText(text = fact, style = style, color = colors.onSurface, maxLines = 1)
+                if (wraps && index < title.facts.lastIndex) dot()
             }
         }
     }

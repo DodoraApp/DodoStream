@@ -234,6 +234,8 @@ object Cinema {
         hasImdbIds: Boolean = false,
         /** Follows every description on the page of a title. */
         moreText: () -> String = { "" },
+        /** The page of its series says everything an extended add-on can. */
+        isRich: Boolean = false,
     ) = ScriptedAddon("cinema", manifest) { call ->
         if (isSilentAbout(call.resource)) return@ScriptedAddon AddonReply.Status(500)
         when (call.resource) {
@@ -253,7 +255,7 @@ object Cinema {
             "meta" -> {
                 all.find { it.id == call.id && !it.isPoor }?.let {
                     AddonReply.Json(
-                        meta(it, imdbId, isAnime, moreText(), hasImdbIds).toString(),
+                        meta(it, imdbId, isAnime, moreText(), hasImdbIds, isRich && it == Salt).toString(),
                     )
                 }
                     ?: AddonReply.Status(404)
@@ -369,6 +371,12 @@ object Cinema {
         }
     }
 
+    private const val RICH = """{"originalTitle":"Salz und Rauschen","certification":"PG-13","certificationLocal":"16",
+        "networks":["Harbor One"],"studios":["Tidewater"],"airDays":["Monday","Thursday"],"airTime":"21:00",
+        "criticRating":91,"ratings":[{"source":"imdb","value":8.1},{"source":"tomatoesAudience","value":"84"},
+        {"source":"metacritic","value":77},{"source":"letterboxd","value":4.1},{"source":"rogerebert","value":3.5},
+        {"source":"tmdb","value":82,"scale":100}]}"""
+
     private fun card(entry: Entry): JsonObject =
         buildJsonObject {
             put("id", entry.id)
@@ -392,6 +400,7 @@ object Cinema {
         isAnime: Boolean = false,
         moreText: String = "",
         hasImdbId: Boolean = false,
+        isRich: Boolean = false,
     ): JsonObject =
         buildJsonObject {
             put(
@@ -399,6 +408,7 @@ object Cinema {
                 buildJsonObject {
                     card(entry).forEach { (name, value) -> put(name, value) }
                     entry.description?.let { put("description", it + moreText) }
+                    if (isRich) DodoJson.parseToJsonElement(RICH).jsonObject.forEach { (name, value) -> put(name, value) }
                     if (hasImdbId) {
                         put("imdb_id", imdbOf(entry.id))
                         put("app_extras", buildJsonObject { put("certification", "12") })

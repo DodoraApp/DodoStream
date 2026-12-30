@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,8 +30,13 @@ import kotlin.test.assertEquals
 class DetailsTest : AppTest() {
     private var isBroken = false
     private var moreText = ""
+    private var isRich = false
 
-    override val addons = ScriptedAddons(listOf(Cinema.addon(isSilentAbout = { it == "meta" && isBroken }, moreText = { moreText })))
+    override val addons by lazy {
+        ScriptedAddons(
+            listOf(Cinema.addon(isSilentAbout = { it == "meta" && isBroken }, moreText = { moreText }, isRich = isRich)),
+        )
+    }
 
     private var hasWatched = true
 
@@ -59,6 +65,47 @@ class DetailsTest : AppTest() {
             openCard("hero-details")
             waitForTag("details-episode-s2e4")
             assertEquals(1, requests.count { "/meta/series/salt" in it })
+        }
+
+    @Test
+    fun `the page shows all an extended add-on says, and its ratings in its order`() {
+        isRich = true
+        onTv("hero-details") {
+            waitForTag("title-ratings")
+            listOf("2025–", "Series", "16", "Harbor One", "Mon, Thu 21:00", "Mystery, Drama", "Salz und Rauschen")
+                .forEach { onNodeWithText(it).assertExists() }
+            // The IMDb rating of the card wins over the one of the list, and the critics come after it.
+            val ratings =
+                listOf(
+                    "IMDb 8.3",
+                    "Rotten Tomatoes 91%",
+                    "Rotten Tomatoes audience 84%",
+                    "Metacritic 77",
+                    "Letterboxd 4.1",
+                    "Roger Ebert 3.5",
+                    "TMDB 8.2",
+                )
+            val places = ratings.map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot().left }
+            assertEquals(places.sorted(), places)
+        }
+    }
+
+    @Test
+    fun `a narrow page names three ratings`() {
+        isRich = true
+        onPhone("hero-action-1") {
+            waitForTag("title-ratings")
+            onNodeWithContentDescription("Rotten Tomatoes audience 84%").assertExists()
+            onNodeWithContentDescription("Metacritic 77").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a title of an add-on without these fields has no line of ratings`() =
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            onAllNodesWithTag("title-ratings").assertCountEquals(0)
+            listOf("2025–", "Series", "8.3", "Mystery, Drama").forEach { onNodeWithText(it).assertExists() }
         }
 
     @Test

@@ -442,6 +442,7 @@
     <string name="extras_status_running">Běží</string>
     <string name="extras_status_ended">Ukončeno</string>
     <string name="extras_status_cancelled">Zrušeno</string>
+    <string name="rating_audience">%1$s diváci</string>
     <string name="extras_setting">Hodnocení, filmové série a podobné tituly</string>
     <string name="aniskip_question">Zobrazovat u anime tlačítko k přeskočení?</string>
     <string name="aniskip_question_about">AniSkip u mnoha dílů ví, kdy běží úvodní a závěrečná znělka. Přehrávač pak zobrazí tlačítko k přeskočení. Můžeš to změnit v nastavení.</string>
@@ -468,6 +469,15 @@
     <string name="statistics_interface_value">Pomalé: %1$d · až %2$d ms</string>
     <string name="statistics_memory">Paměť</string>
     <string name="streams_failed">Nepřehrálo se</string>
+    <string-array name="date_weekdays">
+        <item>po</item>
+        <item>út</item>
+        <item>st</item>
+        <item>čt</item>
+        <item>pá</item>
+        <item>so</item>
+        <item>ne</item>
+    </string-array>
     <string-array name="date_months">
         <item>ledna</item>
         <item>února</item>

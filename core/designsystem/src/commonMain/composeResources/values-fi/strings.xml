@@ -440,6 +440,7 @@
     <string name="extras_status_running">Jatkuu</string>
     <string name="extras_status_ended">Päättynyt</string>
     <string name="extras_status_cancelled">Lopetettu</string>
+    <string name="rating_audience">%1$s yleisö</string>
     <string name="extras_setting">Arviot, elokuvasarjat ja samankaltaiset</string>
     <string name="aniskip_question">Näytetäänkö animessa ohituspainike?</string>
     <string name="aniskip_question_about">AniSkip tietää monista jaksoista, milloin alku- ja lopputunnus alkavat. Soitin näyttää silloin ohituspainikkeen. Tämän voi muuttaa asetuksissa.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d hidasta ruutua · enintään %2$d ms</string>
     <string name="statistics_memory">Muisti</string>
     <string name="streams_failed">Toisto ei onnistunut</string>
+    <string-array name="date_weekdays">
+        <item>ma</item>
+        <item>ti</item>
+        <item>ke</item>
+        <item>to</item>
+        <item>pe</item>
+        <item>la</item>
+        <item>su</item>
+    </string-array>
     <string-array name="date_months">
         <item>tammikuuta</item>
         <item>helmikuuta</item>

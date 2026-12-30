@@ -440,6 +440,7 @@
     <string name="extras_status_running">Running</string>
     <string name="extras_status_ended">Ended</string>
     <string name="extras_status_cancelled">Cancelled</string>
+    <string name="rating_audience">%1$s audience</string>
     <string name="extras_setting">Ratings, film series and similar titles</string>
     <string name="aniskip_question">Show a skip button for anime?</string>
     <string name="aniskip_question_about">In many episodes, AniSkip knows when the opening and ending play. The player then shows a button to skip them. You can change this in the settings.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d slow · up to %2$d ms</string>
     <string name="statistics_memory">Memory</string>
     <string name="streams_failed">Did not play</string>
+    <string-array name="date_weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
     <string-array name="date_months">
         <item>January</item>
         <item>February</item>

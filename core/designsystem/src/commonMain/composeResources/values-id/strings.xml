@@ -439,6 +439,7 @@
     <string name="extras_status_running">Berjalan</string>
     <string name="extras_status_ended">Tamat</string>
     <string name="extras_status_cancelled">Dibatalkan</string>
+    <string name="rating_audience">Penonton %1$s</string>
     <string name="extras_setting">Rating, seri film, dan judul serupa</string>
     <string name="aniskip_question">Tampilkan tombol lewati untuk anime?</string>
     <string name="aniskip_question_about">Untuk banyak episode, AniSkip tahu kapan opening dan ending diputar. Pemutar lalu menampilkan tombol untuk melewatinya. Ini dapat diubah di pengaturan.</string>
@@ -465,6 +466,15 @@
     <string name="statistics_interface_value">%1$d lambat · hingga %2$d ms</string>
     <string name="statistics_memory">Memori</string>
     <string name="streams_failed">Gagal diputar</string>
+    <string-array name="date_weekdays">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
+    </string-array>
     <string-array name="date_months">
         <item>Januari</item>
         <item>Februari</item>

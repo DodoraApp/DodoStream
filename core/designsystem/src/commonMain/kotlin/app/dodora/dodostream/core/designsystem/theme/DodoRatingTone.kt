@@ -13,4 +13,7 @@ enum class DodoRatingTone(
 
     /** The color of its logo. */
     Trakt(Color(0xFF6438D0)),
+
+    /** For sources without a color of their own here. */
+    Neutral(Color(0xFF9E9E9E)),
 }

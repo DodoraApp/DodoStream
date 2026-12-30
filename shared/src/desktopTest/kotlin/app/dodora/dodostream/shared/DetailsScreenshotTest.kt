@@ -68,6 +68,16 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
     }
 
     @Test
+    fun `the page of a series with all an extended add-on says`() {
+        withCinema = true
+        withRich = true
+        onEveryWindow("details-rich") {
+            openDetails(it)
+            waitForTag("details-episode-s2e4")
+        }
+    }
+
+    @Test
     fun `the page of a series, further down`() {
         withCinema = true
         onEveryWindow("details-episodes") { window ->

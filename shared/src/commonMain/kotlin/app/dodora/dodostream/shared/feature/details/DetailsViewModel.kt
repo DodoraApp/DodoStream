@@ -25,8 +25,10 @@ import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.TitleSource
 import app.dodora.dodostream.core.model.library.toTitleAnswer
 import app.dodora.dodostream.core.model.rules.MainAction
+import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
+import app.dodora.dodostream.core.model.rules.titleFacts
 import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
@@ -235,9 +237,10 @@ internal class DetailsViewModel(
         val merged = answers.merged
         val overviews = merged?.videos.orEmpty().associate { it.id to it.overview?.trim()?.ifEmpty { null } }
         val journal = known.journal
+        val title = if (merged == null) shown else shown.filledWith(merged)
         return DetailsState(
-            title = if (merged == null) shown else shown.filledWith(merged),
-            certification = merged?.appExtras?.certification?.ifBlank { null },
+            title = title,
+            facts = merged?.titleFacts(title.kind, title.name, title.rating) ?: TitleFacts(),
             action = action,
             hasNewEpisode = journal.next?.isNewEpisode == true,
             isInMyList = known.isInMyList,

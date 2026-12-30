@@ -8,7 +8,7 @@ import app.dodora.dodostream.core.model.MetaDetail
  */
 val MetaDetail.isAnime: Boolean
     get() {
-        if (listOf(kitsuId, malId, aniListId, aniDbId).any { !it.isNullOrBlank() }) return true
+        if (namedIds().any { it.source.scope == IdScope.Block }) return true
         val names = genres.orEmpty().map { it.trim().lowercase() }
         if ("anime" in names) return true
         val origins = "${country.orEmpty()},${language.orEmpty()}".lowercase().split(',', '/', '|').map { it.trim() }

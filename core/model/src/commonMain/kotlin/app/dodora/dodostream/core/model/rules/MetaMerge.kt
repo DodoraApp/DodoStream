@@ -34,6 +34,19 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         behaviorHints = behaviorHints ?: other.behaviorHints,
         collection = collection ?: other.collection,
         appExtras = appExtras ?: other.appExtras,
+        // Per provider, so that each add-on adds what it knows.
+        ids = (other.ids.orEmpty() + ids.orEmpty()).ifEmpty { null },
+        originalTitle = originalTitle or other.originalTitle,
+        tagline = tagline or other.tagline,
+        certification = certification or other.certification,
+        certificationLocal = certificationLocal or other.certificationLocal,
+        ratings = ratings or other.ratings,
+        criticRating = criticRating ?: other.criticRating,
+        studios = studios or other.studios,
+        networks = networks or other.networks,
+        endDate = endDate or other.endDate,
+        airDays = airDays or other.airDays,
+        airTime = airTime or other.airTime,
     )
 
 private infix fun String?.or(other: String?): String? = if (isNullOrBlank()) other else this

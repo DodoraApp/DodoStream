@@ -442,6 +442,7 @@
     <string name="extras_status_running">Trwa</string>
     <string name="extras_status_ended">Zakończony</string>
     <string name="extras_status_cancelled">Anulowany</string>
+    <string name="rating_audience">%1$s widzowie</string>
     <string name="extras_setting">Oceny, serie filmowe i podobne tytuły</string>
     <string name="aniskip_question">Pokazywać przycisk pomijania w anime?</string>
     <string name="aniskip_question_about">AniSkip wie w przypadku wielu odcinków, kiedy lecą opening i ending. Odtwarzacz pokazuje wtedy przycisk, który je pomija. Możesz to zmienić w ustawieniach.</string>
@@ -468,6 +469,15 @@
     <string name="statistics_interface_value">Wolne: %1$d · do %2$d ms</string>
     <string name="statistics_memory">Pamięć</string>
     <string name="streams_failed">Nie odtworzono</string>
+    <string-array name="date_weekdays">
+        <item>pon.</item>
+        <item>wt.</item>
+        <item>śr.</item>
+        <item>czw.</item>
+        <item>pt.</item>
+        <item>sob.</item>
+        <item>niedz.</item>
+    </string-array>
     <string-array name="date_months">
         <item>stycznia</item>
         <item>lutego</item>

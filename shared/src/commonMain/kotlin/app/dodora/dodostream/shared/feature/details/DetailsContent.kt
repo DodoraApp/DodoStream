@@ -10,6 +10,7 @@ import app.dodora.dodostream.core.model.library.TitleJournal
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.rules.MainAction
 import app.dodora.dodostream.core.model.rules.SPECIALS
+import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.episodesToMark
 import app.dodora.dodostream.core.model.rules.includes
 import app.dodora.dodostream.shared.title.ShownTitle
@@ -18,7 +19,7 @@ import app.dodora.dodostream.shared.title.ShownTitle
 @Immutable
 internal data class DetailsState(
     val title: ShownTitle,
-    val certification: String? = null,
+    val facts: TitleFacts = TitleFacts(),
     /** Null until it is certain. */
     val action: MainAction? = null,
     val hasNewEpisode: Boolean = false,

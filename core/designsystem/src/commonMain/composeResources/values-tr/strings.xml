@@ -440,6 +440,7 @@
     <string name="extras_status_running">Sürüyor</string>
     <string name="extras_status_ended">Sona erdi</string>
     <string name="extras_status_cancelled">İptal edildi</string>
+    <string name="rating_audience">%1$s izleyici</string>
     <string name="extras_setting">Puanlar, film serileri ve benzer yapımlar</string>
     <string name="aniskip_question">Animelerde atlama düğmesi gösterilsin mi?</string>
     <string name="aniskip_question_about">AniSkip birçok bölümde açılış ve kapanışın ne zaman oynadığını bilir. Oynatıcı o sırada atlamak için bir düğme gösterir. Bunu ayarlardan değiştirebilirsin.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d yavaş · en fazla %2$d ms</string>
     <string name="statistics_memory">Bellek</string>
     <string name="streams_failed">Oynatılamadı</string>
+    <string-array name="date_weekdays">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
     <string-array name="date_months">
         <item>Ocak</item>
         <item>Şubat</item>

@@ -440,6 +440,7 @@
     <string name="extras_status_running">En cours</string>
     <string name="extras_status_ended">Terminée</string>
     <string name="extras_status_cancelled">Annulée</string>
+    <string name="rating_audience">Public %1$s</string>
     <string name="extras_setting">Notes, sagas et titres similaires</string>
     <string name="aniskip_question">Afficher un bouton pour passer dans les animes ?</string>
     <string name="aniskip_question_about">AniSkip sait souvent quand passent l'opening et l'ending. Le lecteur affiche alors un bouton pour les passer. Tu peux changer cela dans les paramètres.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d lents · jusqu'à %2$d ms</string>
     <string name="statistics_memory">Mémoire</string>
     <string name="streams_failed">Échec de la lecture</string>
+    <string-array name="date_weekdays">
+        <item>lun.</item>
+        <item>mar.</item>
+        <item>mer.</item>
+        <item>jeu.</item>
+        <item>ven.</item>
+        <item>sam.</item>
+        <item>dim.</item>
+    </string-array>
     <string-array name="date_months">
         <item>janvier</item>
         <item>février</item>

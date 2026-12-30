@@ -41,16 +41,7 @@ fun MetaDetail.toTitleAnswer(
         kind = kind,
         type = type,
         contentId = id,
-        ids =
-            listOf(
-                IdSource.Imdb to imdbId,
-                IdSource.Tmdb to tmdbId,
-                IdSource.Tvdb to tvdbId,
-                IdSource.Kitsu to kitsuId,
-                IdSource.Mal to malId,
-                IdSource.AniList to aniListId,
-                IdSource.AniDb to aniDbId,
-            ).mapNotNull { (source, value) -> value.asId()?.let { ExternalId(source, it) } },
+        ids = namedIds(),
         fields =
             TitleFields(
                 name = name,
@@ -68,6 +59,22 @@ fun MetaDetail.toTitleAnswer(
         addon = addon,
     )
 }
+
+/** The other IDs of the title, the list of an extended add-on before the single fields. */
+internal fun MetaDetail.namedIds(): List<ExternalId> =
+    (
+        ids.orEmpty().map { (key, value) -> IdSource.entries.find { it.key == key && it != IdSource.Addon } to value } +
+            listOf(
+                IdSource.Imdb to imdbId,
+                IdSource.Tmdb to tmdbId,
+                IdSource.Tvdb to tvdbId,
+                IdSource.Kitsu to kitsuId,
+                IdSource.Mal to malId,
+                IdSource.AniList to aniListId,
+                IdSource.AniDb to aniDbId,
+            )
+    ).mapNotNull { (source, value) -> if (source == null) null else value.asId()?.let { ExternalId(source, it) } }
+        .distinctBy { it.source }
 
 private fun MetaVideo.toListedVideo(): ListedVideo {
     val show = imdbId.asId()
@@ -91,9 +98,9 @@ private fun MetaVideo.toListedVideo(): ListedVideo {
 private fun String?.asId(): String? = this?.trim()?.takeIf { it.isNotEmpty() && it != "0" }
 
 /** "2013", "2013-2023" and, for a series that still runs, "2013-", with any kind of dash. */
-private val yearsPattern = Regex("(\\d{4})\\s*([-–—])?\\s*(\\d{4})?")
+internal val yearsPattern = Regex("(\\d{4})\\s*([-–—])?\\s*(\\d{4})?")
 
-private fun hasEnded(
+internal fun hasEnded(
     status: String?,
     years: List<String>?,
 ): Boolean? =
@@ -103,7 +110,7 @@ private fun hasEnded(
         else -> if (years == null || years[2].isEmpty()) null else years[3].isNotEmpty()
     }
 
-private fun parseTime(value: String?): Long? {
+internal fun parseTime(value: String?): Long? {
     val text = value?.trim()?.ifEmpty { null } ?: return null
     return (Instant.parseOrNull(text) ?: Instant.parseOrNull("${text}T00:00:00Z"))?.toEpochMilliseconds()
 }

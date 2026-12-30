@@ -139,6 +139,8 @@ class LanguagesFitTest : WindowScreenshotTest() {
     ) {
         withCinema = true
         withMyList = true
+        // Its details have the longest line of facts and every rating.
+        withRich = true
         // The released app has no tab for the gallery.
         runApp(size, AppChannel.Release) {
             waitForTag("hero-action")

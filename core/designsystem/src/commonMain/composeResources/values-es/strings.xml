@@ -440,6 +440,7 @@
     <string name="extras_status_running">En emisión</string>
     <string name="extras_status_ended">Finalizada</string>
     <string name="extras_status_cancelled">Cancelada</string>
+    <string name="rating_audience">Público %1$s</string>
     <string name="extras_setting">Valoraciones, sagas y títulos similares</string>
     <string name="aniskip_question">¿Mostrar un botón para omitir en los anime?</string>
     <string name="aniskip_question_about">AniSkip suele saber cuándo suenan el opening y el ending. El reproductor muestra entonces un botón para omitirlos. Puedes cambiarlo en los ajustes.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d lentos · hasta %2$d ms</string>
     <string name="statistics_memory">Memoria</string>
     <string name="streams_failed">No se reprodujo</string>
+    <string-array name="date_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mié</item>
+        <item>jue</item>
+        <item>vie</item>
+        <item>sáb</item>
+        <item>dom</item>
+    </string-array>
     <string-array name="date_months">
         <item>enero</item>
         <item>febrero</item>

@@ -440,6 +440,7 @@
     <string name="extras_status_running">Em exibição</string>
     <string name="extras_status_ended">Encerrada</string>
     <string name="extras_status_cancelled">Cancelada</string>
+    <string name="rating_audience">Público %1$s</string>
     <string name="extras_setting">Avaliações, séries de filmes e títulos parecidos</string>
     <string name="aniskip_question">Mostrar um botão para pular nos animes?</string>
     <string name="aniskip_question_about">O AniSkip sabe muitas vezes quando passam a abertura e o encerramento. O player mostra então um botão para pular. Pode alterar isto nas configurações.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d lentos · até %2$d ms</string>
     <string name="statistics_memory">Memória</string>
     <string name="streams_failed">Não funcionou</string>
+    <string-array name="date_weekdays">
+        <item>seg.</item>
+        <item>ter.</item>
+        <item>qua.</item>
+        <item>qui.</item>
+        <item>sex.</item>
+        <item>sáb.</item>
+        <item>dom.</item>
+    </string-array>
     <string-array name="date_months">
         <item>janeiro</item>
         <item>fevereiro</item>

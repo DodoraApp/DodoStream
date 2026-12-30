@@ -440,6 +440,7 @@
     <string name="extras_status_running">Fut</string>
     <string name="extras_status_ended">Befejeződött</string>
     <string name="extras_status_cancelled">Törölték</string>
+    <string name="rating_audience">%1$s közönség</string>
     <string name="extras_setting">Értékelések, filmsorozatok és hasonló címek</string>
     <string name="aniskip_question">Legyen kihagyás gomb az animéknél?</string>
     <string name="aniskip_question_about">Az AniSkip sok epizódnál tudja, mikor megy a nyitó- és a záródal. A lejátszó ilyenkor gombot mutat a kihagyásukhoz. Ezt a beállításokban módosíthatod.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d lassú képkocka · legfeljebb %2$d ms</string>
     <string name="statistics_memory">Memória</string>
     <string name="streams_failed">Nem indult el a lejátszás</string>
+    <string-array name="date_weekdays">
+        <item>H</item>
+        <item>K</item>
+        <item>Sze</item>
+        <item>Cs</item>
+        <item>P</item>
+        <item>Szo</item>
+        <item>V</item>
+    </string-array>
     <string-array name="date_months">
         <item>január</item>
         <item>február</item>

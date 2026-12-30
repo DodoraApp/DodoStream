@@ -213,7 +213,7 @@ private fun DetailsPage(
 ) {
     val hasNothingToPlay = state.action is MainAction.Wait || (state.action == null && state.isIncomplete)
     DodoTitlePage(
-        title = state.title.toStageTitle().with(state.certification, extras).copy(isComplete = !state.isLoading),
+        title = state.title.toStageTitle().copy(isComplete = !state.isLoading).with(state.title, state.facts, extras),
         badge = if (state.hasNewEpisode) stringResource(Res.string.home_new_episode) else null,
         onBack = onBack,
         mainAction = { width ->

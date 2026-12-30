@@ -440,6 +440,7 @@
     <string name="extras_status_running">In corso</string>
     <string name="extras_status_ended">Conclusa</string>
     <string name="extras_status_cancelled">Cancellata</string>
+    <string name="rating_audience">Pubblico %1$s</string>
     <string name="extras_setting">Valutazioni, saghe e titoli simili</string>
     <string name="aniskip_question">Mostrare un pulsante per saltare negli anime?</string>
     <string name="aniskip_question_about">Per molti episodi AniSkip sa quando vanno in onda la sigla iniziale e finale. Il player mostra allora un pulsante per saltarle. Puoi cambiare idea nelle impostazioni.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d lenti · fino a %2$d ms</string>
     <string name="statistics_memory">Memoria</string>
     <string name="streams_failed">Riproduzione non riuscita</string>
+    <string-array name="date_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mer</item>
+        <item>gio</item>
+        <item>ven</item>
+        <item>sab</item>
+        <item>dom</item>
+    </string-array>
     <string-array name="date_months">
         <item>gennaio</item>
         <item>febbraio</item>

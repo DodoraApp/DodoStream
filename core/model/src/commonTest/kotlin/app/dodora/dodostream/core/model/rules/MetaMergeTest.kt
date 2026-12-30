@@ -2,6 +2,7 @@ package app.dodora.dodostream.core.model.rules
 
 import app.dodora.dodostream.core.model.CollectionBlock
 import app.dodora.dodostream.core.model.MetaDetail
+import app.dodora.dodostream.core.model.MetaRating
 import app.dodora.dodostream.core.model.MetaVideo
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,5 +46,29 @@ class MetaMergeTest {
         val other = MetaDetail(collection = CollectionBlock(showAll = false))
         assertEquals(empty.collection, mergeMeta(listOf(empty, other))?.collection)
         assertEquals(other.collection, mergeMeta(listOf(MetaDetail(), other))?.collection)
+    }
+
+    @Test
+    fun `each field of an extended add-on is filled by the first that has it, and IDs add up`() {
+        val first =
+            MetaDetail(ids = mapOf("imdb" to "tt1"), originalTitle = " ", ratings = emptyList(), studios = emptyList())
+        val second =
+            MetaDetail(
+                ids = mapOf("imdb" to "tt2", "tmdb" to "2"),
+                originalTitle = "Original",
+                tagline = "Line",
+                certification = "PG",
+                certificationLocal = "12",
+                ratings = listOf(MetaRating("mal", 8.0)),
+                criticRating = 90.0,
+                studios = listOf("Studio"),
+                networks = listOf("Network"),
+                endDate = "2023-01-01",
+                airDays = listOf("Monday"),
+                airTime = "21:00",
+            )
+        val merged = mergeMeta(listOf(first, second))
+        assertEquals(second.copy(ids = mapOf("imdb" to "tt1", "tmdb" to "2")), merged)
+        assertEquals(second, mergeMeta(listOf(second, MetaDetail(originalTitle = "Other", criticRating = 1.0))))
     }
 }

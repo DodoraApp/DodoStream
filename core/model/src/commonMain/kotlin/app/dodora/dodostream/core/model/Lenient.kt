@@ -1,0 +1,71 @@
+package app.dodora.dodostream.core.model
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+/** Reads what fits and counts the rest as absent, so that a wrong value never takes the title with it. */
+abstract class LenientSerializer<T : Any>(
+    serializer: KSerializer<T>,
+    private val read: (JsonElement) -> T?,
+) : KSerializer<T?> {
+    private val delegate = serializer.nullable
+    override val descriptor: SerialDescriptor = delegate.descriptor
+
+    override fun deserialize(decoder: Decoder): T? = read((decoder as JsonDecoder).decodeJsonElement())
+
+    override fun serialize(
+        encoder: Encoder,
+        value: T?,
+    ) = encoder.encodeSerializableValue(delegate, value)
+}
+
+/** The entries of an array that [read] understands. Null if there are none. */
+internal fun <T : Any> JsonElement?.listOfFitting(read: (JsonElement) -> T?): List<T>? =
+    (this as? JsonArray)?.mapNotNull(read)?.ifEmpty { null }
+
+/** A string that says something. */
+internal fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content?.ifBlank { null }
+
+private fun JsonElement?.textOrNumber(): String? = text() ?: (this as? JsonPrimitive)?.content?.takeIf { it.toDoubleOrNull() != null }
+
+private fun JsonElement?.number(): Double? = textOrNumber()?.toDoubleOrNull()
+
+object LenientText : LenientSerializer<String>(String.serializer(), { it.text() })
+
+object LenientNumber : LenientSerializer<Double>(Double.serializer(), { it.number() })
+
+object LenientTexts : LenientSerializer<List<String>>(ListSerializer(String.serializer()), { list -> list.listOfFitting { it.text() } })
+
+/** IDs by provider, as strings or numbers. Add-ons write 0 for an ID they do not have. */
+object LenientIds : LenientSerializer<Map<String, String>>(
+    MapSerializer(String.serializer(), String.serializer()),
+    { element ->
+        (element as? JsonObject)
+            ?.mapNotNull { (provider, value) -> value.textOrNumber()?.takeIf { it != "0" }?.let { provider to it } }
+            ?.toMap()
+            ?.ifEmpty { null }
+    },
+)
+
+object LenientRatings : LenientSerializer<List<MetaRating>>(
+    ListSerializer(MetaRating.serializer()),
+    { list ->
+        list.listOfFitting { element ->
+            val rating = element as? JsonObject
+            val source = rating?.get("source").text()
+            val value = rating?.get("value").number()
+            if (source == null || value == null) null else MetaRating(source, value, rating?.get("scale").number())
+        }
+    },
+)

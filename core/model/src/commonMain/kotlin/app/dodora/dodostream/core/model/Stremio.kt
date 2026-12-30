@@ -146,6 +146,14 @@ data class MetaBehaviorHints(
     val isLive: Boolean? = null,
 )
 
+/** What [source] thinks of a title, on its own [scale]. */
+@Serializable
+data class MetaRating(
+    val source: String,
+    val value: Double,
+    val scale: Double? = null,
+)
+
 @Serializable
 data class MetaDetail(
     val id: String = "",
@@ -175,6 +183,19 @@ data class MetaDetail(
     val behaviorHints: MetaBehaviorHints? = null,
     @Serializable(with = CollectionBlockSerializer::class) val collection: CollectionBlock? = null,
     @SerialName("app_extras") val appExtras: AppExtras? = null,
+    // Sent by extended add-ons. A wrong value is left out on its own.
+    @Serializable(with = LenientIds::class) val ids: Map<String, String>? = null,
+    @Serializable(with = LenientText::class) val originalTitle: String? = null,
+    @Serializable(with = LenientText::class) val tagline: String? = null,
+    @Serializable(with = LenientText::class) val certification: String? = null,
+    @Serializable(with = LenientText::class) val certificationLocal: String? = null,
+    @Serializable(with = LenientRatings::class) val ratings: List<MetaRating>? = null,
+    @Serializable(with = LenientNumber::class) val criticRating: Double? = null,
+    @Serializable(with = LenientTexts::class) val studios: List<String>? = null,
+    @Serializable(with = LenientTexts::class) val networks: List<String>? = null,
+    @Serializable(with = LenientText::class) val endDate: String? = null,
+    @Serializable(with = LenientTexts::class) val airDays: List<String>? = null,
+    @Serializable(with = LenientText::class) val airTime: String? = null,
     // Not part of the protocol: other IDs of the same title.
     @SerialName("imdb_id") val imdbId: String? = null,
     @SerialName("moviedb_id") val tmdbId: String? = null,

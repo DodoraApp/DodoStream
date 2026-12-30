@@ -11,9 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import app.dodora.dodostream.core.data.trakt.FilmSeries
-import app.dodora.dodostream.core.data.trakt.RatingSource
 import app.dodora.dodostream.core.data.trakt.SeriesStatus
-import app.dodora.dodostream.core.data.trakt.SourceRating
 import app.dodora.dodostream.core.data.trakt.TraktFacts
 import app.dodora.dodostream.core.data.trakt.TraktTitle
 import app.dodora.dodostream.core.designsystem.component.DodoMediaRail
@@ -23,6 +21,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoRating
 import app.dodora.dodostream.core.designsystem.component.DodoStageTitle
 import app.dodora.dodostream.core.designsystem.component.titlePageGutter
 import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.date_weekdays
 import app.dodora.dodostream.core.designsystem.resources.extras_no
 import app.dodora.dodostream.core.designsystem.resources.extras_off
 import app.dodora.dodostream.core.designsystem.resources.extras_question
@@ -31,11 +30,19 @@ import app.dodora.dodostream.core.designsystem.resources.extras_status_cancelled
 import app.dodora.dodostream.core.designsystem.resources.extras_status_ended
 import app.dodora.dodostream.core.designsystem.resources.extras_status_running
 import app.dodora.dodostream.core.designsystem.resources.extras_yes
+import app.dodora.dodostream.core.designsystem.resources.rating_audience
 import app.dodora.dodostream.core.designsystem.theme.DodoRatingTone
+import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
+import app.dodora.dodostream.core.model.rules.RatingSource
+import app.dodora.dodostream.core.model.rules.SourceRating
+import app.dodora.dodostream.core.model.rules.TitleFacts
+import app.dodora.dodostream.core.model.rules.yearRange
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.TitleCard
 import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -86,21 +93,51 @@ private fun TraktTitle.toShownTitle(type: String) =
     ShownTitle(type = type, id = imdbId, name = name, posterUrl = posterUrl, year = year?.toString())
 
 /**
- * The facts and ratings of Trakt beside those of the add-on, which come first. The [certification] is always the one of
- * the add-on, because Trakt knows only that of the USA.
+ * The facts and ratings of the page: what [own] says of the add-ons comes first, Trakt adds what is missing. Ratings get
+ * a line of their own once an add-on names several or Trakt is on.
  */
 @Composable
 internal fun DodoStageTitle.with(
-    certification: String?,
+    title: ShownTitle,
+    own: TitleFacts,
     extras: DetailsExtras,
 ): DodoStageTitle {
-    if (extras !is DetailsExtras.On) return copy(facts = facts.take(2) + listOfNotNull(certification) + facts.drop(2))
-    val status = extras.facts?.status?.text()
-    val own = rating?.let { DodoRating("IMDb", "IMDb", it, DodoRatingTone.Imdb) }
-    val others = extras.ratings.filter { own == null || it.source != RatingSource.Imdb }.map { it.shown() }
-    // The genres stay last: they are the first to go when room is short.
-    val more = listOfNotNull(certification, extras.facts?.network, status)
-    return copy(rating = null, facts = facts.take(2) + more + facts.drop(2), ratings = listOfNotNull(own) + others)
+    val trakt = extras as? DetailsExtras.On
+    // The year comes first, the genres are the last of what the card brought.
+    val lead = facts.take(facts.size - if (title.genres.isEmpty()) 0 else 1)
+    val years = yearRange(title.year, own.endYear)
+    val status = trakt?.facts?.status
+    val isRunning = own.isRunning ?: (status == SeriesStatus.Running)
+    val airing = if (isRunning && own.airDays.isNotEmpty()) airingText(own.airDays, own.airTime) else status?.text()
+    val more = listOfNotNull(own.certification, own.company ?: trakt?.facts?.network, airing)
+    val line =
+        (if (years == null) lead else listOf(years) + lead.drop(1)) + more + facts.drop(lead.size) +
+            // The original title is the first to go when room is short.
+            listOfNotNull(own.originalTitle)
+    val filled = copy(facts = line, description = description ?: own.tagline.takeIf { isComplete })
+    if (trakt == null && own.ratings.isEmpty()) return filled
+    val imdb = rating?.let { DodoRating("IMDb", "IMDb", it, DodoRatingTone.Imdb) }
+    val listed = own.ratings.map { if (it.source == RatingSource.Imdb && imdb != null) imdb else it.shown() }
+    val first = listOfNotNull(imdb.takeIf { own.ratings.none { it.source == RatingSource.Imdb } })
+    val missing =
+        trakt
+            ?.ratings
+            .orEmpty()
+            .filter { added -> own.ratings.none { it.source == added.source } && (imdb == null || added.source != RatingSource.Imdb) }
+            .map { it.shown() }
+    val all = first + listed + missing
+    val isNarrow = DodoTheme.windowSizeClass.width == DodoWidthSizeClass.Compact
+    return filled.copy(rating = null, ratings = if (isNarrow) all.take(MOST_NARROW_RATINGS) else all)
+}
+
+/** "Mon, Wed 21:00". */
+@Composable
+private fun airingText(
+    days: List<Int>,
+    time: String?,
+): String {
+    val names = stringArrayResource(Res.array.date_weekdays)
+    return listOfNotNull(days.mapNotNull(names::getOrNull).joinToString(", "), time).joinToString(" ")
 }
 
 @Composable
@@ -113,14 +150,64 @@ private fun SeriesStatus.text() =
         },
     )
 
-private fun SourceRating.shown(): DodoRating =
-    when (source) {
-        RatingSource.Imdb -> DodoRating("IMDb", "IMDb", value.oneDecimal(), DodoRatingTone.Imdb)
-        RatingSource.RottenTomatoes -> DodoRating("Rotten Tomatoes", "RT", "${value.roundToInt()}%", DodoRatingTone.RottenTomatoes)
-        RatingSource.Trakt -> DodoRating("Trakt", "Trakt", "${(value * PERCENT_PER_POINT).roundToInt()}%", DodoRatingTone.Trakt)
-    }
+@Composable
+private fun SourceRating.shown(): DodoRating {
+    fun percent(
+        name: String,
+        label: String,
+        tone: DodoRatingTone,
+    ) = DodoRating(name, label, "${value.roundToInt()}%", tone)
 
-private const val PERCENT_PER_POINT = 10
+    fun decimal(
+        name: String,
+        label: String = name,
+        tone: DodoRatingTone = DodoRatingTone.Neutral,
+    ) = DodoRating(name, label, value.oneDecimal(), tone)
+
+    return when (source) {
+        RatingSource.Imdb -> {
+            decimal("IMDb", tone = DodoRatingTone.Imdb)
+        }
+
+        RatingSource.Tomatoes -> {
+            percent("Rotten Tomatoes", "RT", DodoRatingTone.RottenTomatoes)
+        }
+
+        RatingSource.TomatoesAudience -> {
+            percent(
+                stringResource(Res.string.rating_audience, "Rotten Tomatoes"),
+                stringResource(Res.string.rating_audience, "RT"),
+                DodoRatingTone.RottenTomatoes,
+            )
+        }
+
+        RatingSource.Metacritic -> {
+            DodoRating("Metacritic", "Metacritic", "${value.roundToInt()}", DodoRatingTone.Neutral)
+        }
+
+        RatingSource.Letterboxd -> {
+            decimal("Letterboxd")
+        }
+
+        RatingSource.RogerEbert -> {
+            decimal("Roger Ebert")
+        }
+
+        RatingSource.Trakt -> {
+            percent("Trakt", "Trakt", DodoRatingTone.Trakt)
+        }
+
+        RatingSource.Tmdb -> {
+            decimal("TMDB")
+        }
+
+        RatingSource.Mal -> {
+            decimal("MyAnimeList", "MAL")
+        }
+    }
+}
+
+private const val MOST_NARROW_RATINGS = 3
 
 private fun Double.oneDecimal(): String = (this * 10).roundToInt().let { "${it / 10}.${it % 10}" }
 

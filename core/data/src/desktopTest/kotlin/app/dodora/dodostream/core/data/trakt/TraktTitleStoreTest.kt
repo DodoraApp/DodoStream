@@ -11,6 +11,8 @@ import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.TitleId
+import app.dodora.dodostream.core.model.rules.RatingSource
+import app.dodora.dodostream.core.model.rules.SourceRating
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -65,7 +67,7 @@ class TraktTitleStoreTest : LibraryTest() {
         )
         test { store ->
             assertEquals(
-                listOf(SourceRating(RatingSource.Imdb, 7.1), SourceRating(RatingSource.Trakt, 8.2)),
+                listOf(SourceRating(RatingSource.Imdb, 7.1), SourceRating(RatingSource.Trakt, 82.0)),
                 store.ratings("tt1", isMovie = true),
             )
         }

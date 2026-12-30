@@ -440,6 +440,7 @@
     <string name="extras_status_running">Loopt</string>
     <string name="extras_status_ended">Afgelopen</string>
     <string name="extras_status_cancelled">Stopgezet</string>
+    <string name="rating_audience">%1$s publiek</string>
     <string name="extras_setting">Beoordelingen, filmreeksen en vergelijkbare titels</string>
     <string name="aniskip_question">Een knop tonen om over te slaan bij anime?</string>
     <string name="aniskip_question_about">AniSkip weet van veel afleveringen wanneer de opening en ending spelen. De speler toont dan een knop om ze over te slaan. Je kunt dit wijzigen in de instellingen.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d trage · tot %2$d ms</string>
     <string name="statistics_memory">Geheugen</string>
     <string name="streams_failed">Niet afgespeeld</string>
+    <string-array name="date_weekdays">
+        <item>ma</item>
+        <item>di</item>
+        <item>wo</item>
+        <item>do</item>
+        <item>vr</item>
+        <item>za</item>
+        <item>zo</item>
+    </string-array>
     <string-array name="date_months">
         <item>januari</item>
         <item>februari</item>

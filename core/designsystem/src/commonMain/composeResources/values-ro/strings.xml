@@ -441,6 +441,7 @@
     <string name="extras_status_running">În difuzare</string>
     <string name="extras_status_ended">Încheiat</string>
     <string name="extras_status_cancelled">Anulat</string>
+    <string name="rating_audience">Public %1$s</string>
     <string name="extras_setting">Evaluări, serii de filme și titluri similare</string>
     <string name="aniskip_question">Afișezi un buton de omitere la anime?</string>
     <string name="aniskip_question_about">Pentru multe episoade, AniSkip știe când rulează openingul și endingul. Playerul afișează atunci un buton pentru a sări peste ele. Poți schimba asta în setări.</string>
@@ -467,6 +468,15 @@
     <string name="statistics_interface_value">%1$d lente · până la %2$d ms</string>
     <string name="statistics_memory">Memorie</string>
     <string name="streams_failed">Nu a fost redat</string>
+    <string-array name="date_weekdays">
+        <item>lun.</item>
+        <item>mar.</item>
+        <item>mie.</item>
+        <item>joi</item>
+        <item>vin.</item>
+        <item>sâm.</item>
+        <item>dum.</item>
+    </string-array>
     <string-array name="date_months">
         <item>ianuarie</item>
         <item>februarie</item>

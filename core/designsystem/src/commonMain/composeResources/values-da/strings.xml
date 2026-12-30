@@ -440,6 +440,7 @@
     <string name="extras_status_running">Kører</string>
     <string name="extras_status_ended">Afsluttet</string>
     <string name="extras_status_cancelled">Aflyst</string>
+    <string name="rating_audience">%1$s publikum</string>
     <string name="extras_setting">Bedømmelser, filmserier og lignende titler</string>
     <string name="aniskip_question">Vis en knap til at springe over i anime?</string>
     <string name="aniskip_question_about">AniSkip ved for mange afsnit, hvornår intro og outro afspilles. Afspilleren viser så en knap til at springe over. Du kan ændre det i indstillingerne.</string>
@@ -466,6 +467,15 @@
     <string name="statistics_interface_value">%1$d langsomme · op til %2$d ms</string>
     <string name="statistics_memory">Hukommelse</string>
     <string name="streams_failed">Blev ikke afspillet</string>
+    <string-array name="date_weekdays">
+        <item>man.</item>
+        <item>tir.</item>
+        <item>ons.</item>
+        <item>tor.</item>
+        <item>fre.</item>
+        <item>lør.</item>
+        <item>søn.</item>
+    </string-array>
     <string-array name="date_months">
         <item>januar</item>
         <item>februar</item>

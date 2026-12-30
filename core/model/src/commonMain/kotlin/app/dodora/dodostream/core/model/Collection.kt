@@ -7,7 +7,6 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonEncoder
@@ -102,8 +101,8 @@ object CollectionBlockSerializer : KSerializer<CollectionBlock?> {
     override fun deserialize(decoder: Decoder): CollectionBlock? {
         val obj = (decoder as JsonDecoder).decodeJsonElement() as? JsonObject ?: return null
         return CollectionBlock(
-            items = (obj["items"] as? JsonArray)?.mapNotNull(::decodePreview)?.filter { it.id.isNotBlank() }.orEmpty(),
-            sources = (obj["sources"] as? JsonArray)?.mapNotNull(::decodeSource).orEmpty(),
+            items = obj["items"].listOfFitting(::decodePreview)?.filter { it.id.isNotBlank() }.orEmpty(),
+            sources = obj["sources"].listOfFitting(::decodeSource).orEmpty(),
             layout =
                 when (obj.string("layout")) {
                     "tabs" -> CollectionLayout.Tabs
