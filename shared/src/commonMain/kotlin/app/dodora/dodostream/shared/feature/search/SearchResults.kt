@@ -81,7 +81,7 @@ internal data class SearchResults(
     }
 
     private fun ShownTitle.completedBy(other: ShownTitle): ShownTitle {
-        val filled = filledWith(other)
+        val filled = filledWith(other).copy(animatedPosterUrl = animatedPosterUrl ?: other.animatedPosterUrl)
         return if (posterUrl != null) filled else filled.copy(posterUrl = other.posterUrl, posterShape = other.posterShape)
     }
 }

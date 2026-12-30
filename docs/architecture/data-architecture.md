@@ -28,6 +28,7 @@ Player, user actions ──► user.db ────────────┘
 | Small settings file     | Active profile and theme, for the first frame only                              | Falls back to defaults | Defaults               |
 | Artwork cache, catalogs | Up to 250 MB (_start value_)                                                    | Harmless               | –                      |
 | Artwork cache, library  | Up to 100 MB (_start value_), never displaced by browsing                       | Harmless               | –                      |
+| Animated posters        | Up to 60 MB, 8 MB per file (_start values_)                                     | Harmless               | –                      |
 | Memory                  | Stream lists, decoded pages, open requests                                      | Harmless               | –                      |
 
 - **SQLDelight** for both databases. Settings sit in `user.db` too, so deleting a profile is one transaction and there is no second kind of storage to keep consistent.
@@ -120,6 +121,7 @@ One place for all sources.
 | Typing a search           | None                                                                  |
 | Submitting a search       | One per searchable catalog, three at a time                           |
 | Details                   | One per metadata add-on                                               |
+| Card that keeps focus     | One picture, if it has an animated poster that is not cached          |
 | Similar titles            | Usually one, when the row comes near; then one add-on after another   |
 | Collection page           | One for the collection, then one per visible part                     |
 | Stream list               | One per stream add-on                                                 |

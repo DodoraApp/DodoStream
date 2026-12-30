@@ -20,7 +20,7 @@ The same add-ons exist scripted and local, with the same names. Each one has a s
 
 | Add-on             | Behaviour                                                                                                  | Proves                                                               |
 | ------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `main`             | Catalogs, metadata, streams, subtitles, similar titles; fast and complete                                  | The normal case                                                      |
+| `main`             | Catalogs, metadata, streams, subtitles, similar titles, animated posters; fast and complete                | The normal case                                                      |
 | `overlap`          | Same titles as `main` with other names, artwork and missing fields                                         | Merging in add-on order, no duplicate cards or rows                  |
 | `streams`          | Streams with `bingeGroup` and `proxyHeaders`; locally also dozens of subtitles                             | Lists per add-on, next episode, long subtitle lists                  |
 | `twin-a`, `twin-b` | One manifest ID at two URLs with different settings                                                        | Identity by URL                                                      |

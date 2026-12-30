@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -14,6 +14,8 @@ import { mediaAnswer, newestSegment, PASS } from './media/routes';
 const TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.mp4': 'video/mp4',
   '.mkv': 'video/x-matroska',
   '.m2ts': 'video/mp2t',
@@ -70,6 +72,23 @@ const sendFile = async (
       .pipe(response);
 };
 
+/**
+ * A moving picture of 9 MB, sent in pieces without announcing its length: the app must break off and keep nothing. It is
+ * made here, so that no large file is in the repository.
+ */
+const sendOversized = async (response: ServerResponse): Promise<void> => {
+  const filler = Buffer.alloc(64 * 1024);
+  response.writeHead(200, { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' });
+  response.write(await readFile(join(ASSETS, 'animated/the-last-cartographer.gif')));
+  for (let sent = 0; sent < OVERSIZED && !response.destroyed; sent += filler.length) {
+    if (!response.write(filler))
+      await Promise.race([once(response, 'drain'), once(response, 'close')]);
+  }
+  response.end();
+};
+
+const OVERSIZED = 9_000_000;
+
 /** Begins with the last finished segment and goes on with each new one, until somebody hangs up. */
 const sendLine = async (
   response: ServerResponse,
@@ -116,6 +135,10 @@ const serveShared = async (
       file.startsWith(`${ASSETS}/`) && (await stat(file).catch(() => undefined))?.isFile();
     if (known) await sendFile(request, response, file, 'public, max-age=86400');
     else plain(response, 404, 'No such picture');
+    return true;
+  }
+  if (path[0] === 'oversized.gif') {
+    await sendOversized(response);
     return true;
   }
   let inside = path;

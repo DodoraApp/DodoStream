@@ -101,4 +101,12 @@ class ExtendedMetaTest {
         assertNull(meta.studios)
         assertNull(meta.airDays)
     }
+
+    @Test
+    fun `the animated poster is read from a preview and the details, and a wrong value is left out`() {
+        val preview = DodoJson.decodeFromString<MetaPreview>("""{"id":"a","animatedPoster":"moving"}""")
+        assertEquals("moving", preview.animatedPoster)
+        assertNull(DodoJson.decodeFromString<MetaPreview>("""{"id":"a","animatedPoster":["moving"]}""").animatedPoster)
+        assertEquals("moving", DodoJson.decodeFromString<MetaDetail>("""{"animatedPoster":"moving"}""").toPreview().animatedPoster)
+    }
 }

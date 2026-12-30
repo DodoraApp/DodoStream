@@ -72,6 +72,9 @@ describe('everything that is listed', () => {
   };
   const localEntry = (entry: MetaPreview | MetaDetail): void => {
     for (const url of [entry.poster, entry.background, entry.logo]) local(url, entry.id);
+    // Two are broken on purpose, see the README; `main.test.ts` holds them.
+    if (!/missing\.webp$|oversized\.gif$/.test(entry.animatedPoster ?? ''))
+      local(entry.animatedPoster, entry.id);
     for (const item of entry.collection?.items ?? []) localEntry(item);
   };
 

@@ -81,6 +81,40 @@ export const poster = async (
   width = 500
 ): Promise<Buffer> => cover(id, art, text, POSTER, width);
 
+/** The poster with a slow push in and back, so it is plain to see that it moves. */
+export const animatedPoster = async (
+  id: string,
+  art: Artwork,
+  text: PosterText,
+  format: 'webp' | 'gif',
+  // GIF packs far worse, so it is drawn smaller.
+  width = format === 'gif' ? 240 : 320
+): Promise<Buffer> => {
+  const still = await cover(id, art, text, POSTER, width * 2);
+  const height = (width * 3) / 2;
+  const frames = await Promise.all(
+    Array.from({ length: 16 }, (_, i) => {
+      const zoom = 1 + 0.12 * Math.sin((Math.PI * i) / 16);
+      const size = { width: Math.round(width * zoom), height: Math.round(height * zoom) };
+      return sharp(still)
+        .resize(size)
+        .extract({
+          left: Math.floor((size.width - width) / 2),
+          top: Math.floor((size.height - height) / 2),
+          width,
+          height,
+        })
+        .png()
+        .toBuffer();
+    })
+  );
+  const movie = sharp(frames, { join: { animated: true } });
+  const options = { delay: frames.map(() => 90), loop: 0 };
+  return format === 'webp'
+    ? movie.webp({ ...options, quality: 60 }).toBuffer()
+    : movie.gif({ ...options, colours: 128 }).toBuffer();
+};
+
 /** Square cover with the same scene and title, composed for a square card rather than cropped. */
 export const squarePoster = async (
   id: string,

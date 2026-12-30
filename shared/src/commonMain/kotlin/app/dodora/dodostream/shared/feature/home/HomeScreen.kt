@@ -66,6 +66,7 @@ import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
+import app.dodora.dodostream.shared.title.animatedPicture
 import app.dodora.dodostream.shared.title.cardSize
 import app.dodora.dodostream.shared.title.episodeText
 import app.dodora.dodostream.shared.title.filledWith
@@ -405,6 +406,7 @@ private fun TitleRail(
         DodoMenuAnchor(items = rail.cardMenu(items)) { openMenu ->
             MediaCard(
                 imageUrl = title.picture(size),
+                animatedUrl = title.animatedPicture,
                 title = title.name,
                 size = size,
                 onClick = { actions.open(title) },

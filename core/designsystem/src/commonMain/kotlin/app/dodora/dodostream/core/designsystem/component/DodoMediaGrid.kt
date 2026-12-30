@@ -113,6 +113,7 @@ fun DodoGridCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    animatedUrl: String? = null,
     badge: String? = null,
     progress: Float? = null,
     watched: Boolean = false,
@@ -130,6 +131,7 @@ fun DodoGridCard(
             accessibleName = title,
             onClick = onClick,
             onLongClick = onLongClick,
+            animatedUrl = animatedUrl,
             overlay = { ArtworkMarks(badge = badge, progress = progress, watched = watched) },
         )
         Column(Modifier.heightIn(min = DodoDimens.cardSizes.captionHeight).padding(horizontal = DodoDimens.spacing.xs)) {

@@ -87,6 +87,8 @@ export interface MetaPreview extends Omit<Sdk.MetaPreview, 'type'> {
   collection?: CollectionBlock;
   /** Extended SDK contract, channels. */
   channelNumber?: string | number;
+  /** Extended SDK contract, a moving version of the poster. */
+  animatedPoster?: string;
   genres?: string[];
   imdbRating?: string;
   releaseInfo?: string;
@@ -144,6 +146,8 @@ export interface MetaDetail extends Omit<Sdk.MetaDetail, 'behaviourHints' | 'vid
   collection?: CollectionBlock;
   /** Extended SDK contract, channels. */
   channelNumber?: string | number;
+  /** Extended SDK contract, a moving version of the poster. */
+  animatedPoster?: string;
   videos?: MetaVideo[];
   trailers?: Trailer[];
   trailerStreams?: Stream[];

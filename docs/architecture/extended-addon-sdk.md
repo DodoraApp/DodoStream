@@ -16,6 +16,7 @@ What the pages do with them is in [the blueprint](blueprint.md), what they cost 
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `collection`                          | object, may be empty                                                                                             | Marks and describes a collection                          |
 | `landscapePoster`                     | image address                                                                                                    | Landscape cards, before the poster                        |
+| `animatedPoster`                      | address of a GIF or animated WebP, at most 8 MB                                                                  | Plays over the poster of the focused card                 |
 | `ids`                                 | provider → string or number: `imdb tmdb tvdb mal anilist kitsu anidb simkl trakt`                                | Matching; `0` counts as none                              |
 | `originalTitle`, `tagline`            | string                                                                                                           | Details                                                   |
 | `people`                              | **`name`**, **`role`** (`actor director writer producer composer creator guestStar`), `character`, `photo`, `id` | Cast and crew                                             |
@@ -28,6 +29,8 @@ What the pages do with them is in [the blueprint](blueprint.md), what they cost 
 | `trailers`                            | **`source`** (YouTube ID or address), `type`, `name`; also stream objects                                        | Trailers                                                  |
 
 A `landscapePoster` alone does not make a row landscape: that follows `posterShape`. Continue Watching keeps its stored picture.
+
+**Animated posters.** Of several add-ons the first that sends one counts. Only cards of catalogs, search, collections, similar titles and pages of people play it; the cards of the library stay still, and it is not stored there. A card that shows a logo plays nothing. A file that is missing, broken, too large or in another format leaves the still poster.
 
 **Ratings.** A value without `scale` is on the scale of its source: `imdb` 10, `tomatoes` 100, `tomatoesAudience` 100, `metacritic` 100, `letterboxd` 5, `rogerebert` 4, `trakt` 100, `tmdb` 10, `mal` 10. Other sources are ignored, and a repeated source keeps its first entry. `imdbRating` and `criticRating` win over the same source in the list.
 

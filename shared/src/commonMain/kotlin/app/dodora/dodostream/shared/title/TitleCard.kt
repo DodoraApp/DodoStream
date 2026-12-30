@@ -12,6 +12,7 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.title_details
 import app.dodora.dodostream.core.designsystem.resources.title_my_list_add
 import app.dodora.dodostream.core.designsystem.resources.title_my_list_remove
+import app.dodora.dodostream.shared.artwork.animatedArtwork
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Lucide
@@ -29,6 +30,9 @@ internal fun ShownTitle.cardSize(rowSize: MediaCardSize = MediaCardSize.Poster):
 
 /** The picture of a card. A wide one has its own, if the add-on sends it. */
 internal fun ShownTitle.picture(size: MediaCardSize): String? = landscapeUrl.takeIf { size == MediaCardSize.Landscape } ?: posterUrl
+
+/** The moving version of the poster, kept apart from the still pictures. */
+internal val ShownTitle.animatedPicture: String? get() = animatedPosterUrl?.let(::animatedArtwork)
 
 /**
  * The one shape of a grid with these titles: landscape or square if most of the first ones are, otherwise poster. Only the
@@ -83,6 +87,7 @@ internal fun TitleCard(
             imageUrl = title.picture(if (artwork.width > artwork.height) MediaCardSize.Landscape else MediaCardSize.Poster),
             title = title.name,
             subtitle = title.year,
+            animatedUrl = title.animatedPicture,
             artwork = artwork,
             onClick = { onOpen(title) },
             onLongClick = openMenu,

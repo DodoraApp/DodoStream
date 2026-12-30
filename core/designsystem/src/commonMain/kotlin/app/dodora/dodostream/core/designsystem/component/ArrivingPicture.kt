@@ -41,15 +41,16 @@ internal class PictureArrival(
 }
 
 @Composable
-internal fun rememberPictureArrival(url: String?): PictureArrival {
+internal fun rememberPictureArrival(url: Any?): PictureArrival {
     val scope = rememberCoroutineScope()
     return remember(url, scope) { PictureArrival(scope) }
 }
 
-/** The picture at [url], which fades in over what lies below it once it is loaded. It fills its parent. */
+/** The picture at [url], or of the request it is, which fades in over what lies below once loaded. It fills its parent. */
 @Composable
 internal fun ArrivingPicture(
-    url: String,
+    url: Any,
+    modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     arrival: PictureArrival = rememberPictureArrival(url),
 ) {
@@ -57,7 +58,7 @@ internal fun ArrivingPicture(
         model = url,
         contentDescription = null,
         onState = arrival::onState,
-        modifier = Modifier.fillMaxSize().graphicsLayer { fadeTo(arrival.progress) },
+        modifier = modifier.fillMaxSize().graphicsLayer { fadeTo(arrival.progress) },
         contentScale = contentScale,
     )
 }

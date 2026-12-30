@@ -30,6 +30,13 @@ class MetaMergeTest {
     }
 
     @Test
+    fun `an animated poster is filled like the poster`() {
+        val merged =
+            mergeMeta(listOf(MetaDetail(poster = "one"), MetaDetail(animatedPoster = "moving"), MetaDetail(animatedPoster = "other")))
+        assertEquals("moving", merged?.animatedPoster)
+    }
+
+    @Test
     fun theShapeStaysWithItsPoster() {
         val withPoster = MetaDetail(poster = "one")
         val landscape = MetaDetail(poster = "two", posterShape = "landscape")

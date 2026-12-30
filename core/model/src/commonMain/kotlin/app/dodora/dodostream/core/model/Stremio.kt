@@ -83,6 +83,8 @@ data class MetaPreview(
     val releaseInfo: String? = null,
     val genres: List<String>? = null,
     @Serializable(with = LenientText::class) val landscapePoster: String? = null,
+    /** Sent by extended add-ons: a moving version of the poster. */
+    @Serializable(with = LenientText::class) val animatedPoster: String? = null,
     // Not part of the protocol, but many add-ons send them with a catalog. They save a request for the details.
     val runtime: String? = null,
     val imdbRating: String? = null,
@@ -219,6 +221,7 @@ data class MetaDetail(
     val status: String? = null,
     val trailerStreams: List<TrailerStream>? = null,
     @Serializable(with = LenientText::class) val landscapePoster: String? = null,
+    @Serializable(with = LenientText::class) val animatedPoster: String? = null,
     val behaviorHints: MetaBehaviorHints? = null,
     @Serializable(with = CollectionBlockSerializer::class) val collection: CollectionBlock? = null,
     @SerialName("app_extras") val appExtras: AppExtras? = null,
@@ -261,6 +264,7 @@ data class MetaDetail(
             releaseInfo = releaseInfo,
             genres = genres,
             landscapePoster = landscapePoster,
+            animatedPoster = animatedPoster,
             runtime = runtime,
             imdbRating = imdbRating,
             behaviorHints = behaviorHints,

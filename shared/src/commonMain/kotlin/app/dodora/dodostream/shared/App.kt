@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,6 +42,7 @@ import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.data.sync.Connections
+import app.dodora.dodostream.core.designsystem.component.LocalAnimatedPictures
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_installed
@@ -668,4 +670,6 @@ private fun AppLook(
     profile: Profile?,
     presetId: String,
     content: @Composable () -> Unit,
-) = ProvideAppLanguage(profile?.language) { DodoTheme(presetId = presetId, content = content) }
+) = ProvideAppLanguage(profile?.language) {
+    CompositionLocalProvider(LocalAnimatedPictures provides koinInject()) { DodoTheme(presetId = presetId, content = content) }
+}

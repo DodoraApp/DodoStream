@@ -1,4 +1,4 @@
-import { WIDE_FILMS } from '../assets';
+import { ANIMATED_FILMS, WIDE_FILMS } from '../assets';
 import { clock, JOBS, Options, PORTS, Role } from '../cast';
 import {
   buildAddon,
@@ -50,11 +50,21 @@ const SIMILAR = ['a-quiet-orbit', 'saint-of-the-shallows', 'the-glass-mountainee
 const CURIOUS = ['captain-brack', 'o', 'todaimori', 'moon-over-the-port', 'cathedral-of-wires'];
 const SERIES_GENRES = [...new Set([...series, ...shows].flatMap((entry) => entry.genres))].sort();
 
+/** Moving posters: two that play, one whose file is missing and one above the app's limit. */
+const ANIMATED = new Map<string, string>([
+  ...ANIMATED_FILMS.map(
+    ({ slug, format }) => [slug, picture(`animated/${slug}.${format}`)] as const
+  ),
+  ['a-quiet-orbit', picture('animated/missing.webp')],
+  ['the-glass-mountaineer', '{self}/oversized.gif'],
+]);
+
 /** Extended fields belong to `main`; the shared shapes stay unchanged for the other shelves. */
 const filmPreview = (film: Film): MetaPreview => {
   const index = films.indexOf(film);
   return {
     ...baseFilmPreview(film),
+    animatedPoster: ANIMATED.get(film.slug),
     ids: {
       imdb: `tt999999${String(1000 + index)}`,
       tmdb: 990_000_001 + index,
@@ -382,6 +392,7 @@ export const mainAddon = (options: Options, manifestOf: (role: Role) => Manifest
         return pick(WIDE_FILMS).map((film) => ({
           ...film,
           posterShape: 'landscape' as const,
+          animatedPoster: undefined,
           poster: film.poster?.replace('/poster/', '/landscape/'),
         }));
       case 'anime':

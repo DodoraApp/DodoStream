@@ -31,6 +31,8 @@ internal data class ShownTitle(
     /** For a landscape card, where the poster would be cropped. */
     val landscapeUrl: String? = null,
     val logoUrl: String? = null,
+    /** A moving version of the poster. Only titles from add-ons have one, never the cards of the library. */
+    val animatedPosterUrl: String? = null,
     val rating: String? = null,
     val year: String? = null,
     val minutes: Int? = null,
@@ -64,6 +66,7 @@ internal fun MetaPreview.toShownTitle(fromCollectionCatalog: Boolean = false) =
         posterShape = posterShape.known(),
         landscapeUrl = landscapePoster.known(),
         logoUrl = logo.known(),
+        animatedPosterUrl = animatedPoster.known(),
         rating = imdbRating.known(),
         // "2022-2024" and "2025-", as add-ons write them.
         year = releaseInfo.known()?.replace('-', '–'),

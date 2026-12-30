@@ -47,6 +47,7 @@ import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.data.update.AppInstaller
 import app.dodora.dodostream.core.data.update.AppUpdates
 import app.dodora.dodostream.core.data.update.UpdateReminder
+import app.dodora.dodostream.core.designsystem.component.AnimatedPictures
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.shared.feature.about.Licenses
 import app.dodora.dodostream.shared.feature.about.NO_LIBRARIES
@@ -116,8 +117,11 @@ fun appModule(
     io: CoroutineDispatcher = Dispatchers.IO,
     /** Picks the titles of the hero. */
     random: Random = Random.Default,
+    /** The platform gives it what plays an animated poster. */
+    animatedPictures: AnimatedPictures = AnimatedPictures(),
 ) = module {
     single { environment }
+    single { animatedPictures }
     single { bugLog }
     single { Licenses(libraries, io) }
     single { platformUi }

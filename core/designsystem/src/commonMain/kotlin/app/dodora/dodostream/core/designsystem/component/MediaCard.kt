@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -38,8 +40,11 @@ import app.dodora.dodostream.core.designsystem.resources.common_watched
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /** The three card shapes: 2:3 poster, 1:1 square and 16:9 landscape artwork. */
@@ -90,6 +95,7 @@ fun MediaCardSize.dpSize(): DpSize {
  * `spacing.s`), because lazy lists clip their content.
  *
  * @param title accessible name; also the source of the fallback initial.
+ * @param animatedUrl a moving version of the picture, which plays over it while the card rests under key focus.
  * @param badge a short label in the top start corner ("New", an episode count).
  * @param progress watched fraction, drawn as a bar near the bottom edge.
  * @param watched shows a check in the top end corner.
@@ -103,6 +109,7 @@ fun MediaCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: MediaCardSize = MediaCardSize.Poster,
+    animatedUrl: String? = null,
     badge: String? = null,
     progress: Float? = null,
     watched: Boolean = false,
@@ -118,6 +125,7 @@ fun MediaCard(
         modifier = modifier,
         onLongClick = onLongClick,
         onFocusChanged = onFocusChanged,
+        animatedUrl = animatedUrl,
         overlay = { ArtworkMarks(badge = badge, progress = progress, watched = watched) },
     )
 }
@@ -188,6 +196,7 @@ internal fun MediaArtSurface(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     onFocusChanged: (Boolean) -> Unit = {},
+    animatedUrl: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     FocusableCard(
@@ -197,8 +206,15 @@ internal fun MediaArtSurface(
         modifier = modifier,
         onLongClick = onLongClick,
         onFocusChanged = onFocusChanged,
-    ) {
-        CardArt(imageUrl = imageUrl, title = title, shape = CardShape, modifier = Modifier.fillMaxSize(), overlay = overlay)
+    ) { raised ->
+        CardArt(
+            imageUrl = imageUrl,
+            title = title,
+            shape = CardShape,
+            modifier = Modifier.fillMaxSize(),
+            animatedUrl = animatedUrl.takeIf { raised },
+            overlay = overlay,
+        )
     }
 }
 
@@ -206,7 +222,7 @@ internal val CardShape = RoundedCornerShape(DodoDimens.borderRadii.l)
 
 /**
  * A fixed-size focusable tile: scales and rises above its neighbours while focused (`graphicsLayer` and z-order only,
- * so the grid never relayouts) and draws the focus ring outside its bounds.
+ * so the grid never relayouts) and draws the focus ring outside its bounds. [content] learns whether it is raised.
  */
 @Composable
 internal fun FocusableCard(
@@ -216,7 +232,7 @@ internal fun FocusableCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     onFocusChanged: (Boolean) -> Unit = {},
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.(raised: Boolean) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     // Like the ring, it shows only to somebody who moves with keys: a page may give its first card focus after a touch too.
@@ -247,7 +263,7 @@ internal fun FocusableCard(
                     onLongClick = onLongClick,
                     indication = DodoFocusIndication.outline(CardShape, grows = false),
                 ),
-        content = content,
+        content = { content(raised) },
     )
 }
 
@@ -261,14 +277,34 @@ internal fun CardArt(
     title: String,
     shape: Shape,
     modifier: Modifier = Modifier,
+    animatedUrl: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(modifier.clip(shape)) {
         MissingArtTile(title = title, modifier = Modifier.fillMaxSize())
         if (!imageUrl.isNullOrBlank()) ArrivingPicture(imageUrl)
+        if (!animatedUrl.isNullOrBlank()) RestingPicture(animatedUrl)
         overlay()
     }
 }
+
+/** The animated picture at [url], requested once its card has rested. Leaving the composition stops it. */
+@Composable
+private fun RestingPicture(url: String) {
+    val decoder = LocalAnimatedPictures.current.decoder ?: return
+    var isRested by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(url) {
+        delay(REST_MILLIS)
+        isRested = true
+    }
+    if (!isRested) return
+    val context = LocalPlatformContext.current
+    val request = remember(url, decoder) { ImageRequest.Builder(context).data(url).decoderFactory(decoder).build() }
+    ArrivingPicture(request, modifier = Modifier.testTag("card-animation"))
+}
+
+// Start value: holding a direction loads nothing.
+private const val REST_MILLIS = 600L
 
 /** The fallback for missing artwork: a flat tonal tile with the title initial. */
 @Composable

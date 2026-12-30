@@ -66,6 +66,29 @@ describe('main', () => {
     assert.deepEqual(await line.catalog('main', 'movie/similar'), []);
   });
 
+  it('sends moving posters: two that play, a missing one and one that is too large', async () => {
+    const films = await line.catalog('main', 'movie/films');
+    const rest = await line.catalog('main', 'movie/films/skip=20');
+    const moving = new Map(
+      [...films, ...rest].flatMap((one) =>
+        one.animatedPoster ? [[one.id.split(':')[1], one.animatedPoster]] : []
+      )
+    );
+    assert.equal(moving.size, 4);
+    for (const [slug, type] of [
+      ['neon-monsoon', 'image/webp'],
+      ['the-last-cartographer', 'image/gif'],
+    ]) {
+      const answer = await fetch(moving.get(slug)!);
+      assert.equal(answer.headers.get('content-type'), type);
+      assert.ok((await answer.arrayBuffer()).byteLength < 2_000_000, slug);
+    }
+    assert.equal((await fetch(moving.get('a-quiet-orbit')!)).status, 404);
+    const large = await fetch(moving.get('the-glass-mountaineer')!);
+    assert.equal(large.headers.get('content-length'), null);
+    assert.ok((await large.arrayBuffer()).byteLength > 8_000_000);
+  });
+
   it('sends every field of a film', async () => {
     const film = await line.meta('main', 'movie', 'dodo:the-last-cartographer');
     for (const key of [

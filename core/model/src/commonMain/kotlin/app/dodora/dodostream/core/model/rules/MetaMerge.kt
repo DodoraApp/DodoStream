@@ -31,6 +31,7 @@ private fun MetaDetail.filledWith(other: MetaDetail) =
         status = status or other.status,
         trailerStreams = trailerStreams or other.trailerStreams,
         landscapePoster = landscapePoster or other.landscapePoster,
+        animatedPoster = animatedPoster or other.animatedPoster,
         behaviorHints = behaviorHints ?: other.behaviorHints,
         collection = collection ?: other.collection,
         appExtras = appExtras ?: other.appExtras,
