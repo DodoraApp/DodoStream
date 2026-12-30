@@ -607,4 +607,10 @@
     <string name="pushed_title">Nieuw scherm</string>
     <string name="pushed_text">Controleert schermovergangen en focusherstel: Terug brengt de focus terug naar de knop waarmee je het opende.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Deze collectie is leeg</string>
+    <string name="collection_not_installed">De add-ons van deze collectie zijn niet geïnstalleerd</string>
+    <string name="collection_part_empty">Dit onderdeel is leeg</string>
+    <string name="collection_nested">Collecties</string>
 </resources>

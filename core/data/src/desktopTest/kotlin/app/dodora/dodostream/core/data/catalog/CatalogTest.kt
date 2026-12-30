@@ -9,7 +9,10 @@ import app.dodora.dodostream.core.data.network.createDodoHttpClient
 import app.dodora.dodostream.core.data.request.Importance
 import app.dodora.dodostream.core.data.request.RequestLayer
 import app.dodora.dodostream.core.data.stremio.StremioClient
+import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.LineUps
+import app.dodora.dodostream.core.data.testing.ScriptedAddon
+import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.ProfileId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +20,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,6 +45,7 @@ class CatalogTest : LibraryTest() {
 
     private fun test(
         vararg addresses: String,
+        scripted: ScriptedAddons = this.scripted,
         block: suspend Stores.() -> Unit,
     ) = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -97,6 +103,35 @@ class CatalogTest : LibraryTest() {
             assertNotNull(found.merged)
             assertFalse(found.everyAddonAnswered)
         }
+
+    @Test
+    fun `the source of a part offers no genres and sends only its own`() {
+        val asks = ScriptedAddons(listOf(genreAddon()))
+        test("genres.test", scripted = asks) {
+            val asked =
+                listOf("Drama", null).map { genre ->
+                    val source = assertNotNull(catalogs.catalog(ada, "test.genres", "collection", "sets", genre))
+                    assertEquals(emptyList(), source.genres)
+                    val _ = catalogs.page(source, null, 0).first { it.settled }
+                    source
+                }
+            assertEquals(listOf("Drama", null), asked.map { it.defaultGenre })
+            assertEquals(
+                listOf("genre=Drama.json", "sets.json"),
+                asks.requests.filter { "/catalog/" in it }.map { it.substringAfterLast('/') },
+            )
+        }
+    }
+
+    /** A catalog of collections that lists "None", which is what its row on Home sends. */
+    private fun genreAddon(): ScriptedAddon {
+        val manifest =
+            """{"id":"test.genres","name":"Genres","version":"1.0.0","types":["collection"],"resources":["catalog"],
+            "catalogs":[{"type":"collection","id":"sets","name":"Sets","extra":[{"name":"genre","options":["None","Drama"]}]}]}"""
+        return ScriptedAddon("genres", Json.parseToJsonElement(manifest).jsonObject) { call ->
+            AddonReply.Json(if (call.resource == "manifest") manifest else """{"metas":[]}""")
+        }
+    }
 
     @Test
     fun `without an add-on for the title nothing is loading`() =

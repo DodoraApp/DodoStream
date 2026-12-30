@@ -123,7 +123,7 @@ fun DodoTitlePage(
 
 /** The way back for fingers. Once the picture has left, it becomes a bar with the [name], so nothing runs into it. */
 @Composable
-private fun TouchBar(
+internal fun TouchBar(
     name: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -248,7 +248,7 @@ private fun NarrowHeader(
 private const val ROWS_BEFORE = 1
 
 /** By this share of the picture the bar begins to show. */
-private const val BAR_START = 0.5f
+internal const val BAR_START = 0.5f
 private const val NARROW_PICTURE_SHARE = 0.5f
 
 /** The room of a description that is on its way. */

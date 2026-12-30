@@ -28,12 +28,14 @@ import app.dodora.dodostream.core.designsystem.component.dpSize
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_install
+import app.dodora.dodostream.core.designsystem.resources.collection_nested
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.search_no_addon
 import app.dodora.dodostream.core.designsystem.resources.search_nothing
 import app.dodora.dodostream.core.designsystem.resources.search_silent
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.shared.title.TitleCard
+import app.dodora.dodostream.shared.title.cardSize
 import app.dodora.dodostream.shared.title.pluralText
 import com.composables.icons.lucide.Blocks
 import com.composables.icons.lucide.CloudOff
@@ -76,7 +78,7 @@ private fun ResultRails(
         contentPadding = PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
     ) {
-        items(results.groups, key = { it.kind }, contentType = { "group" }) { group ->
+        items(results.groups, key = { it.key }, contentType = { "group" }) { group ->
             DodoLoadingFade(
                 isLoading = group.titles.isEmpty(),
                 placeholder = { DodoMediaRailSkeleton(Modifier.testTag("search-waiting"), contentPadding = sides, captioned = true) },
@@ -96,15 +98,16 @@ private fun ResultRail(
     actions: SearchActions,
     contentPadding: PaddingValues,
 ) {
-    val size = if (group.isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
+    val rowSize = if (group.isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
     DodoMediaRail(
-        title = group.kind.pluralText(),
+        title = group.kind?.pluralText() ?: stringResource(Res.string.collection_nested),
         items = group.titles,
         key = { it.key },
-        cardSize = size,
+        cardSize = rowSize,
         contentPadding = contentPadding,
-        focusId = "search-${group.kind.key}",
+        focusId = "search-${group.key}",
     ) { title ->
+        val size = title.cardSize(rowSize)
         TitleCard(
             title = title,
             inMyList = title.key in inMyList,

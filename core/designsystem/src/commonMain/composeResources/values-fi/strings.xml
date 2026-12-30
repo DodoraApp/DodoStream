@@ -607,4 +607,10 @@
     <string name="pushed_title">Uusi näyttö</string>
     <string name="pushed_text">Varmistaa näyttösiirtymät ja kohdistuksen palautuksen: Takaisin palauttaa kohdistuksen painikkeeseen, josta se avattiin.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Tämä kokoelma on tyhjä</string>
+    <string name="collection_not_installed">Tämän kokoelman lisäosia ei ole asennettu</string>
+    <string name="collection_part_empty">Tämä osio on tyhjä</string>
+    <string name="collection_nested">Kokoelmat</string>
 </resources>

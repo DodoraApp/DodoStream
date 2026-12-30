@@ -607,4 +607,10 @@
     <string name="pushed_title">Megnyitott képernyő</string>
     <string name="pushed_text">A képernyőátmeneteket és a fókusz visszaállítását ellenőrzi: a Vissza a megnyitó gombra állítja vissza a fókuszt.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Ez a gyűjtemény üres</string>
+    <string name="collection_not_installed">A gyűjtemény bővítményei nincsenek telepítve</string>
+    <string name="collection_part_empty">Ez a szakasz üres</string>
+    <string name="collection_nested">Gyűjtemények</string>
 </resources>

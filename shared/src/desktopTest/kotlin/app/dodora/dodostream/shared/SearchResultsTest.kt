@@ -4,6 +4,7 @@ import app.dodora.dodostream.core.data.cache.Cached
 import app.dodora.dodostream.core.data.catalog.Catalog
 import app.dodora.dodostream.core.data.request.RequestError
 import app.dodora.dodostream.core.model.AddonId
+import app.dodora.dodostream.core.model.CollectionBlock
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.shared.feature.search.SearchResults
@@ -44,6 +45,30 @@ class SearchResultsTest {
         val half = asked.with(series, found(movie("s", type = "series"))).with(movies, Cached.NothingFound)
         assertEquals(listOf(TitleKind.Movie, TitleKind.Series), half.groups.map { it.kind })
         assertEquals(listOf(TitleKind.Series), half.with(moreMovies, found()).groups.map { it.kind })
+    }
+
+    @Test
+    fun `collections have their own group and never appear among films`() {
+        val collections = catalog(3, "collection")
+        val block = movie("block").copy(collection = CollectionBlock())
+        val results =
+            SearchResults("invented", waiting = listOf(movies, collections))
+                .with(movies, found(movie("film"), block))
+                .with(collections, found(movie("typed", type = "collection")))
+
+        assertEquals(listOf("film"), results.groups.single { it.kind == TitleKind.Movie }.titles.map { it.id })
+        assertEquals(listOf("block", "typed"), results.groups.single { it.kind == null }.titles.map { it.id })
+        assertEquals(listOf(null), SearchResults("invented", waiting = listOf(collections)).groups.map { it.kind })
+    }
+
+    @Test
+    fun `catalog provenance travels with a result but no catalog identity does`() {
+        val older = movies.copy(id = "COLLECTION-favorites", name = "Invented")
+        val plain = SearchResults("invented").with(movies, found(movie("plain")))
+        val hinted = SearchResults("invented").with(movies, found(movie("older"))).with(older, found(movie("older")))
+
+        assertEquals(false, plain.groups.single().titles.single().fromCollectionCatalog)
+        assertEquals(true, hinted.groups.single().titles.single().fromCollectionCatalog)
     }
 
     @Test

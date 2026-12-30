@@ -607,4 +607,10 @@
     <string name="pushed_title">Pushed screen</string>
     <string name="pushed_text">Validates screen transitions and focus restoration: Back returns focus to the button that opened it.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">This collection is empty</string>
+    <string name="collection_not_installed">The add-ons of this collection are not installed</string>
+    <string name="collection_part_empty">This part is empty</string>
+    <string name="collection_nested">Collections</string>
 </resources>

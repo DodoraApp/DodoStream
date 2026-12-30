@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -107,11 +109,18 @@ internal fun DetailsScreen(
     onDownload: (PlayTarget, others: List<EpisodeKey>) -> Unit,
     onSearch: (String) -> Unit,
     onOpen: (ShownTitle) -> Unit,
+    onCollection: (ShownTitle) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = remember(viewModel) { viewModel.now }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val openCollection by rememberUpdatedState(onCollection)
+    LaunchedEffect(state.title.key, state.title.isCollection) {
+        if (state.title.isCollection) openCollection(state.title)
+    }
+    // Details can be the first place that reveals the block. Never show film actions while changing to the collection page.
+    if (state.title.isCollection) return
     val messages = koinInject<AppMessages>()
     val actions =
         remember(viewModel, messages, onPlay, onChooseStream, onSearch) {

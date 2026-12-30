@@ -607,4 +607,10 @@
     <string name="pushed_title">Schermata aperta</string>
     <string name="pushed_text">Valida le transizioni tra schermate e il ripristino del focus: Indietro riporta il focus al pulsante che l'ha aperta.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Questa raccolta è vuota</string>
+    <string name="collection_not_installed">I componenti aggiuntivi di questa raccolta non sono installati</string>
+    <string name="collection_part_empty">Questa sezione è vuota</string>
+    <string name="collection_nested">Raccolte</string>
 </resources>

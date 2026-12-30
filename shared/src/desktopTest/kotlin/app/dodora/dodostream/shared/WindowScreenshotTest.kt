@@ -61,6 +61,8 @@ abstract class WindowScreenshotTest : AppTest() {
     @AfterTest
     fun restoreLocale() = Locale.setDefault(DeviceLocale)
 
+    protected val collectionFixture = CollectionFixture()
+
     override val addons by lazy {
         ScriptedAddons(
             listOf(
@@ -70,9 +72,11 @@ abstract class WindowScreenshotTest : AppTest() {
                 Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt),
                 Cinema.trakt(),
             ) +
-                StreamAddons.all() + StreamAddons.chorus(),
+                StreamAddons.all() + StreamAddons.chorus() + listOf(collectionFixture.addon),
         )
     }
+
+    protected var withCollection = false
 
     /** Home has something to show; everywhere else it only stands behind what the picture is about. */
     protected var withCinema = false
@@ -92,6 +96,7 @@ abstract class WindowScreenshotTest : AppTest() {
 
     override suspend fun prepare() {
         useScriptedPhone()
+        if (withCollection) install(ProfileId(1), "collection")
         if (!withCinema) return
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")

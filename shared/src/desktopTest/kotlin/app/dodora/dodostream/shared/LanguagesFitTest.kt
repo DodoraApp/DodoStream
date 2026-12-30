@@ -57,6 +57,25 @@ class LanguagesFitTest : WindowScreenshotTest() {
     @Test
     fun `what Trakt adds on a phone`() = trakt(Phone)
 
+    @Test
+    fun `the collection page on a TV`() = collection(Tv)
+
+    @Test
+    fun `the collection page on a phone`() = collection(Phone)
+
+    private fun collection(size: Size) {
+        withCollection = true
+        collectionFixture.mode = CollectionFixture.Mode.NotInstalled
+        runApp(size, AppChannel.Release) {
+            waitForTag("hero-action")
+            if (size == Tv) useRemote() else useTouch()
+            openCard("home-1-movie-pick-c1")
+            waitForText("The add-ons of this collection are not installed")
+            everyLanguage("collection")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
     private fun trakt(size: Size) {
         withCinema = true
         withTrakt = true

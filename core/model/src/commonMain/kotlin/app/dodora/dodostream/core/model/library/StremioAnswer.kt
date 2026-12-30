@@ -28,6 +28,7 @@ fun MetaPreview.toTitleAnswer(addon: AddonId? = null): TitleAnswer =
         logo = logo,
         releaseInfo = releaseInfo,
         runtime = runtime,
+        collection = collection,
     ).toTitleAnswer(titleKindOf(type), addon)
 
 /** What the metadata of one add-on says about a title. */

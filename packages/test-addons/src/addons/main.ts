@@ -17,18 +17,19 @@ import { channelBySlug, channels } from '../world/channels';
 import { BARE_FILM, filmBySlug, films, GENRES } from '../world/films';
 import { series, seriesBySlug } from '../world/series';
 import { subjectOf } from '../world/subjects';
+import { Film, Series } from '../world/types';
 import { addonIdentity } from './identity';
 import { channelMeta, channelPreview } from './live';
 import { sampleStream, YOUTUBE } from './sample';
 import {
-  filmMeta,
-  filmPreview,
+  filmMeta as baseFilmMeta,
+  filmPreview as baseFilmPreview,
   matching,
   ofGenre,
   pageOf,
   picture,
-  seriesMeta,
-  seriesPreview,
+  seriesMeta as baseSeriesMeta,
+  seriesPreview as baseSeriesPreview,
   trailerOf,
 } from './shape';
 
@@ -45,6 +46,52 @@ const FEATURED = [
 ];
 const CURIOUS = ['captain-brack', 'o', 'todaimori', 'moon-over-the-port', 'cathedral-of-wires'];
 const SERIES_GENRES = [...new Set([...series, ...shows].flatMap((entry) => entry.genres))].sort();
+
+/** Extended fields belong to `main`; the shared shapes stay unchanged for the other shelves. */
+const filmPreview = (film: Film): MetaPreview => {
+  const index = films.indexOf(film);
+  return {
+    ...baseFilmPreview(film),
+    ids: {
+      imdb: `tt999999${String(1000 + index)}`,
+      tmdb: 990_000_001 + index,
+      trakt: String(880_000_001 + index),
+    },
+  };
+};
+
+const filmMeta = (film: Film): MetaDetail => ({
+  ...baseFilmMeta(film),
+  ids: filmPreview(film).ids,
+});
+
+const seriesPreview = (entry: Series): MetaPreview => {
+  const index = series.indexOf(entry);
+  return {
+    ...baseSeriesPreview(entry),
+    ids: {
+      imdb: `tt999999${String(5000 + index)}`,
+      tmdb: 990_005_001 + index,
+      trakt: String(880_005_001 + index),
+    },
+  };
+};
+
+const seriesMeta = (entry: Series): MetaDetail => {
+  const base = baseSeriesMeta(entry);
+  const index = series.indexOf(entry);
+  return {
+    ...base,
+    ids: seriesPreview(entry).ids,
+    videos: base.videos?.map((video) => ({
+      ...video,
+      ids: {
+        tvdb: 991_000_001 + index * 100_000 + (video.season ?? 0) * 1000 + (video.episode ?? 0),
+      },
+      rating: '7.8',
+    })),
+  };
+};
 
 const manifest: Manifest = {
   ...addonIdentity(
@@ -127,6 +174,7 @@ const bare: MetaPreview = { id: `dodo:${BARE_FILM.slug}`, type: 'movie', name: B
 export const showPreview = (show: AnimeShow): MetaPreview => ({
   id: show.id,
   type: 'series',
+  ids: { imdb: show.id, tvdb: show.tvdb, anilist: String(show.tvdb) },
   name: show.name,
   poster: picture(`poster/${show.art}.jpg`),
   background: picture(`backdrop/${show.art}.jpg`),
@@ -161,7 +209,10 @@ export const showMeta = (show: AnimeShow, renumber: Options['renumber']): MetaDe
       episode: episode.episode,
       firstAired: episode.released,
       released: episode.released,
-      ...(episode.tvdb && { tvdb_id: episode.tvdb }),
+      ...(episode.tvdb && {
+        tvdb_id: episode.tvdb,
+        ids: { tvdb: episode.tvdb, imdb: String(episode.tvdb) },
+      }),
       rating: '0',
       overview: episode.overview,
       description: episode.overview,

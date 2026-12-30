@@ -66,6 +66,7 @@ import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
+import app.dodora.dodostream.shared.title.cardSize
 import app.dodora.dodostream.shared.title.episodeText
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.timeLeft
@@ -385,17 +386,18 @@ private fun TitleRail(
     idOf: (ShownTitle) -> TitleId? = { null },
 ) {
     val actions = rail.actions
-    val size = if (isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
+    val rowSize = if (isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
     DodoMediaRail(
         title = rail.name,
         items = titles,
         key = { it.key },
-        cardSize = size,
+        cardSize = rowSize,
         modifier = Modifier.testTag("home-$key"),
         focusId = "home-$key",
         onShowAll = onShowAll,
         menu = rail.titleMenu,
     ) { title ->
+        val size = title.cardSize(rowSize)
         idOf(title)?.let { FillWhileShown(it) }
         val stageTitle = title.toStageTitle()
         val items = titleActions(title, inMyList = title.key in rail.myList, actions = actions)
@@ -438,15 +440,15 @@ private fun titleActions(
     title: ShownTitle,
     inMyList: Boolean,
     actions: HomeActions,
-): List<DodoMenuItem> =
-    listOf(
+): List<DodoMenuItem> {
+    val myList =
         DodoMenuItem(
             label = stringResource(if (inMyList) Res.string.title_my_list_remove else Res.string.title_my_list_add),
             onClick = { actions.toggleMyList(title) },
             icon = if (inMyList) Lucide.Check else Lucide.Plus,
-        ),
-        detailsAction(title, actions),
-    )
+        )
+    return listOfNotNull(myList.takeIf { !title.isCollection }, detailsAction(title, actions))
+}
 
 @Composable
 private fun detailsAction(

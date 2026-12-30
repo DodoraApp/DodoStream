@@ -18,6 +18,40 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import org.jetbrains.compose.resources.stringResource
 
+private const val SHAPE_SAMPLE = 20
+
+/**
+ * The card of this title in a row of [rowSize] cards. A row has one card height: a square title is a square between
+ * posters, which are as tall, and takes the shape of any other row.
+ */
+internal fun ShownTitle.cardSize(rowSize: MediaCardSize = MediaCardSize.Poster): MediaCardSize =
+    if (rowSize == MediaCardSize.Poster && posterShape.equals("square", ignoreCase = true)) MediaCardSize.Square else rowSize
+
+/**
+ * The one shape of a grid with these titles: landscape or square if most of the first ones are, otherwise poster. Only the
+ * first [SHAPE_SAMPLE] count, so a later page never changes the shape.
+ */
+internal fun List<ShownTitle>.gridShape(): MediaCardSize {
+    val sample = take(SHAPE_SAMPLE)
+
+    fun isMost(shape: String) = sample.count { it.posterShape.equals(shape, ignoreCase = true) } * 2 > sample.size
+    return when {
+        isMost("landscape") -> MediaCardSize.Landscape
+        isMost("square") -> MediaCardSize.Square
+        else -> MediaCardSize.Poster
+    }
+}
+
+/** A row is landscape when most of its pictures are wide, and then every card is. */
+internal fun List<ShownTitle>.isLandscapeRow(): Boolean = count { it.posterShape.equals("landscape", ignoreCase = true) } * 2 > size
+
+/**
+ * The artwork of this title in a grid whose cards have [artwork]. In a grid of posters a square title keeps its whole
+ * picture at the width of the column, because a crop would cut a logo. Everything else fills the shape of the grid.
+ */
+internal fun ShownTitle.gridArtwork(artwork: DpSize): DpSize =
+    if (cardSize() == MediaCardSize.Square && artwork.height > artwork.width) DpSize(artwork.width, artwork.width) else artwork
+
 /** A found title: a press opens its page, holding it offers My List. */
 @Composable
 internal fun TitleCard(
@@ -26,17 +60,21 @@ internal fun TitleCard(
     onOpen: (ShownTitle) -> Unit,
     onToggleMyList: (ShownTitle) -> Unit,
     modifier: Modifier = Modifier,
-    artwork: DpSize = MediaCardSize.Poster.dpSize(),
+    artwork: DpSize = title.cardSize().dpSize(),
 ) {
     val actions =
-        listOf(
-            DodoMenuItem(
-                label = stringResource(if (inMyList) Res.string.title_my_list_remove else Res.string.title_my_list_add),
-                onClick = { onToggleMyList(title) },
-                icon = if (inMyList) Lucide.Check else Lucide.Plus,
-            ),
-            DodoMenuItem(label = stringResource(Res.string.title_details), onClick = { onOpen(title) }, icon = Lucide.Info),
-        )
+        buildList {
+            if (!title.isCollection) {
+                add(
+                    DodoMenuItem(
+                        label = stringResource(if (inMyList) Res.string.title_my_list_remove else Res.string.title_my_list_add),
+                        onClick = { onToggleMyList(title) },
+                        icon = if (inMyList) Lucide.Check else Lucide.Plus,
+                    ),
+                )
+            }
+            add(DodoMenuItem(label = stringResource(Res.string.title_details), onClick = { onOpen(title) }, icon = Lucide.Info))
+        }
     DodoMenuAnchor(items = actions) { openMenu ->
         DodoGridCard(
             imageUrl = title.posterUrl,

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { addonArt, channelArt } from './art/channels';
+import { collectionArt } from './art/collections';
 import {
   addonLogo,
   backdrop,
@@ -11,6 +12,7 @@ import {
   logo,
   poster,
   secondEdition,
+  squarePoster,
   still,
 } from './art/compose';
 import { allArt, animeArt } from './art/gallery';
@@ -32,6 +34,15 @@ export const WIDE_FILMS = [
   'terminal-garden',
   'zero-point-choir',
   'soup-for-the-mayor',
+];
+
+/** Films with a purpose-drawn square cover for collection items. */
+export const SQUARE_FILMS = [
+  'the-last-cartographer',
+  'a-quiet-orbit',
+  'todaimori',
+  'o',
+  'zero-point-choir',
 ];
 
 export interface AssetJob {
@@ -58,6 +69,16 @@ export const assetJobs = (): AssetJob[] => {
   for (const [slug, art] of Object.entries(allArt)) {
     if (!wideOnly.has(slug))
       add(`poster/${slug}.jpg`, () => poster(slug, art, texts.get(slug) ?? {}));
+    add(`backdrop/${slug}.jpg`, () => backdrop(slug, art));
+    add(`logo/${slug}.png`, () => logo(art));
+  }
+  for (const slug of SQUARE_FILMS)
+    add(`square/${slug}.jpg`, () => squarePoster(slug, allArt[slug], texts.get(slug) ?? {}));
+  for (const [id, art] of Object.entries(collectionArt)) {
+    const slug = `collection-${id}`;
+    add(`poster/${slug}.jpg`, () =>
+      poster(slug, art, { billing: 'Paper Reel presents an invented collection' })
+    );
     add(`backdrop/${slug}.jpg`, () => backdrop(slug, art));
     add(`logo/${slug}.png`, () => logo(art));
   }

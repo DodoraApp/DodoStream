@@ -39,7 +39,7 @@ No order and no promise.
 - **New episodes:** a row on Home and a notification for the series you watch. Open: how to ask the add-ons rarely enough.
 - **Calendar:** what airs this week.
 - **Programme guide for Live TV:** what is on now and next, and a grid of channels and times, for add-ons that supply a schedule.
-- **Collections on Home:** tiles that open a group of catalogs.
+- **Your own collections:** tiles on Home that open a group of catalogs you choose. Those that add-ons supply are [supported](architecture/extended-addon-sdk.md).
 
 **Devices and services**
 

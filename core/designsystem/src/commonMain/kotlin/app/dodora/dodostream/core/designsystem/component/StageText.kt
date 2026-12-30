@@ -411,7 +411,7 @@ internal fun PinnedStageText(
     }
 }
 
-private val PinnedNameSizes = listOf(NameSize(36, 1), NameSize(30, 1), NameSize(21, 2))
+internal val PinnedNameSizes = listOf(NameSize(36, 1), NameSize(30, 1), NameSize(21, 2))
 
 /** Lucide has only outlined icons; the rating uses its star filled. */
 private val FilledStar: ImageVector by lazy {

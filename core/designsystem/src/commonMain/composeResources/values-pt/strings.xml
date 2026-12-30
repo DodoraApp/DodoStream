@@ -607,4 +607,10 @@
     <string name="pushed_title">Ecrã aberto</string>
     <string name="pushed_text">Valida as transições de ecrã e a restauração do foco: Voltar devolve o foco ao botão que abriu este ecrã.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Esta coleção está vazia</string>
+    <string name="collection_not_installed">Os add-ons desta coleção não estão instalados</string>
+    <string name="collection_part_empty">Esta secção está vazia</string>
+    <string name="collection_nested">Coleções</string>
 </resources>

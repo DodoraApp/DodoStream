@@ -607,4 +607,10 @@
     <string name="pushed_title">Åbnet skærm</string>
     <string name="pushed_text">Tester skærmovergange og genoprettelse af fokus: Tilbage fører fokus tilbage til knappen, der åbnede den.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Denne samling er tom</string>
+    <string name="collection_not_installed">Tilføjelserne til denne samling er ikke installeret</string>
+    <string name="collection_part_empty">Denne del er tom</string>
+    <string name="collection_nested">Samlinger</string>
 </resources>

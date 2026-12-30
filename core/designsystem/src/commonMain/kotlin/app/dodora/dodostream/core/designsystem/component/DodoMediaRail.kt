@@ -60,6 +60,7 @@ import app.dodora.dodostream.core.designsystem.resources.common_more_options
 import app.dodora.dodostream.core.designsystem.resources.common_show_all
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -247,7 +248,7 @@ fun DodoSectionHeader(
         DodoText(
             text = title,
             style = DodoTheme.typography.title,
-            maxLines = 1,
+            maxLines = if (DodoTheme.windowSizeClass.width == DodoWidthSizeClass.Compact) 2 else 1,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         if (menu.isNotEmpty()) {

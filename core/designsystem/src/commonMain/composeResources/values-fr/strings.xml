@@ -607,4 +607,10 @@
     <string name="pushed_title">Écran ouvert</string>
     <string name="pushed_text">Valide les transitions et la restauration du focus : Retour ramène le focus au bouton qui l'a ouvert.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Cette collection est vide</string>
+    <string name="collection_not_installed">Les modules de cette collection ne sont pas installés</string>
+    <string name="collection_part_empty">Cette section est vide</string>
+    <string name="collection_nested">Collections</string>
 </resources>

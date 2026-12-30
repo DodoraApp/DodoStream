@@ -251,32 +251,21 @@ class RequestLayer(
             }
         val status = response.status.value
         val refused = RequestError(Reason.Refused, detail = status.toString())
+        val wait = response.headers[HttpHeaders.RetryAfter]?.let(::waitFrom)
         return when {
+            // Some servers send a notice in place of the answer, with status 200 and the time to wait.
+            status in 200..299 && wait != null -> Outcome.Failed(refused, wait)
+
             // Trakt says "no content" about a title it does not know.
-            status == 404 -> {
-                Outcome.Answered(RawAnswer(body = null, nowMillis()))
-            }
+            status == 404 || status == 204 -> Outcome.Answered(RawAnswer(body = null, nowMillis()))
 
-            status in 200..299 -> {
-                val wait = response.headers[HttpHeaders.RetryAfter]?.let(::waitFrom)
-                when {
-                    wait != null -> Outcome.Failed(refused, wait)
-                    status == 204 -> Outcome.Answered(RawAnswer(body = null, nowMillis()))
-                    else -> Outcome.Answered(RawAnswer(response.bodyAsText(), nowMillis()))
-                }
-            }
+            status in 200..299 -> Outcome.Answered(RawAnswer(response.bodyAsText(), nowMillis()))
 
-            status == 429 || status == 503 -> {
-                Outcome.Failed(refused, response.headers[HttpHeaders.RetryAfter]?.let(::waitFrom))
-            }
+            status == 429 || status == 503 -> Outcome.Failed(refused, wait)
 
-            status >= 500 -> {
-                Outcome.Failed(refused)
-            }
+            status >= 500 -> Outcome.Failed(refused)
 
-            else -> {
-                Outcome.Rejected(refused)
-            }
+            else -> Outcome.Rejected(refused)
         }
     }
 

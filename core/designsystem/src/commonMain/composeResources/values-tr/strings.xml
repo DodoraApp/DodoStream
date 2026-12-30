@@ -607,4 +607,10 @@
     <string name="pushed_title">Açılan ekran</string>
     <string name="pushed_text">Ekran geçişlerini ve odak geri yüklemeyi doğrular: Geri, odağı onu açan düğmeye döndürür.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Bu koleksiyon boş</string>
+    <string name="collection_not_installed">Bu koleksiyonun eklentileri yüklü değil</string>
+    <string name="collection_part_empty">Bu bölüm boş</string>
+    <string name="collection_nested">Koleksiyonlar</string>
 </resources>

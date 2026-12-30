@@ -617,4 +617,10 @@
     <string name="pushed_title">Otwarty ekran</string>
     <string name="pushed_text">Sprawdza przejścia między ekranami i przywracanie fokusu: Wstecz przywraca fokus do przycisku, który go otworzył.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Ta kolekcja jest pusta</string>
+    <string name="collection_not_installed">Dodatki do tej kolekcji nie są zainstalowane</string>
+    <string name="collection_part_empty">Ta sekcja jest pusta</string>
+    <string name="collection_nested">Kolekcje</string>
 </resources>

@@ -4,6 +4,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
+/** A square with the same height as this poster artwork. */
+private fun DpSize.squareFromPoster(): DpSize = DpSize(height, height)
+
 /**
  * Native dimensions on a 4 dp rhythm. Design-system components use these directly; feature code uses Dodo
  * components and only references tokens for layout gaps and component-independent spacing.
@@ -43,20 +46,30 @@ object DodoDimens {
         /** 2:3 artwork. */
         val poster = DpSize(144.dp, 216.dp)
 
+        /** 1:1 artwork, as tall as the poster beside it. */
+        val square = poster.squareFromPoster()
+
         /** 16:9 artwork. */
         val landscape = DpSize(256.dp, 144.dp)
 
         /** The same artwork on phones, where a rail should show about three posters and one and a half landscapes. */
         val posterCompact = DpSize(112.dp, 168.dp)
+        val squareCompact = posterCompact.squareFromPoster()
         val landscapeCompact = DpSize(224.dp, 126.dp)
 
         /** The same artwork in the rows below the pinned stage, so the next row shows more than half of its cards. */
         val posterDense = DpSize(120.dp, 180.dp)
+        val squareDense = posterDense.squareFromPoster()
         val landscapeDense = DpSize(224.dp, 126.dp)
 
-        /** The least width of a poster in a grid. The cards share what is left, so the last column ends at the margin. */
+        /**
+         * The least width of a card in a grid, posters and squares alike. The cards share what is left, so the last column
+         * ends at the margin.
+         */
         val gridPoster: Dp = 116.dp
         val gridPosterCompact: Dp = 100.dp
+        val gridLandscape: Dp = 208.dp
+        val gridLandscapeCompact: Dp = 152.dp
 
         /** 16:9 thumbnail of a media row. */
         val thumbnail = DpSize(160.dp, 90.dp)

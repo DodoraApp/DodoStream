@@ -62,7 +62,10 @@ import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
 import app.dodora.dodostream.shared.feature.addons.AddonsPage
 import app.dodora.dodostream.shared.feature.addons.rememberAddonConfiguration
 import app.dodora.dodostream.shared.feature.catalog.CatalogPage
+import app.dodora.dodostream.shared.feature.catalog.CatalogSource
 import app.dodora.dodostream.shared.feature.catalog.CatalogViewModel
+import app.dodora.dodostream.shared.feature.collection.CollectionPage
+import app.dodora.dodostream.shared.feature.collection.CollectionViewModel
 import app.dodora.dodostream.shared.feature.connections.ConnectionPage
 import app.dodora.dodostream.shared.feature.connections.ConnectionsPage
 import app.dodora.dodostream.shared.feature.connections.SyncProblemEffect
@@ -124,6 +127,7 @@ import app.dodora.dodostream.shared.navigation.AboutRoute
 import app.dodora.dodostream.shared.navigation.AddonsRoute
 import app.dodora.dodostream.shared.navigation.AppTab
 import app.dodora.dodostream.shared.navigation.CatalogRoute
+import app.dodora.dodostream.shared.navigation.CollectionRoute
 import app.dodora.dodostream.shared.navigation.ConnectionRoute
 import app.dodora.dodostream.shared.navigation.ConnectionsRoute
 import app.dodora.dodostream.shared.navigation.DetailsRoute
@@ -158,6 +162,7 @@ import app.dodora.dodostream.shared.navigation.panel
 import app.dodora.dodostream.shared.navigation.rememberAppNavigator
 import app.dodora.dodostream.shared.navigation.tabsBackAction
 import app.dodora.dodostream.shared.title.PlayTarget
+import app.dodora.dodostream.shared.title.ShownTitle
 import kotlinx.coroutines.launch
 import org.koin.compose.currentKoinScope
 import org.koin.compose.koinInject
@@ -222,6 +227,9 @@ fun App(modifier: Modifier = Modifier) {
     OfflineMessageEffect(koinInject<Connectivity>(), messages)
     // Everybody starts at Home, with pages of their own.
     val navigator = key(active?.id) { rememberAppNavigator() }
+    val openTitle: (ShownTitle) -> Unit = { title ->
+        navigator.open(if (title.isCollection) CollectionRoute(title) else DetailsRoute(title))
+    }
     val play: (PlayTarget) -> Unit = { target ->
         scope.launch {
             val isKnown = playback.knowsWhatToPlay(target)
@@ -348,9 +356,9 @@ fun App(modifier: Modifier = Modifier) {
                                         HomeScreen(
                                             viewModel = home,
                                             profile = active.id,
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onPlay = play,
-                                            onShowAll = { key, title -> navigator.open(CatalogRoute(key, title)) },
+                                            onShowAll = { key, title -> navigator.open(CatalogRoute(title, CatalogSource.Installed(key))) },
                                             onInstallAddon = { navigator.open(AddonsRoute) },
                                             onEdit = { navigator.open(EditHomeRoute) },
                                             onRenameRow = navigator::open,
@@ -364,7 +372,7 @@ fun App(modifier: Modifier = Modifier) {
                                                 viewModel(key = "search-${active.id.value}") {
                                                     koin.get<SearchViewModel> { parametersOf(active.id, null) }
                                                 },
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onInstallAddon = { navigator.open(AddonsRoute) },
                                             contentPadding = contentPadding,
                                         )
@@ -372,7 +380,7 @@ fun App(modifier: Modifier = Modifier) {
                                     library = { contentPadding ->
                                         LibraryScreen(
                                             profile = active.id,
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onPlay = play,
                                             onDownload = { navigator.open(DownloadRoute(it, emptyList())) },
                                             onBrowse = { navigator.selectTab(AppTab.Home) },
@@ -391,7 +399,27 @@ fun App(modifier: Modifier = Modifier) {
                                         onChooseStream = { navigator.open(StreamsRoute(it)) },
                                         onDownload = { target, others -> navigator.open(DownloadRoute(target, others.map { it.value })) },
                                         onSearch = { navigator.open(SearchRoute(it)) },
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
+                                        onCollection = { title ->
+                                            if (title.key == route.title.key) navigator.back()
+                                            openTitle(title)
+                                        },
+                                        onBack = navigator::back,
+                                    )
+                                }
+                            }
+                            entry<CollectionRoute> { route ->
+                                val koin = currentKoinScope()
+                                val collection =
+                                    viewModel {
+                                        koin.get<CollectionViewModel> { parametersOf(active.id, route.title) }
+                                    }
+                                DodoScreenFocus {
+                                    CollectionPage(
+                                        viewModel = collection,
+                                        profile = active.id,
+                                        onOpen = { openTitle(it) },
+                                        onShowAll = navigator::open,
                                         onBack = navigator::back,
                                     )
                                 }
@@ -401,7 +429,7 @@ fun App(modifier: Modifier = Modifier) {
                                 DodoScreenFocus {
                                     SearchScreen(
                                         viewModel = viewModel { koin.get<SearchViewModel> { parametersOf(active.id, route.text) } },
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
                                         onInstallAddon = { navigator.open(AddonsRoute) },
                                         contentPadding =
                                             WindowInsets.safeDrawing
@@ -413,12 +441,17 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<CatalogRoute> { route ->
                                 val koin = currentKoinScope()
-                                val catalog = viewModel { koin.get<CatalogViewModel> { parametersOf(active.id, route.key) } }
+                                val catalog =
+                                    viewModel {
+                                        koin.get<CatalogViewModel> {
+                                            parametersOf(active.id, route.source)
+                                        }
+                                    }
                                 DodoScreenFocus {
                                     CatalogPage(
                                         viewModel = catalog,
                                         title = route.title,
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
                                         onBack = navigator::back,
                                     )
                                 }

@@ -20,18 +20,24 @@ const GUIDE_PAGE = 4;
 
 export const channelId = (channel: Channel): string => `dodo:tv:${channel.slug}`;
 
-export const channelPreview = (channel: Channel): MetaPreview => ({
-  id: channelId(channel),
-  type: 'tv',
-  name: channel.name,
-  poster: picture(`channel/${channel.art}${channel.shape === 'landscape' ? '-wide' : ''}.jpg`),
-  ...(channel.shape !== 'poster' && { posterShape: channel.shape }),
-  background: picture(`channel/${channel.art}-wide.jpg`),
-  logo: picture(`channel/${channel.art}-logo.png`),
-  description: channel.description,
-  genres: channel.genres,
-  behaviorHints: { isLive: !channel.film, hasScheduledVideos: Boolean(channel.guide) },
-});
+export const channelPreview = (channel: Channel): MetaPreview => {
+  const index = channels.indexOf(channel);
+  return {
+    id: channelId(channel),
+    type: 'tv',
+    ids: { tvdb: 992_000_001 + index, tmdb: String(993_000_001 + index) },
+    // Alternating forms prove that a channel number may be text or a number.
+    channelNumber: index % 2 === 0 ? String(index + 1) : index + 1,
+    name: channel.name,
+    poster: picture(`channel/${channel.art}${channel.shape === 'landscape' ? '-wide' : ''}.jpg`),
+    ...(channel.shape !== 'poster' && { posterShape: channel.shape }),
+    background: picture(`channel/${channel.art}-wide.jpg`),
+    logo: picture(`channel/${channel.art}-logo.png`),
+    description: channel.description,
+    genres: channel.genres,
+    behaviorHints: { isLive: !channel.film, hasScheduledVideos: Boolean(channel.guide) },
+  };
+};
 
 const programme = (channel: Channel, from: number, days: number): MetaVideo[] =>
   Array.from({ length: days }, (_, i) => programmeOf(channel, from + i * DAY))

@@ -607,4 +607,10 @@
     <string name="pushed_title">Geöffneter Bildschirm</string>
     <string name="pushed_text">Prüft Bildschirmübergänge und Fokus-Wiederherstellung: Zurück setzt den Fokus auf die Schaltfläche, die diesen Bildschirm geöffnet hat.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Diese Sammlung ist leer</string>
+    <string name="collection_not_installed">Die Add-ons dieser Sammlung sind nicht installiert</string>
+    <string name="collection_part_empty">Dieser Abschnitt ist leer</string>
+    <string name="collection_nested">Sammlungen</string>
 </resources>

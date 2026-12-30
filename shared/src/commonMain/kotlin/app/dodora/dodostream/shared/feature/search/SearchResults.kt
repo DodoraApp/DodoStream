@@ -4,20 +4,25 @@ import androidx.compose.runtime.Immutable
 import app.dodora.dodostream.core.data.cache.Cached
 import app.dodora.dodostream.core.data.catalog.Catalog
 import app.dodora.dodostream.core.model.MetaPreview
+import app.dodora.dodostream.core.model.isCollectionType
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.titleKindOf
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.toShownTitle
 
-/** Movies, series or channels that were found. [titles] is empty while the first answer is on its way. */
+/** Movies, series, channels or collections that were found. [titles] is empty while the first answer is on its way. */
 @Immutable
 internal data class ResultGroup(
-    val kind: TitleKind,
+    /** Null marks the separate collections group. */
+    val kind: TitleKind?,
     val titles: List<ShownTitle>,
 ) {
-    /** The first picture decides: what arrives later must not change the shape of the cards. */
-    val isLandscape: Boolean get() = titles.firstOrNull { it.posterUrl != null }?.posterShape == "landscape"
+    val key: String get() = kind?.key ?: "collection"
+
+    /** The first picture decides the landscape fallback: what arrives later must not change the shape of the row. */
+    val isLandscape: Boolean
+        get() = titles.firstOrNull { it.posterUrl != null }?.posterShape.equals("landscape", ignoreCase = true)
 }
 
 /**
@@ -44,10 +49,18 @@ internal data class SearchResults(
 
     /** Always in the same order. A group that may still get something keeps its place. */
     val groups: List<ResultGroup> =
-        TitleKind.entries.mapNotNull { kind ->
-            val found = titles.filterKeys { it.first == kind }.values.toList()
-            val mayCome = waiting.orEmpty().any { titleKindOf(it.type) == kind }
-            ResultGroup(kind, found).takeIf { found.isNotEmpty() || mayCome }
+        buildList {
+            TitleKind.entries.forEach { kind ->
+                val found = titles.filterKeys { it.first == kind }.values.filterNot { it.isCollection }
+                val mayCome =
+                    waiting.orEmpty().any {
+                        titleKindOf(it.type) == kind && !isCollectionType(it.type)
+                    }
+                ResultGroup(kind, found).takeIf { found.isNotEmpty() || mayCome }?.let(::add)
+            }
+            val collections = titles.values.filter { it.isCollection }
+            val mayCome = waiting.orEmpty().any { isCollectionType(it.type) }
+            ResultGroup(null, collections).takeIf { collections.isNotEmpty() || mayCome }?.let(::add)
         }
 
     fun with(
@@ -55,7 +68,7 @@ internal data class SearchResults(
         answer: Cached<List<MetaPreview>>,
     ): SearchResults {
         val all = LinkedHashMap(titles)
-        (answer as? Cached.Found)?.value.orEmpty().map { it.toShownTitle() }.forEach { title ->
+        (answer as? Cached.Found)?.value.orEmpty().map { it.toShownTitle(catalog.looksLikeCollection) }.forEach { title ->
             val key = title.kind to title.id
             all[key] = all[key]?.completedBy(title) ?: title
         }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.semantics
@@ -30,8 +31,9 @@ import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 
 /**
- * A page of poster cards in as many columns as fit; the cards share the width, so the last column ends at the margin.
- * [itemContent] gets the size of the artwork for its [DodoGridCard]. The screen returns to the card that was left, or to
+ * A page of cards in as many columns as fit, at least two; the cards share the width, so the last column ends at the
+ * margin. [cardSize] is the shape of all cards of this grid. [itemContent] gets the size of the artwork for its
+ * [DodoGridCard]; a card with lower artwork keeps its caption on the line of the others. The screen returns to the card that was left, or to
  * its neighbour when it is gone; [initialFocus] makes the first card the first target of the screen.
  *
  * [header] is a full-width line above the cards that scrolls with them. A card that arrives at the start while the page
@@ -44,6 +46,7 @@ fun <T> DodoMediaGrid(
     focusId: String,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    cardSize: MediaCardSize = MediaCardSize.Poster,
     state: LazyGridState = rememberLazyGridState(),
     initialFocus: Boolean = false,
     header: (@Composable () -> Unit)? = null,
@@ -52,7 +55,18 @@ fun <T> DodoMediaGrid(
     val layoutDirection = LocalLayoutDirection.current
     val gap = DodoDimens.spacing.m
     val sizes = DodoDimens.cardSizes
-    val minWidth = if (DodoTheme.windowSizeClass.usesCompactCards) sizes.gridPosterCompact else sizes.gridPoster
+    val compact = DodoTheme.windowSizeClass.usesCompactCards
+    val minWidth =
+        when (cardSize) {
+            MediaCardSize.Poster, MediaCardSize.Square -> if (compact) sizes.gridPosterCompact else sizes.gridPoster
+            MediaCardSize.Landscape -> if (compact) sizes.gridLandscapeCompact else sizes.gridLandscape
+        }
+    val ratio =
+        when (cardSize) {
+            MediaCardSize.Poster -> POSTER_RATIO
+            MediaCardSize.Square -> SQUARE_RATIO
+            MediaCardSize.Landscape -> LANDSCAPE_RATIO
+        }
     val keys = remember(items) { items.map(key) }
     val focus = rememberListFocus(focusId, keys, state, firstIndex = if (header == null) 0 else 1)
     StayAtTop(keys, isAtTop = { !state.canScrollBackward }, toTop = { state.requestScrollToItem(0) })
@@ -60,7 +74,8 @@ fun <T> DodoMediaGrid(
         val width = maxWidth - contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection)
         val columns = ((width + gap) / (minWidth + gap)).toInt().coerceAtLeast(2)
         val cardWidth = (width - gap * (columns - 1)) / columns
-        val artwork = DpSize(cardWidth, cardWidth * POSTER_RATIO)
+        val artwork = DpSize(cardWidth, cardWidth * ratio)
+        val itemHeight = artwork.height + DodoDimens.spacing.s + sizes.captionHeight
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = state,
@@ -71,7 +86,14 @@ fun <T> DodoMediaGrid(
         ) {
             if (header != null) item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
             itemsIndexed(items, key = { index, _ -> keys[index] }, contentType = { _, _ -> "card" }) { index, item ->
-                Box(Modifier.fadesInPlace(this).then(focus.item(index, initial = initialFocus && index == 0)).scrollsAsWhole()) {
+                Box(
+                    Modifier
+                        .fadesInPlace(this)
+                        .then(focus.item(index, initial = initialFocus && index == 0))
+                        .heightIn(min = itemHeight)
+                        .scrollsAsWhole(),
+                    contentAlignment = Alignment.BottomStart,
+                ) {
                     itemContent(item, artwork)
                 }
             }
@@ -80,7 +102,7 @@ fun <T> DodoMediaGrid(
 }
 
 /**
- * A poster with its name and one more line below it, for a [DodoMediaGrid]. The lines have a reserved height, so focus
+ * Artwork with its name and one more line below it, for a [DodoMediaGrid]. The lines have a reserved height, so focus
  * and artwork never move the grid.
  */
 @Composable
@@ -137,3 +159,5 @@ internal fun StayAtTop(
 
 private const val HEADER = "dodo-grid-header"
 private const val POSTER_RATIO = 1.5f
+private const val SQUARE_RATIO = 1f
+private const val LANDSCAPE_RATIO = 9f / 16f

@@ -4,6 +4,7 @@ import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.addons.AddonStore
 import app.dodora.dodostream.core.data.cache.ResponseCache
 import app.dodora.dodostream.core.data.catalog.CatalogStore
+import app.dodora.dodostream.core.data.catalog.CollectionStore
 import app.dodora.dodostream.core.data.catalog.DetailsStore
 import app.dodora.dodostream.core.data.db.DatabaseDrivers
 import app.dodora.dodostream.core.data.db.UserStore
@@ -49,7 +50,9 @@ import app.dodora.dodostream.core.data.update.UpdateReminder
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.shared.feature.about.Licenses
 import app.dodora.dodostream.shared.feature.about.NO_LIBRARIES
+import app.dodora.dodostream.shared.feature.catalog.CatalogSource
 import app.dodora.dodostream.shared.feature.catalog.CatalogViewModel
+import app.dodora.dodostream.shared.feature.collection.CollectionViewModel
 import app.dodora.dodostream.shared.feature.connections.ConnectionsViewModel
 import app.dodora.dodostream.shared.feature.details.DetailsViewModel
 import app.dodora.dodostream.shared.feature.downloads.DownloadQuestions
@@ -153,12 +156,15 @@ fun appModule(
     single<ListRepository> { ListStore(get(), nowMillis) }
     single<JournalRepository> { JournalStore(get(), nowMillis) }
     single { CatalogStore(get(), get()) }
+    single { CollectionStore(get(), get()) }
     single { DetailsStore(get(), get()) }
     single { SearchStore(get(), get(), nowMillis, io) }
     factory { (profile: ProfileId, start: String?) ->
         SearchViewModel(profile, get(), get(), MyListTitles(profile, get(), get()), start)
     }
-    factory { (profile: ProfileId, key: String) -> CatalogViewModel(profile, key, get(), MyListTitles(profile, get(), get())) }
+    factory { (profile: ProfileId, source: CatalogSource) ->
+        CatalogViewModel(profile, source, get(), MyListTitles(profile, get(), get()))
+    }
     single { StreamStore(get(), get(), get()) }
     factory { (profile: ProfileId) -> HomeViewModel(profile, get(), get(), get(), get(), get(), get(), random) }
     single { HomeLayoutStore(get()) }
@@ -170,6 +176,9 @@ fun appModule(
     factory { (profile: ProfileId) -> DownloadsViewModel(profile, get(), get(), io) }
     factory { (profile: ProfileId, title: ShownTitle) ->
         DetailsViewModel(profile, title, get(), get(), get(), get(), get(), get(), get(), nowMillis)
+    }
+    factory { (profile: ProfileId, title: ShownTitle) ->
+        CollectionViewModel(profile, title, get(), MyListTitles(profile, get(), get()))
     }
     factory { (profile: ProfileId, target: PlayTarget) -> StreamsViewModel(profile, target, get(), get(), get()) }
     single { TrackSources(SubtitleStore(get(), get()), SubtitleFiles(get(), io), TrackChoiceStore(get()), get()) }

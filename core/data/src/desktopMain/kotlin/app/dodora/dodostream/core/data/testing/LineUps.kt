@@ -120,7 +120,7 @@ object LineUps {
         return ScriptedAddon(name, manifest, delayMillis) { call ->
             when (call.resource) {
                 "catalog" -> page(call) { id, title -> describe(name, id, title) }
-                "meta" -> meta(call, name) { id, title -> describe(name, id, title) }
+                "meta" -> meta(call) { id, title -> describe(name, id, title) }
                 "stream" -> if (titleOf(call.id) == null) Json("""{"streams":[]}""") else Json(streams(name, call.id))
                 "subtitles" -> if (subtitles) Json(subtitles(name)) else Status(404)
                 else -> otherReply(manifest, call)
@@ -218,7 +218,6 @@ object LineUps {
 
     private fun meta(
         call: AddonCall,
-        name: String,
         describe: JsonObjectBuilder.(id: String, title: String) -> Unit,
     ): AddonReply {
         val title = titleOf(call.id) ?: return Status(404)
@@ -228,41 +227,29 @@ object LineUps {
                 put("id", call.id)
                 put("type", call.type)
                 describe(call.id, title)
-                putJsonObject("ids") {
-                    put("imdb", call.id)
-                    if (name == "main") put("tmdb", 64_000 + number) else put("tmdb", (64_000 + number).toString())
-                }
                 if (call.type == "series") {
                     put("status", if (number % 2 == 0) "Ended" else "Continuing")
-                    put("videos", episodes(call.id, name))
+                    put("videos", episodes(call.id))
                 }
             }
         return Json(buildJsonObject { put("meta", meta) }.toString())
     }
 
     /** Two seasons with three episodes each, and one special. */
-    private fun episodes(
-        id: String,
-        name: String,
-    ) = buildJsonArray {
-        for ((season, episode) in listOf(0 to 1) + (1..2).flatMap { season -> (1..3).map { season to it } }) {
-            add(
-                buildJsonObject {
-                    put("id", "$id:$season:$episode")
-                    put("title", "Episode $episode")
-                    put("season", season)
-                    put("episode", episode)
-                    put("released", "2024-0${season + 1}-0${episode}T00:00:00.000Z")
-                    putJsonObject("ids") {
-                        put("imdb", "$id:$season:$episode")
-                        val tvdb = 91_000 + season * 10 + episode
-                        if (name == "main") put("tvdb", tvdb) else put("tvdb", tvdb.toString())
-                    }
-                    if (name == "main") put("rating", 8.4) else put("rating", "7.9")
-                },
-            )
+    private fun episodes(id: String) =
+        buildJsonArray {
+            for ((season, episode) in listOf(0 to 1) + (1..2).flatMap { season -> (1..3).map { season to it } }) {
+                add(
+                    buildJsonObject {
+                        put("id", "$id:$season:$episode")
+                        put("title", "Episode $episode")
+                        put("season", season)
+                        put("episode", episode)
+                        put("released", "2024-0${season + 1}-0${episode}T00:00:00.000Z")
+                    },
+                )
+            }
         }
-    }
 
     private fun titleOf(id: String): String? {
         val series = id.substringBefore(":")

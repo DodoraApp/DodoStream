@@ -607,4 +607,10 @@
     <string name="pushed_title">Öppnad skärm</string>
     <string name="pushed_text">Validerar skärmövergångar och fokusåterställning: Tillbaka återför fokus till knappen som öppnade den.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Den här samlingen är tom</string>
+    <string name="collection_not_installed">Tilläggen för den här samlingen är inte installerade</string>
+    <string name="collection_part_empty">Den här delen är tom</string>
+    <string name="collection_nested">Samlingar</string>
 </resources>

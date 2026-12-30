@@ -617,4 +617,10 @@
     <string name="pushed_title">Otevřená obrazovka</string>
     <string name="pushed_text">Ověřuje přechody mezi obrazovkami a obnovení zaostření: Zpět vrátí zaostření na tlačítko, které ji otevřelo.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Tato kolekce je prázdná</string>
+    <string name="collection_not_installed">Doplňky této kolekce nejsou nainstalovány</string>
+    <string name="collection_part_empty">Tato část je prázdná</string>
+    <string name="collection_nested">Kolekce</string>
 </resources>

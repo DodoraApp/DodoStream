@@ -602,4 +602,10 @@
     <string name="pushed_title">Layar terbuka</string>
     <string name="pushed_text">Memvalidasi transisi layar dan pemulihan fokus: Kembali mengembalikan fokus ke tombol yang membukanya.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Koleksi ini kosong</string>
+    <string name="collection_not_installed">Add-on koleksi ini belum dipasang</string>
+    <string name="collection_part_empty">Bagian ini kosong</string>
+    <string name="collection_nested">Koleksi</string>
 </resources>

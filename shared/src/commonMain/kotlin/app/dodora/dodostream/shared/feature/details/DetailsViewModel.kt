@@ -16,6 +16,7 @@ import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.download.Download
+import app.dodora.dodostream.core.model.isCollection
 import app.dodora.dodostream.core.model.library.EpisodeState
 import app.dodora.dodostream.core.model.library.JournalEpisode
 import app.dodora.dodostream.core.model.library.MarkScope
@@ -134,6 +135,10 @@ internal class DetailsViewModel(
         asks: Boolean?,
     ): Flow<DetailsExtras> =
         flow {
+            if (answers.merged?.isCollection == true) {
+                emit(DetailsExtras.None)
+                return@flow
+            }
             val id = trakt.imdbId(title, shown.id)
             if (asks != true) {
                 val hasQuestion = id != null && answers.settled

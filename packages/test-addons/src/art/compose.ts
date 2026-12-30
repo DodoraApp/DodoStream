@@ -7,6 +7,7 @@ import { drawStill } from './stills';
 import { setTitle, Title } from './type';
 
 const POSTER = { w: 1000, h: 1500 };
+const SQUARE = { w: 1000, h: 1000 };
 const WIDE = { w: 1920, h: 1080 };
 
 /** Fine film grain, made once and laid over every picture. */
@@ -48,14 +49,15 @@ const billing = (a: Draw, art: Artwork, text: PosterText): string => {
     .join('');
 };
 
-/** Portrait cover with title, tagline and billing block. */
-export const poster = async (
+/** Cover with title, tagline and billing block, in the requested aspect ratio. */
+const cover = async (
   id: string,
   art: Artwork,
   text: PosterText,
-  width = 500
+  shape: { w: number; h: number },
+  width: number
 ): Promise<Buffer> => {
-  const a = new Draw(POSTER.w, POSTER.h, id);
+  const a = new Draw(shape.w, shape.h, id);
   art.scene(a);
   const title = await setTitle(art.title, a.w * (art.width ?? 0.82), a.h * (art.maxHeight ?? 0.24));
   const x = art.title.align === 'left' ? 80 : (a.w - title.width) / 2;
@@ -70,6 +72,22 @@ export const poster = async (
   a.add(billing(a, art, text));
   return develop(a.svg(), width, 80);
 };
+
+/** Portrait cover with title, tagline and billing block. */
+export const poster = async (
+  id: string,
+  art: Artwork,
+  text: PosterText,
+  width = 500
+): Promise<Buffer> => cover(id, art, text, POSTER, width);
+
+/** Square cover with the same scene and title, composed for a square card rather than cropped. */
+export const squarePoster = async (
+  id: string,
+  art: Artwork,
+  text: PosterText,
+  width = 500
+): Promise<Buffer> => cover(id, art, text, SQUARE, width);
 
 /** Wide picture without any type, as the app puts its own over it. */
 export const backdrop = async (id: string, art: Artwork, width = 1920): Promise<Buffer> => {

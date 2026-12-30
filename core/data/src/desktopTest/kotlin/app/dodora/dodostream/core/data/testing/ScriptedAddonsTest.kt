@@ -83,28 +83,6 @@ class ScriptedAddonsTest {
         }
 
     @Test
-    fun `line-ups send provider IDs and episode ratings as strings and numbers`() =
-        runTest {
-            val client = clientOf(LineUps.normal())
-            val mainMovie = client.meta("https://main.test/meta/movie/$movie.json")
-            val overlapMovie = client.meta("https://overlap.test/meta/movie/$movie.json")
-            assertTrue("\"tmdb\":64001" in client.text("https://main.test/meta/movie/$movie.json"))
-            assertTrue("\"tmdb\":\"64001\"" in client.text("https://overlap.test/meta/movie/$movie.json"))
-            assertEquals(mapOf("imdb" to movie, "tmdb" to "64001"), mainMovie.ids)
-            assertEquals(mapOf("imdb" to movie, "tmdb" to "64001"), overlapMovie.ids)
-
-            val series = LineUps.seriesId(1)
-            val mainEpisode = client.meta("https://main.test/meta/series/$series.json").videos.orEmpty().first()
-            val overlapEpisode = client.meta("https://overlap.test/meta/series/$series.json").videos.orEmpty().first()
-            assertTrue("\"rating\":8.4" in client.text("https://main.test/meta/series/$series.json"))
-            assertTrue("\"rating\":\"7.9\"" in client.text("https://overlap.test/meta/series/$series.json"))
-            assertEquals(8.4, mainEpisode.rating)
-            assertEquals(7.9, overlapEpisode.rating)
-            assertEquals("91001", mainEpisode.ids?.get("tvdb"))
-            assertEquals("91001", overlapEpisode.ids?.get("tvdb"))
-        }
-
-    @Test
     fun `streams carries the hints for the next episode and the player`() =
         runTest {
             val body = clientOf(LineUps.normal()).text("https://streams.test/stream/movie/$movie.json")

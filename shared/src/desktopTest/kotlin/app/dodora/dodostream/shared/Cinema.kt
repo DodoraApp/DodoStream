@@ -450,7 +450,7 @@ object Cinema {
         }
     }
 
-    private fun art(
+    fun art(
         kind: String,
         id: String,
     ): String =

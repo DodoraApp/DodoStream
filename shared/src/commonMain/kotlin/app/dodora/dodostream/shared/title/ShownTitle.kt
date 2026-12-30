@@ -3,6 +3,8 @@ package app.dodora.dodostream.shared.title
 import androidx.compose.runtime.Immutable
 import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.MetaPreview
+import app.dodora.dodostream.core.model.isCollection
+import app.dodora.dodostream.core.model.isCollectionType
 import app.dodora.dodostream.core.model.library.JournalTitle
 import app.dodora.dodostream.core.model.library.SavedPosition
 import app.dodora.dodostream.core.model.library.TitleAnswer
@@ -10,6 +12,7 @@ import app.dodora.dodostream.core.model.library.TitleFields
 import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.parseRuntime
 import app.dodora.dodostream.core.model.library.titleKindOf
+import app.dodora.dodostream.core.model.olderCollectionBlock
 import app.dodora.dodostream.shared.artwork.libraryArtwork
 import kotlinx.serialization.Serializable
 import kotlin.math.ceil
@@ -33,17 +36,23 @@ internal data class ShownTitle(
     val description: String? = null,
     /** What the add-on says. */
     val isLive: Boolean? = null,
+    val isCollection: Boolean = false,
+    /** Navigation provenance for the older collection form, never written to the library. */
+    val fromCollectionCatalog: Boolean = false,
 ) {
     /** Whether it is expected to have no beginning and no end. Only playing it shows how it is. */
     val seemsLive: Boolean get() = isLive ?: (kind == TitleKind.Channel)
 
     /** Never for Live TV, whichever of the two says so: a channel by its type, or an add-on about a title of another type. */
-    val isDownloadable: Boolean get() = kind != TitleKind.Channel && isLive != true
+    val isDownloadable: Boolean get() = !isCollection && kind != TitleKind.Channel && isLive != true
     val kind: TitleKind get() = titleKindOf(type)
     val key: String get() = "$type/$id"
+
+    /** The picture of the card where that is wider than high. The poster of a collection often is, and has no other picture. */
+    val widePosterUrl: String? get() = landscapeUrl ?: posterUrl.takeIf { posterShape.equals("landscape", ignoreCase = true) }
 }
 
-internal fun MetaPreview.toShownTitle() =
+internal fun MetaPreview.toShownTitle(fromCollectionCatalog: Boolean = false) =
     ShownTitle(
         type = type,
         id = id,
@@ -59,6 +68,8 @@ internal fun MetaPreview.toShownTitle() =
         genres = genres.orEmpty().filter { it.isNotBlank() }.take(MOST_GENRES),
         description = description.known(),
         isLive = behaviorHints?.isLive,
+        isCollection = isCollection,
+        fromCollectionCatalog = fromCollectionCatalog,
     )
 
 internal fun JournalTitle.toShownTitle() =
@@ -71,10 +82,14 @@ internal fun JournalTitle.toShownTitle() =
         posterShape = posterShape,
         logoUrl = logo?.let(::libraryArtwork),
         year = year?.toString(),
+        isCollection = isCollectionType(type),
     )
 
 /** What the card did not know, from the details. Nothing that is on the screen already changes. */
-internal fun ShownTitle.filledWith(details: MetaDetail) = filledWith(details.toPreview().toShownTitle())
+internal fun ShownTitle.filledWith(details: MetaDetail): ShownTitle {
+    val filled = filledWith(details.toPreview().toShownTitle())
+    return if (details.olderCollectionBlock(fromCollectionCatalog) != null) filled.copy(isCollection = true) else filled
+}
 
 internal fun ShownTitle.filledWith(other: ShownTitle) =
     copy(
@@ -86,6 +101,8 @@ internal fun ShownTitle.filledWith(other: ShownTitle) =
         genres = genres.ifEmpty { other.genres },
         description = description ?: other.description,
         isLive = isLive ?: other.isLive,
+        isCollection = isCollection || other.isCollection,
+        fromCollectionCatalog = fromCollectionCatalog || other.fromCollectionCatalog,
     )
 
 /** For the library, which learns the rest by itself. */

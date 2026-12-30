@@ -160,11 +160,18 @@ fun Manifest.meets(need: AddonNeed): Boolean =
         }
     }
 
-/** Catalogs with no required extra are the ones the home rails can load without filters. */
+/** Whether this catalog marks a collection, whatever case the add-on uses. */
+val ManifestCatalog.isCollection: Boolean get() = isCollectionType(type)
+
+/** Whether the catalog declares any required extra. */
 fun ManifestCatalog.requiresExtra(): Boolean = extra.orEmpty().any { it.isRequired }
 
 fun Manifest.eligibleCatalogs(): List<ManifestCatalog> =
-    catalogs.filter { catalog -> !catalog.requiresExtra() && catalog.type.isNotBlank() && catalog.id.isNotBlank() }
+    catalogs.filter { catalog ->
+        val required = catalog.extra.orEmpty().filter { it.isRequired }
+        val collectionWithGenre = catalog.isCollection && required.all { it.name == "genre" }
+        (!catalog.requiresExtra() || collectionWithGenre) && catalog.type.isNotBlank() && catalog.id.isNotBlank()
+    }
 
 /** Catalogs that can be searched with nothing but a text. */
 fun Manifest.searchableCatalogs(): List<ManifestCatalog> =

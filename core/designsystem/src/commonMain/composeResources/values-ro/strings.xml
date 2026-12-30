@@ -612,4 +612,10 @@
     <string name="pushed_title">Ecran deschis</string>
     <string name="pushed_text">Validează tranzițiile între ecrane și restaurarea focusului: Înapoi readuce focusul la butonul care l-a deschis.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Această colecție este goală</string>
+    <string name="collection_not_installed">Suplimentele acestei colecții nu sunt instalate</string>
+    <string name="collection_part_empty">Această secțiune este goală</string>
+    <string name="collection_nested">Colecții</string>
 </resources>

@@ -3,6 +3,7 @@ package app.dodora.dodostream.shared.navigation
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import app.dodora.dodostream.core.model.sync.TrackingService
+import app.dodora.dodostream.shared.feature.catalog.CatalogSource
 import app.dodora.dodostream.shared.feature.player.ChosenStream
 import app.dodora.dodostream.shared.feature.tracks.TracksKind
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -112,17 +113,23 @@ internal data class DetailsRoute(
     val title: ShownTitle,
 ) : NavKey
 
+/** The parts of a collection. */
+@Serializable
+internal data class CollectionRoute(
+    val title: ShownTitle,
+) : NavKey
+
 /** The results for [text], over the page that asked for them. */
 @Serializable
 internal data class SearchRoute(
     val text: String,
 ) : NavKey
 
-/** Everything in one catalog. [key] names it without the address of its add-on, [title] is what its row was called. */
+/** Everything of one catalog or collection part. [title] is what its row was called. */
 @Serializable
 internal data class CatalogRoute(
-    val key: String,
     val title: String,
+    val source: CatalogSource,
 ) : NavKey
 
 /** All rows of Home, also the hidden ones. */
@@ -201,6 +208,7 @@ internal val RouteStateConfiguration =
                     subclass(ReportProblemRoute::class)
                     subclass(LicensesRoute::class)
                     subclass(DetailsRoute::class)
+                    subclass(CollectionRoute::class)
                     subclass(CatalogRoute::class)
                     subclass(SearchRoute::class)
                     subclass(EditHomeRoute::class)

@@ -42,9 +42,10 @@ import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import org.jetbrains.compose.resources.stringResource
 
-/** The two card shapes: 2:3 poster artwork and 16:9 landscape artwork. */
+/** The three card shapes: 2:3 poster, 1:1 square and 16:9 landscape artwork. */
 enum class MediaCardSize {
     Poster,
+    Square,
     Landscape,
 }
 
@@ -61,6 +62,14 @@ fun MediaCardSize.dpSize(): DpSize {
                 compact -> sizes.posterCompact
                 dense -> sizes.posterDense
                 else -> sizes.poster
+            }
+        }
+
+        MediaCardSize.Square -> {
+            when {
+                compact -> sizes.squareCompact
+                dense -> sizes.squareDense
+                else -> sizes.square
             }
         }
 

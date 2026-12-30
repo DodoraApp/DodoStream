@@ -607,4 +607,10 @@
     <string name="pushed_title">Pantalla abierta</string>
     <string name="pushed_text">Valida las transiciones de pantalla y la restauración del foco: Atrás devuelve el foco al botón que la abrió.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Esta colección está vacía</string>
+    <string name="collection_not_installed">Los complementos de esta colección no están instalados</string>
+    <string name="collection_part_empty">Esta sección está vacía</string>
+    <string name="collection_nested">Colecciones</string>
 </resources>

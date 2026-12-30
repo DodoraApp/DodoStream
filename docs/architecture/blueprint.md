@@ -75,6 +75,7 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 ### Home
 
 - **Automatic order:** Continue Watching, My List, then catalogs in add-on order. A catalog with the same type and title set as an earlier one is left out until the user shows it.
+- Catalogs of type `collection` join Home rows like any other row and follow the same order and visibility rules.
 - **Adjusting**, per profile: the "…" on a row title offers move up, move down, rename, hide. With a remote the same is in the menu of every card, under "Adjust row", because a "…" beside each title would cost a step on the way through the rows. The page "Home" of the settings lists all rows, including hidden ones, and the hero; "Edit Home" at the end of Home opens it too. "Reset" restores the automatic order, with undo.
   - Only what somebody changed is stored. A moved row keeps its place counted from the top; all others stay automatic around it, so a new catalog appears where its add-on puts it.
   - The changes to the rows of an add-on wait while it is switched off or not used by the profile, and end with its final removal. Another order of the add-ons moves only rows nobody has moved.
@@ -98,8 +99,17 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Typing sends **no requests**. Suggestions come from recent searches, My List, History and stored catalogs.
 - Submit asks each searchable catalog once, at most three at a time. A new search cancels the old one.
 - Results appear as they arrive, grouped into movies and series, one entry per ID.
+- Collections have their own search group and never appear among films or series.
 - Recent searches can be deleted one by one or all at once.
 - The catalog grid pages by the add-on's page size and offers the genres the manifest lists.
+
+### Collections
+
+- A title that marks a collection is never a film: no Play, My List, Download, watched mark or place in the hero. It opens its own page instead.
+- The page of a collection looks like a catalog page: top bar with the name, then the description if one was sent. With a background it shows the picture as the pinned stage does (on narrow windows over the full width), with the logo or name and the description. Head, nested collections and tabs scroll with the cards, and the picture leaves with them.
+- One source becomes a grid, several become tabs over one grid or rows, as the add-on asks; the chosen tab survives Back and process death. Nested collections are a row above either.
+- A grid has one card shape, a row one card height. A row always shows its name, also while it loads, fails or is empty; it shows the first page, at most 20 cards, and "Show all" if there is more.
+- The parts of a collection are resolved by source: the add-on that answered is the source when no add-on is named, an add-on that is switched off leaves its part out, and a catalog hidden from Home is still allowed.
 
 ### Details
 

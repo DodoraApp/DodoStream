@@ -120,6 +120,7 @@ One place for all sources.
 | Typing a search           | None                                                                  |
 | Submitting a search       | One per searchable catalog, three at a time                           |
 | Details                   | One per metadata add-on                                               |
+| Collection page           | One for the collection, then one per visible part                     |
 | Stream list               | One per stream add-on                                                 |
 | Continue Watching         | None if the remembered link is still valid                            |
 | Next episode              | One per stream add-on, at the credits                                 |

@@ -86,7 +86,11 @@ internal fun homeRows(
     val names = rowNames(presentCatalogs(catalogs, answers, layout))
     return visibleCatalogs(catalogs, answers, layout).map { catalog ->
         // An add-on that lists a title twice must not break the row.
-        val titles = (answers[catalog.key] as? Cached.Found)?.value?.map { it.toShownTitle() }?.distinctBy { it.key }
+        val titles =
+            (answers[catalog.key] as? Cached.Found)
+                ?.value
+                ?.map { it.toShownTitle(catalog.looksLikeCollection) }
+                ?.distinctBy { it.key }
         val hasMore = catalog.genres.isNotEmpty() || (catalog.hasPages && titles.orEmpty().size >= SHORTEST_PAGE)
         // Nobody walks past a hundred cards to get to "Show all" at the end.
         HomeRow(catalog.key, names.getValue(catalog.key), if (hasMore) titles?.take(CARDS_BEFORE_ALL) else titles, hasMore)
@@ -140,14 +144,15 @@ internal fun chooseHeroes(
     rows: List<HomeRow>,
     random: Random,
 ): List<ShownTitle> {
-    val sources = rows.filter { !it.titles.isNullOrEmpty() }.take(HERO_ROWS)
-    val available = sources.flatMap { it.titles.orEmpty() }.associateBy { it.key }
+    val sources = rows.filter { row -> row.titles.orEmpty().any { !it.isCollection } }.take(HERO_ROWS)
+    val available = sources.flatMap { it.titles.orEmpty() }.filterNot { it.isCollection }.associateBy { it.key }
     val stay = shown.mapNotNull { available[it.key] }
     if (stay.size >= HEROES) return stay
     val offers =
         sources.shuffled(random).map { row ->
             row.titles
                 .orEmpty()
+                .filterNot { it.isCollection }
                 .take(CARDS_BEFORE_ALL)
                 .shuffled(random)
                 .sortedBy { it.backdropUrl == null }
