@@ -1,6 +1,7 @@
 package app.dodora.dodostream.core.designsystem.component
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -124,51 +128,47 @@ fun DodoSeasonHeader(
 }
 
 /**
- * The poster of the chosen season, as a mood behind the head of its episodes: a part of it, dissolving into the
- * page towards the start and the bottom. It lies in the top end corner of [modifier] and is nothing without a picture. A
- * narrow or low window has none: there text and chips would run over the title written on the poster.
+ * A picture as the background of a whole page, such as the poster of the chosen season: it fills the end of the window,
+ * covers what is left of the title picture and crossfades. Below the pictures of a row it is much weaker, so that
+ * captions stay readable on the brightest poster.
  */
 @Composable
-fun DodoSeasonArt(
-    url: String?,
-    modifier: Modifier = Modifier,
-) {
-    if (DodoTheme.windowSizeClass.usesCompactCards) return
+internal fun RowBackdrop(url: String?) {
     // Only the alpha of a mask counts.
     val solid = DodoTheme.colors.onSurface
-    val size = Modifier.size(DodoDimens.title.seasonArtWidth, DodoDimens.title.seasonArtHeight)
-    Box(modifier, contentAlignment = Alignment.TopEnd) {
-        Crossfade(url?.ifBlank { null }, animationSpec = DodoMotion.medium()) { shown ->
-            if (shown != null) {
-                Box(size.dissolving(solid).testTag("season-art")) {
-                    ArrivingPicture(shown, alignment = SeasonArtFocus)
+    val background = DodoTheme.colors.background
+    Crossfade(url?.ifBlank { null }, animationSpec = DodoMotion.medium()) { shown ->
+        if (shown != null) {
+            Box(Modifier.fillMaxSize().background(background), contentAlignment = Alignment.TopEnd) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(BACKDROP_SHARE).backdropMask(solid).testTag("season-art")) {
+                    ArrivingPicture(shown, alignment = BackdropFocus)
                 }
             }
         }
     }
 }
 
-/** Faint, and without an edge anywhere but the one at the end of the window. */
-private fun Modifier.dissolving(solid: Color) =
+private fun Modifier.backdropMask(solid: Color) =
     graphicsLayer {
-        alpha = SEASON_ART_ALPHA
+        alpha = BACKDROP_ALPHA
         compositingStrategy = CompositingStrategy.Offscreen
     }.drawWithCache {
         val isLeftToRight = layoutDirection == LayoutDirection.Ltr
         val sideways =
             Brush.horizontalGradient(
                 0f to Color.Transparent,
-                // Slow at first, or a bright poster shows where it begins.
-                0.5f to solid.copy(alpha = SEASON_ART_SIDE_HALF),
-                1f to solid,
+                // Slow at first, so that the chips stay readable.
+                0.25f to solid.copy(alpha = BACKDROP_SIDE_QUARTER),
+                0.65f to solid,
                 startX = if (isLeftToRight) 0f else size.width,
                 endX = if (isLeftToRight) size.width else 0f,
             )
+        val dimFrom = (DodoDimens.title.backdropDimFrom.toPx() / size.height).coerceAtMost(1f)
+        val dimTo = (DodoDimens.title.backdropDimTo.toPx() / size.height).coerceAtMost(1f)
         val downwards =
             Brush.verticalGradient(
-                0f to Color.Transparent,
-                SEASON_ART_TOP_FADE to solid,
-                SEASON_ART_BOTTOM_FADE to solid,
+                dimFrom to solid,
+                dimTo to solid.copy(alpha = BACKDROP_CAPTION_ALPHA),
                 1f to Color.Transparent,
             )
         onDrawWithContent {
@@ -261,9 +261,9 @@ fun DodoPeopleRail(
 private const val PERSON_NAME_LINES = 2
 private const val SEASON_OVERVIEW_LINES = 2
 
-/** A little below the top, where most posters have their faces. */
-private val SeasonArtFocus = BiasAlignment(0f, -0.5f)
-private const val SEASON_ART_ALPHA = 0.6f
-private const val SEASON_ART_SIDE_HALF = 0.45f
-private const val SEASON_ART_TOP_FADE = 0.35f
-private const val SEASON_ART_BOTTOM_FADE = 0.55f
+/** The upper middle, where most posters have their faces. */
+private val BackdropFocus = BiasAlignment(0f, -0.5f)
+private const val BACKDROP_SHARE = 0.6f
+private const val BACKDROP_ALPHA = 0.65f
+private const val BACKDROP_SIDE_QUARTER = 0.3f
+private const val BACKDROP_CAPTION_ALPHA = 0.25f

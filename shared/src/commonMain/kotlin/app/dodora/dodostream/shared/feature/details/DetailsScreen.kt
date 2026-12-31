@@ -1,7 +1,6 @@
 package app.dodora.dodostream.shared.feature.details
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,7 +33,6 @@ import app.dodora.dodostream.core.designsystem.component.DodoNotice
 import app.dodora.dodostream.core.designsystem.component.DodoOverflowMenu
 import app.dodora.dodostream.core.designsystem.component.DodoPeopleRail
 import app.dodora.dodostream.core.designsystem.component.DodoPerson
-import app.dodora.dodostream.core.designsystem.component.DodoSeasonArt
 import app.dodora.dodostream.core.designsystem.component.DodoSeasonHeader
 import app.dodora.dodostream.core.designsystem.component.DodoSeasonOverview
 import app.dodora.dodostream.core.designsystem.component.DodoSectionHeader
@@ -241,6 +239,8 @@ private fun DetailsPage(
         title = state.title.toStageTitle().copy(isComplete = !state.isLoading).with(state.title, state.facts, extras),
         badge = if (state.hasNewEpisode) stringResource(Res.string.home_new_episode) else null,
         onBack = onBack,
+        backdropUrl = state.seasons?.posterUrl,
+        backdropRow = "episodes",
         mainAction = { width ->
             val action = state.action
             // One place for every state of the button, so that focus stays on it while it learns what it does.
@@ -432,48 +432,45 @@ private fun Episodes(
     // A mark or rating beside the time takes more than one line in many languages.
     val metaLines = if (seasons.episodes.any { it.isFiller || it.isRecap || it.rating != null }) 2 else 1
     val title = stringResource(Res.string.details_episodes)
-    Box(Modifier.testTag("details-episodes")) {
-        // Behind the rail and as high as it, so that it takes no room.
-        DodoSeasonArt(seasons.posterUrl, Modifier.matchParentSize())
-        DodoMediaRail(
-            title = title,
-            items = seasons.episodes,
-            key = { it.key.value },
-            cardSize = MediaCardSize.Landscape,
-            contentPadding = PaddingValues(horizontal = titlePageGutter()),
-            startKey = seasons.next?.value,
-            // The number, because a name may arrive later.
-            focusId = "episodes-${seasons.selected}",
-            header =
-                if (names.size < 2 && seasons.overview == null) {
-                    null
-                } else {
-                    {
-                        Column {
-                            if (names.size < 2) {
-                                DodoSectionHeader(title, Modifier.padding(horizontal = titlePageGutter()))
-                            } else {
-                                DodoSeasonHeader(
-                                    seasons = names,
-                                    selectedIndex = seasons.numbers.indexOf(seasons.selected),
-                                    onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
-                                    menu = {
-                                        DodoOverflowMenu(
-                                            items = more,
-                                            contentDescription = stringResource(Res.string.common_more_options),
-                                            modifier = Modifier.testTag("details-season-more"),
-                                        )
-                                    },
-                                    modifier = Modifier.testTag("details-seasons"),
-                                )
-                            }
-                            seasons.overview?.let { DodoSeasonOverview(name, it) }
+    DodoMediaRail(
+        modifier = Modifier.testTag("details-episodes"),
+        title = title,
+        items = seasons.episodes,
+        key = { it.key.value },
+        cardSize = MediaCardSize.Landscape,
+        contentPadding = PaddingValues(horizontal = titlePageGutter()),
+        startKey = seasons.next?.value,
+        // The number, because a name may arrive later.
+        focusId = "episodes-${seasons.selected}",
+        header =
+            if (names.size < 2 && seasons.overview == null) {
+                null
+            } else {
+                {
+                    Column {
+                        if (names.size < 2) {
+                            DodoSectionHeader(title, Modifier.padding(horizontal = titlePageGutter()))
+                        } else {
+                            DodoSeasonHeader(
+                                seasons = names,
+                                selectedIndex = seasons.numbers.indexOf(seasons.selected),
+                                onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
+                                menu = {
+                                    DodoOverflowMenu(
+                                        items = more,
+                                        contentDescription = stringResource(Res.string.common_more_options),
+                                        modifier = Modifier.testTag("details-season-more"),
+                                    )
+                                },
+                                modifier = Modifier.testTag("details-seasons"),
+                            )
                         }
+                        seasons.overview?.let { DodoSeasonOverview(name, it) }
                     }
-                },
-        ) { episode ->
-            EpisodeCard(episode, backdropUrl, metaLines, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now)
-        }
+                }
+            },
+    ) { episode ->
+        EpisodeCard(episode, backdropUrl, metaLines, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now)
     }
 }
 

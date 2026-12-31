@@ -16,11 +16,15 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
 import app.dodora.dodostream.core.model.ProfileId
@@ -170,7 +174,7 @@ class DetailsTest : AppTest() {
         }
 
     @Test
-    fun `the poster of the chosen season lies behind the head of the episodes`() {
+    fun `the poster of the chosen season is the background while the episodes are in use`() {
         seasonPosters = Cinema.SeasonPosters.First
         onTv("hero-details") {
             waitForTag("details-episode-s2e4")
@@ -180,22 +184,43 @@ class DetailsTest : AppTest() {
             press(Key.DirectionLeft)
             press(Key.Enter)
             waitForTag("season-art")
-            val section = onNodeWithTag("details-episodes").getUnclippedBoundsInRoot()
+            val window = onRoot().getUnclippedBoundsInRoot()
             val art = onNodeWithTag("season-art").getUnclippedBoundsInRoot()
-            assertEquals(section.top, art.top)
-            assertEquals(section.right, art.right)
-            assertTrue(art.bottom <= section.bottom)
+            assertEquals(window.top, art.top)
+            assertEquals(window.right, art.right)
+            assertEquals(window.bottom, art.bottom)
+            assertEquals(window.width * 0.6f, art.width)
+            press(Key.DirectionUp)
+            waitUntilFocused("details-action")
+            onAllNodesWithTag("season-art").assertCountEquals(0)
         }
     }
 
     @Test
-    fun `the poster changes with the season and takes no room`() {
+    fun `the background stays while the menu of the season is open`() {
+        seasonPosters = Cinema.SeasonPosters.Both
+        onTv("hero-details") {
+            waitForTag("details-episode-s2e4")
+            press(Key.DirectionDown)
+            waitUntilFocused("details-seasons")
+            repeat(2) { press(Key.DirectionRight) }
+            waitUntilFocused("details-season-more")
+            press(Key.Enter)
+            waitForText("Mark season as watched")
+            onAllNodesWithTag("season-art").assertCountEquals(1)
+        }
+    }
+
+    @Test
+    fun `the poster of a season takes no room`() {
         val heights =
             listOf(Cinema.SeasonPosters.None, Cinema.SeasonPosters.Both).map { posters ->
                 seasonPosters = posters
                 var height = 0.dp
                 onTv("hero-details") {
                     waitForTag("details-episode-s2e4")
+                    press(Key.DirectionDown)
+                    waitUntilFocused("details-seasons")
                     onAllNodesWithTag("season-art").assertCountEquals(if (posters == Cinema.SeasonPosters.None) 0 else 1)
                     height = onNodeWithTag("details-episodes").getUnclippedBoundsInRoot().height
                 }
@@ -206,10 +231,27 @@ class DetailsTest : AppTest() {
     }
 
     @Test
+    fun `with touch the poster comes once the episodes have scrolled up`() {
+        seasonPosters = Cinema.SeasonPosters.Both
+        runApp(TabletLandscape) {
+            waitForTag("hero-action")
+            useTouch()
+            openCard("hero-action-1")
+            waitForTag("details-episode-s2e4")
+            onAllNodesWithTag("season-art").assertCountEquals(0)
+            onNodeWithTag("title-scroll").performTouchInput { swipeUp(startY = bottom * 0.9f, endY = bottom * 0.4f) }
+            waitForTag("season-art")
+        }
+    }
+
+    @Test
     fun `a narrow window has no poster of a season`() {
         seasonPosters = Cinema.SeasonPosters.Both
         onPhone("hero-action-1") {
             waitForTag("details-episode-s2e4")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-episodes"))
+            onNodeWithTag("title-scroll").performTouchInput { swipeUp(startY = centerY, endY = top) }
+            waitForIdle()
             onAllNodesWithTag("season-art").assertCountEquals(0)
         }
     }

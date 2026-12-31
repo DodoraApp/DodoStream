@@ -110,14 +110,14 @@ class DetailsScreenshotTest : WindowScreenshotTest() {
     }
 
     @Test
-    fun `the poster of a season behind the head of its episodes`() {
+    fun `the poster of a season behind the page of its episodes`() {
         withCinema = true
         withExtended = true
         seasonPosters = Cinema.SeasonPosters.Both
         // Not on a phone, which has no room for it.
         onEveryWindow("details-season-art", touch = false) { window ->
             openDetails(window)
-            waitForTag("season-art")
+            waitForTag("details-episode-s2e4")
             // The tablet is higher and reaches the episodes one press earlier.
             pressKeys(Key.DirectionDown, times = if (window.size == Tv) 3 else 2)
             waitUntilFocused("details-episode-s2e4")
