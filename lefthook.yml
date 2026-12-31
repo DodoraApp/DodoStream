@@ -17,6 +17,8 @@ commit-msg:
   commands:
     commitlint:
       run: pnpm exec commitlint --edit {1}
+    names:
+      run: node scripts/blocked-names.mjs < {1}
 
 pre-push:
   commands:

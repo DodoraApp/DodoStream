@@ -5,9 +5,12 @@
  *
  *   node scripts/verify-conventions.mjs
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { linesWithBlockedNames } from './blocked-names.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIPPED_DIRECTORIES = new Set(['build', 'composeResources', 'node_modules', 'packages']);
@@ -201,6 +204,28 @@ export const checkLanguageTable = (readme, folders) =>
       message: `The table of languages lacks a link to ${folder}/strings.xml.`,
     }));
 
+/** Names that stand for piracy, in the path or the text of a file. The message leaves the name out: logs are public. */
+export const checkNames = (path, content, blocked) =>
+  [
+    ...linesWithBlockedNames(path, blocked),
+    // A binary file has no lines to read.
+    ...(content.includes('\0') ? [] : linesWithBlockedNames(content, blocked)),
+  ].map((line) => ({
+    path,
+    line,
+    rule: 'blocked-name',
+    message: 'Names a service, add-on or site that stands for piracy; use an invented name.',
+  }));
+
+/** Every file that is or could be committed. */
+const publicFiles = (root) =>
+  execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .split('\0')
+    .filter((path) => path && existsSync(join(root, path)));
+
 /** Violations across the repository, sorted by path and line. */
 export const checkRepository = (root = ROOT) => {
   const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -213,6 +238,7 @@ export const checkRepository = (root = ROOT) => {
     ...sourceFiles(root).flatMap((file) =>
       checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
     ),
+    ...publicFiles(root).flatMap((path) => checkNames(path, read(path))),
   ];
 };
 
