@@ -45,7 +45,7 @@ const fileName = (
   return `${title.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()}${tag} ${quality}.${ending}`;
 };
 
-const listFor = (id: string): Stream[] => {
+const listFor = (id: string, now: number): Stream[] => {
   const subject = subjectOf(id);
   if (!subject || subject.live) return [];
   const base = `{self}/media/${id}`;
@@ -56,6 +56,14 @@ const listFor = (id: string): Stream[] => {
     request: { [PASS.name]: PASS.value, Referer: 'https://example.com/harbour/' },
     response: { 'Content-Type': 'video/mp4' },
   };
+  // What extended add-ons say about a stream, on the first three; the others say nothing.
+  const facts = (service: string, cached: boolean, indexer: string, daysAgo: number) => ({
+    service,
+    cached,
+    indexer,
+    publishDate: new Date(now - daysAgo * 86_400_000).toISOString(),
+    duration: subject.minutes * 60,
+  });
   return [
     {
       name: 'Back Channel\n4K HDR',
@@ -65,6 +73,7 @@ const listFor = (id: string): Stream[] => {
         bingeGroup: 'back-2160p-hevc',
         notWebReady: true,
         filename: named('2160p HEVC', 'mp4'),
+        ...facts('Kelp', true, 'Lighthouse Index', 2),
       },
     },
     {
@@ -75,6 +84,7 @@ const listFor = (id: string): Stream[] => {
         bingeGroup: 'back-1080p-mkv',
         notWebReady: true,
         filename: named('1080p', 'mkv'),
+        ...facts('Harbour', false, 'Tide Archive', 20),
       },
       subtitles: [
         { id: 'back-spa', lang: 'spa', url: `{self}/subs/${id}/spa.srt` },
@@ -86,7 +96,7 @@ const listFor = (id: string): Stream[] => {
       name: 'Back Channel\n1080p',
       title: `${named('1080p', 'mp4')}\n💾 4.2 GB  🔊 English, German`,
       url: `${base}/clip-1080p.mp4`,
-      behaviorHints: { bingeGroup: 'back-1080p-mp4' },
+      behaviorHints: { bingeGroup: 'back-1080p-mp4', ...facts('Kelp', true, 'Tide Archive', 200) },
     },
     {
       name: 'Back Channel\n1080p',
@@ -222,7 +232,8 @@ export const streamsAddon = (options: Options): Route =>
           blockById.get(block)?.art === 'captain-comet-ramen' &&
           Number(episode) > RAMEN_REAL;
         return {
-          streams: placeholder || !videoIsOut(id, clock(options)) ? [] : listFor(id),
+          streams:
+            placeholder || !videoIsOut(id, clock(options)) ? [] : listFor(id, clock(options)),
           cacheMaxAge: 60,
         };
       },

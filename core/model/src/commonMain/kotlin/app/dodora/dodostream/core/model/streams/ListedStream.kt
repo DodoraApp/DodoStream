@@ -30,27 +30,46 @@ data class ListedStream(
             }
 }
 
+/** The [streams] of [addon] as it sent them. Without a filter the time does not matter. */
+fun listStreams(
+    addon: AddonId,
+    streams: List<Stream>,
+): List<ListedStream> = listStreams(addon, streams, StreamFilter(), nowMillis = 0)
+
 /**
- * The [streams] of [addon] in its own order, which nobody changes: only those that do not say what the [filter] asks for
- * go behind the others. Hidden ones stay in the list for the attempts, which follow a `bingeGroup` in spite of filters.
+ * The [streams] of [addon] as the list shows them: in its own order unless the [filter] names another one, and those that
+ * do not say what the filter asks for behind the others. Hidden ones stay in the list for the attempts, which follow a
+ * `bingeGroup` in spite of filters.
  */
 fun listStreams(
     addon: AddonId,
     streams: List<Stream>,
-    filter: StreamFilter = StreamFilter(),
+    filter: StreamFilter,
+    nowMillis: Long,
 ): List<ListedStream> {
     val seen = mutableMapOf<String, Int>()
     return streams
         .map { stream ->
             val facts = stream.facts()
-            val fit = filter.fit(addon, facts)
+            val fit = filter.fit(addon, facts, nowMillis)
             val value = stream.keyValue()
             val count = (seen[value] ?: 0) + 1
             seen[value] = count
             val key = StreamKey(addon, if (count == 1) value else "$value#$count")
             ListedStream(stream, stream.toOption(key, fit), facts, fit)
-        }.sortedBy { it.fit == StreamFilter.Fit.NotSpecified }
+        }
+        // Sorting is stable, so equal ones keep the order of the add-on.
+        .sortedWith(compareBy({ it.fit == StreamFilter.Fit.NotSpecified }, { filter.sort.rank(it.facts) }))
 }
+
+/** Lower comes first; a stream without the value comes last. */
+private fun StreamSort.rank(facts: StreamFacts): Long =
+    when (this) {
+        StreamSort.AsSent -> 0
+        StreamSort.Largest -> facts.bytes?.let { -it }
+        StreamSort.Smallest -> facts.bytes
+        StreamSort.Newest -> facts.publishedMillis?.let { -it }
+    } ?: Long.MAX_VALUE
 
 private fun Stream.toOption(
     key: StreamKey,

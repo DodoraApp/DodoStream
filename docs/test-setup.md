@@ -18,19 +18,20 @@ A difference found on the real level becomes a scripted case first and is fixed 
 
 The same add-ons exist scripted and local, with the same names. Each one has a single job, so a failure points to its cause.
 
-| Add-on             | Behaviour                                                                        | Proves                                                               |
-| ------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `main`             | Catalogs, metadata, streams, subtitles; fast and complete                        | The normal case                                                      |
-| `overlap`          | Same titles as `main` with other names, artwork and missing fields               | Merging in add-on order, no duplicate cards or rows                  |
-| `streams`          | Streams with `bingeGroup` and `proxyHeaders`; locally also dozens of subtitles   | Lists per add-on, next episode, long subtitle lists                  |
-| `twin-a`, `twin-b` | One manifest ID at two URLs with different settings                              | Identity by URL                                                      |
-| `slow`             | Correct answers after 8 seconds                                                  | Nobody waits for it, late content does not move focus                |
-| `flaky`            | A fixed sequence: 500, 429 with `Retry-After`, then correct                      | Retries, distance between them                                       |
-| `down`             | Never answers, or refuses the connection                                         | Rest after three failures, name in the message                       |
-| `broken`           | Invalid JSON, missing required fields, wrong types                               | One bad entry does not take the others with it                       |
-| `large`            | 20 catalogs with 1,000 titles each                                               | Paging, memory, holding Right in a row                               |
-| `live`             | Channels with and without programme data                                         | Live TV without progress                                             |
-| `anime`            | Anime as separate titles that each start at episode 1, with references to `main` | Matching seasons and specials, renumbering, contradicting references |
+| Add-on             | Behaviour                                                                                                  | Proves                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `main`             | Catalogs, metadata, streams, subtitles, similar titles, animated posters; fast and complete                | The normal case                                                      |
+| `overlap`          | Same titles as `main` with other names, artwork and missing fields                                         | Merging in add-on order, no duplicate cards or rows                  |
+| `streams`          | Streams with `bingeGroup`, `proxyHeaders` and the extended stream fields; locally also dozens of subtitles | Lists per add-on, next episode, long subtitle lists                  |
+| `twin-a`, `twin-b` | One manifest ID at two URLs with different settings                                                        | Identity by URL                                                      |
+| `slow`             | Correct answers after 8 seconds                                                                            | Nobody waits for it, late content does not move focus                |
+| `flaky`            | A fixed sequence: 500, 429 with `Retry-After`, then correct                                                | Retries, distance between them                                       |
+| `down`             | Never answers, or refuses the connection                                                                   | Rest after three failures, name in the message                       |
+| `broken`           | Invalid JSON, missing required fields, wrong types                                                         | One bad entry does not take the others with it                       |
+| `large`            | 20 catalogs with 1,000 titles each                                                                         | Paging, memory, holding Right in a row                               |
+| `live`             | Channels with and without programme data                                                                   | Live TV without progress                                             |
+| `anime`            | Anime as separate titles that each start at episode 1, with references to `main`                           | Matching seasons and specials, renumbering, contradicting references |
+| `collections`      | Tabs, rows, nested and empty collections; sources with and without an add-on ID; the older video-list form | Collection pages, source resolution and empty parts                  |
 
 Behaviour depends only on the request and its count, never on chance.
 
@@ -44,10 +45,14 @@ Behaviour depends only on the request and its count, never on chance.
 
 Checks for every line-up: the first content does not wait for the slowest add-on; order stays as set by the user; the number of requests is within the [budget](architecture/data-architecture.md#request-budget); parallel requests stay within the limits.
 
+### Collections
+
+`collections` uses port **8782** and appears as **Paper Reel** in the app. It proves tabs and rows, direct and nested items, both empty forms, sources named by manifest ID or address, sources without `addonId`, and the older form of a movie whose videos name other titles. Start it beside its sources with `pnpm --filter @dodostream/test-addons start --only collections,main,overlap`. It is deliberately not in a fixed line-up, so their requests and content stay unchanged.
+
 ### Building it
 
 - **Scripted:** `AppTest` works with a list of test add-ons. Each has its own host, such as `slow.test`, and delays on the test clock, so eight seconds cost nothing.
-- **Local:** [`packages/test-addons`](../packages/test-addons/README.md) starts a line-up with one command, on ports 8770 to 8781. Every add-on gets **its own port**, because our limit of parallel requests counts per host and port; paths on one port would share it. The `/manifest.json` of each add-on is its only readiness probe. A refused connection is tested by installing `down` and restarting with `--without down`.
+- **Local:** [`packages/test-addons`](../packages/test-addons/README.md) starts a line-up with one command, on ports 8770 to 8782. Every add-on gets **its own port**, because our limit of parallel requests counts per host and port; paths on one port would share it. The `/manifest.json` of each add-on is its only readiness probe. A refused connection is tested by installing `down` and restarting with `--without down`.
 - **Installing on a device** uses the normal `stremio://` link, opened through agent-device. No test-only entrance in the app.
 - **Real add-ons:** the maintainer keeps their list in `test-accounts.local.json` at the top of the repository. It is git-ignored, and names and URLs never appear in the repository, logs, evidence or screenshots.
 

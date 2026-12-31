@@ -11,6 +11,7 @@ import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.MetaVideo
 import app.dodora.dodostream.core.model.Stream
 import app.dodora.dodostream.core.model.Subtitle
+import app.dodora.dodostream.core.model.baseType
 import app.dodora.dodostream.core.model.library.externalIdOf
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
@@ -132,8 +133,8 @@ object StremioQueries {
 
     private fun policyOf(meta: MetaDetail): CachePolicy =
         when {
-            meta.type == "tv" -> CachePolicy.Programme
-            meta.type == "movie" -> CachePolicy.Finished
+            baseType(meta.type) == "tv" -> CachePolicy.Programme
+            baseType(meta.type) in setOf("movie", "film") -> CachePolicy.Finished
             meta.status?.lowercase() in ENDED || meta.releaseInfo.orEmpty().trim().matches(CLOSED_YEARS) -> CachePolicy.Finished
             else -> CachePolicy.RunningSeries
         }

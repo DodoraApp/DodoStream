@@ -357,6 +357,13 @@
     <string name="details_episodes">Episoade</string>
     <string name="details_people">Distribuție și echipă</string>
     <string name="details_director">Regizor</string>
+    <string name="details_creator">Creator</string>
+    <string name="details_guest_star">Invitat special</string>
+    <string name="details_writer">Scenariu</string>
+    <string name="details_producer">Producător</string>
+    <string name="details_composer">Compozitor</string>
+    <string name="details_filler">Umplutură</string>
+    <string name="details_recap">Recapitulare</string>
     <string name="details_trailers">Trailere</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Marchează ca vizionat</string>
@@ -380,8 +387,27 @@
     <string name="streams_size">Dimensiune</string>
     <string name="streams_all">Toate</string>
     <string name="streams_up_to">Până la %1$d GB</string>
+    <string name="streams_order">Ordine</string>
+    <string name="streams_order_sent">Cum trimite add-on-ul</string>
+    <string name="streams_order_largest">Cele mai mari întâi</string>
+    <string name="streams_order_smallest">Cele mai mici întâi</string>
+    <string name="streams_order_newest">Cele mai noi întâi</string>
+    <string name="streams_ready">Gata de redare</string>
+    <string name="streams_service">Serviciu</string>
+    <string name="streams_source">Sursă</string>
+    <string name="streams_age">Vechime</string>
+    <string name="streams_age_week">Până la 1 săptămână</string>
+    <string name="streams_age_month">Până la 1 lună</string>
+    <string name="streams_age_year">Până la 1 an</string>
+    <string name="streams_rate">Rată de date</string>
+    <string name="streams_up_to_rate">Până la %1$d Mbit/s</string>
     <string name="streams_external">Se deschide în altă aplicație</string>
     <string name="streams_unsupported">Acest stream este un torrent sau un link magnet. DodoStream nu folosește peer-to-peer — alege alt stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Invitat special: %1$s</item>
+        <item quantity="few">Invitați speciali: %1$s</item>
+        <item quantity="other">Invitați speciali: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer nesuportat</item>
         <item quantity="few">%1$d streamuri peer-to-peer nesuportate</item>
@@ -425,10 +451,12 @@
     <string name="player_skip_preview">Sari peste previzualizare</string>
     <string name="player_skip_credits">Sari peste generic</string>
     <string name="extras_question">Afișezi evaluări, serii de filme și titluri similare?</string>
+    <string name="extras_question_without_similar">Afișezi evaluări și serii de filme?</string>
     <string name="extras_source">De la serviciul online Trakt, fără cont.</string>
     <string name="extras_dialog">Activezi Trakt?</string>
     <string name="extras_dialog_adds">Ce se adaugă</string>
     <string name="extras_dialog_adds_about">Evaluări, post TV și stare, serii de filme și titluri similare. Nu ai nevoie de cont.</string>
+    <string name="extras_dialog_adds_about_without_similar">Evaluări, post TV și stare și serii de filme. Nu ai nevoie de cont.</string>
     <string name="extras_dialog_sends">Ce primește Trakt</string>
     <string name="extras_dialog_sends_about">ID-ul IMDb al fiecărui titlu a cărui pagină o deschizi, adresa ta IP, numele și versiunea aplicației.</string>
     <string name="extras_dialog_keeps">Ce nu este trimis pentru asta</string>
@@ -437,10 +465,12 @@
     <string name="extras_yes">Activează</string>
     <string name="extras_no">Nu, mulțumesc</string>
     <string name="extras_off">Evaluările, seriile de filme și titlurile similare de la Trakt sunt dezactivate</string>
+    <string name="extras_off_without_similar">Evaluările și seriile de filme de la Trakt sunt dezactivate</string>
     <string name="extras_similar">Titluri similare</string>
     <string name="extras_status_running">În difuzare</string>
     <string name="extras_status_ended">Încheiat</string>
     <string name="extras_status_cancelled">Anulat</string>
+    <string name="rating_audience">Public %1$s</string>
     <string name="extras_setting">Evaluări, serii de filme și titluri similare</string>
     <string name="aniskip_question">Afișezi un buton de omitere la anime?</string>
     <string name="aniskip_question_about">Pentru multe episoade, AniSkip știe când rulează openingul și endingul. Playerul afișează atunci un buton pentru a sări peste ele. Poți schimba asta în setări.</string>
@@ -448,6 +478,7 @@
     <string name="aniskip_question_no">Lasă dezactivat</string>
     <string name="player_picture_fill">Umple ecranul</string>
     <string name="player_picture_whole">Afișează imaginea întreagă</string>
+    <string name="player_picture_in_picture">Picture-in-picture</string>
     <string name="player_playing">Se redă</string>
     <string name="player_ends_at">Se termină la %1$s</string>
     <string name="player_label_streams">Stream-uri</string>
@@ -469,6 +500,15 @@
     <string name="statistics_interface_value">%1$d lente · până la %2$d ms</string>
     <string name="statistics_memory">Memorie</string>
     <string name="streams_failed">Nu a fost redat</string>
+    <string-array name="date_weekdays">
+        <item>lun.</item>
+        <item>mar.</item>
+        <item>mie.</item>
+        <item>joi</item>
+        <item>vin.</item>
+        <item>sâm.</item>
+        <item>dum.</item>
+    </string-array>
     <string-array name="date_months">
         <item>ianuarie</item>
         <item>februarie</item>
@@ -614,4 +654,10 @@
     <string name="pushed_title">Ecran deschis</string>
     <string name="pushed_text">Validează tranzițiile între ecrane și restaurarea focusului: Înapoi readuce focusul la butonul care l-a deschis.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Această colecție este goală</string>
+    <string name="collection_not_installed">Suplimentele acestei colecții nu sunt instalate</string>
+    <string name="collection_part_empty">Această secțiune este goală</string>
+    <string name="collection_nested">Colecții</string>
 </resources>

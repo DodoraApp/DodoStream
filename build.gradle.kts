@@ -28,7 +28,8 @@ spotless {
             .customRuleSets(listOf(composeRules))
             // Spotless ignores .editorconfig properties of custom rule sets, so compose-rules settings live here.
             // Allowed CompositionLocals: the theme values DodoTheme provides, the focus state of the screen, and how a
-            // page with a stage changes its rails and reaches the window edges, and the language of the app.
+            // page with a stage changes its rails and reaches the window edges, the language of the app, and what the platform gives
+            // to play an animated poster.
             .editorConfigOverride(
                 mapOf(
                     "compose_allowed_composition_locals" to
@@ -43,6 +44,7 @@ spotless {
                             "LocalRailStyle",
                             "LocalContentEdges",
                             "LocalAppLanguage",
+                            "LocalAnimatedPictures",
                         ).joinToString(","),
                 ),
             )

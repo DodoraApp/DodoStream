@@ -14,6 +14,8 @@ import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.library.ExternalId
 import app.dodora.dodostream.core.model.library.IdSource
 import app.dodora.dodostream.core.model.library.externalIdOf
+import app.dodora.dodostream.core.model.rules.RatingSource
+import app.dodora.dodostream.core.model.rules.SourceRating
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -21,14 +23,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.time.Duration.Companion.days
-
-enum class RatingSource { Imdb, RottenTomatoes, Trakt }
-
-/** What the people or critics at [source] think, on its own scale. */
-data class SourceRating(
-    val source: RatingSource,
-    val value: Double,
-)
 
 enum class SeriesStatus { Running, Ended, Cancelled }
 
@@ -172,9 +166,13 @@ class TraktTitleStore(
         fun ratings() =
             listOf(
                 RatingSource.Imdb to imdb,
-                RatingSource.RottenTomatoes to rottenTomatoes,
+                RatingSource.Tomatoes to rottenTomatoes,
                 RatingSource.Trakt to trakt,
-            ).mapNotNull { (source, rating) -> rating?.rating?.takeIf { it > 0 }?.let { SourceRating(source, it) } }
+            ).mapNotNull { (source, rating) ->
+                // Trakt counts its own out of 10, people know it in percent.
+                val factor = if (source == RatingSource.Trakt) source.scale / RatingSource.Imdb.scale else 1.0
+                rating?.rating?.takeIf { it > 0 }?.let { SourceRating(source, it * factor) }
+            }
     }
 
     @Serializable

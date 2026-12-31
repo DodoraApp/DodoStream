@@ -129,7 +129,7 @@ internal class PlaybackSession(
     chosen: StreamKey?,
     private val failed: FailedStreams,
     val engine: PlayerEngine,
-    private val recorder: PlaybackRecorder,
+    internal val recorder: PlaybackRecorder,
     private val streams: StreamStore,
     private val journal: JournalRepository,
     private val sources: TrackSources,
@@ -141,8 +141,6 @@ internal class PlaybackSession(
     private val scope: CoroutineScope,
     /** A video that is on the device was watched and left. */
     private val onDownloadWatched: (PlayTarget) -> Unit,
-    /** Saves a watched position returned by an external player after this session may already have closed. */
-    private val saveExternal: (ExternalPlayback, Long) -> Unit = { _, _ -> },
 ) {
     private val _state = MutableStateFlow(SessionState(first))
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -312,14 +310,6 @@ internal class PlaybackSession(
         val item = if (isLive) null else PlayedItem(video.target.library, video.target.episode, stream = null)
         val creditsAtMs = if (isLive) null else _state.value.chapters.creditsAtMs ?: video.timed.creditsAtMs
         return ExternalPlayback(link.url, title, positionMs, item, durationMs, creditsAtMs)
-    }
-
-    /** Saves a watched position returned by an external player after playback was handed over. */
-    fun saveExternalPosition(
-        external: ExternalPlayback,
-        positionMs: Long,
-    ) {
-        saveExternal(external, positionMs)
     }
 
     /** Leaves this episode where it is and starts the one that follows. */
@@ -509,7 +499,7 @@ internal class PlaybackSession(
     }
 
     private suspend fun requestAgain(addon: AddonId) {
-        val fresh = streams.renewed(video.request, addon)?.let { listStreams(addon, it, video.filter) }
+        val fresh = streams.renewed(video.request, addon)?.let { listStreams(addon, it, video.filter, times.nowMillis()) }
         fresh?.forEach { video.listed[it.key] = it }
         tell(AttemptEvent.AddonAnswered(addon, fresh?.map { it.option }, isFresh = true))
     }
@@ -536,9 +526,22 @@ internal class PlaybackSession(
     private fun list(section: AddonStreams): List<ListedStream>? {
         video.names[section.addon] = section.name
         return when (val answer = section.answer) {
-            is Cached.Found -> listStreams(section.addon, answer.value, video.filter).onEach { video.listed[it.key] = it }
-            Cached.NothingFound -> emptyList()
-            is Cached.Failed, Cached.Loading -> null
+            is Cached.Found -> {
+                listStreams(
+                    section.addon,
+                    answer.value,
+                    video.filter,
+                    times.nowMillis(),
+                ).onEach { video.listed[it.key] = it }
+            }
+
+            Cached.NothingFound -> {
+                emptyList()
+            }
+
+            is Cached.Failed, Cached.Loading -> {
+                null
+            }
         }
     }
 

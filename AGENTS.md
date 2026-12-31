@@ -8,6 +8,7 @@ DodoStream is a media hub for Android TV, phones and tablets, written in Kotlin 
 - The [blueprint](docs/architecture/blueprint.md) and the [data architecture](docs/architecture/data-architecture.md) are binding. Where a change departs from them, change the document in the same commit.
 - The plan of a larger feature is in `docs/plan/` until it is finished, ideas for later in the [roadmap](docs/roadmap.md). A new idea goes to the roadmap, not into the code.
 - All content in this repository is public. Sample titles, artwork and add-ons are our own inventions. Names of others appear only where the app works with them, and in credits that are owed.
+- **Nothing here refers to piracy:** no name of a service, add-on, indexer or site that stands for it, and no short ID of one — not in code, tests, docs, file names, branches, commits, issues or pull requests. Write what a field means and invent the example. `scripts/blocked-names.mjs` checks files, commits and pull requests against a list of hashes; add a missing name there as a hash.
 
 ## Checkout and permission boundary
 

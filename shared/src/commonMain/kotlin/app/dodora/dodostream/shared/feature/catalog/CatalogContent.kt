@@ -35,4 +35,6 @@ internal data class CatalogState(
     val genres: List<String> = emptyList(),
     val selected: Int? = null,
     val content: CatalogContent = CatalogContent(),
+    /** The catalog may have more than one page. */
+    val hasPages: Boolean = false,
 )

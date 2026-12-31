@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,6 +42,7 @@ import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.data.sync.Connections
+import app.dodora.dodostream.core.designsystem.component.LocalAnimatedPictures
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_installed
@@ -50,7 +52,9 @@ import app.dodora.dodostream.core.designsystem.resources.message_settings_reset
 import app.dodora.dodostream.core.designsystem.theme.DodoMotion
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.designsystem.theme.DodoThemePresets
+import app.dodora.dodostream.core.model.AppLink
 import app.dodora.dodostream.core.model.ProfileId
+import app.dodora.dodostream.core.model.isCollectionType
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.sync.TrackingService
@@ -62,7 +66,10 @@ import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
 import app.dodora.dodostream.shared.feature.addons.AddonsPage
 import app.dodora.dodostream.shared.feature.addons.rememberAddonConfiguration
 import app.dodora.dodostream.shared.feature.catalog.CatalogPage
+import app.dodora.dodostream.shared.feature.catalog.CatalogSource
 import app.dodora.dodostream.shared.feature.catalog.CatalogViewModel
+import app.dodora.dodostream.shared.feature.collection.CollectionPage
+import app.dodora.dodostream.shared.feature.collection.CollectionViewModel
 import app.dodora.dodostream.shared.feature.connections.ConnectionPage
 import app.dodora.dodostream.shared.feature.connections.ConnectionsPage
 import app.dodora.dodostream.shared.feature.connections.SyncProblemEffect
@@ -124,6 +131,7 @@ import app.dodora.dodostream.shared.navigation.AboutRoute
 import app.dodora.dodostream.shared.navigation.AddonsRoute
 import app.dodora.dodostream.shared.navigation.AppTab
 import app.dodora.dodostream.shared.navigation.CatalogRoute
+import app.dodora.dodostream.shared.navigation.CollectionRoute
 import app.dodora.dodostream.shared.navigation.ConnectionRoute
 import app.dodora.dodostream.shared.navigation.ConnectionsRoute
 import app.dodora.dodostream.shared.navigation.DetailsRoute
@@ -158,6 +166,7 @@ import app.dodora.dodostream.shared.navigation.panel
 import app.dodora.dodostream.shared.navigation.rememberAppNavigator
 import app.dodora.dodostream.shared.navigation.tabsBackAction
 import app.dodora.dodostream.shared.title.PlayTarget
+import app.dodora.dodostream.shared.title.ShownTitle
 import kotlinx.coroutines.launch
 import org.koin.compose.currentKoinScope
 import org.koin.compose.koinInject
@@ -222,6 +231,7 @@ fun App(modifier: Modifier = Modifier) {
     OfflineMessageEffect(koinInject<Connectivity>(), messages)
     // Everybody starts at Home, with pages of their own.
     val navigator = key(active?.id) { rememberAppNavigator() }
+    val openTitle: (ShownTitle) -> Unit = { navigator.open(pageOf(it)) }
     val play: (PlayTarget) -> Unit = { target ->
         scope.launch {
             val isKnown = playback.knowsWhatToPlay(target)
@@ -300,10 +310,10 @@ fun App(modifier: Modifier = Modifier) {
                     DownloadDialogs(active.id, onChooseStream = { navigator.open(DownloadRoute(it, emptyList())) })
                 }
                 // Never over a film or a page somebody just opened.
-                if (link != null) {
+                if (link is AppLink.Install) {
                     key(link) {
                         AddonLinkPanel(
-                            link = link,
+                            link = link.address,
                             onInstall = {
                                 val _ = addonStore.install(active.id, it)
                                 messages.show(AppMessage(Res.string.addons_installed, it.manifest.name))
@@ -311,13 +321,20 @@ fun App(modifier: Modifier = Modifier) {
                             onClose = addonLinks::close,
                         )
                     }
-                } else if (top == TabsRoute) {
+                } else if (link == null && top == TabsRoute) {
                     UpdateDialog(
                         onOpenSettings = {
                             navigator.selectTab(AppTab.Settings)
                             navigator.open(AboutRoute)
                         },
                     )
+                }
+                // A page never takes the place of the player; it waits until that is closed.
+                if (link != null && link !is AppLink.Install && navigator.backStack.none { it is PlayerRoute }) {
+                    LaunchedEffect(link) {
+                        routeOf(link)?.let(navigator::open)
+                        addonLinks.close()
+                    }
                 }
                 NavDisplay(
                     backStack = navigator.backStack,
@@ -348,9 +365,9 @@ fun App(modifier: Modifier = Modifier) {
                                         HomeScreen(
                                             viewModel = home,
                                             profile = active.id,
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onPlay = play,
-                                            onShowAll = { key, title -> navigator.open(CatalogRoute(key, title)) },
+                                            onShowAll = { key, title -> navigator.open(CatalogRoute(title, CatalogSource.Installed(key))) },
                                             onInstallAddon = { navigator.open(AddonsRoute) },
                                             onEdit = { navigator.open(EditHomeRoute) },
                                             onRenameRow = navigator::open,
@@ -364,7 +381,7 @@ fun App(modifier: Modifier = Modifier) {
                                                 viewModel(key = "search-${active.id.value}") {
                                                     koin.get<SearchViewModel> { parametersOf(active.id, null) }
                                                 },
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onInstallAddon = { navigator.open(AddonsRoute) },
                                             contentPadding = contentPadding,
                                         )
@@ -372,7 +389,7 @@ fun App(modifier: Modifier = Modifier) {
                                     library = { contentPadding ->
                                         LibraryScreen(
                                             profile = active.id,
-                                            onOpen = { navigator.open(DetailsRoute(it)) },
+                                            onOpen = { openTitle(it) },
                                             onPlay = play,
                                             onDownload = { navigator.open(DownloadRoute(it, emptyList())) },
                                             onBrowse = { navigator.selectTab(AppTab.Home) },
@@ -383,7 +400,8 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<DetailsRoute> { route ->
                                 val koin = currentKoinScope()
-                                val details = viewModel { koin.get<DetailsViewModel> { parametersOf(active.id, route.title) } }
+                                val details =
+                                    viewModel { koin.get<DetailsViewModel> { parametersOf(active.id, route.title, route.videoId) } }
                                 DodoScreenFocus {
                                     DetailsScreen(
                                         viewModel = details,
@@ -391,7 +409,27 @@ fun App(modifier: Modifier = Modifier) {
                                         onChooseStream = { navigator.open(StreamsRoute(it)) },
                                         onDownload = { target, others -> navigator.open(DownloadRoute(target, others.map { it.value })) },
                                         onSearch = { navigator.open(SearchRoute(it)) },
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
+                                        onCollection = { title ->
+                                            if (title.key == route.title.key) navigator.back()
+                                            openTitle(title)
+                                        },
+                                        onBack = navigator::back,
+                                    )
+                                }
+                            }
+                            entry<CollectionRoute> { route ->
+                                val koin = currentKoinScope()
+                                val collection =
+                                    viewModel {
+                                        koin.get<CollectionViewModel> { parametersOf(active.id, route.title) }
+                                    }
+                                DodoScreenFocus {
+                                    CollectionPage(
+                                        viewModel = collection,
+                                        profile = active.id,
+                                        onOpen = { openTitle(it) },
+                                        onShowAll = navigator::open,
                                         onBack = navigator::back,
                                     )
                                 }
@@ -401,7 +439,7 @@ fun App(modifier: Modifier = Modifier) {
                                 DodoScreenFocus {
                                     SearchScreen(
                                         viewModel = viewModel { koin.get<SearchViewModel> { parametersOf(active.id, route.text) } },
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
                                         onInstallAddon = { navigator.open(AddonsRoute) },
                                         contentPadding =
                                             WindowInsets.safeDrawing
@@ -413,12 +451,17 @@ fun App(modifier: Modifier = Modifier) {
                             }
                             entry<CatalogRoute> { route ->
                                 val koin = currentKoinScope()
-                                val catalog = viewModel { koin.get<CatalogViewModel> { parametersOf(active.id, route.key) } }
+                                val catalog =
+                                    viewModel {
+                                        koin.get<CatalogViewModel> {
+                                            parametersOf(active.id, route.source)
+                                        }
+                                    }
                                 DodoScreenFocus {
                                     CatalogPage(
                                         viewModel = catalog,
                                         title = route.title,
-                                        onOpen = { navigator.open(DetailsRoute(it)) },
+                                        onOpen = { openTitle(it) },
                                         onBack = navigator::back,
                                     )
                                 }
@@ -476,6 +519,7 @@ fun App(modifier: Modifier = Modifier) {
                                 DodoScreenFocus {
                                     PlayerScreen(
                                         viewModel = player,
+                                        isCovered = navigator.backStack.lastOrNull() !is PlayerRoute,
                                         onChooseStream = { navigator.open(StreamsRoute(it)) },
                                         onChooseTracks = { navigator.open(TracksRoute(it)) },
                                         onChooseEpisode = { navigator.open(EpisodesRoute) },
@@ -616,6 +660,29 @@ fun App(modifier: Modifier = Modifier) {
     }
 }
 
+/** The page of what a card shows. */
+private fun pageOf(
+    title: ShownTitle,
+    videoId: String? = null,
+): NavKey = if (title.isCollection) CollectionRoute(title) else DetailsRoute(title, videoId)
+
+/** The page a link asks for. It knows no name; the page learns it from the add-ons. An install link asks on its own. */
+private fun routeOf(link: AppLink): NavKey? =
+    when (link) {
+        is AppLink.Detail -> {
+            val title = ShownTitle(link.type, link.id, name = "", isCollection = isCollectionType(link.type))
+            pageOf(title, link.videoId)
+        }
+
+        is AppLink.Search -> {
+            SearchRoute(link.text)
+        }
+
+        is AppLink.Install -> {
+            null
+        }
+    }
+
 /** What the update from the old app brought. It comes before everything else, in the look of a new app. */
 @Composable
 private fun TakeoverNotice(
@@ -635,4 +702,6 @@ private fun AppLook(
     profile: Profile?,
     presetId: String,
     content: @Composable () -> Unit,
-) = ProvideAppLanguage(profile?.language) { DodoTheme(presetId = presetId, content = content) }
+) = ProvideAppLanguage(profile?.language) {
+    CompositionLocalProvider(LocalAnimatedPictures provides koinInject()) { DodoTheme(presetId = presetId, content = content) }
+}

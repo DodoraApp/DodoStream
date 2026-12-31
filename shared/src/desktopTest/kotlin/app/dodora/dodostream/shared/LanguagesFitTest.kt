@@ -40,6 +40,28 @@ class LanguagesFitTest : WindowScreenshotTest() {
     fun `the pages on a phone`() = pages(Phone, "tab")
 
     @Test
+    fun `what an extended add-on says about a series on a TV`() = extended(Tv)
+
+    @Test
+    fun `what an extended add-on says about a series on a phone`() = extended(Phone)
+
+    private fun extended(size: Size) {
+        withCinema = true
+        withExtended = true
+        runApp(size, AppChannel.Release) {
+            waitForTag("hero-action")
+            if (size == Tv) useRemote() else useTouch()
+            openCard(if (size == Tv) "hero-details" else "hero-action-1")
+            waitForTag("details-episode-s2e4")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-episodes"))
+            everyLanguage("episodes")
+            onNodeWithTag("title-scroll").performScrollToNode(hasTestTag("details-people"))
+            everyLanguage("people")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test
     fun `the player on a TV`() = player(Tv)
 
     @Test
@@ -56,6 +78,25 @@ class LanguagesFitTest : WindowScreenshotTest() {
 
     @Test
     fun `what Trakt adds on a phone`() = trakt(Phone)
+
+    @Test
+    fun `the collection page on a TV`() = collection(Tv)
+
+    @Test
+    fun `the collection page on a phone`() = collection(Phone)
+
+    private fun collection(size: Size) {
+        withCollection = true
+        collectionFixture.mode = CollectionFixture.Mode.NotInstalled
+        runApp(size, AppChannel.Release) {
+            waitForTag("hero-action")
+            if (size == Tv) useRemote() else useTouch()
+            openCard("home-1-movie-pick-c1")
+            waitForText("The add-ons of this collection are not installed")
+            everyLanguage("collection")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
 
     private fun trakt(size: Size) {
         withCinema = true
@@ -120,6 +161,8 @@ class LanguagesFitTest : WindowScreenshotTest() {
     ) {
         withCinema = true
         withMyList = true
+        // Its details have the longest line of facts and every rating.
+        withRich = true
         // The released app has no tab for the gallery.
         runApp(size, AppChannel.Release) {
             waitForTag("hero-action")

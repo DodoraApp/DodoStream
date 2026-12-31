@@ -327,7 +327,7 @@ private val ARROWS = setOf(FocusDirection.Up, FocusDirection.Down, FocusDirectio
 /** By this share of the way down the hero's text is gone; then the text of the stage arrives. */
 private const val LEAVE_SHARE = 0.45f
 private const val ROW_FADE_SHARE = 0.12f
-private const val PINNED_POSTER_SCALE = 0.4f
+internal const val PINNED_POSTER_SCALE = 0.4f
 private const val HERO_CARD_SCALE = 256f / 224f
 private val HERO_CARD_DROP = 4.dp
 private val ACTION_GAP = 22.dp

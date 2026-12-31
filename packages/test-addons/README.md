@@ -1,15 +1,16 @@
 # Test add-ons
 
-Twelve local Stremio add-ons with an invented streaming catalogue, for testing DodoStream by eye and automatically. Films, series, people, channels, artwork, clips and trailers are made up and made by code. Nothing is loaded from the internet, except one YouTube trailer that you have to choose.
+Thirteen local Stremio add-ons with an invented streaming catalogue, for testing DodoStream by eye and automatically. Films, series, people, channels, artwork, clips and trailers are made up and made by code. Nothing is loaded from the internet, except one YouTube trailer that you have to choose.
 
 The roles of the add-ons are described in [test-setup.md](../../docs/test-setup.md).
 
 ## Start
 
 ```bash
-pnpm --filter @dodostream/test-addons start          # all twelve, line-up "many"
+pnpm --filter @dodostream/test-addons start          # twelve, line-up "many"
 pnpm --filter @dodostream/test-addons start normal   # main, overlap, streams
 pnpm --filter @dodostream/test-addons start rough    # normal + slow, flaky, down, broken
+pnpm --filter @dodostream/test-addons start --only collections,main,overlap,slow,down  # collections and their sources
 ```
 
 The command prints an install link for this computer (`127.0.0.1`) and for an Android emulator (`10.0.2.2`) for each add-on, then every request with its number. **Ctrl+C** stops everything and prints how many requests each add-on got and how many ran at the same time.
@@ -32,47 +33,75 @@ Clips need `ffmpeg` (with `libx264`; `libx265` for the 4K clip). Without it the 
 
 ## The cast
 
-| Port | Add-on    | Name in the app | Job                                                               |
-| ---- | --------- | --------------- | ----------------------------------------------------------------- |
-| 8770 | `main`    | Lantern Row     | The whole catalogue, fast and complete, with settings             |
-| 8771 | `overlap` | Zweitfassung    | Same IDs, German names, other posters, missing fields             |
-| 8772 | `streams` | Back Channel    | Streams and dozens of subtitles, good and bad ones                |
-| 8773 | `twin-a`  | Twin Shelf      | One manifest ID at two addresses, first with the genre Family     |
-| 8774 | `twin-b`  | Twin Shelf      | … then with the genre Thriller                                    |
-| 8775 | `slow`    | Slow Boat       | Right answers after 8 seconds. The manifest comes at once         |
-| 8776 | `flaky`   | Loose Wire      | For each address: 500, then 429 with `Retry-After: 2`, then right |
-| 8777 | `down`    | Dead Letter     | Can be installed, then never answers                              |
-| 8778 | `broken`  | Crooked Shelf   | Good entries between broken ones, and answers that are not JSON   |
-| 8779 | `large`   | The Stacks      | 20 catalogs with 1,000 titles each, every poster drawn on request |
-| 8780 | `live`    | On Air          | Ten channels with, without and with holes in the programme        |
-| 8781 | `anime`   | Hoshi Shelf     | Anime as separate titles, numbered differently from `main`        |
+| Port | Add-on        | Name in the app | Job                                                               |
+| ---- | ------------- | --------------- | ----------------------------------------------------------------- |
+| 8770 | `main`        | Lantern Row     | The whole catalogue, fast and complete, with settings             |
+| 8771 | `overlap`     | Zweitfassung    | Same IDs, German names, other posters, missing fields             |
+| 8772 | `streams`     | Back Channel    | Streams and dozens of subtitles, good and bad ones                |
+| 8773 | `twin-a`      | Twin Shelf      | One manifest ID at two addresses, first with the genre Family     |
+| 8774 | `twin-b`      | Twin Shelf      | … then with the genre Thriller                                    |
+| 8775 | `slow`        | Slow Boat       | Right answers after 8 seconds. The manifest comes at once         |
+| 8776 | `flaky`       | Loose Wire      | For each address: 500, then 429 with `Retry-After: 2`, then right |
+| 8777 | `down`        | Dead Letter     | Can be installed, then never answers                              |
+| 8778 | `broken`      | Crooked Shelf   | Good entries between broken ones, and answers that are not JSON   |
+| 8779 | `large`       | The Stacks      | 20 catalogs with 1,000 titles each, every poster drawn on request |
+| 8780 | `live`        | On Air          | Ten channels with, without and with holes in the programme        |
+| 8781 | `anime`       | Hoshi Shelf     | Anime as separate titles, numbered differently from `main`        |
+| 8782 | `collections` | Paper Reel      | Collection fields, poster shapes, thematic groups, and bad values |
 
 ## I want to test X, which title do I open?
 
 ### Home, cards and details
 
-| Test                                      | Open                                                                                     |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
-| The hero with the best artwork            | `main` → Tonight at Lantern Row                                                          |
-| Every metadata field at once              | The Last Cartographer                                                                    |
-| Very long title                           | The Extraordinarily Long … Voyage of Captain Ottoline Brack and Her Reluctant Goat       |
-| Very short title                          | Ø                                                                                        |
-| Japanese, Arabic, underscores             | 灯台守の夏 · قمر فوق الميناء · cathedral_of_wires                                        |
-| No artwork, year, rating or description   | Untitled Harbour Project                                                                 |
-| Landscape posters                         | `main` → Wide screen, or Tiny Courtroom and Bread & Thunder in a row of portrait posters |
-| Square posters                            | `main` → Live now                                                                        |
-| Same title from two add-ons               | Install `main` and `overlap`: All films, in both orders                                  |
-| Different episode numbers in two add-ons  | Moth Season: 2 × 6 in `main`, 1 × 12 in `overlap`                                        |
-| Not released yet, no streams              | The Comet Tailor (May 2027)                                                              |
-| Links to genre, people and similar titles | The Last Cartographer                                                                    |
-| Channel with uploads                      | Lantern Row Backstage                                                                    |
-| Trailer                                   | Any film. YouTube: Ø, second trailer                                                     |
-| Search, also in other scripts             | "neon monsoon", "灯台"                                                                   |
-| Catalogs that need a genre or a search    | `main` → Pick a genre first, Found by person (try "Marcus Obuya")                        |
-| Paging                                    | `main` → All films (20 per page), `large` → any row (100 per page)                       |
-| Add-on settings, all five kinds of field  | `http://127.0.0.1:8770/configure`                                                        |
-| An add-on that must be configured first   | `http://127.0.0.1:8773/manifest.json` without settings                                   |
-| A list of other add-ons (`addon_catalog`) | `main` → The cast                                                                        |
+| Test                                                | Open                                                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| The hero with the best artwork                      | `main` → Tonight at Lantern Row                                                          |
+| Every metadata field at once                        | The Last Cartographer                                                                    |
+| Very long title                                     | The Extraordinarily Long … Voyage of Captain Ottoline Brack and Her Reluctant Goat       |
+| Very short title                                    | Ø                                                                                        |
+| Japanese, Arabic, underscores                       | 灯台守の夏 · قمر فوق الميناء · cathedral_of_wires                                        |
+| No artwork, year, rating or description             | Untitled Harbour Project                                                                 |
+| Landscape posters                                   | `main` → Wide screen, or Tiny Courtroom and Bread & Thunder in a row of portrait posters |
+| Square posters                                      | `main` → Live now                                                                        |
+| Same title from two add-ons                         | Install `main` and `overlap`: All films, in both orders                                  |
+| Different episode numbers in two add-ons            | Moth Season: 2 × 6 in `main`, 1 × 12 in `overlap`                                        |
+| Not released yet, no streams                        | The Comet Tailor (May 2027)                                                              |
+| Links to genre, people and similar titles           | The Last Cartographer                                                                    |
+| Channel with uploads                                | Lantern Row Backstage                                                                    |
+| Trailer                                             | Any film. YouTube: Ø, second trailer                                                     |
+| Search, also in other scripts                       | "neon monsoon", "灯台"                                                                   |
+| Similar titles                                      | Any film or series with `main`: More like this, at the end of its page                   |
+| Animated poster, WebP and GIF                       | `main` → Neon Monsoon, The Last Cartographer: rest on the card with a remote             |
+| Animated poster that is missing or above 8 MB       | A Quiet Orbit (404), The Glass Mountaineer (9 MB without a length): both stay still      |
+| Catalogs that need a genre or a search              | `main` → Pick a genre first, Found by person (try "Marcus Obuya")                        |
+| Paging                                              | `main` → All films (20 per page), `large` → any row (100 per page)                       |
+| Add-on settings, all five kinds of field            | `http://127.0.0.1:8770/configure`                                                        |
+| An add-on that must be configured first             | `http://127.0.0.1:8773/manifest.json` without settings                                   |
+| A list of other add-ons (`addon_catalog`)           | `main` → The cast                                                                        |
+| Provider IDs and episode ratings as text or numbers | `main` and `overlap`: The Last Cartographer and Moth Season                              |
+
+### Collections
+
+Start `collections` together with `main`, `overlap`, `slow` and `down`, as in the command above. Paper Reel is not part of the fixed line-ups.
+
+| Test                                     | Open                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| Tabs and sources in three identity forms | Maps and Monsoons: manifest ID, manifest address, and no `addonId`                 |
+| Sequential merge, no Show all            | Maps and Monsoons (`showAll: false`, `merge: sequential`)                          |
+| Rows, interleaved merge and shuffle      | Night Journeys (`merge: interleaved`, `shuffle: true`)                             |
+| Defaults when fields are absent          | Within the Garden: `showAll`, `merge` and `shuffle` are absent                     |
+| A collection inside a collection         | Within the Garden → The Inner Garden                                               |
+| Square, landscape and portrait items     | Mixed Poster Formats; also Night Journeys and The Inner Garden                     |
+| An all-landscape collection              | The Landscape Reel                                                                 |
+| Genre-filtered catalog sources           | Drama, Comedy and Sci-Fi; sources keep `genre` and omit custom part names          |
+| Era items and matching source catalogs   | The 2010s, The 2020s and New Century                                               |
+| Grouping depth                           | By decade → By genre → Drama, Comedy or Sci-Fi                                     |
+| Empty items and an empty block           | The Empty Orbit and The Blank Mountain                                             |
+| No installed source add-on               | The Uninstalled Reel                                                               |
+| Slow, refusing, normal and empty parts   | The Slow and Silent Reel                                                           |
+| Wrong values, field by field             | `collections` → Collection field tolerance → The Unruly Grid and The Crooked Index |
+| A poster, background and logo of its own | Every collection, including the nested and older forms                             |
+| The older video-list form                | `collections` → Older collection → The Older Reel                                  |
 
 ### Series
 
@@ -81,6 +110,7 @@ Clips need `ffmpeg` (with `libx264`; `libx265` for the 4K clip). Without it the 
 | Specials, several seasons, a weekly running one  | Salt & Static: season 3 runs from 4 December 2026 to 5 February 2027 |
 | More than 1,000 episodes, seasons named by year  | The Long Ferry: 1,225 episodes                                       |
 | Next episode from the same source (`bingeGroup`) | Night Bus Diner, season 3, streams of Back Channel                   |
+| Service, ready to play, source, age, data rate   | The first three streams of Back Channel; the others say nothing      |
 | A whole season on one day                        | Fathom Nine                                                          |
 | A new episode every day                          | Tiny Courtroom                                                       |
 
@@ -111,18 +141,19 @@ Every clip shows its title, format and a clock with tenths of a second, so a see
 
 ### Live TV
 
-| Test                            | Open                                                             |
-| ------------------------------- | ---------------------------------------------------------------- |
-| Channel with a full programme   | Kestrel One                                                      |
-| Window to go back in, 10 min    | Any channel, **Ten minutes**                                     |
-| No window: one endless file     | Any channel, **One line**                                        |
-| Reconnect at the live edge      | Any channel, **⚠️**: breaks off after 45 seconds, every time     |
-| Length unknown                  | Any film, Back Channel **⚠️** "Length unknown"                   |
-| No programme                    | Moss, Harbour Cam                                                |
-| Holes in the programme          | Cog Kids: off the air from 21:00 to 05:00 UTC                    |
-| A recording among the channels  | Midnight Matinee: 12 minutes, `isLive: false`                    |
-| Guide for one day, page by page | `live` → Channels with `date=2026-12-24`, four channels per page |
-| Change of programme             | Start with `--now 2026-12-24T20:14:30Z`                          |
+| Test                                | Open                                                             |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Channel with a full programme       | Kestrel One                                                      |
+| Channel numbers as text and numbers | Kestrel One and Harbour 24                                       |
+| Window to go back in, 10 min        | Any channel, **Ten minutes**                                     |
+| No window: one endless file         | Any channel, **One line**                                        |
+| Reconnect at the live edge          | Any channel, **⚠️**: breaks off after 45 seconds, every time     |
+| Length unknown                      | Any film, Back Channel **⚠️** "Length unknown"                   |
+| No programme                        | Moss, Harbour Cam                                                |
+| Holes in the programme              | Cog Kids: off the air from 21:00 to 05:00 UTC                    |
+| A recording among the channels      | Midnight Matinee: 12 minutes, `isLive: false`                    |
+| Guide for one day, page by page     | `live` → Channels with `date=2026-12-24`, four channels per page |
+| Change of programme                 | Start with `--now 2026-12-24T20:14:30Z`                          |
 
 ### Slow, failing and broken add-ons
 
@@ -181,5 +212,5 @@ pnpm --filter @dodostream/test-addons test
 ```
 
 - `src/world/` holds the titles, `src/addons/` what each add-on makes of them, `src/media/` clips and playlists, `src/art/` the pictures.
-- All answers use the types of `@types/stremio-addon-sdk`. `src/protocol.ts` adds missing fields and names the source of each. Only `src/addons/broken.ts` leaves the types, at one marked place.
+- All answers use the types of `@types/stremio-addon-sdk`. `src/protocol.ts` adds missing fields and names the source of each. Only the marked fixtures in `src/addons/broken.ts` and `src/addons/collections.ts` leave the types, to test tolerance of bad values.
 - The tests ask over HTTP on ports of their own and can run beside a started line-up. They make a few short clips; without ffmpeg those tests are skipped.

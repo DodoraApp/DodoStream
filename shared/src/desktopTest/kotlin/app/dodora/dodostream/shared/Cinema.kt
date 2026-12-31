@@ -21,6 +21,7 @@ import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.TitleSource
 import app.dodora.dodostream.core.model.library.titleKindOf
 import app.dodora.dodostream.core.model.library.toTitleAnswer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -234,6 +235,14 @@ object Cinema {
         hasImdbIds: Boolean = false,
         /** Follows every description on the page of a title. */
         moreText: () -> String = { "" },
+        /** The page of its series says everything an extended add-on can. */
+        isRich: Boolean = false,
+        /** Its series has named seasons, people with roles and facts about episodes. Asked for each answer. */
+        isExtended: () -> Boolean = { false },
+        /** The first season of its series has a poster, the second one only if this says so. Asked for each answer. */
+        seasonPosters: () -> SeasonPosters = { SeasonPosters.None },
+        /** A trailer of every title that is no video of YouTube. Asked for each answer. */
+        webTrailer: () -> String? = { null },
     ) = ScriptedAddon("cinema", manifest) { call ->
         if (isSilentAbout(call.resource)) return@ScriptedAddon AddonReply.Status(500)
         when (call.resource) {
@@ -253,7 +262,9 @@ object Cinema {
             "meta" -> {
                 all.find { it.id == call.id && !it.isPoor }?.let {
                     AddonReply.Json(
-                        meta(it, imdbId, isAnime, moreText(), hasImdbIds).toString(),
+                        meta(it, imdbId, isAnime, moreText(), hasImdbIds, isRich && it == Salt, isExtended() && it == Salt, webTrailer())
+                            .withSeasonPosters(if (it == Salt) seasonPosters() else SeasonPosters.None)
+                            .toString(),
                     )
                 }
                     ?: AddonReply.Status(404)
@@ -270,6 +281,29 @@ object Cinema {
             else -> {
                 AddonReply.Status(404)
             }
+        }
+    }
+
+    /** Lists [films] as similar to any film and [series] as similar to any series, also by their [imdbOf]. */
+    fun similar(
+        films: () -> List<String> = { listOf("thunder", "glasshouse", "kite", "carto") },
+        series: () -> List<String> = { listOf("moth", "engine") },
+    ): ScriptedAddon {
+        val manifest =
+            DodoJson
+                .parseToJsonElement(
+                    """{"id":"test.likes","name":"Likes","version":"1.0.0","types":["movie","series"],"resources":["catalog"],"catalogs":[
+                    {"type":"movie","id":"like","name":"Like","extra":[{"name":"similar","isRequired":true}]},
+                    {"type":"series","id":"like","name":"Like","extra":[{"name":"similar","isRequired":true}]}]}""",
+                ).jsonObject
+        return ScriptedAddon("likes", manifest) { call ->
+            if (call.resource == "manifest") return@ScriptedAddon AddonReply.Json(manifest.toString())
+            val cards =
+                (if (call.type == "movie") films() else series()).map { id ->
+                    val entry = all.first { it.id == id || imdbOf(it.id) == id }
+                    JsonObject(card(entry) + ("id" to JsonPrimitive(id)))
+                }
+            AddonReply.Json(buildJsonObject { put("metas", JsonArray(cards)) }.toString())
         }
     }
 
@@ -369,6 +403,56 @@ object Cinema {
         }
     }
 
+    const val SEASON_OVERVIEW =
+        "The mast comes down in the first storm, and the caller moves closer to the coast with every night. " +
+            "The station has six nights to find out who is speaking, and which of the ships is next."
+
+    /** The people of one episode: more guest stars than the panel names, and somebody else. */
+    private const val GUESTS =
+        """[{"name":"Ari Sol","role":"guestStar"},{"name":"Bo Reed","role":"GuestStar"},{"name":"Kit Moor","role":"writer"},
+            {"name":"Cleo Vann","role":"guestStar"},{"name":"Dov Lind","role":"guestStar"}]"""
+
+    private const val SEASONS =
+        """[{"season":1,"name":"The First Calls"},{"season":2,"name":"The Storm Season","overview":"$SEASON_OVERVIEW"}]"""
+
+    private data class Person(
+        val name: String,
+        val role: String,
+        val character: String? = null,
+        val photo: String? = null,
+    )
+
+    private val People =
+        listOf(
+            Person("Ines Aldercott", "actor", "Night host", "moth"),
+            Person("Nils Aker", "creator", photo = "kite"),
+            Person("Tobias Renwick", "actor", "The caller", "ferry"),
+            Person("Sanne Holt", "writer"),
+            Person("Ola Brandvik", "director", photo = "neon"),
+            Person("Mara Vell", "guestStar", "Harbour master", "orchard"),
+        )
+
+    private const val RICH = """{"originalTitle":"Salz und Rauschen","certification":"PG-13","certificationLocal":"16",
+        "networks":["Harbor One"],"studios":["Tidewater"],"airDays":["Monday","Thursday"],"airTime":"21:00",
+        "criticRating":91,"ratings":[{"source":"imdb","value":8.1},{"source":"tomatoesAudience","value":"84"},
+        {"source":"metacritic","value":77},{"source":"letterboxd","value":4.1},{"source":"rogerebert","value":3.5},
+        {"source":"tmdb","value":82,"scale":100}]}"""
+
+    /** Which seasons of the first series have a poster. */
+    enum class SeasonPosters { None, First, Both }
+
+    private fun JsonObject.withSeasonPosters(posters: SeasonPosters): JsonObject {
+        if (posters == SeasonPosters.None) return this
+        val byNumber =
+            buildJsonObject {
+                put("1", art("poster", "kite"))
+                if (posters == SeasonPosters.Both) put("2", art("poster", "moth"))
+            }
+        val extras = buildJsonObject { put("seasonPosters", byNumber) }
+        val meta = getValue("meta").jsonObject
+        return JsonObject(this + ("meta" to JsonObject(meta + ("app_extras" to extras))))
+    }
+
     private fun card(entry: Entry): JsonObject =
         buildJsonObject {
             put("id", entry.id)
@@ -392,6 +476,9 @@ object Cinema {
         isAnime: Boolean = false,
         moreText: String = "",
         hasImdbId: Boolean = false,
+        isRich: Boolean = false,
+        isExtended: Boolean = false,
+        webTrailer: String? = null,
     ): JsonObject =
         buildJsonObject {
             put(
@@ -399,6 +486,7 @@ object Cinema {
                 buildJsonObject {
                     card(entry).forEach { (name, value) -> put(name, value) }
                     entry.description?.let { put("description", it + moreText) }
+                    if (isRich) DodoJson.parseToJsonElement(RICH).jsonObject.forEach { (name, value) -> put(name, value) }
                     if (hasImdbId) {
                         put("imdb_id", imdbOf(entry.id))
                         put("app_extras", buildJsonObject { put("certification", "12") })
@@ -414,8 +502,27 @@ object Cinema {
                             )
                         }
                     }
+                    webTrailer?.let { put("trailers", buildJsonArray { add(buildJsonObject { put("source", it) }) }) }
                     putJsonArray("director") { add("Ola Brandvik") }
-                    if (entry.seasons.isNotEmpty()) put("videos", episodes(entry, imdbId))
+                    if (entry.seasons.isNotEmpty()) put("videos", episodes(entry, imdbId, isExtended))
+                    if (isExtended) {
+                        put("seasons", DodoJson.parseToJsonElement(SEASONS))
+                        put(
+                            "people",
+                            buildJsonArray {
+                                People.forEach { (name, role, character, photo) ->
+                                    add(
+                                        buildJsonObject {
+                                            put("name", name)
+                                            put("role", role)
+                                            character?.let { put("character", it) }
+                                            photo?.let { put("photo", art("poster", it)) }
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
                     if (isAnime && entry.seasons.isNotEmpty()) {
                         putJsonArray("genres") { add("Animation") }
                         put("country", "Japan")
@@ -427,6 +534,7 @@ object Cinema {
     private fun episodes(
         entry: Entry,
         imdbId: String?,
+        isExtended: Boolean,
     ) = buildJsonArray {
         entry.seasons.forEachIndexed { season, names ->
             names.forEachIndexed { index, name ->
@@ -444,13 +552,19 @@ object Cinema {
                         put("released", "2025-0${season + 1}-0${index + 1}T00:00:00.000Z")
                         put("thumbnail", art("backdrop", entry.id))
                         put("overview", "“$name”: ${entry.description}")
+                        if (isExtended && season == 1) {
+                            if (index == 2) put("recap", true)
+                            if (index == 3) put("filler", true)
+                            put("rating", listOf("7.6", "8.1", "7.9", "8.4", "8.0", "9.1")[index])
+                        }
+                        if (isExtended && season == 1 && index == 3) put("people", DodoJson.parseToJsonElement(GUESTS))
                     },
                 )
             }
         }
     }
 
-    private fun art(
+    fun art(
         kind: String,
         id: String,
     ): String =

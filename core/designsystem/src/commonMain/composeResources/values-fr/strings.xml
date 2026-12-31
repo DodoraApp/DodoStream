@@ -357,6 +357,13 @@
     <string name="details_episodes">Épisodes</string>
     <string name="details_people">Distribution et équipe</string>
     <string name="details_director">Réalisation</string>
+    <string name="details_creator">Création</string>
+    <string name="details_guest_star">Guest</string>
+    <string name="details_writer">Scénario</string>
+    <string name="details_producer">Production</string>
+    <string name="details_composer">Musique</string>
+    <string name="details_filler">Remplissage</string>
+    <string name="details_recap">Récapitulatif</string>
     <string name="details_trailers">Bandes-annonces</string>
     <string name="details_trailer">Bande-annonce</string>
     <string name="details_mark_watched">Marquer comme vu</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Taille</string>
     <string name="streams_all">Tous</string>
     <string name="streams_up_to">Jusqu'à %1$d Go</string>
+    <string name="streams_order">Ordre</string>
+    <string name="streams_order_sent">Comme envoyé par l'add-on</string>
+    <string name="streams_order_largest">Plus gros d'abord</string>
+    <string name="streams_order_smallest">Plus petits d'abord</string>
+    <string name="streams_order_newest">Plus récents d'abord</string>
+    <string name="streams_ready">Prêt à lire</string>
+    <string name="streams_service">Service</string>
+    <string name="streams_source">Source</string>
+    <string name="streams_age">Ancienneté</string>
+    <string name="streams_age_week">Jusqu'à 1 semaine</string>
+    <string name="streams_age_month">Jusqu'à 1 mois</string>
+    <string name="streams_age_year">Jusqu'à 1 an</string>
+    <string name="streams_rate">Débit</string>
+    <string name="streams_up_to_rate">Jusqu'à %1$d Mbit/s</string>
     <string name="streams_external">S'ouvre dans une autre application</string>
     <string name="streams_unsupported">Ce stream est un torrent ou un lien magnet. DodoStream n'utilise pas le peer-to-peer — choisissez un autre stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Guest : %1$s</item>
+        <item quantity="other">Guests : %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer non pris en charge</item>
         <item quantity="other">%1$d streams peer-to-peer non pris en charge</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Passer l'aperçu</string>
     <string name="player_skip_credits">Passer le générique</string>
     <string name="extras_question">Afficher les notes, les sagas et les titres similaires ?</string>
+    <string name="extras_question_without_similar">Afficher les notes et les sagas ?</string>
     <string name="extras_source">Depuis le service en ligne Trakt, sans compte.</string>
     <string name="extras_dialog">Activer Trakt ?</string>
     <string name="extras_dialog_adds">Ce qui s'ajoute</string>
     <string name="extras_dialog_adds_about">Notes, chaîne et statut, sagas de films et titres similaires. Aucun compte n'est nécessaire.</string>
+    <string name="extras_dialog_adds_about_without_similar">Notes, chaîne et statut, et sagas de films. Aucun compte n'est nécessaire.</string>
     <string name="extras_dialog_sends">Ce que Trakt reçoit</string>
     <string name="extras_dialog_sends_about">L'ID IMDb de chaque titre dont tu ouvres la page, ton adresse IP, ainsi que le nom et la version de l'application.</string>
     <string name="extras_dialog_keeps">Ce qui n'est pas envoyé pour cela</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Activer</string>
     <string name="extras_no">Non merci</string>
     <string name="extras_off">Les notes, sagas et titres similaires de Trakt sont désactivés</string>
+    <string name="extras_off_without_similar">Les notes et sagas de Trakt sont désactivées</string>
     <string name="extras_similar">Titres similaires</string>
     <string name="extras_status_running">En cours</string>
     <string name="extras_status_ended">Terminée</string>
     <string name="extras_status_cancelled">Annulée</string>
+    <string name="rating_audience">Public %1$s</string>
     <string name="extras_setting">Notes, sagas et titres similaires</string>
     <string name="aniskip_question">Afficher un bouton pour passer dans les animes ?</string>
     <string name="aniskip_question_about">AniSkip sait souvent quand passent l'opening et l'ending. Le lecteur affiche alors un bouton pour les passer. Tu peux changer cela dans les paramètres.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Laisser désactivé</string>
     <string name="player_picture_fill">Remplir l'écran</string>
     <string name="player_picture_whole">Afficher toute l'image</string>
+    <string name="player_picture_in_picture">Image dans l'image</string>
     <string name="player_playing">Lecture en cours</string>
     <string name="player_ends_at">Se termine à %1$s</string>
     <string name="player_label_streams">Streams</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d lents · jusqu'à %2$d ms</string>
     <string name="statistics_memory">Mémoire</string>
     <string name="streams_failed">Échec de la lecture</string>
+    <string-array name="date_weekdays">
+        <item>lun.</item>
+        <item>mar.</item>
+        <item>mer.</item>
+        <item>jeu.</item>
+        <item>ven.</item>
+        <item>sam.</item>
+        <item>dim.</item>
+    </string-array>
     <string-array name="date_months">
         <item>janvier</item>
         <item>février</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Écran ouvert</string>
     <string name="pushed_text">Valide les transitions et la restauration du focus : Retour ramène le focus au bouton qui l'a ouvert.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Cette collection est vide</string>
+    <string name="collection_not_installed">Les modules de cette collection ne sont pas installés</string>
+    <string name="collection_part_empty">Cette section est vide</string>
+    <string name="collection_nested">Collections</string>
 </resources>

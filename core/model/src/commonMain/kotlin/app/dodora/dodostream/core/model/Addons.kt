@@ -120,14 +120,17 @@ fun Manifest.supportsResource(
             (prefixes.isNullOrEmpty() || prefixes.any { id.startsWith(it) })
     }
 
+/** What a type says, also a dotted one: `shop.series` is a series. Requests keep the type as it is. */
+fun baseType(type: String): String = type.lowercase().substringAfterLast('.')
+
 /** What an add-on brings, in the words of the app. */
 enum class AddonOffer { Movies, Series, LiveTv, Search, Details, Streams, Subtitles }
 
 fun Manifest.offers(): List<AddonOffer> {
     val resources = resourceEntries().map { it.name }
-    val shown = catalogs.map { it.type }
+    val shown = catalogs.map { baseType(it.type) }
     return listOfNotNull(
-        AddonOffer.Movies.takeIf { "movie" in shown },
+        AddonOffer.Movies.takeIf { "movie" in shown || "film" in shown },
         AddonOffer.Series.takeIf { shown.any { type -> type == "series" || type == "anime" } },
         AddonOffer.LiveTv.takeIf { shown.any { type -> type == "tv" || type == "channel" } },
         AddonOffer.Search.takeIf { searchableCatalogs().isNotEmpty() },
@@ -160,11 +163,18 @@ fun Manifest.meets(need: AddonNeed): Boolean =
         }
     }
 
-/** Catalogs with no required extra are the ones the home rails can load without filters. */
+/** Whether this catalog marks a collection, whatever case the add-on uses. */
+val ManifestCatalog.isCollection: Boolean get() = isCollectionType(type)
+
+/** Whether the catalog declares any required extra. */
 fun ManifestCatalog.requiresExtra(): Boolean = extra.orEmpty().any { it.isRequired }
 
 fun Manifest.eligibleCatalogs(): List<ManifestCatalog> =
-    catalogs.filter { catalog -> !catalog.requiresExtra() && catalog.type.isNotBlank() && catalog.id.isNotBlank() }
+    catalogs.filter { catalog ->
+        val required = catalog.extra.orEmpty().filter { it.isRequired }
+        val collectionWithGenre = catalog.isCollection && required.all { it.name == "genre" }
+        (!catalog.requiresExtra() || collectionWithGenre) && catalog.type.isNotBlank() && catalog.id.isNotBlank()
+    }
 
 /** Catalogs that can be searched with nothing but a text. */
 fun Manifest.searchableCatalogs(): List<ManifestCatalog> =
@@ -173,6 +183,8 @@ fun Manifest.searchableCatalogs(): List<ManifestCatalog> =
         extra.any { it.name == "search" } &&
             extra.none { it.isRequired && it.name != "search" } &&
             catalog.type.isNotBlank() &&
+            // People are no titles.
+            !catalog.type.equals("person", ignoreCase = true) &&
             catalog.id.isNotBlank()
     }
 

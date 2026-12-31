@@ -98,5 +98,8 @@ class StremioQueriesTest {
         assertEquals(CachePolicy.RunningSeries, policy("series", years = "2008-"))
         assertEquals(CachePolicy.RunningSeries, policy("series"))
         assertEquals(CachePolicy.Programme, policy("tv"))
+        assertEquals(CachePolicy.Programme, policy("shop.tv"))
+        assertEquals(CachePolicy.Finished, policy("shop.movie"))
+        assertEquals(CachePolicy.Finished, policy("shop.film"))
     }
 }

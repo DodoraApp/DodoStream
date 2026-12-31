@@ -1,9 +1,9 @@
 name: Labels
 
+# Not pull_request_target: GitHub blocks it on public repositories unless a policy allows it. So a pull request from a
+# fork, whose token cannot write, gets no labels.
 on:
-  # Only this event may label a pull request from a fork. It is safe here: nothing is checked out and nothing of the pull
-  # request runs; the action reads the list of changed files and the rules from main.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
 
 permissions:
   contents: read
@@ -11,6 +11,7 @@ permissions:
 jobs:
   label:
     name: Label by path
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

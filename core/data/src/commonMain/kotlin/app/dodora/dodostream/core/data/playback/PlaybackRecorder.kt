@@ -2,6 +2,7 @@ package app.dodora.dodostream.core.data.playback
 
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.db.user.UserDatabase
+import app.dodora.dodostream.core.data.platform.ExternalPlayerResult
 import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.library.JournalEpisode
@@ -67,14 +68,15 @@ class PlaybackRecorder(
             }
         }
 
-    /** Saves a position reported by an external player after playback was handed over. */
-    suspend fun recordExternalPosition(
+    /** Saves a position or completion reported by an external player after playback was handed over. */
+    suspend fun recordExternalResult(
         item: PlayedItem,
         durationMs: Long?,
         creditsAtMs: Long?,
-        positionMs: Long,
+        result: ExternalPlayerResult,
     ) = withContext(NonCancellable) {
-        if (durationMs == null) return@withContext
+        if (result == ExternalPlayerResult.None) return@withContext
+        if (result is ExternalPlayerResult.Position && durationMs == null) return@withContext
         events.withLock {
             if (item.key in watched) return@withContext
             val now = nowMillis()
@@ -84,6 +86,11 @@ class PlaybackRecorder(
                     isChannel = playbackQueriesQueries.playedTitleKind(item.title.value).executeAsOneOrNull() == TitleKind.Channel.key
                 }
             if (!ok || isChannel) return@withContext
+            if (durationMs == null) {
+                if (save { recordViewing(item, now) }) watched += item.key
+                return@withContext
+            }
+            val positionMs = if (result is ExternalPlayerResult.Position) result.positionMs else durationMs
             val target =
                 Playing(item = item, durationMs = durationMs, positionMs = positionMs, savedAt = now).also {
                     it.creditsAtMs = creditsAtMs

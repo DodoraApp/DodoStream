@@ -45,6 +45,20 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$TITLE" | pnpm exec commitlint
 
+      # Commits stay public after a squash too, so each one is read, not only the result.
+      - name: Check the pull request and its commits for blocked names
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate[bot]'
+        shell: bash
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s\n' "$TITLE" "$BODY" | node scripts/blocked-names.mjs
+          git fetch --quiet --no-tags --depth="$((COMMITS + 1))" origin "$HEAD"
+          git log --patch --max-count="$COMMITS" "$HEAD" | grep -v '^-' | node scripts/blocked-names.mjs
+
       # The tests of the clips are skipped without it.
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg

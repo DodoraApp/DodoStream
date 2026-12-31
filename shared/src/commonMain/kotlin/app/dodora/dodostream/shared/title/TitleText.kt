@@ -29,6 +29,7 @@ internal fun ShownTitle.toStageTitle(): DodoStageTitle {
     // The length of a series is that of one episode and says little.
     val length =
         when {
+            isCollection -> null
             kind == TitleKind.Series -> stringResource(Res.string.title_series)
             kind == TitleKind.Channel -> stringResource(Res.string.title_live)
             minutes != null -> duration(minutes)
@@ -39,7 +40,7 @@ internal fun ShownTitle.toStageTitle(): DodoStageTitle {
         DodoStageTitle(
             id = key,
             name = name,
-            backdropUrl = backdropUrl,
+            backdropUrl = backdropUrl ?: widePosterUrl.takeIf { isCollection },
             posterUrl = posterUrl,
             logoUrl = logoUrl,
             rating = rating,

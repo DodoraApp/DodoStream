@@ -1,0 +1,7 @@
+-- Filters of the fields of extended add-ons, and the order of the streams.
+ALTER TABLE series_choice ADD COLUMN filter_ready INTEGER;
+ALTER TABLE series_choice ADD COLUMN filter_service TEXT;
+ALTER TABLE series_choice ADD COLUMN filter_source TEXT;
+ALTER TABLE series_choice ADD COLUMN filter_max_age_days INTEGER;
+ALTER TABLE series_choice ADD COLUMN filter_max_bits INTEGER;
+ALTER TABLE series_choice ADD COLUMN stream_order TEXT;

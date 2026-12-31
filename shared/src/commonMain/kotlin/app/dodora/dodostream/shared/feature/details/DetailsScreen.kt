@@ -1,6 +1,7 @@
 package app.dodora.dodostream.shared.feature.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,15 +9,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.designsystem.component.DodoButton
 import app.dodora.dodostream.core.designsystem.component.DodoButtonVariant
 import app.dodora.dodostream.core.designsystem.component.DodoIcon
@@ -30,6 +34,8 @@ import app.dodora.dodostream.core.designsystem.component.DodoOverflowMenu
 import app.dodora.dodostream.core.designsystem.component.DodoPeopleRail
 import app.dodora.dodostream.core.designsystem.component.DodoPerson
 import app.dodora.dodostream.core.designsystem.component.DodoSeasonHeader
+import app.dodora.dodostream.core.designsystem.component.DodoSeasonOverview
+import app.dodora.dodostream.core.designsystem.component.DodoSectionHeader
 import app.dodora.dodostream.core.designsystem.component.DodoStageRowScope
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.component.DodoTitlePage
@@ -40,9 +46,13 @@ import app.dodora.dodostream.core.designsystem.focus.screenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
 import app.dodora.dodostream.core.designsystem.resources.common_more_options
+import app.dodora.dodostream.core.designsystem.resources.details_composer
+import app.dodora.dodostream.core.designsystem.resources.details_creator
 import app.dodora.dodostream.core.designsystem.resources.details_director
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
 import app.dodora.dodostream.core.designsystem.resources.details_failed
+import app.dodora.dodostream.core.designsystem.resources.details_filler
+import app.dodora.dodostream.core.designsystem.resources.details_guest_star
 import app.dodora.dodostream.core.designsystem.resources.details_mark_season_unwatched
 import app.dodora.dodostream.core.designsystem.resources.details_mark_season_watched
 import app.dodora.dodostream.core.designsystem.resources.details_mark_unwatched
@@ -50,9 +60,11 @@ import app.dodora.dodostream.core.designsystem.resources.details_mark_watched
 import app.dodora.dodostream.core.designsystem.resources.details_marked_unwatched
 import app.dodora.dodostream.core.designsystem.resources.details_marked_watched
 import app.dodora.dodostream.core.designsystem.resources.details_people
+import app.dodora.dodostream.core.designsystem.resources.details_producer
+import app.dodora.dodostream.core.designsystem.resources.details_recap
 import app.dodora.dodostream.core.designsystem.resources.details_trailer
 import app.dodora.dodostream.core.designsystem.resources.details_trailers
-import app.dodora.dodostream.core.designsystem.resources.extras_similar
+import app.dodora.dodostream.core.designsystem.resources.details_writer
 import app.dodora.dodostream.core.designsystem.resources.home_my_list
 import app.dodora.dodostream.core.designsystem.resources.home_new_episode
 import app.dodora.dodostream.core.designsystem.resources.streams_choose
@@ -67,6 +79,7 @@ import app.dodora.dodostream.core.designsystem.resources.title_watch_live
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.EpisodeKey
+import app.dodora.dodostream.core.model.PersonRole
 import app.dodora.dodostream.core.model.library.MarkScope
 import app.dodora.dodostream.core.model.rules.MainAction
 import app.dodora.dodostream.shared.feature.downloads.offersDownloads
@@ -94,6 +107,7 @@ import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Plus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -107,11 +121,18 @@ internal fun DetailsScreen(
     onDownload: (PlayTarget, others: List<EpisodeKey>) -> Unit,
     onSearch: (String) -> Unit,
     onOpen: (ShownTitle) -> Unit,
+    onCollection: (ShownTitle) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = remember(viewModel) { viewModel.now }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val openCollection by rememberUpdatedState(onCollection)
+    LaunchedEffect(state.title.key, state.title.isCollection) {
+        if (state.title.isCollection) openCollection(state.title)
+    }
+    // Details can be the first place that reveals the block. Never show film actions while changing to the collection page.
+    if (state.title.isCollection) return
     val messages = koinInject<AppMessages>()
     val actions =
         remember(viewModel, messages, onPlay, onChooseStream, onSearch) {
@@ -154,15 +175,26 @@ internal fun DetailsScreen(
     // As values: the page builds its rows anew only when what they are made of is another one.
     val extras = viewModel.extras.collectAsStateWithLifecycle().value
     val myList = viewModel.myList.collectAsStateWithLifecycle().value
-    DetailsPage(state, extras, actions, downloads, onBack, now, modifier) {
+    val similar = viewModel.similar.collectAsStateWithLifecycle().value
+    val films = (extras as? DetailsExtras.On)?.series
+    // A film of the series above does not stand here again.
+    val related =
+        remember(similar, films) {
+            similar.titles?.filterNot { title -> films?.titles.orEmpty().any { it.id == title.id } }
+        }
+    // Only YouTube may have an app of its own where there is no browser.
+    val platform = koinInject<PlatformUi>()
+    val hasBrowser = remember(platform) { platform.hasBrowser() }
+    val page = if (hasBrowser) state else state.copy(trailers = state.trailers.filter { it.youTubeId != null })
+    DetailsPage(page, extras, actions, downloads, onBack, now, modifier) {
         val on = extras as? DetailsExtras.On
         when (on?.answered ?: extras) {
             DetailsExtras.Undecided -> {
-                row(OFFER_ROW) { ExtrasOffer(isLoading = on != null, viewModel::answerExtras) }
+                row(OFFER_ROW) { ExtrasOffer(isLoading = on != null, similar.fromAddons, viewModel::answerExtras) }
             }
 
             DetailsExtras.Declined -> {
-                row(OFF_ROW) { ExtrasOff(isLoading = on != null) { viewModel.answerExtras(true) } }
+                row(OFF_ROW) { ExtrasOff(isLoading = on != null, similar.fromAddons) { viewModel.answerExtras(true) } }
             }
 
             else -> {}
@@ -170,10 +202,10 @@ internal fun DetailsScreen(
         on?.series?.let {
             row("collection") { ExtraTitles(it.name, "collection", it.titles, myList, onOpen, viewModel::toggleMyList) }
         }
-        if (on != null && on.similar.isNotEmpty()) {
+        if (related == null || related.isNotEmpty()) {
             row("related") {
-                val name = stringResource(Res.string.extras_similar)
-                ExtraTitles(name, "related", on.similar, myList, onOpen, viewModel::toggleMyList)
+                LaunchedEffect(viewModel) { viewModel.askSimilar() }
+                SimilarTitles(related, myList, onOpen, viewModel::toggleMyList)
             }
         }
     }
@@ -204,9 +236,11 @@ private fun DetailsPage(
 ) {
     val hasNothingToPlay = state.action is MainAction.Wait || (state.action == null && state.isIncomplete)
     DodoTitlePage(
-        title = state.title.toStageTitle().with(state.certification, extras).copy(isComplete = !state.isLoading),
+        title = state.title.toStageTitle().copy(isComplete = !state.isLoading).with(state.title, state.facts, extras),
         badge = if (state.hasNewEpisode) stringResource(Res.string.home_new_episode) else null,
         onBack = onBack,
+        backdropUrl = state.seasons?.posterUrl,
+        backdropRow = "episodes",
         mainAction = { width ->
             val action = state.action
             // One place for every state of the button, so that focus stays on it while it learns what it does.
@@ -390,47 +424,61 @@ private fun Episodes(
     downloads: DetailsDownloads?,
     now: Long,
 ) {
-    val names = seasons.numbers.map { seasonName(it) }
-    val name = seasonName(seasons.selected)
+    val names = seasons.numbers.map { seasonName(it, seasons.names[it]) }
+    val name = seasonName(seasons.selected, seasons.names[seasons.selected])
     val marks = markActions(name, MarkScope.Season(seasons.selected), seasons.marks, actions)
     val more = marks + downloads?.let { seasonItems(seasons, it) }.orEmpty()
     val hasOverviews = seasons.episodes.any { it.overview != null }
+    // A mark or rating beside the time takes more than one line in many languages.
+    val metaLines = if (seasons.episodes.any { it.isFiller || it.isRecap || it.rating != null }) 2 else 1
+    val title = stringResource(Res.string.details_episodes)
     DodoMediaRail(
-        title = stringResource(Res.string.details_episodes),
+        modifier = Modifier.testTag("details-episodes"),
+        title = title,
         items = seasons.episodes,
         key = { it.key.value },
         cardSize = MediaCardSize.Landscape,
         contentPadding = PaddingValues(horizontal = titlePageGutter()),
         startKey = seasons.next?.value,
-        focusId = "episodes-$name",
-        modifier = Modifier.testTag("details-episodes"),
+        // The number, because a name may arrive later.
+        focusId = "episodes-${seasons.selected}",
         header =
-            if (names.size < 2) {
+            if (names.size < 2 && seasons.overview == null) {
                 null
             } else {
                 {
-                    DodoSeasonHeader(
-                        seasons = names,
-                        selectedIndex = seasons.numbers.indexOf(seasons.selected),
-                        onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
-                        menu = {
-                            DodoOverflowMenu(
-                                items = more,
-                                contentDescription = stringResource(Res.string.common_more_options),
-                                modifier = Modifier.testTag("details-season-more"),
+                    Column {
+                        if (names.size < 2) {
+                            DodoSectionHeader(title, Modifier.padding(horizontal = titlePageGutter()))
+                        } else {
+                            DodoSeasonHeader(
+                                seasons = names,
+                                selectedIndex = seasons.numbers.indexOf(seasons.selected),
+                                onSelectedIndexChange = { actions.chooseSeason(seasons.numbers[it]) },
+                                menu = {
+                                    DodoOverflowMenu(
+                                        items = more,
+                                        contentDescription = stringResource(Res.string.common_more_options),
+                                        modifier = Modifier.testTag("details-season-more"),
+                                    )
+                                },
+                                modifier = Modifier.testTag("details-seasons"),
                             )
-                        },
-                        modifier = Modifier.testTag("details-seasons"),
-                    )
+                        }
+                        seasons.overview?.let { DodoSeasonOverview(name, it) }
+                    }
                 }
             },
-    ) { episode -> EpisodeCard(episode, backdropUrl, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now) }
+    ) { episode ->
+        EpisodeCard(episode, backdropUrl, metaLines, if (hasOverviews) OVERVIEW_LINES else 0, actions, downloads, now)
+    }
 }
 
 @Composable
 private fun EpisodeCard(
     episode: DetailsEpisode,
     backdropUrl: String?,
+    metaLines: Int,
     overviewLines: Int,
     actions: DetailsActions,
     downloads: DetailsDownloads?,
@@ -443,6 +491,8 @@ private fun EpisodeCard(
     val play = DodoMenuItem(stringResource(Res.string.title_play), { actions.play(episode.key) }, icon = Lucide.Play)
     val chooseStream = chooseStreamItem(episode.key, actions)
     val download = downloads?.known?.get(episode.key)
+    val filler = stringResource(Res.string.details_filler)
+    val recap = stringResource(Res.string.details_recap)
     val items =
         listOf(play, chooseStream) + downloads?.let { episodeItems(name, episode, it) }.orEmpty() +
             markActions(name, MarkScope.Episode(episode.key), marks, actions)
@@ -451,7 +501,15 @@ private fun EpisodeCard(
             imageUrl = facts.image ?: backdropUrl,
             title = name,
             // An empty line keeps the cards equally high.
-            meta = listOfNotNull(download?.statusText(), episode.state.meta(now)).joinToString(" · "),
+            meta =
+                listOfNotNull(
+                    filler.takeIf { episode.isFiller },
+                    recap.takeIf { episode.isRecap },
+                    download?.statusText(),
+                    episode.state.meta(now),
+                    episode.rating?.let { "${it.oneDecimal()}/10" },
+                ).joinToString(" · "),
+            metaLines = metaLines,
             description = episode.overview,
             descriptionLines = overviewLines,
             progress = episode.state.position?.progress,
@@ -468,19 +526,30 @@ private fun People(
     people: List<DetailsPerson>,
     onSearch: (String) -> Unit,
 ) {
-    val director = stringResource(Res.string.details_director)
+    val roles = PersonRole.entries.associateWith { stringResource(it.label) }
     DodoPeopleRail(
         title = stringResource(Res.string.details_people),
         people =
-            remember(
-                people,
-                director,
-            ) { people.map { DodoPerson(it.name, if (it.isDirector) director else it.character, it.photoUrl) } },
+            remember(people, roles) {
+                people.map { DodoPerson(it.name, if (it.role == PersonRole.Actor) it.character else roles[it.role], it.photoUrl) }
+            },
         onClick = { onSearch(it.name) },
         focusId = "people",
         modifier = Modifier.testTag("details-people"),
     )
 }
+
+/** Below the name of everybody but actors, who have their character there. */
+private val PersonRole.label: StringResource
+    get() =
+        when (this) {
+            PersonRole.Actor, PersonRole.GuestStar -> Res.string.details_guest_star
+            PersonRole.Director -> Res.string.details_director
+            PersonRole.Writer -> Res.string.details_writer
+            PersonRole.Producer -> Res.string.details_producer
+            PersonRole.Composer -> Res.string.details_composer
+            PersonRole.Creator -> Res.string.details_creator
+        }
 
 @Composable
 private fun Trailers(trailers: List<DetailsTrailer>) {
@@ -490,7 +559,7 @@ private fun Trailers(trailers: List<DetailsTrailer>) {
     DodoMediaRail(
         title = stringResource(Res.string.details_trailers),
         items = trailers,
-        key = { it.youTubeId },
+        key = { it.url },
         cardSize = MediaCardSize.Landscape,
         contentPadding = PaddingValues(horizontal = titlePageGutter()),
         focusId = "trailers",
@@ -507,7 +576,7 @@ private fun Trailers(trailers: List<DetailsTrailer>) {
                     messages.show(AppMessage(Res.string.addons_no_browser, isError = true))
                 }
             },
-            modifier = Modifier.testTag("details-trailer-${trailer.youTubeId}"),
+            modifier = Modifier.testTag("details-trailer-${trailer.youTubeId ?: "web"}"),
         )
     }
 }

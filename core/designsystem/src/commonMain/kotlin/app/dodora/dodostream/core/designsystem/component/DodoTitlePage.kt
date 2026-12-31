@@ -23,10 +23,15 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
@@ -53,6 +58,9 @@ import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
  * With touch there is a button for [onBack]; a remote has a key for it.
  *
  * As long as [title] is not complete, placeholders hold the room of what is missing.
+ *
+ * While the row with the key [backdropRow] is in use, a wide window has [backdropUrl] as its background: while focus is
+ * in the row or, with touch, once the row has scrolled into the upper half.
  */
 @Composable
 fun DodoTitlePage(
@@ -62,6 +70,8 @@ fun DodoTitlePage(
     moreActions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     badge: String? = null,
+    backdropUrl: String? = null,
+    backdropRow: String? = null,
     rows: DodoStageRowScope.() -> Unit,
 ) {
     val rowList = remember(rows) { StageRows().apply(rows).list }
@@ -72,10 +82,17 @@ fun DodoTitlePage(
     val gutter = titlePageGutter()
     val list = rememberLazyListState()
     val focus = rememberRowFocus(remember(rowList) { rowList.map { it.key } }) { list.scrollToItem(it + ROWS_BEFORE) }
+    // Only what takes focus changes it, so that it stays while a menu of the row is open.
+    var focusedKey by remember { mutableStateOf<String?>(null) }
+    val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
+    val showsBackdrop by remember(backdropRow, touch) {
+        derivedStateOf { if (touch) list.isRaised(backdropRow) else focusedKey == backdropRow }
+    }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val pictureHeight = if (wide) maxHeight else maxHeight * NARROW_PICTURE_SHARE
         val headerHeight = if (wide) maxHeight - DodoDimens.title.peek else pictureHeight
         TitlePicture(title, wide, pictureHeight, list)
+        if (wide && !window.usesCompactCards) RowBackdrop(backdropUrl.takeIf { showsBackdrop })
         ProvideFocusScrollMargin(margin = DodoDimens.spacing.l) {
             LazyColumn(
                 state = list,
@@ -84,7 +101,7 @@ fun DodoTitlePage(
                 verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m),
             ) {
                 item(key = "header", contentType = "header") {
-                    Box(Modifier.fillMaxWidth().scrollsAsWhole(atStart = true)) {
+                    Box(Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) focusedKey = null }.scrollsAsWhole(atStart = true)) {
                         if (wide) {
                             WideHeader(
                                 title,
@@ -100,8 +117,8 @@ fun DodoTitlePage(
                                 mainAction,
                                 moreActions,
                                 Modifier.padding(
-                                    top =
-                                        headerHeight - DodoDimens.title.narrowTextRise,
+                                    // A very low window has less picture than the text rises.
+                                    top = (headerHeight - DodoDimens.title.narrowTextRise).coerceAtLeast(0.dp),
                                     start = gutter,
                                     end = gutter,
                                 ),
@@ -109,10 +126,12 @@ fun DodoTitlePage(
                         }
                     }
                 }
-                itemsIndexed(rowList, key = { _, row -> row.key }) { index, row -> Box(focus.row(row.key, index)) { row.content() } }
+                itemsIndexed(rowList, key = { _, row -> row.key }) { index, row ->
+                    Box(focus.row(row.key, index).onFocusChanged { if (it.hasFocus) focusedKey = row.key }) { row.content() }
+                }
             }
         }
-        if (LocalInputModeManager.current.inputMode == InputMode.Touch) {
+        if (touch) {
             val pixels = with(LocalDensity.current) { pictureHeight.toPx() }
             TouchBar(title.name, onBack, Modifier.padding(start = gutter, end = gutter, top = top)) {
                 ((list.scrolledPast(pixels) / pixels - BAR_START) / (1f - BAR_START)).coerceIn(0f, 1f)
@@ -121,9 +140,16 @@ fun DodoTitlePage(
     }
 }
 
+/** Whether the row with [key] begins in the upper half of the list and has not yet left it. */
+private fun LazyListState.isRaised(key: String?): Boolean {
+    val row = layoutInfo.visibleItemsInfo.firstOrNull { it.key == key } ?: return false
+    val half = layoutInfo.viewportSize.height / 2
+    return row.offset < half && row.offset + row.size > half / 2
+}
+
 /** The way back for fingers. Once the picture has left, it becomes a bar with the [name], so nothing runs into it. */
 @Composable
-private fun TouchBar(
+internal fun TouchBar(
     name: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -248,7 +274,7 @@ private fun NarrowHeader(
 private const val ROWS_BEFORE = 1
 
 /** By this share of the picture the bar begins to show. */
-private const val BAR_START = 0.5f
+internal const val BAR_START = 0.5f
 private const val NARROW_PICTURE_SHARE = 0.5f
 
 /** The room of a description that is on its way. */

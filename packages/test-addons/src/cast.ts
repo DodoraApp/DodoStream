@@ -12,6 +12,7 @@ export const PORTS = {
   large: 8779,
   live: 8780,
   anime: 8781,
+  collections: 8782,
 } as const;
 
 export type Role = keyof typeof PORTS;
@@ -37,6 +38,7 @@ export const JOBS: Record<Role, string> = {
   large: '20 catalogs with 1,000 titles each',
   live: 'Channels with and without programme data',
   anime: 'Anime split into blocks, numbered in its own way',
+  collections: 'Collections with tabs, rows, nested and empty parts, and older video lists',
 };
 
 /** How the servers behave. Everything has a fixed default; nothing here is left to chance. */

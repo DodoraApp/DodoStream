@@ -28,6 +28,7 @@ class IntroTest : AppTest() {
             host = "api.introdb.app",
         )
     override val addons = ScriptedAddons(listOf(Cinema.addon({ false }, imdbId = "tt9000001"), introDb) + StreamAddons.all())
+    private var asksIntroDb = true
     private val asked get() = requests.filter { "introdb" in it }
 
     override suspend fun prepare() {
@@ -35,7 +36,7 @@ class IntroTest : AppTest() {
         install(ProfileId(1), "cinema", "lantern", "harbor")
         Cinema.watch(ProfileId(1), koin.get(), koin.get(), NOW_MILLIS)
         // Off until somebody wants it.
-        koin.get<SettingsStore>().setAsksIntroDb(true)
+        koin.get<SettingsStore>().setAsksIntroDb(asksIntroDb)
     }
 
     @Test
@@ -71,8 +72,10 @@ class IntroTest : AppTest() {
     }
 
     @Test
-    fun `without the switch nothing is asked`() =
-        onEpisode(prepared = { GlobalContext.get().get<SettingsStore>().setAsksIntroDb(false) }) {
+    fun `without the switch nothing is asked`() {
+        // Before the app starts: while a running test waits for the database, its clock runs on and the hero turns.
+        asksIntroDb = false
+        onEpisode {
             engines.single().pause()
             engines.single().seekTo(70_000)
             mainClock.advanceTimeBy(5_000)
@@ -80,27 +83,25 @@ class IntroTest : AppTest() {
             assertEquals(0, onAllNodesWithTag("player-skip").fetchSemanticsNodes().size)
             assertEquals(emptyList(), asked)
         }
-
-    private fun onEpisode(
-        prepared: suspend () -> Unit = {},
-        block: suspend SkikoComposeUiTest.() -> Unit,
-    ) = runApp(Tv) {
-        waitForTag("hero-action")
-        useRemote()
-        waitUntilFocused("hero-action")
-        prepared()
-        openCard("hero-details")
-        waitForText("Resume S2 E4 · 18 min left")
-        press("details-action")
-        waitForText("Lantern\n1080p")
-        click("Lantern\n1080p")
-        waitUntil(timeoutMillis = PATIENCE_MILLIS) {
-            engines
-                .lastOrNull()
-                ?.state
-                ?.value
-                ?.isMoving == true
-        }
-        block()
     }
+
+    private fun onEpisode(block: suspend SkikoComposeUiTest.() -> Unit) =
+        runApp(Tv) {
+            waitForTag("hero-action")
+            useRemote()
+            waitUntilFocused("hero-action")
+            openCard("hero-details")
+            waitForText("Resume S2 E4 · 18 min left")
+            press("details-action")
+            waitForText("Lantern\n1080p")
+            click("Lantern\n1080p")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) {
+                engines
+                    .lastOrNull()
+                    ?.state
+                    ?.value
+                    ?.isMoving == true
+            }
+            block()
+        }
 }

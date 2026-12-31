@@ -60,6 +60,7 @@ import app.dodora.dodostream.core.designsystem.resources.common_more_options
 import app.dodora.dodostream.core.designsystem.resources.common_show_all
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -247,7 +248,7 @@ fun DodoSectionHeader(
         DodoText(
             text = title,
             style = DodoTheme.typography.title,
-            maxLines = 1,
+            maxLines = if (DodoTheme.windowSizeClass.width == DodoWidthSizeClass.Compact) 2 else 1,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         if (menu.isNotEmpty()) {
@@ -336,7 +337,8 @@ internal fun DodoFocusRow(
 
 /**
  * A rail of skeleton cards with the exact geometry of a loaded [DodoMediaRail], so nothing jumps when it arrives.
- * [captioned] leaves the room of [DodoGridCard], [hasMenu] that of the "…" beside the title.
+ * [captioned] leaves the room of [DodoGridCard], [named] that of the name below a [MediaCard], [hasMenu] that of the "…" beside the title. A [title] that is known
+ * already stands in place of its skeleton.
  */
 @Composable
 fun DodoMediaRailSkeleton(
@@ -344,23 +346,35 @@ fun DodoMediaRailSkeleton(
     cardSize: MediaCardSize = MediaCardSize.Poster,
     contentPadding: PaddingValues = PaddingValues(horizontal = DodoTheme.windowSizeClass.pageGutter),
     captioned: Boolean = false,
+    named: Boolean = false,
     hasMenu: Boolean = false,
+    title: String? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val card = cardSize.dpSize()
     // Half of what the button adds to the height of the title goes above it and half below.
     val titleHeight = if (hasMenu) DodoDimens.components.buttonHeight else Dp.Unspecified
     Column(modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .padding(start = contentPadding.calculateStartPadding(layoutDirection))
-                .heightIn(min = titleHeight)
-                .wrapContentHeight()
-                .width(card.width),
-        ) {
-            // The empty title holds the height of the real one.
-            DodoText(text = "", style = DodoTheme.typography.title)
-            DodoSkeleton(Modifier.matchParentSize().padding(vertical = DodoDimens.spacing.xs))
+        if (title != null) {
+            DodoSectionHeader(
+                title,
+                Modifier.padding(
+                    start = contentPadding.calculateStartPadding(layoutDirection),
+                    end = contentPadding.calculateEndPadding(layoutDirection),
+                ),
+            )
+        } else {
+            Box(
+                Modifier
+                    .padding(start = contentPadding.calculateStartPadding(layoutDirection))
+                    .heightIn(min = titleHeight)
+                    .wrapContentHeight()
+                    .width(card.width),
+            ) {
+                // The empty title holds the height of the real one.
+                DodoText(text = "", style = DodoTheme.typography.title)
+                DodoSkeleton(Modifier.matchParentSize().padding(vertical = DodoDimens.spacing.xs))
+            }
         }
         DodoFocusRow(
             state = rememberLazyListState(),
@@ -371,7 +385,11 @@ fun DodoMediaRailSkeleton(
         ) {
             items(SKELETON_CARDS) {
                 val caption = if (captioned) DodoDimens.spacing.s + DodoDimens.cardSizes.captionHeight else 0.dp
-                DodoSkeleton(modifier = Modifier.padding(bottom = caption).size(card), shape = CardShape)
+                Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
+                    DodoSkeleton(modifier = Modifier.padding(bottom = caption).size(card), shape = CardShape)
+                    // The empty name holds the height of the real one.
+                    if (named) DodoText(text = "", style = DodoTheme.typography.bodySmall)
+                }
             }
         }
     }

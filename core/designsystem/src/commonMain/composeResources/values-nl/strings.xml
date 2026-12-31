@@ -357,6 +357,13 @@
     <string name="details_episodes">Afleveringen</string>
     <string name="details_people">Cast en crew</string>
     <string name="details_director">Regisseur</string>
+    <string name="details_creator">Bedenker</string>
+    <string name="details_guest_star">Gastrol</string>
+    <string name="details_writer">Scenario</string>
+    <string name="details_producer">Producent</string>
+    <string name="details_composer">Componist</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Terugblik</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Markeren als gezien</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Grootte</string>
     <string name="streams_all">Alle</string>
     <string name="streams_up_to">Tot %1$d GB</string>
+    <string name="streams_order">Volgorde</string>
+    <string name="streams_order_sent">Zoals de add-on stuurt</string>
+    <string name="streams_order_largest">Grootste eerst</string>
+    <string name="streams_order_smallest">Kleinste eerst</string>
+    <string name="streams_order_newest">Nieuwste eerst</string>
+    <string name="streams_ready">Direct afspeelbaar</string>
+    <string name="streams_service">Dienst</string>
+    <string name="streams_source">Bron</string>
+    <string name="streams_age">Leeftijd</string>
+    <string name="streams_age_week">Tot 1 week</string>
+    <string name="streams_age_month">Tot 1 maand</string>
+    <string name="streams_age_year">Tot 1 jaar</string>
+    <string name="streams_rate">Datasnelheid</string>
+    <string name="streams_up_to_rate">Tot %1$d Mbit/s</string>
     <string name="streams_external">Opent in een andere app</string>
     <string name="streams_unsupported">Deze stream is een torrent of magneetlink. DodoStream gebruikt geen peer-to-peer — kies een andere stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gastrol: %1$s</item>
+        <item quantity="other">Gastrollen: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer-stream niet ondersteund</item>
         <item quantity="other">%1$d peer-to-peer-streams niet ondersteund</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Voorvertoning overslaan</string>
     <string name="player_skip_credits">Aftiteling overslaan</string>
     <string name="extras_question">Beoordelingen, filmreeksen en vergelijkbare titels tonen?</string>
+    <string name="extras_question_without_similar">Beoordelingen en filmreeksen tonen?</string>
     <string name="extras_source">Van de onlinedienst Trakt, zonder account.</string>
     <string name="extras_dialog">Trakt inschakelen?</string>
     <string name="extras_dialog_adds">Wat erbij komt</string>
     <string name="extras_dialog_adds_about">Beoordelingen, zender en status, filmreeksen en vergelijkbare titels. Je hebt geen account nodig.</string>
+    <string name="extras_dialog_adds_about_without_similar">Beoordelingen, zender en status, en filmreeksen. Je hebt geen account nodig.</string>
     <string name="extras_dialog_sends">Wat Trakt ontvangt</string>
     <string name="extras_dialog_sends_about">Het IMDb-ID van elke titel waarvan je de pagina opent, je IP-adres en de naam en versie van de app.</string>
     <string name="extras_dialog_keeps">Wat hiervoor niet wordt verstuurd</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Inschakelen</string>
     <string name="extras_no">Nee, bedankt</string>
     <string name="extras_off">Beoordelingen, filmreeksen en vergelijkbare titels van Trakt staan uit</string>
+    <string name="extras_off_without_similar">Beoordelingen en filmreeksen van Trakt staan uit</string>
     <string name="extras_similar">Vergelijkbare titels</string>
     <string name="extras_status_running">Loopt</string>
     <string name="extras_status_ended">Afgelopen</string>
     <string name="extras_status_cancelled">Stopgezet</string>
+    <string name="rating_audience">%1$s publiek</string>
     <string name="extras_setting">Beoordelingen, filmreeksen en vergelijkbare titels</string>
     <string name="aniskip_question">Een knop tonen om over te slaan bij anime?</string>
     <string name="aniskip_question_about">AniSkip weet van veel afleveringen wanneer de opening en ending spelen. De speler toont dan een knop om ze over te slaan. Je kunt dit wijzigen in de instellingen.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Uit laten</string>
     <string name="player_picture_fill">Scherm vullen</string>
     <string name="player_picture_whole">Hele beeld tonen</string>
+    <string name="player_picture_in_picture">Beeld-in-beeld</string>
     <string name="player_playing">Aan het afspelen</string>
     <string name="player_ends_at">Eindigt om %1$s</string>
     <string name="player_label_streams">Streams</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d trage · tot %2$d ms</string>
     <string name="statistics_memory">Geheugen</string>
     <string name="streams_failed">Niet afgespeeld</string>
+    <string-array name="date_weekdays">
+        <item>ma</item>
+        <item>di</item>
+        <item>wo</item>
+        <item>do</item>
+        <item>vr</item>
+        <item>za</item>
+        <item>zo</item>
+    </string-array>
     <string-array name="date_months">
         <item>januari</item>
         <item>februari</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Nieuw scherm</string>
     <string name="pushed_text">Controleert schermovergangen en focusherstel: Terug brengt de focus terug naar de knop waarmee je het opende.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Deze collectie is leeg</string>
+    <string name="collection_not_installed">De add-ons van deze collectie zijn niet geïnstalleerd</string>
+    <string name="collection_part_empty">Dit onderdeel is leeg</string>
+    <string name="collection_nested">Collecties</string>
 </resources>

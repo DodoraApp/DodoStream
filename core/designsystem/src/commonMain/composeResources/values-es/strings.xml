@@ -357,6 +357,13 @@
     <string name="details_episodes">Episodios</string>
     <string name="details_people">Reparto y equipo</string>
     <string name="details_director">Dirección</string>
+    <string name="details_creator">Creación</string>
+    <string name="details_guest_star">Artista invitado</string>
+    <string name="details_writer">Guion</string>
+    <string name="details_producer">Producción</string>
+    <string name="details_composer">Música</string>
+    <string name="details_filler">Relleno</string>
+    <string name="details_recap">Resumen</string>
     <string name="details_trailers">Tráileres</string>
     <string name="details_trailer">Tráiler</string>
     <string name="details_mark_watched">Marcar como visto</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Tamaño</string>
     <string name="streams_all">Todos</string>
     <string name="streams_up_to">Hasta %1$d GB</string>
+    <string name="streams_order">Orden</string>
+    <string name="streams_order_sent">Como lo envía el add-on</string>
+    <string name="streams_order_largest">Más grandes primero</string>
+    <string name="streams_order_smallest">Más pequeños primero</string>
+    <string name="streams_order_newest">Más recientes primero</string>
+    <string name="streams_ready">Listo para ver</string>
+    <string name="streams_service">Servicio</string>
+    <string name="streams_source">Fuente</string>
+    <string name="streams_age">Antigüedad</string>
+    <string name="streams_age_week">Hasta 1 semana</string>
+    <string name="streams_age_month">Hasta 1 mes</string>
+    <string name="streams_age_year">Hasta 1 año</string>
+    <string name="streams_rate">Tasa de datos</string>
+    <string name="streams_up_to_rate">Hasta %1$d Mbit/s</string>
     <string name="streams_external">Se abre en otra app</string>
     <string name="streams_unsupported">Este stream es un torrent o un enlace magnet. DodoStream no usa peer-to-peer: elige otro stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Artista invitado: %1$s</item>
+        <item quantity="other">Artistas invitados: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer no soportado</item>
         <item quantity="other">%1$d streams peer-to-peer no soportados</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Omitir avance</string>
     <string name="player_skip_credits">Omitir créditos</string>
     <string name="extras_question">¿Mostrar valoraciones, sagas y títulos similares?</string>
+    <string name="extras_question_without_similar">¿Mostrar valoraciones y sagas?</string>
     <string name="extras_source">Del servicio en línea Trakt, sin cuenta.</string>
     <string name="extras_dialog">¿Activar Trakt?</string>
     <string name="extras_dialog_adds">Qué añade</string>
     <string name="extras_dialog_adds_about">Valoraciones, cadena y estado, sagas de películas y títulos similares. No necesitas cuenta.</string>
+    <string name="extras_dialog_adds_about_without_similar">Valoraciones, cadena y estado, y sagas de películas. No necesitas cuenta.</string>
     <string name="extras_dialog_sends">Qué recibe Trakt</string>
     <string name="extras_dialog_sends_about">El ID de IMDb de cada título cuya página abres, tu dirección IP y el nombre y la versión de la aplicación.</string>
     <string name="extras_dialog_keeps">Qué no se envía para esto</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Activar</string>
     <string name="extras_no">No, gracias</string>
     <string name="extras_off">Las valoraciones, sagas y títulos similares de Trakt están desactivados</string>
+    <string name="extras_off_without_similar">Las valoraciones y sagas de Trakt están desactivadas</string>
     <string name="extras_similar">Títulos similares</string>
     <string name="extras_status_running">En emisión</string>
     <string name="extras_status_ended">Finalizada</string>
     <string name="extras_status_cancelled">Cancelada</string>
+    <string name="rating_audience">Público %1$s</string>
     <string name="extras_setting">Valoraciones, sagas y títulos similares</string>
     <string name="aniskip_question">¿Mostrar un botón para omitir en los anime?</string>
     <string name="aniskip_question_about">AniSkip suele saber cuándo suenan el opening y el ending. El reproductor muestra entonces un botón para omitirlos. Puedes cambiarlo en los ajustes.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Dejar desactivado</string>
     <string name="player_picture_fill">Llenar pantalla</string>
     <string name="player_picture_whole">Mostrar imagen completa</string>
+    <string name="player_picture_in_picture">Imagen en imagen</string>
     <string name="player_playing">Reproduciendo</string>
     <string name="player_ends_at">Termina a las %1$s</string>
     <string name="player_label_streams">Streams</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d lentos · hasta %2$d ms</string>
     <string name="statistics_memory">Memoria</string>
     <string name="streams_failed">No se reprodujo</string>
+    <string-array name="date_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mié</item>
+        <item>jue</item>
+        <item>vie</item>
+        <item>sáb</item>
+        <item>dom</item>
+    </string-array>
     <string-array name="date_months">
         <item>enero</item>
         <item>febrero</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Pantalla abierta</string>
     <string name="pushed_text">Valida las transiciones de pantalla y la restauración del foco: Atrás devuelve el foco al botón que la abrió.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Esta colección está vacía</string>
+    <string name="collection_not_installed">Los complementos de esta colección no están instalados</string>
+    <string name="collection_part_empty">Esta sección está vacía</string>
+    <string name="collection_nested">Colecciones</string>
 </resources>

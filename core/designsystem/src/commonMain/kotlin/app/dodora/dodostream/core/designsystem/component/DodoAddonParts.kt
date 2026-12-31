@@ -70,7 +70,7 @@ fun DodoAddonLogo(
             // A logo may have holes.
             modifier = Modifier.graphicsLayer { fadeTo(1f - arrival.progress) },
         )
-        if (url != null) ArrivingPicture(url, ContentScale.Fit, arrival)
+        if (url != null) ArrivingPicture(url, contentScale = ContentScale.Fit, arrival = arrival)
     }
 }
 

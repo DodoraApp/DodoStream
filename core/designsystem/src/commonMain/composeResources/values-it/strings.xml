@@ -357,6 +357,13 @@
     <string name="details_episodes">Episodi</string>
     <string name="details_people">Cast e troupe</string>
     <string name="details_director">Regia</string>
+    <string name="details_creator">Ideazione</string>
+    <string name="details_guest_star">Guest star</string>
+    <string name="details_writer">Sceneggiatura</string>
+    <string name="details_producer">Produzione</string>
+    <string name="details_composer">Musiche</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Riassunto</string>
     <string name="details_trailers">Trailer</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Segna come visto</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Dimensioni</string>
     <string name="streams_all">Tutti</string>
     <string name="streams_up_to">Fino a %1$d GB</string>
+    <string name="streams_order">Ordine</string>
+    <string name="streams_order_sent">Come inviato dall'add-on</string>
+    <string name="streams_order_largest">Prima i più grandi</string>
+    <string name="streams_order_smallest">Prima i più piccoli</string>
+    <string name="streams_order_newest">Prima i più recenti</string>
+    <string name="streams_ready">Pronto da guardare</string>
+    <string name="streams_service">Servizio</string>
+    <string name="streams_source">Fonte</string>
+    <string name="streams_age">Età</string>
+    <string name="streams_age_week">Fino a 1 settimana</string>
+    <string name="streams_age_month">Fino a 1 mese</string>
+    <string name="streams_age_year">Fino a 1 anno</string>
+    <string name="streams_rate">Bitrate</string>
+    <string name="streams_up_to_rate">Fino a %1$d Mbit/s</string>
     <string name="streams_external">Si apre in un'altra app</string>
     <string name="streams_unsupported">Questo stream è un torrent o un link magnet. DodoStream non usa il peer-to-peer: scegli un altro stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Guest star: %1$s</item>
+        <item quantity="other">Guest star: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer non supportato</item>
         <item quantity="other">%1$d stream peer-to-peer non supportati</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Salta anteprima</string>
     <string name="player_skip_credits">Salta titoli di coda</string>
     <string name="extras_question">Mostrare valutazioni, saghe e titoli simili?</string>
+    <string name="extras_question_without_similar">Mostrare valutazioni e saghe?</string>
     <string name="extras_source">Dal servizio online Trakt, senza account.</string>
     <string name="extras_dialog">Attivare Trakt?</string>
     <string name="extras_dialog_adds">Che cosa si aggiunge</string>
     <string name="extras_dialog_adds_about">Valutazioni, rete e stato, saghe di film e titoli simili. Non serve un account.</string>
+    <string name="extras_dialog_adds_about_without_similar">Valutazioni, rete e stato, e saghe di film. Non serve un account.</string>
     <string name="extras_dialog_sends">Che cosa riceve Trakt</string>
     <string name="extras_dialog_sends_about">L'ID IMDb di ogni titolo di cui apri la pagina, il tuo indirizzo IP, il nome e la versione dell'app.</string>
     <string name="extras_dialog_keeps">Che cosa non viene inviato per questo</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Attiva</string>
     <string name="extras_no">No, grazie</string>
     <string name="extras_off">Valutazioni, saghe e titoli simili di Trakt sono disattivati</string>
+    <string name="extras_off_without_similar">Valutazioni e saghe di Trakt sono disattivate</string>
     <string name="extras_similar">Titoli simili</string>
     <string name="extras_status_running">In corso</string>
     <string name="extras_status_ended">Conclusa</string>
     <string name="extras_status_cancelled">Cancellata</string>
+    <string name="rating_audience">Pubblico %1$s</string>
     <string name="extras_setting">Valutazioni, saghe e titoli simili</string>
     <string name="aniskip_question">Mostrare un pulsante per saltare negli anime?</string>
     <string name="aniskip_question_about">Per molti episodi AniSkip sa quando vanno in onda la sigla iniziale e finale. Il player mostra allora un pulsante per saltarle. Puoi cambiare idea nelle impostazioni.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Lascia disattivato</string>
     <string name="player_picture_fill">Riempi schermo</string>
     <string name="player_picture_whole">Mostra immagine intera</string>
+    <string name="player_picture_in_picture">Picture in picture</string>
     <string name="player_playing">In riproduzione</string>
     <string name="player_ends_at">Termina alle %1$s</string>
     <string name="player_label_streams">Stream</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d lenti · fino a %2$d ms</string>
     <string name="statistics_memory">Memoria</string>
     <string name="streams_failed">Riproduzione non riuscita</string>
+    <string-array name="date_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mer</item>
+        <item>gio</item>
+        <item>ven</item>
+        <item>sab</item>
+        <item>dom</item>
+    </string-array>
     <string-array name="date_months">
         <item>gennaio</item>
         <item>febbraio</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Schermata aperta</string>
     <string name="pushed_text">Valida le transizioni tra schermate e il ripristino del focus: Indietro riporta il focus al pulsante che l'ha aperta.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Questa raccolta è vuota</string>
+    <string name="collection_not_installed">I componenti aggiuntivi di questa raccolta non sono installati</string>
+    <string name="collection_part_empty">Questa sezione è vuota</string>
+    <string name="collection_nested">Raccolte</string>
 </resources>

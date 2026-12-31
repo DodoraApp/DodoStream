@@ -14,6 +14,7 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog_adds
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog_adds_about
+import app.dodora.dodostream.core.designsystem.resources.extras_dialog_adds_about_without_similar
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog_keeps
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog_keeps_about
 import app.dodora.dodostream.core.designsystem.resources.extras_dialog_scope
@@ -34,6 +35,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ExtrasDialog(
     onAnswer: (Boolean) -> Unit,
     onClose: () -> Unit,
+    /** The add-ons already list similar titles, so Trakt does not add them. */
+    hasSimilar: Boolean = false,
 ) {
     fun answer(isYes: Boolean) {
         onClose()
@@ -48,7 +51,8 @@ internal fun ExtrasDialog(
         wide = true,
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.m)) {
-            ExtrasTerm(Res.string.extras_dialog_adds, Res.string.extras_dialog_adds_about)
+            val adds = if (hasSimilar) Res.string.extras_dialog_adds_about_without_similar else Res.string.extras_dialog_adds_about
+            ExtrasTerm(Res.string.extras_dialog_adds, adds)
             ExtrasTerm(Res.string.extras_dialog_sends, Res.string.extras_dialog_sends_about)
             ExtrasTerm(Res.string.extras_dialog_keeps, Res.string.extras_dialog_keeps_about)
             DodoText(

@@ -8,12 +8,16 @@ streamOfSeries:
 SELECT * FROM stream_choice WHERE title_id=:title AND episode_key<>:episodeKey ORDER BY chosen_at DESC LIMIT 1;
 
 streamFilter:
-SELECT filter_addon_id,filter_resolution,filter_max_bytes FROM series_choice WHERE title_id=:title;
+SELECT filter_addon_id,filter_resolution,filter_max_bytes,filter_ready,filter_service,filter_source,filter_max_age_days,
+  filter_max_bits,stream_order
+FROM series_choice WHERE title_id=:title;
 
 setStreamFilter {
   INSERT OR IGNORE INTO series_choice(title_id) SELECT id FROM title WHERE id=:title;
   UPDATE series_choice SET filter_addon_id=(SELECT id FROM addon WHERE id=:addon),
-    filter_resolution=:resolution,filter_max_bytes=:maxBytes WHERE title_id=:title;
+    filter_resolution=:resolution,filter_max_bytes=:maxBytes,filter_ready=:ready,filter_service=:service,
+    filter_source=:source,filter_max_age_days=:maxAgeDays,filter_max_bits=:maxBits,stream_order=:sort
+  WHERE title_id=:title;
 }
 
 positionOf:

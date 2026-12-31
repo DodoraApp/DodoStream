@@ -27,6 +27,7 @@ internal class StreamsViewModel(
     private val streams: StreamStore,
     playback: Playback,
     addons: AddonStore,
+    private val nowMillis: () -> Long,
 ) : ViewModel() {
     private val video = VideoRequest(profile, target.title.type, target.videoId)
 
@@ -39,7 +40,7 @@ internal class StreamsViewModel(
             flow { emit(streams.remembered(target.library, target.episode).forVideo?.stream?.key) },
             addons.addons(profile).map { used -> used.any { it.manifest.meets(AddonNeed.Streams) } },
         ) { sections, filter, lastUsed, hasStreamAddon ->
-            streamsState(sections, filter, lastUsed, failed).copy(hasStreamAddon = hasStreamAddon)
+            streamsState(sections, filter, lastUsed, nowMillis(), failed).copy(hasStreamAddon = hasStreamAddon)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), StreamsState())
 
     /** Stays for the whole series. */

@@ -357,6 +357,13 @@
     <string name="details_episodes">Odcinki</string>
     <string name="details_people">Obsada i ekipa</string>
     <string name="details_director">Reżyseria</string>
+    <string name="details_creator">Twórca</string>
+    <string name="details_guest_star">Gościnnie</string>
+    <string name="details_writer">Scenariusz</string>
+    <string name="details_producer">Produkcja</string>
+    <string name="details_composer">Muzyka</string>
+    <string name="details_filler">Zapychacz</string>
+    <string name="details_recap">Streszczenie</string>
     <string name="details_trailers">Zwiastuny</string>
     <string name="details_trailer">Zwiastun</string>
     <string name="details_mark_watched">Oznacz jako obejrzane</string>
@@ -380,8 +387,28 @@
     <string name="streams_size">Rozmiar</string>
     <string name="streams_all">Wszystkie</string>
     <string name="streams_up_to">Do %1$d GB</string>
+    <string name="streams_order">Kolejność</string>
+    <string name="streams_order_sent">Jak wysyła dodatek</string>
+    <string name="streams_order_largest">Od największych</string>
+    <string name="streams_order_smallest">Od najmniejszych</string>
+    <string name="streams_order_newest">Od najnowszych</string>
+    <string name="streams_ready">Gotowe do odtworzenia</string>
+    <string name="streams_service">Usługa</string>
+    <string name="streams_source">Źródło</string>
+    <string name="streams_age">Wiek</string>
+    <string name="streams_age_week">Do 1 tygodnia</string>
+    <string name="streams_age_month">Do 1 miesiąca</string>
+    <string name="streams_age_year">Do 1 roku</string>
+    <string name="streams_rate">Przepływność</string>
+    <string name="streams_up_to_rate">Do %1$d Mbit/s</string>
     <string name="streams_external">Otwiera się w innej aplikacji</string>
     <string name="streams_unsupported">Ten stream to torrent lub link magnet. DodoStream nie używa peer-to-peer — wybierz inny stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gościnnie: %1$s</item>
+        <item quantity="few">Gościnnie: %1$s</item>
+        <item quantity="many">Gościnnie: %1$s</item>
+        <item quantity="other">Gościnnie: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer nieobsługiwany</item>
         <item quantity="few">%1$d streamy peer-to-peer nieobsługiwane</item>
@@ -426,10 +453,12 @@
     <string name="player_skip_preview">Pomiń zapowiedź</string>
     <string name="player_skip_credits">Pomiń napisy końcowe</string>
     <string name="extras_question">Pokazywać oceny, serie filmowe i podobne tytuły?</string>
+    <string name="extras_question_without_similar">Pokazywać oceny i serie filmowe?</string>
     <string name="extras_source">Z serwisu internetowego Trakt, bez konta.</string>
     <string name="extras_dialog">Włączyć Trakt?</string>
     <string name="extras_dialog_adds">Co dochodzi</string>
     <string name="extras_dialog_adds_about">Oceny, stacja i status, serie filmowe i podobne tytuły. Konto nie jest potrzebne.</string>
+    <string name="extras_dialog_adds_about_without_similar">Oceny, stacja i status oraz serie filmowe. Konto nie jest potrzebne.</string>
     <string name="extras_dialog_sends">Co otrzymuje Trakt</string>
     <string name="extras_dialog_sends_about">Identyfikator IMDb każdego tytułu, którego stronę otwierasz, twój adres IP oraz nazwę i wersję aplikacji.</string>
     <string name="extras_dialog_keeps">Co nie jest w tym celu wysyłane</string>
@@ -438,10 +467,12 @@
     <string name="extras_yes">Włącz</string>
     <string name="extras_no">Nie, dziękuję</string>
     <string name="extras_off">Oceny, serie filmowe i podobne tytuły z Trakt są wyłączone</string>
+    <string name="extras_off_without_similar">Oceny i serie filmowe z Trakt są wyłączone</string>
     <string name="extras_similar">Podobne tytuły</string>
     <string name="extras_status_running">Trwa</string>
     <string name="extras_status_ended">Zakończony</string>
     <string name="extras_status_cancelled">Anulowany</string>
+    <string name="rating_audience">%1$s widzowie</string>
     <string name="extras_setting">Oceny, serie filmowe i podobne tytuły</string>
     <string name="aniskip_question">Pokazywać przycisk pomijania w anime?</string>
     <string name="aniskip_question_about">AniSkip wie w przypadku wielu odcinków, kiedy lecą opening i ending. Odtwarzacz pokazuje wtedy przycisk, który je pomija. Możesz to zmienić w ustawieniach.</string>
@@ -449,11 +480,12 @@
     <string name="aniskip_question_no">Zostaw wyłączone</string>
     <string name="player_picture_fill">Wypełnij ekran</string>
     <string name="player_picture_whole">Pokaż cały obraz</string>
+    <string name="player_picture_in_picture">Obraz w obrazie</string>
     <string name="player_playing">Odtwarzanie</string>
     <string name="player_ends_at">Koniec o %1$s</string>
     <string name="player_label_streams">Streamy</string>
     <string name="player_label_next">Dalej</string>
-    <string name="player_open_external">Otwórz w zewnętrznym odtwarzaczu</string>
+    <string name="player_open_external">Zewnętrzny odtwarzacz</string>
     <string name="player_external_none">Nie znaleziono zewnętrznego odtwarzacza.</string>
     <string name="player_label_more">Więcej</string>
     <string name="player_label_play">Odtwórz</string>
@@ -470,6 +502,15 @@
     <string name="statistics_interface_value">Wolne: %1$d · do %2$d ms</string>
     <string name="statistics_memory">Pamięć</string>
     <string name="streams_failed">Nie odtworzono</string>
+    <string-array name="date_weekdays">
+        <item>pon.</item>
+        <item>wt.</item>
+        <item>śr.</item>
+        <item>czw.</item>
+        <item>pt.</item>
+        <item>sob.</item>
+        <item>niedz.</item>
+    </string-array>
     <string-array name="date_months">
         <item>stycznia</item>
         <item>lutego</item>
@@ -619,4 +660,10 @@
     <string name="pushed_title">Otwarty ekran</string>
     <string name="pushed_text">Sprawdza przejścia między ekranami i przywracanie fokusu: Wstecz przywraca fokus do przycisku, który go otworzył.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Ta kolekcja jest pusta</string>
+    <string name="collection_not_installed">Dodatki do tej kolekcji nie są zainstalowane</string>
+    <string name="collection_part_empty">Ta sekcja jest pusta</string>
+    <string name="collection_nested">Kolekcje</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import app.dodora.dodostream.core.data.platform.ExternalPlayerResult
 import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
@@ -543,7 +544,7 @@ class PlayerTest : AppTest() {
     @Test
     fun `opening in an external player returns to the stream list and saves the returned position`() =
         onDetails {
-            window.externalReturnedPositionMs = 284_000L
+            window.externalResult = ExternalPlayerResult.Position(284_000L)
             press("details-action")
             choose("Lantern\n1080p")
             waitUntilPlaying()
@@ -557,6 +558,7 @@ class PlayerTest : AppTest() {
             assertEquals("https://files.test/1080", call.url)
             assertTrue(call.title.contains("S2 E4"))
             assertTrue(requireNotNull(call.positionMs) >= 123_000L)
+            assertTrue(call.pendingKey.isNotEmpty())
 
             pressBack()
             waitUntilFocused("details-action")
@@ -566,9 +568,26 @@ class PlayerTest : AppTest() {
         }
 
     @Test
+    fun `when an external player reports completion without a position, the video is marked as watched`() =
+        onDetails {
+            window.externalResult = ExternalPlayerResult.Completed
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            engines.last().seekTo(123_000)
+            waitForIdle()
+            pressKey(Key.DirectionUp)
+            chooseMore("Open in external player")
+            waitForTag("streams-list")
+            pressBack()
+            waitUntilFocused("details-action")
+            waitForText("Play S2 E5")
+        }
+
+    @Test
     fun `when an external player returns no position, the handoff position stays`() =
         onDetails {
-            window.externalReturnedPositionMs = null
+            window.externalResult = ExternalPlayerResult.None
             press("details-action")
             choose("Lantern\n1080p")
             waitUntilPlaying()
@@ -625,6 +644,123 @@ class PlayerTest : AppTest() {
             val call = window.externalCalls.single()
             assertEquals("https://files.test/1080", call.url)
             assertNull(call.positionMs)
+        }
+
+    @Test
+    fun `a video that plays is offered to the small window, and leaving the player takes it back`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.offered?.entersByItself == true }
+            val video = checkNotNull(window.smallWindow.offered)
+            assertTrue(video.isPlaying)
+            assertEquals("Pause", video.toggleLabel)
+            assertTrue(video.right > video.left && video.bottom > video.top)
+
+            runOnUiThread { video.onTogglePlay() }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.offered?.isPlaying == false }
+            assertFalse(engines.last().state.value.wantsToPlay)
+            assertEquals("Play", window.smallWindow.offered?.toggleLabel)
+            assertFalse(checkNotNull(window.smallWindow.offered).entersByItself)
+
+            engines.last().play()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.offered?.entersByItself == true }
+            openEpisodes()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.offered?.entersByItself == false }
+            pressBack()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.offered?.entersByItself == true }
+            pressBack()
+            pressBack()
+            waitUntilFocused("details-action")
+            waitForIdle()
+            assertEquals(null, window.smallWindow.offered)
+        }
+
+    @Test
+    fun `the menu makes the window small, also while paused`() {
+        window.smallWindow.available = true
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            engines.last().pause()
+            pressKey(Key.DirectionUp)
+            chooseMore("Picture-in-picture")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.isActive.value }
+        }
+    }
+
+    @Test
+    fun `the menu has no small window where there is none`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            waitForTag("player-more")
+            onNode(hasClickAction() and hasAnyAncestor(hasTestTag("player-more"))).performSemanticsAction(SemanticsActions.OnClick)
+            waitForText("Statistics")
+            onAllNodes(hasText("Picture-in-picture")).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        }
+
+    @Test
+    fun `the small window shows the picture alone, and the next episode still follows`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            val engine = engines.single()
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-play")
+            window.smallWindow.enter()
+            waitForIdle()
+            // The layer that takes keys and taps is gone with the controls, hidden or not.
+            onAllNodesWithTag("player-picture").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            onNodeWithTag("simulated-picture").assertExists()
+
+            val asked = requests.size
+            engine.pause()
+            engine.seekTo(7_180_000)
+            // The offer is due once the streams of the next episode are asked for.
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { requests.size >= asked + 3 }
+            waitForIdle()
+            onAllNodesWithTag("player-next-up").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            engine.play()
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.opened.size == 2 }
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engine.state.value.isMoving }
+            waitForIdle()
+            onAllNodesWithTag("player-opening").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+            assertTrue(window.smallWindow.isActive.value)
+
+            // Back at full size, the controls are not open.
+            window.smallWindow.isActive.value = false
+            waitUntilFocused("player-picture")
+        }
+
+    @Test
+    fun `the end of the last episode closes the small window and the player`() =
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            openEpisodes()
+            press("episodes-s2e6")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().opened.size == 2 }
+            waitUntilPlaying()
+            window.smallWindow.closesAtOnce = false
+            window.smallWindow.enter()
+            waitForIdle()
+            engines.single().seekTo(7_199_000)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.closed > 0 }
+            waitForIdle()
+            // No page of the app is laid out in the small window, however long it takes to close.
+            onAllNodesWithTag("details").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+
+            window.smallWindow.isActive.value = false
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().isReleased }
+            waitUntilFocused("details-action")
+            assertEquals(1, window.smallWindow.closed)
         }
 
     /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */

@@ -62,7 +62,7 @@ for (const name of ['normal', 'rough', 'many'] as const) {
 
 describe('everything that is listed', () => {
   // The add-ons whose answers have to be right; broken, flaky and down have tests of their own.
-  const sound: Role[] = ['main', 'overlap', 'live', 'anime', 'slow'];
+  const sound: Role[] = ['main', 'overlap', 'live', 'anime', 'slow', 'collections'];
   const line = withLineUp(sound, 14000, { slowMs: 0 });
   const pictures = new Set<string>();
   const local = (url: string | undefined, where: string): void => {
@@ -70,13 +70,26 @@ describe('everything that is listed', () => {
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/(assets|media|subs|odd|guarded)\//, where);
     if (url.includes('/assets/')) pictures.add(new URL(url).pathname.slice('/assets/'.length));
   };
+  const localEntry = (entry: MetaPreview | MetaDetail): void => {
+    for (const url of [entry.poster, entry.background, entry.logo]) local(url, entry.id);
+    // Two are broken on purpose, see the README; `main.test.ts` holds them.
+    if (!/missing\.webp$|oversized\.gif$/.test(entry.animatedPoster ?? ''))
+      local(entry.animatedPoster, entry.id);
+    for (const item of entry.collection?.items ?? []) localEntry(item);
+  };
 
   const listOf = async (role: Role): Promise<MetaPreview[]> => {
     const all: MetaPreview[] = [];
     for (const { type, id, extra = [] } of (await line.manifest(role)).catalogs) {
       const required = extra.find((one) => one.isRequired);
       const fixed =
-        required?.name === 'genre' ? `genre=${required.options?.[0]}` : required ? 'search=a' : '';
+        required?.name === 'genre'
+          ? `genre=${required.options?.[0]}`
+          : required?.name === 'similar'
+            ? 'similar=dodo%3Aneon-monsoon'
+            : required
+              ? 'search=a'
+              : '';
       const page = (skip: number) =>
         line.catalog(
           role,
@@ -109,8 +122,7 @@ describe('everything that is listed', () => {
         const meta: MetaDetail = await line.meta(role, entry.type, encodeURIComponent(entry.id));
         assert.equal(meta.id, entry.id);
         assert.equal(meta.type, entry.type);
-        for (const one of [entry, meta])
-          for (const url of [one.poster, one.background, one.logo]) local(url, entry.id);
+        for (const one of [entry, meta]) localEntry(one);
         for (const trailer of meta.trailerStreams ?? [])
           if (!trailer.ytId) local(trailer.url, entry.id);
         const videos = meta.videos ?? [];

@@ -61,22 +61,48 @@ abstract class WindowScreenshotTest : AppTest() {
     @AfterTest
     fun restoreLocale() = Locale.setDefault(DeviceLocale)
 
+    protected val collectionFixture = CollectionFixture()
+
     override val addons by lazy {
         ScriptedAddons(
             listOf(
                 LineUps.main(),
                 LineUps.overlap(),
                 LineUps.streams(),
-                Cinema.addon(isAnime = withAnime, hasImdbIds = withTrakt),
+                Cinema.addon(
+                    isAnime = withAnime,
+                    hasImdbIds = withTrakt,
+                    isRich = withRich,
+                    isExtended = { withExtended },
+                    seasonPosters = { seasonPosters },
+                ),
                 Cinema.trakt(),
+                Cinema.similar(),
             ) +
-                StreamAddons.all() + StreamAddons.chorus(),
+                StreamAddons.all() + StreamAddons.chorus() + StreamAddons.reef(NOW_MILLIS) + listOf(collectionFixture.addon),
         )
     }
+
+    protected var withCollection = false
 
     /** Home has something to show; everywhere else it only stands behind what the picture is about. */
     protected var withCinema = false
     protected var withStreams = false
+
+    /** With [withStreams], an add-on that says enough about its streams for every filter. */
+    protected var withExtendedStreams = false
+
+    /** A series of the cinema says all an extended add-on can. */
+    protected var withRich = false
+
+    /** It has named seasons, people with roles and facts about episodes. */
+    protected var withExtended = false
+
+    /** The series of the cinema has posters of its seasons. */
+    protected var seasonPosters = Cinema.SeasonPosters.None
+
+    /** Another add-on lists similar titles. */
+    protected var withSimilar = false
 
     /** The series of the cinema are anime, so the player asks about AniSkip. */
     protected var withAnime = false
@@ -92,11 +118,14 @@ abstract class WindowScreenshotTest : AppTest() {
 
     override suspend fun prepare() {
         useScriptedPhone()
+        if (withCollection) install(ProfileId(1), "collection")
         if (!withCinema) return
         val koin = GlobalContext.get()
         install(ProfileId(1), "cinema")
+        if (withSimilar) install(ProfileId(1), "likes")
         asksTrakt?.let { koin.get<SettingsStore>().setAsksTrakt(it) }
         if (withStreams) install(ProfileId(1), *StreamAddons.all().map { it.name }.toTypedArray())
+        if (withExtendedStreams) install(ProfileId(1), "reef")
         if (withSubtitles) {
             install(ProfileId(1), "chorus")
             koin.get<ProfileStore>().load()

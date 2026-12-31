@@ -60,6 +60,8 @@ import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
+import app.dodora.dodostream.shared.title.gridArtwork
+import app.dodora.dodostream.shared.title.gridShape
 import app.dodora.dodostream.shared.title.minutesLeft
 import app.dodora.dodostream.shared.title.progress
 import app.dodora.dodostream.shared.title.timeLeft
@@ -217,6 +219,7 @@ internal fun MyListPage(
             DodoMediaGrid(
                 items = ready.cards,
                 key = { it.key },
+                cardSize = remember(ready.cards) { ready.cards.map { it.title }.gridShape() },
                 focusId = "my-list",
                 state = grid,
                 contentPadding = contentPadding,
@@ -254,7 +257,7 @@ private fun TitleCard(
         DodoGridCard(
             imageUrl = card.title.posterUrl,
             title = card.title.name,
-            artwork = artwork,
+            artwork = card.title.gridArtwork(artwork),
             subtitle = card.stateText() ?: card.title.year,
             badge = if (listed.hasNewEpisode) stringResource(Res.string.library_new) else null,
             progress = listed.next?.position?.progress,

@@ -2,12 +2,15 @@ package app.dodora.dodostream.shared
 
 import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
+import app.dodora.dodostream.core.model.streams.GIGABYTE
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 /** Invented add-ons with nothing but streams, written the way real ones do it. */
 object StreamAddons {
@@ -85,6 +88,58 @@ object StreamAddons {
             )
         }
 
+    /** Says about its streams all an extended add-on can, except for the last one, which says nothing. */
+    fun reef(nowMillis: Long) =
+        addon("reef") {
+            listOf(
+                stream(
+                    "Reef Fresh",
+                    null,
+                    "fresh",
+                    hints =
+                        hints(
+                            true,
+                            "Kelp",
+                            "Tide Archive",
+                            published =
+                                nowMillis - 2.days.inWholeMilliseconds,
+                            gigabytes = 6.0,
+                        ),
+                ),
+                stream(
+                    "Reef Old",
+                    null,
+                    "old",
+                    hints =
+                        hints(
+                            false,
+                            "Harbour",
+                            "Harbour Index",
+                            published =
+                                nowMillis - 200.days.inWholeMilliseconds,
+                            gigabytes = 1.5,
+                        ),
+                ),
+                stream("Reef Plain", null, "plain"),
+            )
+        }
+
+    private fun hints(
+        cached: Boolean,
+        service: String,
+        indexer: String,
+        published: Long,
+        gigabytes: Double,
+    ): JsonObject =
+        buildJsonObject {
+            put("cached", cached)
+            put("service", service)
+            put("indexer", indexer)
+            put("publishDate", Instant.fromEpochMilliseconds(published).toString())
+            put("duration", 2400)
+            put("videoSize", (gigabytes * GIGABYTE).toLong())
+        }
+
     fun silent() = ScriptedAddon("pier", manifest("pier")) { AddonReply.Status(500) }
 
     /** Answers so late that no test waits for it. */
@@ -95,12 +150,14 @@ object StreamAddons {
         text: String?,
         file: String,
         group: String? = null,
+        hints: JsonObject? = null,
     ): JsonObject =
         buildJsonObject {
             put("name", name)
             text?.let { put("title", it) }
             put("url", "https://files.test/$file")
             group?.let { putJsonObject("behaviorHints") { put("bingeGroup", it) } }
+            hints?.let { put("behaviorHints", it) }
         }
 
     fun addon(

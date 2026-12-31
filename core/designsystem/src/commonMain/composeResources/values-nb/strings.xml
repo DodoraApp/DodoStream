@@ -357,6 +357,13 @@
     <string name="details_episodes">Episoder</string>
     <string name="details_people">Skuespillere og team</string>
     <string name="details_director">Regissør</string>
+    <string name="details_creator">Skaper</string>
+    <string name="details_guest_star">Gjesterolle</string>
+    <string name="details_writer">Manus</string>
+    <string name="details_producer">Produsent</string>
+    <string name="details_composer">Komponist</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Oppsummering</string>
     <string name="details_trailers">Trailere</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Merk som sett</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Størrelse</string>
     <string name="streams_all">Alle</string>
     <string name="streams_up_to">Opptil %1$d GB</string>
+    <string name="streams_order">Rekkefølge</string>
+    <string name="streams_order_sent">Som tillegget sender</string>
+    <string name="streams_order_largest">Største først</string>
+    <string name="streams_order_smallest">Minste først</string>
+    <string name="streams_order_newest">Nyeste først</string>
+    <string name="streams_ready">Klar til avspilling</string>
+    <string name="streams_service">Tjeneste</string>
+    <string name="streams_source">Kilde</string>
+    <string name="streams_age">Alder</string>
+    <string name="streams_age_week">Opptil 1 uke</string>
+    <string name="streams_age_month">Opptil 1 måned</string>
+    <string name="streams_age_year">Opptil 1 år</string>
+    <string name="streams_rate">Datahastighet</string>
+    <string name="streams_up_to_rate">Opptil %1$d Mbit/s</string>
     <string name="streams_external">Åpnes i en annen app</string>
     <string name="streams_unsupported">Denne strømmen er en torrent eller magnetlenke. DodoStream bruker ikke peer-to-peer — velg en annen strøm.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gjesterolle: %1$s</item>
+        <item quantity="other">Gjesteroller: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer-strøm støttes ikke</item>
         <item quantity="other">%1$d peer-to-peer-strømmer støttes ikke</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Hopp over forhåndsvisningen</string>
     <string name="player_skip_credits">Hopp over rulleteksten</string>
     <string name="extras_question">Vise vurderinger, filmserier og lignende titler?</string>
+    <string name="extras_question_without_similar">Vise vurderinger og filmserier?</string>
     <string name="extras_source">Fra nettjenesten Trakt, uten konto.</string>
     <string name="extras_dialog">Slå på Trakt?</string>
     <string name="extras_dialog_adds">Dette kommer i tillegg</string>
     <string name="extras_dialog_adds_about">Vurderinger, kanal og status, filmserier og lignende titler. Du trenger ingen konto.</string>
+    <string name="extras_dialog_adds_about_without_similar">Vurderinger, kanal og status og filmserier. Du trenger ingen konto.</string>
     <string name="extras_dialog_sends">Dette får Trakt</string>
     <string name="extras_dialog_sends_about">IMDb-ID-en til hver tittel du åpner siden til, IP-adressen din og navnet og versjonen på appen.</string>
     <string name="extras_dialog_keeps">Dette sendes ikke</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Slå på</string>
     <string name="extras_no">Nei takk</string>
     <string name="extras_off">Vurderinger, filmserier og lignende titler fra Trakt er av</string>
+    <string name="extras_off_without_similar">Vurderinger og filmserier fra Trakt er av</string>
     <string name="extras_similar">Lignende titler</string>
     <string name="extras_status_running">Pågår</string>
     <string name="extras_status_ended">Avsluttet</string>
     <string name="extras_status_cancelled">Kansellert</string>
+    <string name="rating_audience">%1$s publikum</string>
     <string name="extras_setting">Vurderinger, filmserier og lignende titler</string>
     <string name="aniskip_question">Vise en hopp over-knapp for anime?</string>
     <string name="aniskip_question_about">For mange episoder vet AniSkip når intro og outro spilles. Spilleren viser da en knapp for å hoppe over. Du kan endre dette i innstillingene.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">La det være av</string>
     <string name="player_picture_fill">Fyll skjermen</string>
     <string name="player_picture_whole">Vis hele bildet</string>
+    <string name="player_picture_in_picture">Bilde-i-bilde</string>
     <string name="player_playing">Spilles av</string>
     <string name="player_ends_at">Slutter %1$s</string>
     <string name="player_label_streams">Strømmer</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d trege · opptil %2$d ms</string>
     <string name="statistics_memory">Minne</string>
     <string name="streams_failed">Ble ikke spilt av</string>
+    <string-array name="date_weekdays">
+        <item>man.</item>
+        <item>tir.</item>
+        <item>ons.</item>
+        <item>tor.</item>
+        <item>fre.</item>
+        <item>lør.</item>
+        <item>søn.</item>
+    </string-array>
     <string-array name="date_months">
         <item>januar</item>
         <item>februar</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Åpnet skjerm</string>
     <string name="pushed_text">Validerer overganger mellom skjermer og gjenoppretting av fokus: Tilbake fører fokus tilbake til knappen som åpnet den.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Denne samlingen er tom</string>
+    <string name="collection_not_installed">Tilleggene for denne samlingen er ikke installert</string>
+    <string name="collection_part_empty">Denne delen er tom</string>
+    <string name="collection_nested">Samlinger</string>
 </resources>

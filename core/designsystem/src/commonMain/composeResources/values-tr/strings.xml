@@ -357,6 +357,13 @@
     <string name="details_episodes">Bölümler</string>
     <string name="details_people">Oyuncular ve ekip</string>
     <string name="details_director">Yönetmen</string>
+    <string name="details_creator">Yaratıcı</string>
+    <string name="details_guest_star">Konuk oyuncu</string>
+    <string name="details_writer">Senaryo</string>
+    <string name="details_producer">Yapımcı</string>
+    <string name="details_composer">Besteci</string>
+    <string name="details_filler">Dolgu</string>
+    <string name="details_recap">Özet</string>
     <string name="details_trailers">Fragmanlar</string>
     <string name="details_trailer">Fragman</string>
     <string name="details_mark_watched">İzlendi olarak işaretle</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Boyut</string>
     <string name="streams_all">Tümü</string>
     <string name="streams_up_to">En fazla %1$d GB</string>
+    <string name="streams_order">Sıralama</string>
+    <string name="streams_order_sent">Eklentinin gönderdiği gibi</string>
+    <string name="streams_order_largest">Önce en büyük</string>
+    <string name="streams_order_smallest">Önce en küçük</string>
+    <string name="streams_order_newest">Önce en yeni</string>
+    <string name="streams_ready">Oynatmaya hazır</string>
+    <string name="streams_service">Hizmet</string>
+    <string name="streams_source">Kaynak</string>
+    <string name="streams_age">Yaş</string>
+    <string name="streams_age_week">En fazla 1 hafta</string>
+    <string name="streams_age_month">En fazla 1 ay</string>
+    <string name="streams_age_year">En fazla 1 yıl</string>
+    <string name="streams_rate">Veri hızı</string>
+    <string name="streams_up_to_rate">En fazla %1$d Mbit/s</string>
     <string name="streams_external">Başka bir uygulamada açılır</string>
     <string name="streams_unsupported">Bu akış bir torrent veya magnet bağlantısı. DodoStream peer-to-peer kullanmaz — başka bir akış seç.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Konuk oyuncu: %1$s</item>
+        <item quantity="other">Konuk oyuncular: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer akış desteklenmiyor</item>
         <item quantity="other">%1$d peer-to-peer akış desteklenmiyor</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Önizlemeyi atla</string>
     <string name="player_skip_credits">Kapanış jeneriğini atla</string>
     <string name="extras_question">Puanlar, film serileri ve benzer yapımlar gösterilsin mi?</string>
+    <string name="extras_question_without_similar">Puanlar ve film serileri gösterilsin mi?</string>
     <string name="extras_source">Çevrimiçi hizmet Trakt'tan, hesapsız.</string>
     <string name="extras_dialog">Trakt açılsın mı?</string>
     <string name="extras_dialog_adds">Neler eklenir</string>
     <string name="extras_dialog_adds_about">Puanlar, kanal ve durum, film serileri ve benzer yapımlar. Hesap gerekmez.</string>
+    <string name="extras_dialog_adds_about_without_similar">Puanlar, kanal ve durum ile film serileri. Hesap gerekmez.</string>
     <string name="extras_dialog_sends">Trakt ne alır</string>
     <string name="extras_dialog_sends_about">Sayfasını açtığın her yapımın IMDb kimliğini, IP adresini, uygulamanın adını ve sürümünü.</string>
     <string name="extras_dialog_keeps">Bunun için ne gönderilmez</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Aç</string>
     <string name="extras_no">Hayır, teşekkürler</string>
     <string name="extras_off">Trakt'tan gelen puanlar, film serileri ve benzer yapımlar kapalı</string>
+    <string name="extras_off_without_similar">Trakt'tan gelen puanlar ve film serileri kapalı</string>
     <string name="extras_similar">Benzer yapımlar</string>
     <string name="extras_status_running">Sürüyor</string>
     <string name="extras_status_ended">Sona erdi</string>
     <string name="extras_status_cancelled">İptal edildi</string>
+    <string name="rating_audience">%1$s izleyici</string>
     <string name="extras_setting">Puanlar, film serileri ve benzer yapımlar</string>
     <string name="aniskip_question">Animelerde atlama düğmesi gösterilsin mi?</string>
     <string name="aniskip_question_about">AniSkip birçok bölümde açılış ve kapanışın ne zaman oynadığını bilir. Oynatıcı o sırada atlamak için bir düğme gösterir. Bunu ayarlardan değiştirebilirsin.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Kapalı kalsın</string>
     <string name="player_picture_fill">Ekranı doldur</string>
     <string name="player_picture_whole">Tüm görüntüyü göster</string>
+    <string name="player_picture_in_picture">Pencere içinde pencere</string>
     <string name="player_playing">Oynatılıyor</string>
     <string name="player_ends_at">Bitiş: %1$s</string>
     <string name="player_label_streams">Akışlar</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d yavaş · en fazla %2$d ms</string>
     <string name="statistics_memory">Bellek</string>
     <string name="streams_failed">Oynatılamadı</string>
+    <string-array name="date_weekdays">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
     <string-array name="date_months">
         <item>Ocak</item>
         <item>Şubat</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Açılan ekran</string>
     <string name="pushed_text">Ekran geçişlerini ve odak geri yüklemeyi doğrular: Geri, odağı onu açan düğmeye döndürür.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Bu koleksiyon boş</string>
+    <string name="collection_not_installed">Bu koleksiyonun eklentileri yüklü değil</string>
+    <string name="collection_part_empty">Bu bölüm boş</string>
+    <string name="collection_nested">Koleksiyonlar</string>
 </resources>

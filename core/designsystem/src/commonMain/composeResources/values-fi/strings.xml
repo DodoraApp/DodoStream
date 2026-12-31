@@ -357,6 +357,13 @@
     <string name="details_episodes">Jaksot</string>
     <string name="details_people">Näyttelijät ja tekijät</string>
     <string name="details_director">Ohjaaja</string>
+    <string name="details_creator">Luoja</string>
+    <string name="details_guest_star">Vierailija</string>
+    <string name="details_writer">Käsikirjoitus</string>
+    <string name="details_producer">Tuottaja</string>
+    <string name="details_composer">Säveltäjä</string>
+    <string name="details_filler">Täytejakso</string>
+    <string name="details_recap">Kertaus</string>
     <string name="details_trailers">Trailerit</string>
     <string name="details_trailer">Traileri</string>
     <string name="details_mark_watched">Merkitse katsotuksi</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Koko</string>
     <string name="streams_all">Kaikki</string>
     <string name="streams_up_to">Enintään %1$d Gt</string>
+    <string name="streams_order">Järjestys</string>
+    <string name="streams_order_sent">Lisäosan järjestys</string>
+    <string name="streams_order_largest">Suurimmat ensin</string>
+    <string name="streams_order_smallest">Pienimmät ensin</string>
+    <string name="streams_order_newest">Uusimmat ensin</string>
+    <string name="streams_ready">Heti toistettavissa</string>
+    <string name="streams_service">Palvelu</string>
+    <string name="streams_source">Lähde</string>
+    <string name="streams_age">Ikä</string>
+    <string name="streams_age_week">Enintään 1 viikko</string>
+    <string name="streams_age_month">Enintään 1 kuukausi</string>
+    <string name="streams_age_year">Enintään 1 vuosi</string>
+    <string name="streams_rate">Datanopeus</string>
+    <string name="streams_up_to_rate">Enintään %1$d Mbit/s</string>
     <string name="streams_external">Avautuu toisessa sovelluksessa</string>
     <string name="streams_unsupported">Tämä striimi on torrent- tai magnetlinkki. DodoStream ei käytä vertaisverkkoa — valitse toinen striimi.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Vierailija: %1$s</item>
+        <item quantity="other">Vierailijat: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d vertaisverkkostriimi ei tueta</item>
         <item quantity="other">%1$d vertaisverkkostriimiä ei tueta</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Ohita esikatselu</string>
     <string name="player_skip_credits">Ohita lopputekstit</string>
     <string name="extras_question">Näytetäänkö arviot, elokuvasarjat ja samankaltaiset?</string>
+    <string name="extras_question_without_similar">Näytetäänkö arviot ja elokuvasarjat?</string>
     <string name="extras_source">Trakt-verkkopalvelusta, ilman tiliä.</string>
     <string name="extras_dialog">Otetaanko Trakt käyttöön?</string>
     <string name="extras_dialog_adds">Mitä tulee lisää</string>
     <string name="extras_dialog_adds_about">Arviot, kanava ja tila, elokuvasarjat ja samankaltaiset nimikkeet. Tiliä ei tarvita.</string>
+    <string name="extras_dialog_adds_about_without_similar">Arviot, kanava ja tila sekä elokuvasarjat. Tiliä ei tarvita.</string>
     <string name="extras_dialog_sends">Mitä Trakt saa</string>
     <string name="extras_dialog_sends_about">Jokaisen avatun nimikkeen IMDb-tunnuksen, IP-osoitteen sekä sovelluksen nimen ja version.</string>
     <string name="extras_dialog_keeps">Mitä ei lähetetä tätä varten</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Ota käyttöön</string>
     <string name="extras_no">Ei kiitos</string>
     <string name="extras_off">Traktin arviot, elokuvasarjat ja samankaltaiset nimikkeet ovat pois päältä</string>
+    <string name="extras_off_without_similar">Traktin arviot ja elokuvasarjat ovat pois päältä</string>
     <string name="extras_similar">Samankaltaisia</string>
     <string name="extras_status_running">Jatkuu</string>
     <string name="extras_status_ended">Päättynyt</string>
     <string name="extras_status_cancelled">Lopetettu</string>
+    <string name="rating_audience">%1$s yleisö</string>
     <string name="extras_setting">Arviot, elokuvasarjat ja samankaltaiset</string>
     <string name="aniskip_question">Näytetäänkö animessa ohituspainike?</string>
     <string name="aniskip_question_about">AniSkip tietää monista jaksoista, milloin alku- ja lopputunnus alkavat. Soitin näyttää silloin ohituspainikkeen. Tämän voi muuttaa asetuksissa.</string>
@@ -447,6 +476,7 @@
     <string name="aniskip_question_no">Pidä pois päältä</string>
     <string name="player_picture_fill">Täytä näyttö</string>
     <string name="player_picture_whole">Näytä koko kuva</string>
+    <string name="player_picture_in_picture">Kuva kuvassa</string>
     <string name="player_playing">Toistetaan</string>
     <string name="player_ends_at">Päättyy %1$s</string>
     <string name="player_label_streams">Striimit</string>
@@ -468,6 +498,15 @@
     <string name="statistics_interface_value">%1$d hidasta ruutua · enintään %2$d ms</string>
     <string name="statistics_memory">Muisti</string>
     <string name="streams_failed">Toisto ei onnistunut</string>
+    <string-array name="date_weekdays">
+        <item>ma</item>
+        <item>ti</item>
+        <item>ke</item>
+        <item>to</item>
+        <item>pe</item>
+        <item>la</item>
+        <item>su</item>
+    </string-array>
     <string-array name="date_months">
         <item>tammikuuta</item>
         <item>helmikuuta</item>
@@ -609,4 +648,10 @@
     <string name="pushed_title">Uusi näyttö</string>
     <string name="pushed_text">Varmistaa näyttösiirtymät ja kohdistuksen palautuksen: Takaisin palauttaa kohdistuksen painikkeeseen, josta se avattiin.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Tämä kokoelma on tyhjä</string>
+    <string name="collection_not_installed">Tämän kokoelman lisäosia ei ole asennettu</string>
+    <string name="collection_part_empty">Tämä osio on tyhjä</string>
+    <string name="collection_nested">Kokoelmat</string>
 </resources>

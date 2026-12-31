@@ -66,8 +66,11 @@ import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.navigation.RenameRowRoute
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
+import app.dodora.dodostream.shared.title.animatedPicture
+import app.dodora.dodostream.shared.title.cardSize
 import app.dodora.dodostream.shared.title.episodeText
 import app.dodora.dodostream.shared.title.filledWith
+import app.dodora.dodostream.shared.title.picture
 import app.dodora.dodostream.shared.title.timeLeft
 import app.dodora.dodostream.shared.title.toStageTitle
 import com.composables.icons.lucide.Check
@@ -278,7 +281,7 @@ private fun CatalogRail(
     LaunchedEffect(row.key) { rail.actions.comeNear(row.key) }
     DodoLoadingFade(
         isLoading = row.titles == null,
-        placeholder = { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), hasMenu = rail.touch) },
+        placeholder = { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), named = true, hasMenu = rail.touch) },
         waits = false,
     ) { TitleRail(row.key, row.titles.orEmpty(), row.isLandscape, rail, onShowAll.takeIf { row.hasMore }) }
 }
@@ -286,7 +289,7 @@ private fun CatalogRail(
 /** The place of the first rows, below the room for the hero. */
 @Composable
 private fun HomeSkeleton(contentPadding: PaddingValues) {
-    Column(Modifier.fillMaxSize().padding(contentPadding), verticalArrangement = Arrangement.Bottom) { DodoMediaRailSkeleton() }
+    Column(Modifier.fillMaxSize().padding(contentPadding), verticalArrangement = Arrangement.Bottom) { DodoMediaRailSkeleton(named = true) }
 }
 
 /** Where a title is in several places, the hero and the library know most about it and come last. */
@@ -385,23 +388,25 @@ private fun TitleRail(
     idOf: (ShownTitle) -> TitleId? = { null },
 ) {
     val actions = rail.actions
-    val size = if (isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
+    val rowSize = if (isLandscape) MediaCardSize.Landscape else MediaCardSize.Poster
     DodoMediaRail(
         title = rail.name,
         items = titles,
         key = { it.key },
-        cardSize = size,
+        cardSize = rowSize,
         modifier = Modifier.testTag("home-$key"),
         focusId = "home-$key",
         onShowAll = onShowAll,
         menu = rail.titleMenu,
     ) { title ->
+        val size = title.cardSize(rowSize)
         idOf(title)?.let { FillWhileShown(it) }
         val stageTitle = title.toStageTitle()
         val items = titleActions(title, inMyList = title.key in rail.myList, actions = actions)
         DodoMenuAnchor(items = rail.cardMenu(items)) { openMenu ->
             MediaCard(
-                imageUrl = title.posterUrl,
+                imageUrl = title.picture(size),
+                animatedUrl = title.animatedPicture,
                 title = title.name,
                 size = size,
                 onClick = { actions.open(title) },
@@ -438,15 +443,15 @@ private fun titleActions(
     title: ShownTitle,
     inMyList: Boolean,
     actions: HomeActions,
-): List<DodoMenuItem> =
-    listOf(
+): List<DodoMenuItem> {
+    val myList =
         DodoMenuItem(
             label = stringResource(if (inMyList) Res.string.title_my_list_remove else Res.string.title_my_list_add),
             onClick = { actions.toggleMyList(title) },
             icon = if (inMyList) Lucide.Check else Lucide.Plus,
-        ),
-        detailsAction(title, actions),
-    )
+        )
+    return listOfNotNull(myList.takeIf { !title.isCollection }, detailsAction(title, actions))
+}
 
 @Composable
 private fun detailsAction(

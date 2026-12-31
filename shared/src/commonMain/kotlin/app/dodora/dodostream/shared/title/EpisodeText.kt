@@ -14,10 +14,13 @@ import app.dodora.dodostream.core.model.rules.SPECIALS
 import app.dodora.dodostream.core.model.rules.isReleased
 import org.jetbrains.compose.resources.stringResource
 
-/** "Season 2", "Specials", or "Episodes" for those without a season. */
+/** The name the add-on [sent], else "Season 2", "Specials", or "Episodes" for those without a season. */
 @Composable
-internal fun seasonName(number: Int?): String =
-    when (number) {
+internal fun seasonName(
+    number: Int?,
+    sent: String? = null,
+): String =
+    sent ?: when (number) {
         null -> stringResource(Res.string.details_episodes)
         SPECIALS -> stringResource(Res.string.details_specials)
         else -> stringResource(Res.string.details_season, number)
