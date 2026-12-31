@@ -232,6 +232,7 @@ CREATE TABLE home_row(
   addon_id INTEGER REFERENCES addon(id) ON DELETE CASCADE,
   sort_order INTEGER, name TEXT,
   visibility TEXT CHECK(visibility IN('shown','hidden')),   -- NULL = automatic
+  launcher INTEGER,                                         -- on the home screen of the TV: 1 or 0; NULL = automatic
   PRIMARY KEY(profile_id,row_key)
 ) WITHOUT ROWID;
 CREATE TABLE recent_search(
@@ -526,6 +527,7 @@ The stores of `library`, `playback`, `request` and `cache` hide the generated cl
 - `dodoVerify` runs `:core:data:verifySqlDelightMigration`.
 - A second test opens `1.db` with data, migrates and compares the content.
 - Version 2 added the stream filters and the order to `series_choice`.
+- Version 3 added the choice for the home screen of the TV to `home_row`.
 - `cache.db` has no migrations. A wrapper schema carries `CACHE_VERSION`; another version drops and recreates the tables. A test compares a checksum of the CREATE statements, so nobody forgets to raise it.
 
 ### 3.7 Damaged database

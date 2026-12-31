@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Os mesmos títulos de outra linha</string>
     <string name="home_row_empty">Sem títulos de momento</string>
     <string name="home_row_original_name">Usar o nome original</string>
+    <string name="home_launcher_add">Mostrar no ecrã inicial da TV</string>
+    <string name="home_launcher_remove">Remover do ecrã inicial da TV</string>
+    <string name="home_launcher_on">No ecrã inicial da TV</string>
     <string name="home_highlights">Destaques</string>
     <string name="home_highlights_about">Títulos grandes no topo</string>
     <string name="home_reset">Repor o automático</string>

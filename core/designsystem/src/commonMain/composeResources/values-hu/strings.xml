@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Ugyanazok a címek, mint egy másik sorban</string>
     <string name="home_row_empty">Jelenleg nincsenek címek</string>
     <string name="home_row_original_name">Eredeti név használata</string>
+    <string name="home_launcher_add">Megjelenítés a TV kezdőképernyőjén</string>
+    <string name="home_launcher_remove">Eltávolítás a TV kezdőképernyőjéről</string>
+    <string name="home_launcher_on">A TV kezdőképernyőjén</string>
     <string name="home_highlights">Kiemelések</string>
     <string name="home_highlights_about">Nagy címek felül</string>
     <string name="home_reset">Visszaállítás automatikusra</string>

@@ -21,3 +21,6 @@ internal fun ProvideAppLanguage(
 /** Makes the language with this ISO 639 [code] the one of the process while composing, so that what follows already has it. */
 @Composable
 internal expect fun UseLocale(code: String?)
+
+/** The same for work while the app is closed. */
+internal expect fun setLocale(code: String?)

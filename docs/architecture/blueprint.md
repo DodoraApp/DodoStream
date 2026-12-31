@@ -96,6 +96,16 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Shown first from stored data. A missing description costs one request per metadata add-on, only after the wait, and is then cached.
 - On touch there is no focus, so the menu of the card shows the same details.
 
+#### Rows on the home screen of Android TV
+
+- Every row of Home can also be a row on the home screen of Android TV, for each profile. "Edit Home" has "Show on TV home screen" in the menu of a row, and says at the row that it is there. Hiding a row on Home does not change this, and neither does "Reset".
+- **Without a choice** it is Continue Watching of the first profile without a PIN. A profile with a PIN shows nothing until somebody chooses a row, because everybody in the room sees the home screen.
+- **Name:** the profile and the row, "Mia · Continue Watching". With one profile only the row.
+- Android shows the first row of an app by itself and asks once for each further one. After a no the row counts as not chosen. A row somebody removes on the home screen itself is offered again in "Edit Home".
+- **A press** switches to the profile of the row, which asks for its PIN. A card of Continue Watching goes on playing; if it has moved on by then, the current episode counts. Every other card opens its page.
+- **Up to date:** written when the app closes, from what is on the device. Chosen catalogs are asked for once a day.
+- Google TV decides itself whether it shows such rows. The programme "Play next" of Android is not used.
+
 ### Search and catalog
 
 - Typing sends **no requests**. Suggestions come from recent searches, My List, History and stored catalogs.

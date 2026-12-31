@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Stessi titoli di un'altra riga</string>
     <string name="home_row_empty">Nessun titolo al momento</string>
     <string name="home_row_original_name">Usa nome originale</string>
+    <string name="home_launcher_add">Mostra nella schermata Home della TV</string>
+    <string name="home_launcher_remove">Rimuovi dalla schermata Home della TV</string>
+    <string name="home_launcher_on">Nella schermata Home della TV</string>
     <string name="home_highlights">In evidenza</string>
     <string name="home_highlights_about">Titoli grandi in alto</string>
     <string name="home_reset">Ripristina modalità automatica</string>

@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Gleiche Titel wie eine andere Reihe</string>
     <string name="home_row_empty">Zurzeit ohne Titel</string>
     <string name="home_row_original_name">Ursprünglichen Namen verwenden</string>
+    <string name="home_launcher_add">Auf dem TV-Startbildschirm zeigen</string>
+    <string name="home_launcher_remove">Vom TV-Startbildschirm entfernen</string>
+    <string name="home_launcher_on">Auf dem TV-Startbildschirm</string>
     <string name="home_highlights">Highlights</string>
     <string name="home_highlights_about">Große Titel ganz oben</string>
     <string name="home_reset">Auf Automatik zurücksetzen</string>

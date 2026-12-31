@@ -14,6 +14,8 @@ import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.rules.HomeLayout
 import app.dodora.dodostream.core.model.rules.HomeRowId
 import app.dodora.dodostream.core.model.rules.HomeRowKeys
+import app.dodora.dodostream.shared.launcher.LauncherRows
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -40,6 +42,8 @@ internal data class EditedRow(
     val presence: Presence,
     /** Titles somebody took out of Continue Watching. */
     val removedTitles: Int = 0,
+    /** Whether it is also on the home screen of the TV. Null where there is none that takes rows. */
+    val isOnLauncher: Boolean? = null,
 ) {
     enum class Presence {
         Shown,
@@ -63,6 +67,7 @@ internal class EditHomeViewModel(
     journal: JournalRepository,
     lists: ListRepository,
     private val layouts: HomeLayoutStore,
+    private val launcher: LauncherRows,
 ) : ViewModel() {
     /** What is known of a catalog; without an entry nothing is stored. */
     private class Known(
@@ -81,6 +86,16 @@ internal class EditHomeViewModel(
                 Known(catalogs, catalogs.mapNotNull { row -> catalogStore.storedTitles(row)?.let { row.key to it } }.toMap())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), null)
 
+    private val onLauncher = MutableStateFlow<Set<String>?>(null)
+
+    init {
+        viewModelScope.launch { readLauncher() }
+    }
+
+    private suspend fun readLauncher() {
+        if (launcher.isSupported) onLauncher.value = launcher.visible(profile)
+    }
+
     /** Null until the database has answered. */
     val state: StateFlow<EditHomeState?> =
         combine(
@@ -88,7 +103,8 @@ internal class EditHomeViewModel(
             layouts.layout(profile),
             journal.continueRow(profile).map { it.shown.isEmpty() to it.hidden.size }.distinctUntilChanged(),
             lists.myList(profile).map { it.isEmpty() }.distinctUntilChanged(),
-        ) { known, layout, (isNothingToContinue, removed), isListEmpty ->
+            onLauncher,
+        ) { known, layout, (isNothingToContinue, removed), isListEmpty, onLauncher ->
             if (known == null) return@combine null
             val catalogs = known.catalogs.associateBy { it.key }
             val rows = automaticRows(known.catalogs).associateBy { it.key }
@@ -111,9 +127,16 @@ internal class EditHomeViewModel(
                                 isEmpty -> EditedRow.Presence.Empty
                                 else -> EditedRow.Presence.Shown
                             }
-                        EditedRow(rows.getValue(key), catalog, layout.name(key), presence, if (key == HomeRowKeys.CONTINUE) removed else 0)
+                        EditedRow(
+                            id = rows.getValue(key),
+                            catalog = catalog,
+                            givenName = layout.name(key),
+                            presence = presence,
+                            removedTitles = if (key == HomeRowKeys.CONTINUE) removed else 0,
+                            isOnLauncher = onLauncher?.contains(key),
+                        )
                     },
-                isAdjusted = layout.changes.isNotEmpty(),
+                isAdjusted = layout.isArranged,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), null)
 
@@ -146,6 +169,16 @@ internal class EditHomeViewModel(
         viewModelScope.launch {
             val rows = rowsToHide(row.id, known.catalogs, layouts.layout(profile).first(), known::repeated)
             val _ = layouts.show(profile, rows, isShown = false)
+        }
+    }
+
+    fun showOnLauncher(
+        row: EditedRow,
+        isShown: Boolean,
+    ) {
+        viewModelScope.launch {
+            if (isShown) launcher.add(profile, row.id) else launcher.remove(profile, row.id)
+            readLauncher()
         }
     }
 

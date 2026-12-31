@@ -13,9 +13,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- An update of the app itself, after the user asked for it. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Rows of Home on the home screen of Android TV. The TV provider guards reading them as well as writing. -->
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
-    <!-- Whether there is a browser, or only the code for a phone helps. -->
     <queries>
+        <!-- Whether there is a home screen that takes rows. -->
+        <provider android:authorities="android.media.tv" />
+        <!-- Whether there is a browser, or only the code for a phone helps. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />

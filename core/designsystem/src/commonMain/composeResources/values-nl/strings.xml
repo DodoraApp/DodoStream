@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Dezelfde titels als een andere rij</string>
     <string name="home_row_empty">Nu geen titels</string>
     <string name="home_row_original_name">Oorspronkelijke naam gebruiken</string>
+    <string name="home_launcher_add">Tonen op startscherm van tv</string>
+    <string name="home_launcher_remove">Verwijderen van startscherm van tv</string>
+    <string name="home_launcher_on">Op startscherm van tv</string>
     <string name="home_highlights">Hoogtepunten</string>
     <string name="home_highlights_about">Grote titels bovenaan</string>
     <string name="home_reset">Terugzetten naar automatisch</string>

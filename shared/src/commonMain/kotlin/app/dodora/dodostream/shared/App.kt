@@ -122,6 +122,8 @@ import app.dodora.dodostream.shared.feature.tabs.TabsScaffold
 import app.dodora.dodostream.shared.feature.takeover.TakeoverFailedPage
 import app.dodora.dodostream.shared.feature.takeover.TakeoverPage
 import app.dodora.dodostream.shared.language.ProvideAppLanguage
+import app.dodora.dodostream.shared.launcher.LauncherLinks
+import app.dodora.dodostream.shared.launcher.LauncherRows
 import app.dodora.dodostream.shared.library.LibraryUpkeep
 import app.dodora.dodostream.shared.message.AppMessage
 import app.dodora.dodostream.shared.message.AppMessageHost
@@ -239,6 +241,29 @@ fun App(modifier: Modifier = Modifier) {
         }
     }
     val startDownload = rememberDownloadStart()
+    val launcherRows = koinInject<LauncherRows>()
+    val launcherLinks = koinInject<LauncherLinks>()
+    val launcherLink by launcherLinks.waiting.collectAsStateWithLifecycle()
+    LaunchedEffect(launcherLink, people.all.map { it.id }, navigator) {
+        val link = launcherLink ?: return@LaunchedEffect
+        val profile = people.all.firstOrNull { it.id.value == link.profile }
+        when (profile?.id) {
+            null -> {
+                launcherLinks.close()
+            }
+
+            active?.id -> {
+                val target = launcherRows.target(link)
+                navigator.closeAll()
+                if (target != null) play(target) else openTitle(link.title)
+                launcherLinks.close()
+            }
+
+            else -> {
+                choose(profile)
+            }
+        }
+    }
     val panelStrategies = remember { listOf(PanelSceneStrategy<NavKey>()) }
     val inputModeManager = LocalInputModeManager.current
 
@@ -279,7 +304,11 @@ fun App(modifier: Modifier = Modifier) {
                     profile = profile,
                     check = { profileStore.enter(profile.id, it) },
                     onRight = {},
-                    onClose = { asking = null },
+                    onClose = {
+                        asking = null
+                        // Without the PIN the card from the home screen of the TV stays closed.
+                        if (profileStore.profiles.value?.active?.id != profile.id) launcherLinks.close()
+                    },
                     onDelete = if (people.mayDeleteWithoutPin(profile)) ({ deleting = profile.id.value }) else null,
                 )
             }
