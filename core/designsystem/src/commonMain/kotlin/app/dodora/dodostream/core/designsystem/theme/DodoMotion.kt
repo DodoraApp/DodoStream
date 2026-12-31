@@ -48,6 +48,9 @@ object DodoMotion {
     /** How long "Skip intro" stays over the picture without the controls. */
     const val PLAYER_SKIP_MILLIS = 10_000L
 
+    /** How long volume or brightness stay on the picture after the finger is gone. */
+    const val PLAYER_LEVEL_MILLIS = 700L
+
     /** How long a page waits for the logo of a title. After that its name stays, also if a logo still comes. */
     const val LOGO_PATIENCE_MILLIS = 2_000L
 

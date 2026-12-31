@@ -1,5 +1,6 @@
 package app.dodora.dodostream.shared
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
 import app.dodora.dodostream.core.data.testing.ScriptedAddons
@@ -31,6 +33,7 @@ import java.util.Date
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** From the page of a title to the picture and back. */
@@ -654,6 +657,70 @@ class PlayerTest : AppTest() {
             waitUntilFocused("details-action")
             assertEquals(1, window.smallWindow.closed)
         }
+
+    @Test
+    fun `a finger sets the volume on the right and the brightness on the left, and the bar is on the other side`() =
+        onPhonePlayer {
+            showControls()
+            movePicture(x = 0.75f, from = 0.6f, to = 0.4f)
+            assertTrue(checkNotNull(window.volume) > 0.6f)
+            assertNull(window.brightness)
+            assertTrue(centerOf("player-level-volume") < Phone.width / 2)
+            // They would lie behind the bar.
+            onNodeWithTag("player-more").assertDoesNotExist()
+
+            val volume = window.volume
+            movePicture(x = 0.25f, from = 0.4f, to = 0.6f)
+            assertTrue(checkNotNull(window.brightness) < 0.4f)
+            assertEquals(volume, window.volume)
+            assertTrue(centerOf("player-level-brightness") > Phone.width / 2)
+
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { onAllNodesWithTag("player-level-brightness").fetchSemanticsNodes().isEmpty() }
+            showControls()
+            press("player-close")
+            waitForTag("details-action")
+            waitForIdle()
+            assertNull(window.brightness)
+        }
+
+    @Test
+    fun `a finger does not go beyond the ends, and sets nothing from the edge or where the volume is fixed`() =
+        onPhonePlayer {
+            movePicture(x = 0.75f, from = 0.1f, to = 0.9f)
+            assertEquals(0f, window.volume)
+            onNodeWithTag("player-level-value", useUnmergedTree = true).assertTextEquals("0")
+            movePicture(x = 0.75f, from = 0.9f, to = 0.1f)
+            assertEquals(1f, window.volume)
+            movePicture(x = 0.75f, from = 0.01f, to = 0.5f)
+            assertEquals(1f, window.volume)
+            window.volume = null
+            movePicture(x = 0.75f, from = 0.4f, to = 0.6f)
+            assertNull(window.volume)
+        }
+
+    private fun onPhonePlayer(test: SkikoComposeUiTest.() -> Unit) =
+        runApp(Phone) {
+            waitForTag("hero-action")
+            useTouch()
+            openCard("hero-action-1")
+            waitForTag("details-action")
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            test()
+        }
+
+    /** Along the height of the picture, all as parts of it. */
+    private fun SkikoComposeUiTest.movePicture(
+        x: Float,
+        from: Float,
+        to: Float,
+    ) {
+        onNodeWithTag("player").performTouchInput { swipe(Offset(width * x, height * from), Offset(width * x, height * to)) }
+        waitForIdle()
+    }
+
+    private fun SkikoComposeUiTest.centerOf(tag: String) = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center.x
 
     /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */
     private fun restless(): ScriptedAddon {

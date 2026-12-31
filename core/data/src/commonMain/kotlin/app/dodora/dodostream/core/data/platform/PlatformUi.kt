@@ -10,6 +10,17 @@ interface PlatformUi {
     /** The whole screen for a film: no system bars, and turned to its wide side on a phone. */
     fun setImmersive(enabled: Boolean)
 
+    /** How loud films are, from 0 to 1. Null on a device whose volume no app can set. */
+    fun volume(): Float?
+
+    fun setVolume(level: Float)
+
+    /** How bright the window is, from 0 to 1 in steps that look equal. */
+    fun brightness(): Float
+
+    /** Only for the window of the app. Null gives it back to the system. */
+    fun setBrightness(level: Float?)
+
     /** False on many TVs, which have only a placeholder that says so. */
     fun hasBrowser(): Boolean
 

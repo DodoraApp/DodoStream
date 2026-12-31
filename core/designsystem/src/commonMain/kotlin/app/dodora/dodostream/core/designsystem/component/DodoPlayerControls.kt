@@ -117,7 +117,10 @@ fun DodoPlayerControls(
     leading: List<DodoPlayerAction> = emptyList(),
     trailing: List<DodoPlayerAction> = emptyList(),
     more: List<DodoMenuItem> = emptyList(),
+    /** What a finger sets by moving up and down over the picture, without the controls. */
+    levels: DodoPlayerLevels? = null,
 ) {
+    val level = remember(levels) { levels?.let(::LevelState) }
     var isSkipFresh by remember(skip?.text) { mutableStateOf(true) }
     LaunchedEffect(skip?.text) {
         delay(DodoMotion.PLAYER_SKIP_MILLIS)
@@ -158,6 +161,7 @@ fun DodoPlayerControls(
                 .focusProperties { canFocus = !state.isVisible }
                 .focusable()
                 .pointerInput(state) { detectTapGestures { if (state.isVisible) state.hide() else state.show() } }
+                .setsLevels(level, onBegin = state::hide)
                 .testTag("player-picture"),
         )
         val hidden = if (isVisible) Modifier else Modifier.clearAndSetSemantics {}
@@ -178,7 +182,15 @@ fun DodoPlayerControls(
             }
         }
         // Hidden controls must not catch a finger.
-        if (!isVisible) Box(Modifier.fillMaxSize().pointerInput(state) { detectTapGestures { state.show() } })
+        if (!isVisible) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(state) { detectTapGestures { state.show() } }
+                    .setsLevels(level, onBegin = state::hide),
+            )
+        }
+        if (level != null) LevelBar(level)
         if (shownSkip != null) {
             val raised = playerControlsHeight() + DodoDimens.spacing.m
             DodoButton(

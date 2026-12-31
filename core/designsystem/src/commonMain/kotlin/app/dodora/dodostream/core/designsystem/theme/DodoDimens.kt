@@ -239,6 +239,14 @@ object DodoDimens {
         /** Between two chapters. */
         val seekGap: Dp = 3.dp
 
+        /** The bar for volume and brightness. */
+        val levelWidth: Dp = 48.dp
+        val levelTrackWidth: Dp = 6.dp
+        val levelTrackHeight: Dp = 108.dp
+
+        /** A finger that starts closer to the top or the bottom wants the bars of the system. */
+        val levelDeadEdge: Dp = 32.dp
+
         val statisticsLabel: Dp = 96.dp
         val statisticsWidth: Dp = 420.dp
     }

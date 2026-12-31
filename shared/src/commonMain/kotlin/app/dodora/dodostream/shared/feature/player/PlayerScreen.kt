@@ -352,6 +352,7 @@ private fun Playing(
             leading = trackActions(session, onChooseTracks),
             trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
             more = moreItems(session, onStatisticsToggle),
+            levels = koinInject<VideoWindow>().levels,
         )
         if (showsStatistics) {
             val edge = DodoDimens.player.edge
