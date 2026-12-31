@@ -7,6 +7,7 @@ import {
   checkJavaVersion,
   checkLanguageTable,
   checkNames,
+  checkNews,
 } from '../verify-conventions.mjs';
 
 const FEATURE = 'shared/src/commonMain/kotlin/app/dodora/dodostream/feature/home/Home.kt';
@@ -184,6 +185,15 @@ test('wants every language of the app in the table of the README', () => {
   const readme = '[Edit](https://example.test/composeResources/values-de/strings.xml)';
   assert.deepEqual(checkLanguageTable(readme, ['values', 'values-de', 'font']), []);
   assert.equal(checkLanguageTable(readme, ['values-de', 'values-fr'])[0].rule, 'language-table');
+});
+
+test('wants an entry in What is New for every minor version, not for a patch', () => {
+  const news = 'VersionNews(AppVersion(1, 3, 0), listOf(Novelty.Home))';
+  assert.deepEqual(checkNews('# comment\nversion=1.3.0\n', news), []);
+  assert.deepEqual(checkNews('version=1.3.2\n', news), []);
+  assert.equal(checkNews('version=1.4.0\n', news)[0].rule, 'news-entry');
+  assert.equal(checkNews('version=11.3.0\n', news)[0].rule, 'news-entry');
+  assert.equal(checkNews('', news)[0].rule, 'news-entry');
 });
 
 test('finds a blocked name however it is written, and only as whole words', () => {

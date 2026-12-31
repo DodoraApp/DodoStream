@@ -107,6 +107,7 @@ Conventional Commits, because the release workflow reads them. A pull request is
 
 - `fix` raises the patch version, `feat` the minor one. A breaking change (`feat!`) raises the minor version before 1.0 and the major one after it. Other types raise nothing.
 - `feat`, `fix` and `perf` titles become lines in the release notes, so write them for users.
+- A `feat` that people notice also goes into What's New, in the same pull request: a `Novelty` in the entry of the next minor version in `News.kt`, with its texts in every locale. `pnpm verify --only conventions` fails when a released minor version has no entry.
 - Never write a version or a tag by hand. For a version of choice, a commit gets the footer `Release-As: 1.0.0`.
 - Merging the release pull request and publishing a draft are the maintainer's decisions. See [releases](docs/releases.md).
 
