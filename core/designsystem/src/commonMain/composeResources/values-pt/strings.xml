@@ -482,6 +482,7 @@
     <string name="player_picture_in_picture">Ecrã no ecrã</string>
     <string name="player_playing">Em reprodução</string>
     <string name="player_ends_at">Termina às %1$s</string>
+    <string name="player_subtitles_in">Legendas: %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Próximo</string>
     <string name="player_label_more">Mais</string>

@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -44,6 +45,7 @@ import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberPresentationState
 import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.tracks.PictureFit
+import app.dodora.dodostream.core.model.tracks.PictureFormat
 import app.dodora.dodostream.shared.feature.player.PlaybackRequest
 import app.dodora.dodostream.shared.feature.player.PlaybackStatistics
 import app.dodora.dodostream.shared.feature.player.PlayerClock
@@ -130,6 +132,8 @@ class Media3PlayerEngine(
     override val state = _state.asStateFlow()
     private val _clock = MutableStateFlow(PlayerClock())
     override val clock = _clock.asStateFlow()
+    private val _picture = MutableStateFlow<PictureFormat?>(null)
+    override val picture = _picture.asStateFlow()
     override val receivedBytes: Long get() = connection.receivedBytes
     private val _tracks = MutableStateFlow<PlayerTracks?>(null)
     override val tracks = _tracks.asStateFlow()
@@ -348,6 +352,7 @@ class Media3PlayerEngine(
 
     private fun forgetTracks() {
         _tracks.value = null
+        _picture.value = null
         _subtitleLines.value = emptyList()
         subtitlePictures.value = emptyList()
     }
@@ -390,6 +395,8 @@ class Media3PlayerEngine(
         val playsSoundOnly = player.playbackState == Player.STATE_READY && !player.currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)
         val hadPicture = _state.value.id == request.id && _state.value.hasPicture
         publishClock()
+        // Before the first picture, the size may still be that of the stream before.
+        if (hasRendered) pictureFormat()?.let { _picture.value = it }
         _state.value =
             PlayerState(
                 id = request.id,
@@ -403,6 +410,20 @@ class Media3PlayerEngine(
         // A live stream goes on while it is paused.
         if (_state.value.isMoving || (_state.value.isLive && _state.value.hasPicture)) startTicker() else ticker?.cancel()
     }
+
+    /** Follows the quality of an adaptive stream. Null without a picture. */
+    private fun pictureFormat(): PictureFormat? {
+        val size = player.videoSize
+        if (size.width <= 0 || size.height <= 0) return null
+        val selected = player.currentTracks.selectedVideo()
+        val format = selected.find { it.width == size.width && it.height == size.height } ?: selected.firstOrNull()
+        return PictureFormat(size.width, size.height, format?.dynamicRange())
+    }
+
+    private fun Tracks.selectedVideo(): List<Format> =
+        groups.filter { it.type == C.TRACK_TYPE_VIDEO }.flatMap { group ->
+            (0 until group.length).filter(group::isTrackSelected).map(group::getTrackFormat)
+        }
 
     private fun publishClock() {
         _clock.value =

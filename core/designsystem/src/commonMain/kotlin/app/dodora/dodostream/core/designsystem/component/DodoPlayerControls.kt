@@ -69,7 +69,7 @@ class DodoPlayerControlsState {
         private set
 
     /** Counts what the user does, so the controls leave only after a while without any of it. */
-    internal var uses by mutableIntStateOf(0)
+    var uses by mutableIntStateOf(0)
         private set
 
     /** While a menu of the controls is open. */
@@ -86,6 +86,12 @@ class DodoPlayerControlsState {
 
     fun hide() {
         isVisible = false
+    }
+
+    /** A finger sets a level, which has no use for the controls. */
+    internal fun setLevel() {
+        hide()
+        uses++
     }
 }
 
@@ -107,6 +113,8 @@ fun DodoPlayerControls(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** What the picture and the sound are, for fingers. */
+    quality: String? = null,
     chapters: List<DodoVideoChapter> = emptyList(),
     skip: DodoPlayerSkip? = null,
     /** Set for a live stream. Its [time] ends at the live edge, or has no end if it cannot be sought. */
@@ -161,7 +169,7 @@ fun DodoPlayerControls(
                 .focusProperties { canFocus = !state.isVisible }
                 .focusable()
                 .pointerInput(state) { detectTapGestures { if (state.isVisible) state.hide() else state.show() } }
-                .setsLevels(level, onBegin = state::hide)
+                .setsLevels(level, onBegin = state::setLevel)
                 .testTag("player-picture"),
         )
         val hidden = if (isVisible) Modifier else Modifier.clearAndSetSemantics {}
@@ -173,7 +181,7 @@ fun DodoPlayerControls(
                 .focusProperties { canFocus = state.isVisible }
                 .testTag("player-controls"),
         ) {
-            Heading(title, subtitle, onBack) {
+            Heading(title, subtitle, quality, onBack) {
                 if (clock != null) TimeOfDay(clock, isShown = isVisible, endsIn = if (live == null) seek::leftMs else null)
             }
             Spacer(Modifier.weight(1f))
@@ -187,7 +195,7 @@ fun DodoPlayerControls(
                 Modifier
                     .fillMaxSize()
                     .pointerInput(state) { detectTapGestures { state.show() } }
-                    .setsLevels(level, onBegin = state::hide),
+                    .setsLevels(level, onBegin = state::setLevel),
             )
         }
         if (level != null) LevelBar(level)
@@ -248,6 +256,7 @@ internal fun playerControlsHeight() = if (isNarrow()) DodoDimens.player.controls
 private fun Heading(
     title: String,
     subtitle: String?,
+    quality: String?,
     onBack: () -> Unit,
     corner: @Composable () -> Unit,
 ) {
@@ -266,6 +275,15 @@ private fun Heading(
             DodoText(title, style = DodoTheme.typography.title, maxLines = 1)
             if (subtitle != null) {
                 DodoText(subtitle, style = DodoTheme.typography.body, color = DodoTheme.colors.onSurfaceVariant, maxLines = 1)
+            }
+            if (quality != null && LocalInputModeManager.current.inputMode == InputMode.Touch) {
+                DodoText(
+                    quality,
+                    Modifier.testTag("player-quality"),
+                    style = DodoTheme.typography.bodySmall,
+                    color = DodoTheme.colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
         }
         corner()

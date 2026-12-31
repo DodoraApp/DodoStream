@@ -1,5 +1,6 @@
 package app.dodora.dodostream.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -26,6 +28,9 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
@@ -58,6 +63,15 @@ class DodoPlayerAction(
     val description: String = label,
     /** Gets the focus when nothing else has it. */
     val isFirst: Boolean = false,
+    /** For fingers: what is chosen behind this button. */
+    val badge: DodoPlayerBadge? = null,
+)
+
+/** A few letters at the corner of a button, and the same in full for a screen reader. */
+@Immutable
+class DodoPlayerBadge(
+    val text: String,
+    val description: String,
 )
 
 /**
@@ -155,14 +169,51 @@ internal fun ActionButton(
     action: DodoPlayerAction,
     alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
 ) {
+    val badge = action.badge?.takeIf { LocalInputModeManager.current.inputMode == InputMode.Touch }
     Labelled(action.label, alignment = alignment) {
-        DodoIconButton(
-            icon = action.icon,
-            contentDescription = action.description,
-            onClick = action.onClick,
-            modifier = Modifier.screenFocus("player-${action.id}", initial = action.isFirst).testTag("player-${action.id}"),
-        )
+        // The badge is smaller than the button, so it moves and resizes nothing.
+        Box {
+            DodoIconButton(
+                icon = action.icon,
+                contentDescription = action.description,
+                onClick = action.onClick,
+                modifier =
+                    Modifier
+                        .screenFocus("player-${action.id}", initial = action.isFirst)
+                        .testTag("player-${action.id}")
+                        .then(if (badge == null) Modifier else Modifier.semantics { stateDescription = badge.description }),
+            )
+            if (badge != null) {
+                ButtonBadge(
+                    badge.text,
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = DodoDimens.player.badgeOverhangX, y = -DodoDimens.player.badgeOverhangY)
+                        .testTag("player-${action.id}-badge"),
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun ButtonBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = DodoTheme.colors
+    DodoText(
+        text = text,
+        modifier =
+            modifier
+                .background(colors.onSurface, CircleShape)
+                .padding(horizontal = DodoDimens.spacing.xs)
+                // The button says it already.
+                .semantics { hideFromAccessibility() },
+        style = DodoTheme.typography.label.copy(fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.sp),
+        color = colors.background,
+        maxLines = 1,
+    )
 }
 
 @Composable

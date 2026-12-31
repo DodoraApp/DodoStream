@@ -480,6 +480,7 @@
     <string name="player_picture_in_picture">Gambar dalam gambar</string>
     <string name="player_playing">Sedang diputar</string>
     <string name="player_ends_at">Berakhir pada %1$s</string>
+    <string name="player_subtitles_in">Subtitle: %1$s</string>
     <string name="player_label_streams">Stream</string>
     <string name="player_label_next">Berikutnya</string>
     <string name="player_label_more">Lainnya</string>

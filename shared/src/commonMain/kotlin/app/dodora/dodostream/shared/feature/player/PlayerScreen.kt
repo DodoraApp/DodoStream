@@ -335,11 +335,13 @@ private fun Playing(
         onBackCompleted = controls::hide,
     )
     val timeFormat = rememberTimeFormat()
+    val playing = rememberPlaying(session)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         DodoPlayerControls(
             state = controls,
             title = state.target.title.name,
             subtitle = state.target.episodeText(),
+            quality = playing.qualityLine(),
             isPlaying = player.wantsToPlay,
             live = if (state.isLive) live(session) else null,
             time = time,
@@ -349,11 +351,12 @@ private fun Playing(
             chapters = remember(state.chapters) { state.chapters.map { DodoVideoChapter(it.startMs, it.title) } },
             skip = state.skippable?.let { DodoPlayerSkip(stringResource(it.kind.skipText), session::skip) },
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
-            leading = trackActions(session, onChooseTracks),
+            leading = trackActions(playing, onChooseTracks),
             trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
             more = moreItems(session, onStatisticsToggle),
             levels = koinInject<VideoWindow>().levels,
         )
+        StartInfo(session, state, controls, playing, Modifier.align(Alignment.TopStart))
         if (showsStatistics) {
             val edge = DodoDimens.player.edge
             // Clear of the time of day, which comes and goes above it.
@@ -377,17 +380,25 @@ private fun Playing(
 /** Subtitles come first, so that they keep their place: one sound is no choice, and how many there are shows only later. */
 @Composable
 private fun trackActions(
-    session: PlaybackSession,
+    playing: PlayingNow,
     onChoose: (TracksKind) -> Unit,
-): List<DodoPlayerAction> {
-    val tracks by session.tracks.collectAsStateWithLifecycle()
-    val hasSounds by remember(tracks) { tracks.state.map { it.audio.size > 1 } }.collectAsStateWithLifecycle(false)
-    return listOfNotNull(
-        DodoPlayerAction("captions", Lucide.Captions, stringResource(Res.string.tracks_subtitles), { onChoose(TracksKind.Subtitles) }),
-        DodoPlayerAction("audio", Lucide.AudioLines, stringResource(Res.string.tracks_audio), { onChoose(TracksKind.Audio) })
-            .takeIf { hasSounds },
+): List<DodoPlayerAction> =
+    listOfNotNull(
+        DodoPlayerAction(
+            id = "captions",
+            icon = Lucide.Captions,
+            label = stringResource(Res.string.tracks_subtitles),
+            onClick = { onChoose(TracksKind.Subtitles) },
+            badge = playing.subtitles?.badge(),
+        ),
+        DodoPlayerAction(
+            id = "audio",
+            icon = Lucide.AudioLines,
+            label = stringResource(Res.string.tracks_audio),
+            onClick = { onChoose(TracksKind.Audio) },
+            badge = playing.audio?.language?.badge(),
+        ).takeIf { playing.sounds > 1 },
     )
-}
 
 @Composable
 private fun videoActions(

@@ -484,6 +484,7 @@
     <string name="player_picture_in_picture">Picture-in-picture</string>
     <string name="player_playing">Se redă</string>
     <string name="player_ends_at">Se termină la %1$s</string>
+    <string name="player_subtitles_in">Subtitrări: %1$s</string>
     <string name="player_label_streams">Stream-uri</string>
     <string name="player_label_next">Următorul</string>
     <string name="player_label_more">Mai mult</string>

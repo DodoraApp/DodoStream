@@ -247,6 +247,15 @@ object DodoDimens {
         /** A finger that starts closer to the top or the bottom wants the bars of the system. */
         val levelDeadEdge: Dp = 32.dp
 
+        /** How far the text at the start rises, and the soft shadow that keeps it readable on a bright picture. */
+        val startRise: Dp = 10.dp
+        val startShadow: Dp = 8.dp
+        val startShadowDrop: Dp = 1.dp
+
+        /** How far the badge of a button reaches beyond its upper corner, away from the symbol. */
+        val badgeOverhangX: Dp = 6.dp
+        val badgeOverhangY: Dp = 2.dp
+
         val statisticsLabel: Dp = 96.dp
         val statisticsWidth: Dp = 420.dp
     }
