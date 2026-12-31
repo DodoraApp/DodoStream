@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -125,6 +126,15 @@ internal fun LazyListState.scrolledPast(heroSize: Float): Float =
     } else {
         val second = layoutInfo.visibleItemsInfo.firstOrNull { it.index == 1 }
         if (second == null) Float.POSITIVE_INFINITY else heroSize - second.offset
+    }
+
+/** The same for a grid. */
+internal fun LazyGridState.scrolledPast(heroSize: Float): Float =
+    if (firstVisibleItemIndex == 0) {
+        firstVisibleItemScrollOffset.toFloat()
+    } else {
+        val second = layoutInfo.visibleItemsInfo.firstOrNull { it.index == 1 }
+        if (second == null) Float.POSITIVE_INFINITY else heroSize - second.offset.y
     }
 
 /** Scrolls to the item at [index] unless it is whole between [top] and the navigation at the bottom. */
@@ -327,7 +337,7 @@ private fun TouchActions(
     }
 }
 
-private val NarrowNameSizes = listOf(NameSize(56, 1), NameSize(48, 2), NameSize(40, 3), NameSize(32, 3), NameSize(26, 4))
+internal val NarrowNameSizes = listOf(NameSize(56, 1), NameSize(48, 2), NameSize(40, 3), NameSize(32, 3), NameSize(26, 4))
 private val TEXT_TO_ACTION = 20.dp
 
 /** By this share of the hero the status bar has its backing again. */

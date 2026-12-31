@@ -8,6 +8,7 @@ import app.dodora.dodostream.core.model.rules.HomeRowId
 import app.dodora.dodostream.core.model.rules.HomeRowKeys
 import app.dodora.dodostream.shared.artwork.libraryArtwork
 import app.dodora.dodostream.shared.title.ShownTitle
+import app.dodora.dodostream.shared.title.isLandscapeRow
 import app.dodora.dodostream.shared.title.minutesLeft
 import app.dodora.dodostream.shared.title.progress
 import app.dodora.dodostream.shared.title.toShownTitle
@@ -131,8 +132,11 @@ internal data class HomeRow(
     /** The catalog has a page of its own with more titles or genres. */
     val hasMore: Boolean = false,
 ) {
-    /** One row has one shape of cards: the one most of its pictures have. */
-    val isLandscape: Boolean = titles.orEmpty().let { list -> list.count { it.posterShape == "landscape" } * 2 > list.size }
+    /**
+     * The row is landscape when most of its pictures are wide, and then every card is. A row of posters shows a square
+     * title as a square.
+     */
+    val isLandscape: Boolean = titles.orEmpty().isLandscapeRow()
 }
 
 internal fun ContinueItem.toCard(): HomeResumeCard {

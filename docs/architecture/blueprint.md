@@ -8,7 +8,7 @@ How the app works and how it is built. Binding until it is changed here. The rea
 - **Routes:** Tabs → Details → Player. A channel starts from its card. Catalog grid, the pages of the settings and profile editing are pushed. Stream selection is a panel over its origin (sheet on compact windows), not a page.
 - **Continue Watching starts playback directly.** Details opens from the "…" menu.
 - **Leaving the player** returns to where playback started, with the same card focused.
-- **Links:** A `stremio://` link whose path ends in `/manifest.json` is the install button of a website; it asks "Install …?" once a profile is active and installs the add-on. Other deep links only open the app.
+- **Links:** A `stremio://` link whose path ends in `/manifest.json` is the install button of a website; it asks "Install …?" once a profile is active and installs the add-on. `stremio:///detail/{type}/{id}` opens the page of a title, at its episode with `/{videoId}`, and `stremio:///search?search={text}` the search. Such a link only opens a page: it waits for the profile and its PIN and, while something plays, for the player to close. It is read strictly (the parts percent-encoded, with limits of length), and the newest link wins. Other links only open the app.
 
 ### Back
 
@@ -75,16 +75,19 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 ### Home
 
 - **Automatic order:** Continue Watching, My List, then catalogs in add-on order. A catalog with the same type and title set as an earlier one is left out until the user shows it.
+- Catalogs of type `collection` join Home rows like any other row and follow the same order and visibility rules.
 - **Adjusting**, per profile: the "…" on a row title offers move up, move down, rename, hide. With a remote the same is in the menu of every card, under "Adjust row", because a "…" beside each title would cost a step on the way through the rows. The page "Home" of the settings lists all rows, including hidden ones, and the hero; "Edit Home" at the end of Home opens it too. "Reset" restores the automatic order, with undo.
   - Only what somebody changed is stored. A moved row keeps its place counted from the top; all others stay automatic around it, so a new catalog appears where its add-on puts it.
   - The changes to the rows of an add-on wait while it is switched off or not used by the profile, and end with its final removal. Another order of the add-ons moves only rows nobody has moved.
   - A hidden row is not loaded. Its repetitions stay hidden with it, or one of them would take its place.
   - Focus stays on its card while the row moves, and goes to the row that takes its place when it is hidden.
 - **Hero:** a new mix each time the app starts, picked by chance from the front of the first five visible catalogs, which take turns. Left and Right change them. It turns by itself every nine seconds (_start value_); every key and touch starts the nine seconds anew, and it waits while the focus is in the rows, the hero is scrolled away or a menu is open. The main action resumes the right episode.
+- Every card has the name of its title in one line below the artwork; a long one is cut. Focus ring and growth are those of the artwork.
 - The focused card stays in the second place while its row has more cards. Up and Down bring every row to rest at the same height.
 - Staying on a card shows more about the title, see [below](#staying-on-a-card).
+- **Animated posters:** where an add-on sends one, the poster of the card under key focus moves after a short rest (600 ms, _start value_), on every page with cards from add-ons, never after a touch and never for library cards. Weak devices, power saving and switched-off system animations leave it still, without a setting; after a warning of low memory until the next start.
 - Rows below the visible area load when they come close.
-- Below the hero the stage gets lower and posters smaller, so that the next row shows with its title and more than half of its cards. Touch scrolls freely, without a pinned stage and without snapping.
+- Below the hero the stage gets lower and posters smaller, so that the next row shows with its title and part of its cards. Touch scrolls freely, without a pinned stage and without snapping.
 
 #### Staying on a card
 
@@ -98,23 +101,37 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
 - Typing sends **no requests**. Suggestions come from recent searches, My List, History and stored catalogs.
 - Submit asks each searchable catalog once, at most three at a time. A new search cancels the old one.
 - Results appear as they arrive, grouped into movies and series, one entry per ID.
+- Collections have their own search group and never appear among films or series. Catalogs of people are not searched.
 - Recent searches can be deleted one by one or all at once.
 - The catalog grid pages by the add-on's page size and offers the genres the manifest lists.
+
+### Collections
+
+- A title that marks a collection is never a film: no Play, My List, Download, watched mark or place in the hero. It opens its own page instead.
+- The page of a collection looks like a catalog page: top bar with the name, then the description if one was sent. With a background it shows the picture as the pinned stage does (on narrow windows over the full width), with the logo or name and the description. Head, nested collections and tabs scroll with the cards, and the picture leaves with them.
+- One source becomes a grid, several become tabs over one grid or rows, as the add-on asks; the chosen tab survives Back and process death. Nested collections are a row above either.
+- A grid has one card shape, a row one card height. A row always shows its name, also while it loads, fails or is empty; it shows the first page, at most 20 cards, and "Show all" if there is more.
+- The parts of a collection are resolved by source: the add-on that answered is the source when no add-on is named, an add-on that is switched off leaves its part out, and a catalog hidden from Home is still allowed.
 
 ### Details
 
 - **One main action that is always right:** "Play", "Continue S2 E4 · 18 min left", "Play S2 E5", or "Out on 3 January" without playback.
 - Seasons are chips. The page opens with the season somebody is in, also while its next episode is still to come, and with the first one if nothing or everything is watched. The next episode is in view.
+- Where an add-on sends them, seasons have their own names and a short overview above the episodes, an episode says whether it is filler or a recap and how it is rated, and everybody in the cast and crew has a role. While the episodes are in use, a wide window has the poster of the chosen season as its background, much darker below the pictures of the episodes; with touch, once the episodes have scrolled into the upper half. It takes no room, and a narrower or low window has none.
 - The description shows three lines. If there is more, pressing it opens the whole text.
 - Order below: episodes, cast, trailers, film series, similar titles.
+- **Similar titles** of a film or series come from the add-ons that list them for it, else from Trakt, and only after its yes. They are asked for when their row comes near; until then it shows its name and the room of its cards, and without any it goes. The title itself and the films of the series above are not repeated. A channel and a collection have none.
+- A trailer that is no video of YouTube opens in the browser and has no picture; without a browser it is left out.
+- The streams of an episode, opened from its page, name at most three guest stars below the episode.
 - "Mark as watched" exists for an episode, a season and a series, covers released episodes only and leaves specials out. "Mark as unwatched" exists for the same three. Both can be undone.
-- **From Trakt, without an account:** a line of ratings (IMDb, Rotten Tomatoes, Trakt) below the facts, network and status of a series, the other films of a film series by date of release, and similar titles. The facts and the IMDb rating of the add-ons come first. The line of ratings has its room from the start, so that no button moves when it fills. A card appears only if an add-on of the profile can answer for the title.
-- **Asked once:** a card below the trailers offers it in one sentence. Every way to turn it on opens a dialog first, which says what comes and what Trakt learns. A yes holds for all titles and profiles of the device, and only then is Trakt asked. After a no, a quiet line stays in the same place. The switch is under Online services of the device. A title without an IMDb ID, a channel and a build without a client ID show none of it, and what Trakt cannot answer is left out without a word.
+- The facts also name, where an add-on sends them, the age rating, the network of a series or the studio of a film, the airing days and time of a running series and the original title, which is the first to go. Several ratings of an add-on get the line of ratings in its order, at most three on a narrow window; Trakt adds only sources that are missing.
+- **From Trakt, without an account:** a line of ratings (IMDb, Rotten Tomatoes, Trakt) below the facts, network and status of a series, the other films of a film series by date of release, and similar titles where the add-ons have none. The facts and the IMDb rating of the add-ons come first. The line of ratings has its room from the start, so that no button moves when it fills. A card appears only if an add-on of the profile can answer for the title.
+- **Asked once:** a card below the trailers offers it in one sentence. Every way to turn it on opens a dialog first, which says what comes and what Trakt learns. Where an add-on lists similar titles for the title, neither the card, the dialog nor the line promises them. A yes holds for all titles and profiles of the device, and only then is Trakt asked. After a no, a quiet line stays in the same place. The switch is under Online services of the device. A title without an IMDb ID, a channel and a build without a client ID show none of it, and what Trakt cannot answer is left out without a word.
 
 ### Stream selection
 
 - Streams keep the add-ons' order and text. Add-ons are sections in the user's order; each section shows its own loading state, so a late add-on fills its own place.
-- Filters: add-on, resolution, maximum size. They stay for the series. Streams without a readable value stay visible in their own group "Not specified".
+- Filters: ready to play, resolution, maximum size, add-on, service, source, age and data rate, and an order. A filter appears only if it separates the streams that are there. They stay for the series. Streams without a readable value stay visible in their own group "Not specified".
 - The remembered stream has the badge "Last used".
 - Torrents, magnet links and torrent files are peer-to-peer. They never appear in the list: one red notice per add-on counts them ("2 peer-to-peer streams unsupported"). Nothing of such a stream is ever opened. Streams an add-on serves over http(s) play like any other, whatever their origin.
 
@@ -161,7 +178,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - **Remembered per series:** audio language, subtitle language or "off", subtitle delay, picture fit.
 - **Automatic engine change** only for decoder errors, never for network errors.
 - **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. They are drawn once for each frame of the video, for the time of that frame, and shown together with it, so signs that move with the picture stay in place. Of several tracks in the wanted language they come first. Those from add-ons are shown as plain text.
-- **A badge names the format** of each subtitle (SRT, ASS, PGS and others). Tracks of a file always have it, subtitles from add-ons if the address ends in the name of a file.
+- **A badge names the format** of each subtitle (SRT, ASS, PGS and others). Tracks of a file always have it, subtitles from add-ons if the address ends in the name of a file. Where an add-on says itself what a subtitle is called, whether it is forced or for people who are hard of hearing, that counts before the guess from its language.
 - Subtitle add-ons receive `videoHash`, `videoSize` and `filename`. Results appear as they arrive.
 - Position and History are written by the [playback recorder](data-architecture.md#how-it-is-written).
 

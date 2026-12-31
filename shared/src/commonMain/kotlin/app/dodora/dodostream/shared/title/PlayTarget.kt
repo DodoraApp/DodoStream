@@ -19,6 +19,8 @@ internal data class PlayTarget(
     val number: Int? = null,
     val episodeName: String? = null,
     val episodeImage: String? = null,
+    /** At most a few, as the page of the title knows them. */
+    val guestStars: List<String> = emptyList(),
 ) {
     val library: TitleId get() = TitleId(titleId)
     val episode: EpisodeKey get() = EpisodeKey.stored(episodeKey)

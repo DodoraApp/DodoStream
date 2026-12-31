@@ -171,7 +171,8 @@ abstract class AppTest {
     @BeforeTest
     fun setUp() {
         // Collecting with the lifecycle needs a main dispatcher, which the JVM does not have.
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        // Without a scheduler of its own a test takes over the clock of the one before it.
+        Dispatchers.setMain(UnconfinedTestDispatcher(TestCoroutineScheduler()))
         // Pictures load at once, so a test sees the same frame every time.
         SingletonImageLoader.setUnsafe(
             ImageLoader

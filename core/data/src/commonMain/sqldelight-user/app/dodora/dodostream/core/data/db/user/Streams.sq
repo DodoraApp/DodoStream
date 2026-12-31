@@ -19,5 +19,9 @@ CREATE TABLE series_choice(
   subtitle_language TEXT,                -- NULL = never chosen, 'none' = off
   subtitle_delay_ms INTEGER, picture_fit TEXT,
   filter_addon_id INTEGER REFERENCES addon(id) ON DELETE SET NULL,
-  filter_resolution INTEGER, filter_max_bytes INTEGER
+  filter_resolution INTEGER, filter_max_bytes INTEGER,
+  -- Since version 2. NULL = no filter, the order of the add-on.
+  filter_ready INTEGER, filter_service TEXT, filter_source TEXT,
+  filter_max_age_days INTEGER, filter_max_bits INTEGER,
+  stream_order TEXT
 );

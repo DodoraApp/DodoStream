@@ -20,6 +20,7 @@ import app.dodora.dodostream.core.model.Stream
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.library.PlaybackKind
 import app.dodora.dodostream.core.model.streams.StreamFilter
+import app.dodora.dodostream.core.model.streams.StreamSort
 import app.dodora.dodostream.core.model.streams.listStreams
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -133,6 +134,32 @@ class StreamStoreTest : LibraryTest() {
             assertEquals(wanted, streams.filter(movie).first())
             assertEquals(StreamFilter(), streams.filter(series).first())
             streams.setFilter(movie, StreamFilter())
+            assertEquals(StreamFilter(), streams.filter(movie).first())
+        }
+
+    @Test
+    fun `the new filters and the order stay with the title, and what nobody knows counts as none`() =
+        test("streams.test") {
+            val wanted =
+                StreamFilter(
+                    readyOnly = true,
+                    service = "Harbour",
+                    source = "Tide Archive",
+                    maxAgeDays = 30,
+                    maxBitsPerSecond = 25_000_000,
+                    sort = StreamSort.Newest,
+                )
+            for (sort in StreamSort.entries) {
+                streams.setFilter(movie, wanted.copy(sort = sort))
+                assertEquals(wanted.copy(sort = sort), streams.filter(movie).first())
+            }
+            assertEquals(StreamFilter(), streams.filter(series).first())
+            streams.setFilter(movie, StreamFilter())
+            assertEquals(StreamFilter(), streams.filter(movie).first())
+            db.sql(
+                "UPDATE series_choice SET stream_order='shuffled',filter_ready=7,filter_service='',filter_source='  '," +
+                    "filter_max_age_days=0,filter_max_bits=-1",
+            )
             assertEquals(StreamFilter(), streams.filter(movie).first())
         }
 }

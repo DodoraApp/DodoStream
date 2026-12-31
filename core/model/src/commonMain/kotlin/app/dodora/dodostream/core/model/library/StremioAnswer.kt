@@ -4,13 +4,14 @@ import app.dodora.dodostream.core.model.AddonId
 import app.dodora.dodostream.core.model.MetaDetail
 import app.dodora.dodostream.core.model.MetaPreview
 import app.dodora.dodostream.core.model.MetaVideo
+import app.dodora.dodostream.core.model.baseType
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** What a title of the add-on's [type] is for the app. A type nobody knows plays like a movie. */
 fun titleKindOf(type: String): TitleKind =
-    when (type.lowercase()) {
+    when (baseType(type)) {
         "series", "anime" -> TitleKind.Series
         "tv", "channel" -> TitleKind.Channel
         else -> TitleKind.Movie
@@ -28,6 +29,7 @@ fun MetaPreview.toTitleAnswer(addon: AddonId? = null): TitleAnswer =
         logo = logo,
         releaseInfo = releaseInfo,
         runtime = runtime,
+        collection = collection,
     ).toTitleAnswer(titleKindOf(type), addon)
 
 /** What the metadata of one add-on says about a title. */
@@ -40,16 +42,7 @@ fun MetaDetail.toTitleAnswer(
         kind = kind,
         type = type,
         contentId = id,
-        ids =
-            listOf(
-                IdSource.Imdb to imdbId,
-                IdSource.Tmdb to tmdbId,
-                IdSource.Tvdb to tvdbId,
-                IdSource.Kitsu to kitsuId,
-                IdSource.Mal to malId,
-                IdSource.AniList to aniListId,
-                IdSource.AniDb to aniDbId,
-            ).mapNotNull { (source, value) -> value.asId()?.let { ExternalId(source, it) } },
+        ids = namedIds(),
         fields =
             TitleFields(
                 name = name,
@@ -63,12 +56,35 @@ fun MetaDetail.toTitleAnswer(
                 logo = logo,
                 defaultVideoId = behaviorHints?.defaultVideoId,
             ),
-        episodes = if (kind == TitleKind.Series) episodeList(id, videos.orEmpty().map { it.toListedVideo() }) else emptyList(),
+        episodes = if (kind == TitleKind.Series) episodeList(id, listedVideos()) else emptyList(),
         addon = addon,
     )
 }
 
-private fun MetaVideo.toListedVideo(): ListedVideo {
+/** The other IDs of the title, the list of an extended add-on before the single fields. */
+internal fun MetaDetail.namedIds(): List<ExternalId> =
+    (
+        ids.orEmpty().map { (key, value) -> IdSource.entries.find { it.key == key && it != IdSource.Addon } to value } +
+            listOf(
+                IdSource.Imdb to imdbId,
+                IdSource.Tmdb to tmdbId,
+                IdSource.Tvdb to tvdbId,
+                IdSource.Kitsu to kitsuId,
+                IdSource.Mal to malId,
+                IdSource.AniList to aniListId,
+                IdSource.AniDb to aniDbId,
+            )
+    ).mapNotNull { (source, value) -> if (source == null) null else value.asId()?.let { ExternalId(source, it) } }
+        .distinctBy { it.source }
+
+private fun MetaDetail.listedVideos(): List<ListedVideo> {
+    val videos = videos.orEmpty()
+    // An ID that several videos name is one of the show, not of an episode.
+    val shared = videos.flatMap { it.ids.orEmpty().toList() }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    return videos.map { video -> video.toListedVideo(video.ids.orEmpty().filter { it.toPair() !in shared }) }
+}
+
+private fun MetaVideo.toListedVideo(ownIds: Map<String, String>): ListedVideo {
     val show = imdbId.asId()
     val place = if (show != null && imdbSeason != null && imdbEpisode != null) EpisodePlace(show, imdbSeason, imdbEpisode) else null
     return ListedVideo(
@@ -79,10 +95,11 @@ private fun MetaVideo.toListedVideo(): ListedVideo {
         releasedAt = parseTime(released),
         image = thumbnail,
         refs =
-            listOfNotNull(
-                place?.let { EpisodeRef(IdSource.Imdb, place = it) },
-                tvdbId.asId()?.let { EpisodeRef(IdSource.Tvdb, externalId = it) },
-            ),
+            refSources.mapNotNull { source ->
+                val own = ownIds[source.key].asId() ?: tvdbId.asId().takeIf { source == IdSource.Tvdb }
+                val at = place.takeIf { source == IdSource.Imdb }
+                if (own == null && at == null) null else EpisodeRef(source, at, own)
+            },
     )
 }
 
@@ -90,9 +107,9 @@ private fun MetaVideo.toListedVideo(): ListedVideo {
 private fun String?.asId(): String? = this?.trim()?.takeIf { it.isNotEmpty() && it != "0" }
 
 /** "2013", "2013-2023" and, for a series that still runs, "2013-", with any kind of dash. */
-private val yearsPattern = Regex("(\\d{4})\\s*([-–—])?\\s*(\\d{4})?")
+internal val yearsPattern = Regex("(\\d{4})\\s*([-–—])?\\s*(\\d{4})?")
 
-private fun hasEnded(
+internal fun hasEnded(
     status: String?,
     years: List<String>?,
 ): Boolean? =
@@ -102,7 +119,7 @@ private fun hasEnded(
         else -> if (years == null || years[2].isEmpty()) null else years[3].isNotEmpty()
     }
 
-private fun parseTime(value: String?): Long? {
+internal fun parseTime(value: String?): Long? {
     val text = value?.trim()?.ifEmpty { null } ?: return null
     return (Instant.parseOrNull(text) ?: Instant.parseOrNull("${text}T00:00:00Z"))?.toEpochMilliseconds()
 }

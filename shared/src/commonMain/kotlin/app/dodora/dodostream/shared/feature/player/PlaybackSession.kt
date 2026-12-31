@@ -463,7 +463,7 @@ internal class PlaybackSession(
     }
 
     private suspend fun requestAgain(addon: AddonId) {
-        val fresh = streams.renewed(video.request, addon)?.let { listStreams(addon, it, video.filter) }
+        val fresh = streams.renewed(video.request, addon)?.let { listStreams(addon, it, video.filter, times.nowMillis()) }
         fresh?.forEach { video.listed[it.key] = it }
         tell(AttemptEvent.AddonAnswered(addon, fresh?.map { it.option }, isFresh = true))
     }
@@ -490,9 +490,22 @@ internal class PlaybackSession(
     private fun list(section: AddonStreams): List<ListedStream>? {
         video.names[section.addon] = section.name
         return when (val answer = section.answer) {
-            is Cached.Found -> listStreams(section.addon, answer.value, video.filter).onEach { video.listed[it.key] = it }
-            Cached.NothingFound -> emptyList()
-            is Cached.Failed, Cached.Loading -> null
+            is Cached.Found -> {
+                listStreams(
+                    section.addon,
+                    answer.value,
+                    video.filter,
+                    times.nowMillis(),
+                ).onEach { video.listed[it.key] = it }
+            }
+
+            Cached.NothingFound -> {
+                emptyList()
+            }
+
+            is Cached.Failed, Cached.Loading -> {
+                null
+            }
         }
     }
 

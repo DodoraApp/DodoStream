@@ -357,6 +357,13 @@
     <string name="details_episodes">Avsnitt</string>
     <string name="details_people">Skådespelare och team</string>
     <string name="details_director">Regissör</string>
+    <string name="details_creator">Skapare</string>
+    <string name="details_guest_star">Gästroll</string>
+    <string name="details_writer">Manus</string>
+    <string name="details_producer">Producent</string>
+    <string name="details_composer">Kompositör</string>
+    <string name="details_filler">Utfyllnad</string>
+    <string name="details_recap">Tillbakablick</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Markera som sett</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Storlek</string>
     <string name="streams_all">Alla</string>
     <string name="streams_up_to">Upp till %1$d GB</string>
+    <string name="streams_order">Ordning</string>
+    <string name="streams_order_sent">Som tillägget skickar</string>
+    <string name="streams_order_largest">Största först</string>
+    <string name="streams_order_smallest">Minsta först</string>
+    <string name="streams_order_newest">Nyaste först</string>
+    <string name="streams_ready">Klar att spela</string>
+    <string name="streams_service">Tjänst</string>
+    <string name="streams_source">Källa</string>
+    <string name="streams_age">Ålder</string>
+    <string name="streams_age_week">Upp till 1 vecka</string>
+    <string name="streams_age_month">Upp till 1 månad</string>
+    <string name="streams_age_year">Upp till 1 år</string>
+    <string name="streams_rate">Datahastighet</string>
+    <string name="streams_up_to_rate">Upp till %1$d Mbit/s</string>
     <string name="streams_external">Öppnas i en annan app</string>
     <string name="streams_unsupported">Detta stream är en torrent eller magnetlänk. DodoStream använder inte peer-to-peer — välj ett annat stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Gästroll: %1$s</item>
+        <item quantity="other">Gästroller: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer-stream stöds inte</item>
         <item quantity="other">%1$d peer-to-peer-streamar stöds inte</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Hoppa över förhandsvisningen</string>
     <string name="player_skip_credits">Hoppa över eftertexterna</string>
     <string name="extras_question">Visa betyg, filmserier och liknande titlar?</string>
+    <string name="extras_question_without_similar">Visa betyg och filmserier?</string>
     <string name="extras_source">Från onlinetjänsten Trakt, utan konto.</string>
     <string name="extras_dialog">Slå på Trakt?</string>
     <string name="extras_dialog_adds">Det här tillkommer</string>
     <string name="extras_dialog_adds_about">Betyg, kanal och status, filmserier och liknande titlar. Du behöver inget konto.</string>
+    <string name="extras_dialog_adds_about_without_similar">Betyg, kanal och status samt filmserier. Du behöver inget konto.</string>
     <string name="extras_dialog_sends">Det här får Trakt</string>
     <string name="extras_dialog_sends_about">IMDb-ID:t för varje titel vars sida du öppnar, din IP-adress samt appens namn och version.</string>
     <string name="extras_dialog_keeps">Det här skickas inte</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Slå på</string>
     <string name="extras_no">Nej tack</string>
     <string name="extras_off">Betyg, filmserier och liknande titlar från Trakt är avstängda</string>
+    <string name="extras_off_without_similar">Betyg och filmserier från Trakt är avstängda</string>
     <string name="extras_similar">Liknande titlar</string>
     <string name="extras_status_running">Pågår</string>
     <string name="extras_status_ended">Avslutad</string>
     <string name="extras_status_cancelled">Nedlagd</string>
+    <string name="rating_audience">%1$s publik</string>
     <string name="extras_setting">Betyg, filmserier och liknande titlar</string>
     <string name="aniskip_question">Visa en knapp för att hoppa över i anime?</string>
     <string name="aniskip_question_about">För många avsnitt vet AniSkip när intro och outro spelas. Spelaren visar då en knapp för att hoppa över dem. Du kan ändra det i inställningarna.</string>
@@ -466,6 +495,15 @@
     <string name="statistics_interface_value">%1$d långsamma · upp till %2$d ms</string>
     <string name="statistics_memory">Minne</string>
     <string name="streams_failed">Spelades inte</string>
+    <string-array name="date_weekdays">
+        <item>mån</item>
+        <item>tis</item>
+        <item>ons</item>
+        <item>tors</item>
+        <item>fre</item>
+        <item>lör</item>
+        <item>sön</item>
+    </string-array>
     <string-array name="date_months">
         <item>januari</item>
         <item>februari</item>
@@ -607,4 +645,10 @@
     <string name="pushed_title">Öppnad skärm</string>
     <string name="pushed_text">Validerar skärmövergångar och fokusåterställning: Tillbaka återför fokus till knappen som öppnade den.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Den här samlingen är tom</string>
+    <string name="collection_not_installed">Tilläggen för den här samlingen är inte installerade</string>
+    <string name="collection_part_empty">Den här delen är tom</string>
+    <string name="collection_nested">Samlingar</string>
 </resources>

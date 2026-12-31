@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkFile, checkJavaVersion, checkLanguageTable } from '../verify-conventions.mjs';
+import { hashOf, linesWithBlockedNames } from '../blocked-names.mjs';
+import {
+  checkFile,
+  checkJavaVersion,
+  checkLanguageTable,
+  checkNames,
+} from '../verify-conventions.mjs';
 
 const FEATURE = 'shared/src/commonMain/kotlin/app/dodora/dodostream/feature/home/Home.kt';
 const THEME =
@@ -178,4 +184,29 @@ test('wants every language of the app in the table of the README', () => {
   const readme = '[Edit](https://example.test/composeResources/values-de/strings.xml)';
   assert.deepEqual(checkLanguageTable(readme, ['values', 'values-de', 'font']), []);
   assert.equal(checkLanguageTable(readme, ['values-de', 'values-fr'])[0].rule, 'language-table');
+});
+
+test('finds a blocked name however it is written, and only as whole words', () => {
+  const blocked = new Set([hashOf('tidebox')]);
+  const lines = (content) => linesWithBlockedNames(content, blocked);
+  for (const name of [
+    'tidebox',
+    'TideBox',
+    'TIDEBOX',
+    'tide-box',
+    'tide_box',
+    'aTideBoxClient',
+    'my-tidebox.test',
+  ])
+    assert.deepEqual(lines(`first\n"${name}", last`), [2], name);
+  assert.deepEqual(lines('integrity: sha512-ab+tidebox/9A=='), []);
+  assert.deepEqual(lines('tide box\nriptideboxes\nRiptideBox'), []);
+});
+
+test('looks for blocked names in paths and texts, not in pictures', () => {
+  const blocked = new Set([hashOf('tidebox')]);
+  const found = (path, content) => checkNames(path, content, blocked).map(({ line }) => line);
+  assert.deepEqual(found('docs/tidebox.md', 'text'), [1]);
+  assert.deepEqual(found('docs/a.md', 'text\nTideBox'), [2]);
+  assert.deepEqual(found('media/a.png', '\0 tidebox'), []);
 });

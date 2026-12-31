@@ -116,9 +116,10 @@ data class SubtitleOption(
                         key = "addon:${addon.value}:${fingerprint(unique)}",
                         language = TrackLanguage.of(subtitle.lang),
                         source = Source.Addon(addon, name, SubtitleAddress(subtitle.url)),
-                        label = subtitle.lang.beyond(::isMark),
-                        isForced = words.any { it in forcedWords },
-                        isForHardOfHearing = words.any { it in hardOfHearingWords },
+                        // A label of the add-on stands as sent, also if it only names what a badge says.
+                        label = subtitle.label?.beyond { false } ?: subtitle.lang.beyond(::isMark),
+                        isForced = subtitle.forced ?: words.any { it in forcedWords },
+                        isForHardOfHearing = subtitle.hearingImpaired ?: words.any { it in hardOfHearingWords },
                         format = SubtitleFormat.ofAddress(subtitle.url),
                     )
                 }.distinctBy { it.key }

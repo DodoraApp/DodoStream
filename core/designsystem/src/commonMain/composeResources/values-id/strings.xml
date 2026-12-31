@@ -357,6 +357,13 @@
     <string name="details_episodes">Episode</string>
     <string name="details_people">Pemeran dan kru</string>
     <string name="details_director">Sutradara</string>
+    <string name="details_creator">Pencipta</string>
+    <string name="details_guest_star">Bintang tamu</string>
+    <string name="details_writer">Penulis</string>
+    <string name="details_producer">Produser</string>
+    <string name="details_composer">Komposer</string>
+    <string name="details_filler">Filler</string>
+    <string name="details_recap">Rekap</string>
     <string name="details_trailers">Trailer</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Tandai sudah ditonton</string>
@@ -380,8 +387,25 @@
     <string name="streams_size">Ukuran</string>
     <string name="streams_all">Semua</string>
     <string name="streams_up_to">Hingga %1$d GB</string>
+    <string name="streams_order">Urutan</string>
+    <string name="streams_order_sent">Sesuai kiriman add-on</string>
+    <string name="streams_order_largest">Terbesar dulu</string>
+    <string name="streams_order_smallest">Terkecil dulu</string>
+    <string name="streams_order_newest">Terbaru dulu</string>
+    <string name="streams_ready">Siap diputar</string>
+    <string name="streams_service">Layanan</string>
+    <string name="streams_source">Sumber</string>
+    <string name="streams_age">Usia</string>
+    <string name="streams_age_week">Hingga 1 minggu</string>
+    <string name="streams_age_month">Hingga 1 bulan</string>
+    <string name="streams_age_year">Hingga 1 tahun</string>
+    <string name="streams_rate">Laju data</string>
+    <string name="streams_up_to_rate">Hingga %1$d Mbit/s</string>
     <string name="streams_external">Dibuka di aplikasi lain</string>
     <string name="streams_unsupported">Stream ini adalah torrent atau tautan magnet. DodoStream tidak memakai peer-to-peer — pilih stream lain.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="other">Bintang tamu: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="other">%1$d stream peer-to-peer tidak didukung</item>
     </plurals>
@@ -423,10 +447,12 @@
     <string name="player_skip_preview">Lewati pratinjau</string>
     <string name="player_skip_credits">Lewati kredit</string>
     <string name="extras_question">Tampilkan rating, seri film, dan judul serupa?</string>
+    <string name="extras_question_without_similar">Tampilkan rating dan seri film?</string>
     <string name="extras_source">Dari layanan online Trakt, tanpa akun.</string>
     <string name="extras_dialog">Aktifkan Trakt?</string>
     <string name="extras_dialog_adds">Yang ditambahkan</string>
     <string name="extras_dialog_adds_about">Rating, jaringan dan status, seri film, dan judul serupa. Tidak perlu akun.</string>
+    <string name="extras_dialog_adds_about_without_similar">Rating, jaringan dan status, serta seri film. Tidak perlu akun.</string>
     <string name="extras_dialog_sends">Yang diterima Trakt</string>
     <string name="extras_dialog_sends_about">ID IMDb setiap judul yang halamannya dibuka, alamat IP, serta nama dan versi aplikasi.</string>
     <string name="extras_dialog_keeps">Yang tidak dikirim untuk ini</string>
@@ -435,10 +461,12 @@
     <string name="extras_yes">Aktifkan</string>
     <string name="extras_no">Tidak, terima kasih</string>
     <string name="extras_off">Rating, seri film, dan judul serupa dari Trakt nonaktif</string>
+    <string name="extras_off_without_similar">Rating dan seri film dari Trakt nonaktif</string>
     <string name="extras_similar">Judul serupa</string>
     <string name="extras_status_running">Berjalan</string>
     <string name="extras_status_ended">Tamat</string>
     <string name="extras_status_cancelled">Dibatalkan</string>
+    <string name="rating_audience">Penonton %1$s</string>
     <string name="extras_setting">Rating, seri film, dan judul serupa</string>
     <string name="aniskip_question">Tampilkan tombol lewati untuk anime?</string>
     <string name="aniskip_question_about">Untuk banyak episode, AniSkip tahu kapan opening dan ending diputar. Pemutar lalu menampilkan tombol untuk melewatinya. Ini dapat diubah di pengaturan.</string>
@@ -465,6 +493,15 @@
     <string name="statistics_interface_value">%1$d lambat · hingga %2$d ms</string>
     <string name="statistics_memory">Memori</string>
     <string name="streams_failed">Gagal diputar</string>
+    <string-array name="date_weekdays">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
+    </string-array>
     <string-array name="date_months">
         <item>Januari</item>
         <item>Februari</item>
@@ -602,4 +639,10 @@
     <string name="pushed_title">Layar terbuka</string>
     <string name="pushed_text">Memvalidasi transisi layar dan pemulihan fokus: Kembali mengembalikan fokus ke tombol yang membukanya.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Koleksi ini kosong</string>
+    <string name="collection_not_installed">Add-on koleksi ini belum dipasang</string>
+    <string name="collection_part_empty">Bagian ini kosong</string>
+    <string name="collection_nested">Koleksi</string>
 </resources>

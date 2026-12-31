@@ -357,6 +357,13 @@
     <string name="details_episodes">Díly</string>
     <string name="details_people">Obsazení a tvůrci</string>
     <string name="details_director">Režie</string>
+    <string name="details_creator">Tvůrce</string>
+    <string name="details_guest_star">Hostující role</string>
+    <string name="details_writer">Scénář</string>
+    <string name="details_producer">Produkce</string>
+    <string name="details_composer">Hudba</string>
+    <string name="details_filler">Výplň</string>
+    <string name="details_recap">Rekapitulace</string>
     <string name="details_trailers">Upoutávky</string>
     <string name="details_trailer">Upoutávka</string>
     <string name="details_mark_watched">Označit jako zhlédnuté</string>
@@ -380,8 +387,28 @@
     <string name="streams_size">Velikost</string>
     <string name="streams_all">Všechny</string>
     <string name="streams_up_to">Až %1$d GB</string>
+    <string name="streams_order">Pořadí</string>
+    <string name="streams_order_sent">Jak posílá doplněk</string>
+    <string name="streams_order_largest">Od největších</string>
+    <string name="streams_order_smallest">Od nejmenších</string>
+    <string name="streams_order_newest">Od nejnovějších</string>
+    <string name="streams_ready">Ihned k přehrání</string>
+    <string name="streams_service">Služba</string>
+    <string name="streams_source">Zdroj</string>
+    <string name="streams_age">Stáří</string>
+    <string name="streams_age_week">Do 1 týdne</string>
+    <string name="streams_age_month">Do 1 měsíce</string>
+    <string name="streams_age_year">Do 1 roku</string>
+    <string name="streams_rate">Datový tok</string>
+    <string name="streams_up_to_rate">Až %1$d Mbit/s</string>
     <string name="streams_external">Otevře se v jiné aplikaci</string>
     <string name="streams_unsupported">Tento stream je torrent nebo magnetický odkaz. DodoStream nepoužívá peer-to-peer — vyberte jiný stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Hostující role: %1$s</item>
+        <item quantity="few">Hostující role: %1$s</item>
+        <item quantity="many">Hostující role: %1$s</item>
+        <item quantity="other">Hostující role: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer stream nepodporován</item>
         <item quantity="few">%1$d peer-to-peer streamy nepodporovány</item>
@@ -426,10 +453,12 @@
     <string name="player_skip_preview">Přeskočit ukázku</string>
     <string name="player_skip_credits">Přeskočit titulky</string>
     <string name="extras_question">Zobrazovat hodnocení, filmové série a podobné tituly?</string>
+    <string name="extras_question_without_similar">Zobrazovat hodnocení a filmové série?</string>
     <string name="extras_source">Z online služby Trakt, bez účtu.</string>
     <string name="extras_dialog">Zapnout Trakt?</string>
     <string name="extras_dialog_adds">Co přibude</string>
     <string name="extras_dialog_adds_about">Hodnocení, stanice a stav, filmové série a podobné tituly. Účet nepotřebuješ.</string>
+    <string name="extras_dialog_adds_about_without_similar">Hodnocení, stanice a stav a filmové série. Účet nepotřebuješ.</string>
     <string name="extras_dialog_sends">Co Trakt dostane</string>
     <string name="extras_dialog_sends_about">IMDb ID každého titulu, jehož stránku otevřeš, tvou IP adresu a název a verzi aplikace.</string>
     <string name="extras_dialog_keeps">Co se kvůli tomu neodesílá</string>
@@ -438,10 +467,12 @@
     <string name="extras_yes">Zapnout</string>
     <string name="extras_no">Ne, díky</string>
     <string name="extras_off">Hodnocení, filmové série a podobné tituly z Traktu jsou vypnuté</string>
+    <string name="extras_off_without_similar">Hodnocení a filmové série z Traktu jsou vypnuté</string>
     <string name="extras_similar">Podobné tituly</string>
     <string name="extras_status_running">Běží</string>
     <string name="extras_status_ended">Ukončeno</string>
     <string name="extras_status_cancelled">Zrušeno</string>
+    <string name="rating_audience">%1$s diváci</string>
     <string name="extras_setting">Hodnocení, filmové série a podobné tituly</string>
     <string name="aniskip_question">Zobrazovat u anime tlačítko k přeskočení?</string>
     <string name="aniskip_question_about">AniSkip u mnoha dílů ví, kdy běží úvodní a závěrečná znělka. Přehrávač pak zobrazí tlačítko k přeskočení. Můžeš to změnit v nastavení.</string>
@@ -468,6 +499,15 @@
     <string name="statistics_interface_value">Pomalé: %1$d · až %2$d ms</string>
     <string name="statistics_memory">Paměť</string>
     <string name="streams_failed">Nepřehrálo se</string>
+    <string-array name="date_weekdays">
+        <item>po</item>
+        <item>út</item>
+        <item>st</item>
+        <item>čt</item>
+        <item>pá</item>
+        <item>so</item>
+        <item>ne</item>
+    </string-array>
     <string-array name="date_months">
         <item>ledna</item>
         <item>února</item>
@@ -617,4 +657,10 @@
     <string name="pushed_title">Otevřená obrazovka</string>
     <string name="pushed_text">Ověřuje přechody mezi obrazovkami a obnovení zaostření: Zpět vrátí zaostření na tlačítko, které ji otevřelo.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Tato kolekce je prázdná</string>
+    <string name="collection_not_installed">Doplňky této kolekce nejsou nainstalovány</string>
+    <string name="collection_part_empty">Tato část je prázdná</string>
+    <string name="collection_nested">Kolekce</string>
 </resources>

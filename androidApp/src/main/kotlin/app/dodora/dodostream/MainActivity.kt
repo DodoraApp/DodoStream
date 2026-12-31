@@ -45,6 +45,12 @@ class MainActivity : ComponentActivity() {
         setContent { App(Modifier.semantics { testTagsAsResourceId = true }) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Power saving and the system's animations may have changed while the app was away.
+        (application as DodoApplication).posterAnimation.refresh()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

@@ -3,6 +3,7 @@ import { configurePage } from '../configure';
 import { Manifest, Route } from '../protocol';
 import { animeAddon, animeManifest } from './anime';
 import { brokenAddon, brokenManifest } from './broken';
+import { collectionsAddon, collectionsManifest } from './collections';
 import { largeAddon, largeManifest } from './large';
 import { liveAddon, liveManifest } from './live';
 import { mainAddon, mainManifest } from './main';
@@ -30,6 +31,7 @@ const MANIFESTS: Record<Role, Manifest> = {
   large: largeManifest,
   live: liveManifest,
   anime: animeManifest,
+  collections: collectionsManifest,
 };
 export const manifestOf = (role: Role): Manifest => MANIFESTS[role];
 
@@ -46,6 +48,7 @@ const routes: Record<Role, (options: Options) => Route> = {
   large: largeAddon,
   live: liveAddon,
   anime: animeAddon,
+  collections: collectionsAddon,
 };
 
 /** The add-on of a role, with a page for its settings if it has any. */

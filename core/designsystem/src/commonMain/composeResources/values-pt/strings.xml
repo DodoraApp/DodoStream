@@ -357,6 +357,13 @@
     <string name="details_episodes">Episódios</string>
     <string name="details_people">Elenco e equipa</string>
     <string name="details_director">Realização</string>
+    <string name="details_creator">Criação</string>
+    <string name="details_guest_star">Convidado</string>
+    <string name="details_writer">Argumento</string>
+    <string name="details_producer">Produção</string>
+    <string name="details_composer">Música</string>
+    <string name="details_filler">Enchimento</string>
+    <string name="details_recap">Resumo</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer</string>
     <string name="details_mark_watched">Marcar como visto</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Tamanho</string>
     <string name="streams_all">Todos</string>
     <string name="streams_up_to">Até %1$d GB</string>
+    <string name="streams_order">Ordem</string>
+    <string name="streams_order_sent">Como o add-on envia</string>
+    <string name="streams_order_largest">Maiores primeiro</string>
+    <string name="streams_order_smallest">Menores primeiro</string>
+    <string name="streams_order_newest">Mais recentes primeiro</string>
+    <string name="streams_ready">Pronto a reproduzir</string>
+    <string name="streams_service">Serviço</string>
+    <string name="streams_source">Fonte</string>
+    <string name="streams_age">Idade</string>
+    <string name="streams_age_week">Até 1 semana</string>
+    <string name="streams_age_month">Até 1 mês</string>
+    <string name="streams_age_year">Até 1 ano</string>
+    <string name="streams_rate">Taxa de dados</string>
+    <string name="streams_up_to_rate">Até %1$d Mbit/s</string>
     <string name="streams_external">Abre em outro app</string>
     <string name="streams_unsupported">Este stream é um torrent ou um link magnet. O DodoStream não usa peer-to-peer — escolhe outro stream.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Convidado: %1$s</item>
+        <item quantity="other">Convidados: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d stream peer-to-peer não suportado</item>
         <item quantity="other">%1$d streams peer-to-peer não suportados</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Pular prévia</string>
     <string name="player_skip_credits">Pular créditos</string>
     <string name="extras_question">Mostrar avaliações, séries de filmes e títulos parecidos?</string>
+    <string name="extras_question_without_similar">Mostrar avaliações e séries de filmes?</string>
     <string name="extras_source">Do serviço online Trakt, sem conta.</string>
     <string name="extras_dialog">Ativar o Trakt?</string>
     <string name="extras_dialog_adds">O que é adicionado</string>
     <string name="extras_dialog_adds_about">Avaliações, emissora e situação, séries de filmes e títulos parecidos. Não é preciso ter conta.</string>
+    <string name="extras_dialog_adds_about_without_similar">Avaliações, emissora e situação, e séries de filmes. Não é preciso ter conta.</string>
     <string name="extras_dialog_sends">O que o Trakt recebe</string>
     <string name="extras_dialog_sends_about">O ID do IMDb de cada título cuja página você abre, o seu endereço IP e o nome e a versão do app.</string>
     <string name="extras_dialog_keeps">O que não é enviado para isso</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Ativar</string>
     <string name="extras_no">Não, obrigado</string>
     <string name="extras_off">Avaliações, séries de filmes e títulos parecidos do Trakt estão desativados</string>
+    <string name="extras_off_without_similar">Avaliações e séries de filmes do Trakt estão desativadas</string>
     <string name="extras_similar">Títulos parecidos</string>
     <string name="extras_status_running">Em exibição</string>
     <string name="extras_status_ended">Encerrada</string>
     <string name="extras_status_cancelled">Cancelada</string>
+    <string name="rating_audience">Público %1$s</string>
     <string name="extras_setting">Avaliações, séries de filmes e títulos parecidos</string>
     <string name="aniskip_question">Mostrar um botão para pular nos animes?</string>
     <string name="aniskip_question_about">O AniSkip sabe muitas vezes quando passam a abertura e o encerramento. O player mostra então um botão para pular. Pode alterar isto nas configurações.</string>
@@ -466,6 +495,15 @@
     <string name="statistics_interface_value">%1$d lentos · até %2$d ms</string>
     <string name="statistics_memory">Memória</string>
     <string name="streams_failed">Não funcionou</string>
+    <string-array name="date_weekdays">
+        <item>seg.</item>
+        <item>ter.</item>
+        <item>qua.</item>
+        <item>qui.</item>
+        <item>sex.</item>
+        <item>sáb.</item>
+        <item>dom.</item>
+    </string-array>
     <string-array name="date_months">
         <item>janeiro</item>
         <item>fevereiro</item>
@@ -607,4 +645,10 @@
     <string name="pushed_title">Ecrã aberto</string>
     <string name="pushed_text">Valida as transições de ecrã e a restauração do foco: Voltar devolve o foco ao botão que abriu este ecrã.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Esta coleção está vazia</string>
+    <string name="collection_not_installed">Os add-ons desta coleção não estão instalados</string>
+    <string name="collection_part_empty">Esta secção está vazia</string>
+    <string name="collection_nested">Coleções</string>
 </resources>

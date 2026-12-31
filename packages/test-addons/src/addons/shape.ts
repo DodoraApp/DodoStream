@@ -121,6 +121,22 @@ const episodeVideo = (id: string, episode: Episode): MetaVideo => ({
   runtime: `${episode.minutes} min`,
 });
 
+/** One series for each of the two places add-ons put the posters of seasons. */
+const seasonPosters = (entry: Series): Pick<MetaDetail, 'seasons' | 'app_extras'> => {
+  const first = picture(`poster/${entry.slug}.jpg`);
+  const second = picture(`backdrop/${entry.slug}.jpg`);
+  if (entry.slug === 'salt-and-static')
+    return { app_extras: { seasonPosters: { '1': first, '2': second } } };
+  if (entry.slug === 'moth-season')
+    return {
+      seasons: [
+        { season: 1, poster: first },
+        { season: 2, poster: second },
+      ],
+    };
+  return {};
+};
+
 export const seriesMeta = (entry: Series): MetaDetail => {
   const preview = seriesPreview(entry);
   const { id } = preview;
@@ -142,6 +158,7 @@ export const seriesMeta = (entry: Series): MetaDetail => {
     language: 'English',
     awards: entry.awards,
     status: entry.running ? 'Continuing' : 'Ended',
+    ...seasonPosters(entry),
     videos: entry.episodes.map((episode) => ({
       ...episodeVideo(id, episode),
       // The first episode of a new season has a trailer of its own.

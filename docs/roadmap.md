@@ -39,7 +39,7 @@ No order and no promise.
 - **New episodes:** a row on Home and a notification for the series you watch. Open: how to ask the add-ons rarely enough.
 - **Calendar:** what airs this week.
 - **Programme guide for Live TV:** what is on now and next, and a grid of channels and times, for add-ons that supply a schedule.
-- **Collections on Home:** tiles that open a group of catalogs.
+- **Your own collections:** tiles on Home that open a group of catalogs you choose. Those that add-ons supply are [supported](architecture/extended-addon-sdk.md).
 
 **Devices and services**
 
@@ -62,9 +62,9 @@ No order and no promise.
 
 ## No date
 
-- **Ranking streams.** They stay in the order of the add-ons, which give no reliable facts about quality to sort by.
+- **Ranking streams.** They stay in the order of the add-ons unless somebody chooses one by size or date. Add-ons give no reliable facts about quality to rank by.
 - **Search while typing.** Each letter would ask every catalog of every add-on. It needs a source of our own.
-- **Person pages.** Add-ons do not offer them.
+- **Person pages.** Hardly any add-on offers them.
 - **Kids profile.** Age ratings from add-ons are too incomplete to promise protection.
 - **Custom lists** beside My List.
 - **Smaller ideas:** voice search, accessibility, shuffle play, watch statistics, own skip length, less animation, suggestions from your history, news about updated add-ons.

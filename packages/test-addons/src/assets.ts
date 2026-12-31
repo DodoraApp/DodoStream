@@ -1,8 +1,10 @@
 import { fileURLToPath } from 'node:url';
 
 import { addonArt, channelArt } from './art/channels';
+import { collectionArt } from './art/collections';
 import {
   addonLogo,
+  animatedPoster,
   backdrop,
   channelBackdrop,
   channelLogo,
@@ -11,6 +13,7 @@ import {
   logo,
   poster,
   secondEdition,
+  squarePoster,
   still,
 } from './art/compose';
 import { allArt, animeArt } from './art/gallery';
@@ -33,6 +36,21 @@ export const WIDE_FILMS = [
   'zero-point-choir',
   'soup-for-the-mayor',
 ];
+
+/** Films with a purpose-drawn square cover for collection items. */
+export const SQUARE_FILMS = [
+  'the-last-cartographer',
+  'a-quiet-orbit',
+  'todaimori',
+  'o',
+  'zero-point-choir',
+];
+
+/** Films whose poster also moves, one in each format the app plays. */
+export const ANIMATED_FILMS = [
+  { slug: 'neon-monsoon', format: 'webp' },
+  { slug: 'the-last-cartographer', format: 'gif' },
+] as const;
 
 export interface AssetJob {
   file: string;
@@ -58,6 +76,20 @@ export const assetJobs = (): AssetJob[] => {
   for (const [slug, art] of Object.entries(allArt)) {
     if (!wideOnly.has(slug))
       add(`poster/${slug}.jpg`, () => poster(slug, art, texts.get(slug) ?? {}));
+    add(`backdrop/${slug}.jpg`, () => backdrop(slug, art));
+    add(`logo/${slug}.png`, () => logo(art));
+  }
+  for (const { slug, format } of ANIMATED_FILMS)
+    add(`animated/${slug}.${format}`, () =>
+      animatedPoster(slug, allArt[slug], texts.get(slug) ?? {}, format)
+    );
+  for (const slug of SQUARE_FILMS)
+    add(`square/${slug}.jpg`, () => squarePoster(slug, allArt[slug], texts.get(slug) ?? {}));
+  for (const [id, art] of Object.entries(collectionArt)) {
+    const slug = `collection-${id}`;
+    add(`poster/${slug}.jpg`, () =>
+      poster(slug, art, { billing: 'Paper Reel presents an invented collection' })
+    );
     add(`backdrop/${slug}.jpg`, () => backdrop(slug, art));
     add(`logo/${slug}.png`, () => logo(art));
   }

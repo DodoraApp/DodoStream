@@ -20,10 +20,16 @@ import { filmId, matching, pageOf, picture } from './shape';
 const preview = (entry: Film | Series, type: 'movie' | 'series', index: number): MetaPreview[] => {
   if (!entry.second) return [];
   const year = 'released' in entry ? entry.released.slice(0, 4) : entry.years.slice(0, 4);
+  const offset = type === 'movie' ? 0 : 5000;
   return [
     {
       id: filmId(entry.slug),
       type,
+      // The same provider values as `main`, with their text and number forms reversed.
+      ids: {
+        tmdb: String(990_000_001 + offset + index),
+        trakt: 880_000_001 + offset + index,
+      },
       name: entry.second.name,
       poster: picture(`second/${entry.slug}.jpg`),
       ...(entry.second.description && { description: entry.second.description }),
@@ -71,6 +77,7 @@ const seriesDetail = (entry: Series, base: MetaPreview): MetaDetail => {
   if (entry.slug === 'salt-and-static')
     episodes = episodes.filter((one) => one.season === 1 || one.season === 2);
   if (entry.slug === 'the-long-ferry') episodes = episodes.filter((one) => one.season === 2026);
+  const index = series.indexOf(entry);
   return {
     ...base,
     videos: episodes.map((one) => ({
@@ -79,6 +86,10 @@ const seriesDetail = (entry: Series, base: MetaPreview): MetaDetail => {
       season: one.season,
       episode: one.episode,
       released: one.released,
+      ids: {
+        tvdb: String(991_000_001 + index * 100_000 + one.season * 1000 + one.episode),
+      },
+      rating: 7.8,
     })),
   };
 };

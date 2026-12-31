@@ -2,6 +2,7 @@ package app.dodora.dodostream.shared.feature.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dodora.dodostream.core.data.catalog.CatalogStore
 import app.dodora.dodostream.core.data.catalog.Details
 import app.dodora.dodostream.core.data.catalog.DetailsStore
 import app.dodora.dodostream.core.data.download.Downloads
@@ -13,9 +14,11 @@ import app.dodora.dodostream.core.data.request.Importance
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.model.EpisodeKey
+import app.dodora.dodostream.core.model.PersonRole
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.TitleId
 import app.dodora.dodostream.core.model.download.Download
+import app.dodora.dodostream.core.model.isCollection
 import app.dodora.dodostream.core.model.library.EpisodeState
 import app.dodora.dodostream.core.model.library.JournalEpisode
 import app.dodora.dodostream.core.model.library.MarkScope
@@ -24,14 +27,20 @@ import app.dodora.dodostream.core.model.library.TitleKind
 import app.dodora.dodostream.core.model.library.TitleSource
 import app.dodora.dodostream.core.model.library.toTitleAnswer
 import app.dodora.dodostream.core.model.rules.MainAction
+import app.dodora.dodostream.core.model.rules.TitleFacts
 import app.dodora.dodostream.core.model.rules.isReleased
 import app.dodora.dodostream.core.model.rules.mainAction
+import app.dodora.dodostream.core.model.rules.seasonNames
+import app.dodora.dodostream.core.model.rules.seasonPoster
+import app.dodora.dodostream.core.model.rules.titleFacts
+import app.dodora.dodostream.core.model.rules.titleIds
 import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.ShownTitle
 import app.dodora.dodostream.shared.title.filledWith
 import app.dodora.dodostream.shared.title.playTarget
 import app.dodora.dodostream.shared.title.toAnswer
+import app.dodora.dodostream.shared.title.toShownTitle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -42,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -58,12 +68,15 @@ import kotlinx.coroutines.launch
 internal class DetailsViewModel(
     private val profile: ProfileId,
     private val shown: ShownTitle,
+    /** The episode a link asked for: the page shows its season and starts the row at it. */
+    private val linkedVideoId: String?,
     private val details: DetailsStore,
     private val titles: TitleRepository,
     private val journal: JournalRepository,
     private val lists: ListRepository,
     private val downloads: Downloads,
     private val trakt: TraktTitleStore,
+    private val catalogs: CatalogStore,
     private val settings: SettingsStore,
     private val nowMillis: () -> Long,
 ) : ViewModel() {
@@ -117,6 +130,69 @@ internal class DetailsViewModel(
         viewModelScope.launch { settings.setAsksTrakt(wanted) }
     }
 
+    /** Nobody is asked for similar titles before their row has come near. */
+    private val isSimilarNear = MutableStateFlow(false)
+
+    /** The similar titles found last and whom they came from, so that coming back to the page finds the same row. */
+    private var foundSimilar: Pair<Any, List<ShownTitle>>? = null
+
+    fun askSimilar() {
+        isSimilarNear.value = true
+    }
+
+    /** The add-ons first. Trakt is asked only if they have none, and only after a yes. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val similar: StateFlow<SimilarRow> =
+        if (shown.kind == TitleKind.Channel) {
+            MutableStateFlow(SimilarRow())
+        } else {
+            // The IDs of the title are what the details say, once nobody is about to add one.
+            val ids =
+                answers
+                    .filter { it.settled }
+                    .map { news ->
+                        val isTitle = news.merged?.isCollection != true && news.merged?.behaviorHints?.isLive != true
+                        if (isTitle) titleIds(shown.kind, shown.id, news.answers.map { it.second }) else emptyList()
+                    }.distinctUntilChanged()
+            combine(library.filterNotNull(), ids, settings.asksTrakt, ::Triple)
+                .flatMapLatest { (title, ids, asks) -> similar(title, ids, asks == true) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), SimilarRow())
+        }
+
+    /** [ids] are empty for what has no similar titles. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun similar(
+        title: TitleId,
+        ids: List<String>,
+        asksTrakt: Boolean,
+    ): Flow<SimilarRow> {
+        if (ids.isEmpty()) return flowOf(SimilarRow(asksTrakt = asksTrakt))
+        return catalogs.similarRequests(profile, shown.type, ids).flatMapLatest { requests ->
+            flow {
+                val traktId = if (asksTrakt && trakt.isOffered) trakt.imdbId(title, shown.id) else null
+                val asked = requests to traktId
+                // Cards stay while somebody else is asked too; that there were none holds only for the same.
+                val before = foundSimilar?.let { (from, titles) -> titles.takeIf { from == asked || titles.isNotEmpty() } }
+                val row = SimilarRow(before, fromAddons = requests.isNotEmpty(), asksTrakt = asksTrakt)
+                if (requests.isEmpty() && traktId == null) {
+                    emit(row.copy(titles = emptyList()))
+                    return@flow
+                }
+                emit(row)
+                isSimilarNear.first { it }
+                val own = catalogs.similar(requests, ids).map { it.toShownTitle() }
+                val found = own.ifEmpty { traktId?.let { similarAtTrakt(it) }.orEmpty() }
+                foundSimilar = asked to found
+                emit(row.copy(titles = found))
+            }
+        }
+    }
+
+    private suspend fun similarAtTrakt(imdbId: String): List<ShownTitle> {
+        val found = trakt.similar(imdbId, shown.kind == TitleKind.Movie)
+        return found.shown(imdbId, shown.type, details.mayKnow(profile).first())
+    }
+
     /** The page never waits for it. Trakt is asked only after a yes. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val extras: StateFlow<DetailsExtras> =
@@ -134,6 +210,10 @@ internal class DetailsViewModel(
         asks: Boolean?,
     ): Flow<DetailsExtras> =
         flow {
+            if (answers.merged?.isCollection == true) {
+                emit(DetailsExtras.None)
+                return@flow
+            }
             val id = trakt.imdbId(title, shown.id)
             if (asks != true) {
                 val hasQuestion = id != null && answers.settled
@@ -158,10 +238,14 @@ internal class DetailsViewModel(
                 val ratings = async { trakt.ratings(id, isMovie) }
                 val facts = async { if (isMovie) null else trakt.facts(id) }
                 val series = async { if (isMovie) trakt.filmSeries(id) else null }
-                val similar = async { trakt.similar(id, isMovie) }
                 val top = start.copy(ratings = ratings.await(), facts = facts.await())
                 emit(top)
-                val all = top.withRows(id, shown.type, series.await(), similar.await(), details.mayKnow(profile).first())
+                val all = top.withRows(id, shown.type, series.await(), details.mayKnow(profile).first())
+                // What takes the place of the offer is known only with the row of similar titles.
+                if (start.answered != null) {
+                    askSimilar()
+                    similar.first { it.asksTrakt && it.titles != null }
+                }
                 shownExtras = all.copy(answered = null)
                 answeredExtras = null
                 emit(all.copy(answered = null))
@@ -198,8 +282,14 @@ internal class DetailsViewModel(
                 }
             combine(known, answers, chosen, ::Triple).flatMapLatest { (known, answers, chosen) ->
                 val action = action(known, answers)
-                val season = if (chosen == null) known.journal.openingSeason(action ?: MainAction.Play()) else chosen.number
-                episodes(known, season).map { state(known, answers, action, season, it) }
+                val linked = linkedVideoId?.let { wanted -> known.journal.episodes.find { it.videoId == wanted } }
+                val season =
+                    when {
+                        chosen != null -> chosen.number
+                        linked != null -> linked.season
+                        else -> known.journal.openingSeason(action ?: MainAction.Play())
+                    }
+                episodes(known, season).map { state(known, answers, action, season, linked?.key, it) }
             }
         }
 
@@ -224,15 +314,17 @@ internal class DetailsViewModel(
         answers: Details,
         action: MainAction?,
         season: Int?,
+        linked: EpisodeKey?,
         episodes: List<EpisodeState>,
     ): DetailsState {
         val now = nowMillis()
         val merged = answers.merged
-        val overviews = merged?.videos.orEmpty().associate { it.id to it.overview?.trim()?.ifEmpty { null } }
+        val videos = merged?.videos.orEmpty().associateBy { it.id }
         val journal = known.journal
+        val title = if (merged == null) shown else shown.filledWith(merged)
         return DetailsState(
-            title = if (merged == null) shown else shown.filledWith(merged),
-            certification = merged?.appExtras?.certification?.ifBlank { null },
+            title = title,
+            facts = merged?.titleFacts(title.kind, title.name, title.rating) ?: TitleFacts(),
             action = action,
             hasNewEpisode = journal.next?.isNewEpisode == true,
             isInMyList = known.isInMyList,
@@ -244,9 +336,20 @@ internal class DetailsViewModel(
                     DetailsSeasons(
                         numbers = journal.episodes.map { it.season }.distinct(),
                         selected = season,
-                        episodes = episodes.map { DetailsEpisode(it, it.episode.isReleased(now), overviews[it.episode.videoId]) },
-                        next = (action as? MainAction.Play)?.episode?.key ?: (action as? MainAction.Wait)?.episode?.key,
+                        episodes = episodes.map { DetailsEpisode(it, it.episode.isReleased(now), videos[it.episode.videoId]) },
+                        next =
+                            linked
+                                ?: (action as? MainAction.Play)?.episode?.key
+                                ?: (action as? MainAction.Wait)?.episode?.key,
                         marks = journal.marks(shown.kind, MarkScope.Season(season), now),
+                        names = merged?.seasonNames().orEmpty(),
+                        overview =
+                            merged
+                                ?.seasons
+                                ?.find { it.season == season }
+                                ?.overview
+                                ?.trim(),
+                        posterUrl = merged?.seasonPoster(season),
                     )
                 },
             people = merged?.people().orEmpty(),
@@ -292,7 +395,13 @@ internal class DetailsViewModel(
                 val known = journal.journal(profile, title).first()
                 known.episodes.find { it.key == key } ?: known.next?.episode?.takeIf { it.key == key } ?: JournalEpisode.of(key)
             }
-        return playTarget(state.value.title, title, fields?.defaultVideoId, episode)
+        val target = playTarget(state.value.title, title, fields?.defaultVideoId, episode)
+        val video =
+            answers.value.merged
+                ?.videos
+                ?.find { it.id == target.videoId }
+        val guests = video?.people.orEmpty().filter { it.role == PersonRole.GuestStar }
+        return target.copy(guestStars = guests.map { it.name }.distinct().take(MOST_GUESTS))
     }
 
     /** For release days in words. */
@@ -305,5 +414,6 @@ internal class DetailsViewModel(
     private companion object {
         /** A turn of the device or a short look at another app asks nobody again. */
         const val KEEP_MILLIS = 5_000L
+        const val MOST_GUESTS = 3
     }
 }

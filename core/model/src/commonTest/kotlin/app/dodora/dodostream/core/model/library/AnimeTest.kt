@@ -17,6 +17,12 @@ class AnimeTest {
     }
 
     @Test
+    fun `the list of countries comes before the single one`() {
+        assertTrue(MetaDetail(genres = listOf("Animation"), countries = listOf("France", "Japan")).isAnime)
+        assertFalse(MetaDetail(genres = listOf("Animation"), countries = listOf("France"), country = "Japan").isAnime)
+    }
+
+    @Test
     fun `other cartoons and Japanese films with actors are none`() {
         assertFalse(MetaDetail(genres = listOf("Animation"), country = "United States").isAnime)
         assertFalse(MetaDetail(genres = listOf("Animation")).isAnime)

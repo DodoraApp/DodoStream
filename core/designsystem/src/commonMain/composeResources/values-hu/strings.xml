@@ -357,6 +357,13 @@
     <string name="details_episodes">Epizódok</string>
     <string name="details_people">Szereplők és stáb</string>
     <string name="details_director">Rendező</string>
+    <string name="details_creator">Alkotó</string>
+    <string name="details_guest_star">Vendég</string>
+    <string name="details_writer">Író</string>
+    <string name="details_producer">Producer</string>
+    <string name="details_composer">Zeneszerző</string>
+    <string name="details_filler">Töltelék</string>
+    <string name="details_recap">Összefoglaló</string>
     <string name="details_trailers">Előzetesek</string>
     <string name="details_trailer">Előzetes</string>
     <string name="details_mark_watched">Megjelölés megnézettként</string>
@@ -380,8 +387,26 @@
     <string name="streams_size">Méret</string>
     <string name="streams_all">Összes</string>
     <string name="streams_up_to">Legfeljebb %1$d GB</string>
+    <string name="streams_order">Sorrend</string>
+    <string name="streams_order_sent">A bővítmény sorrendje</string>
+    <string name="streams_order_largest">Legnagyobb elöl</string>
+    <string name="streams_order_smallest">Legkisebb elöl</string>
+    <string name="streams_order_newest">Legújabb elöl</string>
+    <string name="streams_ready">Azonnal lejátszható</string>
+    <string name="streams_service">Szolgáltatás</string>
+    <string name="streams_source">Forrás</string>
+    <string name="streams_age">Kor</string>
+    <string name="streams_age_week">Legfeljebb 1 hét</string>
+    <string name="streams_age_month">Legfeljebb 1 hónap</string>
+    <string name="streams_age_year">Legfeljebb 1 év</string>
+    <string name="streams_rate">Adatsebesség</string>
+    <string name="streams_up_to_rate">Legfeljebb %1$d Mbit/s</string>
     <string name="streams_external">Másik alkalmazásban nyílik meg</string>
     <string name="streams_unsupported">Ez a stream egy torrent vagy magnet link. A DodoStream nem használ peer-to-peer hálózatot — válassz másik streamet.</string>
+    <plurals name="streams_guest_stars">
+        <item quantity="one">Vendég: %1$s</item>
+        <item quantity="other">Vendégek: %1$s</item>
+    </plurals>
     <plurals name="streams_p2p_hidden">
         <item quantity="one">%1$d peer-to-peer stream nem támogatott</item>
         <item quantity="other">%1$d peer-to-peer stream nem támogatott</item>
@@ -424,10 +449,12 @@
     <string name="player_skip_preview">Előnézet kihagyása</string>
     <string name="player_skip_credits">Stáblista kihagyása</string>
     <string name="extras_question">Megjelenjenek az értékelések, filmsorozatok és hasonló címek?</string>
+    <string name="extras_question_without_similar">Megjelenjenek az értékelések és a filmsorozatok?</string>
     <string name="extras_source">A Trakt online szolgáltatásból, fiók nélkül.</string>
     <string name="extras_dialog">Bekapcsolod a Traktot?</string>
     <string name="extras_dialog_adds">Mi jelenik meg</string>
     <string name="extras_dialog_adds_about">Értékelések, csatorna és állapot, összetartozó filmek és hasonló címek. Fiók nem kell hozzá.</string>
+    <string name="extras_dialog_adds_about_without_similar">Értékelések, csatorna és állapot, valamint összetartozó filmek. Fiók nem kell hozzá.</string>
     <string name="extras_dialog_sends">Mit kap meg a Trakt</string>
     <string name="extras_dialog_sends_about">Minden cím IMDb-azonosítóját, amelynek megnyitod az oldalát, az IP-címedet, valamint az alkalmazás nevét és verzióját.</string>
     <string name="extras_dialog_keeps">Mit nem küld el ehhez az alkalmazás</string>
@@ -436,10 +463,12 @@
     <string name="extras_yes">Bekapcsolás</string>
     <string name="extras_no">Nem, köszönöm</string>
     <string name="extras_off">A Trakt értékelései, filmsorozatai és hasonló címei ki vannak kapcsolva</string>
+    <string name="extras_off_without_similar">A Trakt értékelései és filmsorozatai ki vannak kapcsolva</string>
     <string name="extras_similar">Hasonló címek</string>
     <string name="extras_status_running">Fut</string>
     <string name="extras_status_ended">Befejeződött</string>
     <string name="extras_status_cancelled">Törölték</string>
+    <string name="rating_audience">%1$s közönség</string>
     <string name="extras_setting">Értékelések, filmsorozatok és hasonló címek</string>
     <string name="aniskip_question">Legyen kihagyás gomb az animéknél?</string>
     <string name="aniskip_question_about">Az AniSkip sok epizódnál tudja, mikor megy a nyitó- és a záródal. A lejátszó ilyenkor gombot mutat a kihagyásukhoz. Ezt a beállításokban módosíthatod.</string>
@@ -466,6 +495,15 @@
     <string name="statistics_interface_value">%1$d lassú képkocka · legfeljebb %2$d ms</string>
     <string name="statistics_memory">Memória</string>
     <string name="streams_failed">Nem indult el a lejátszás</string>
+    <string-array name="date_weekdays">
+        <item>H</item>
+        <item>K</item>
+        <item>Sze</item>
+        <item>Cs</item>
+        <item>P</item>
+        <item>Szo</item>
+        <item>V</item>
+    </string-array>
     <string-array name="date_months">
         <item>január</item>
         <item>február</item>
@@ -607,4 +645,10 @@
     <string name="pushed_title">Megnyitott képernyő</string>
     <string name="pushed_text">A képernyőátmeneteket és a fókusz visszaállítását ellenőrzi: a Vissza a megnyitó gombra állítja vissza a fókuszt.</string>
 
+
+    <!-- Collection page -->
+    <string name="collection_empty">Ez a gyűjtemény üres</string>
+    <string name="collection_not_installed">A gyűjtemény bővítményei nincsenek telepítve</string>
+    <string name="collection_part_empty">Ez a szakasz üres</string>
+    <string name="collection_nested">Gyűjtemények</string>
 </resources>

@@ -226,6 +226,7 @@ internal class HomeViewModel(
      * page.
      */
     suspend fun target(title: ShownTitle): PlayTarget? {
+        if (title.isCollection) return null
         val content = (state.value as? HomeState.Ready)?.content
         content?.continueWatching?.find { it.title.key == title.key }?.let { return target(it) }
         if (title.kind == TitleKind.Series) return null

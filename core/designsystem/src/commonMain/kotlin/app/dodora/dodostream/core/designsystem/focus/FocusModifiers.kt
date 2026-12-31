@@ -107,7 +107,7 @@ internal fun Modifier.directionalFocusEntry(
  * With [atStart] the surrounding list always places the element at its start, so every rail comes to rest at the same
  * height; see [EdgeMarginBringIntoViewSpec].
  */
-internal fun Modifier.scrollsAsWhole(atStart: Boolean = false): Modifier = this then ScrollsAsWholeElement(atStart)
+fun Modifier.scrollsAsWhole(atStart: Boolean = false): Modifier = this then ScrollsAsWholeElement(atStart)
 
 private data class ScrollsAsWholeElement(
     private val atStart: Boolean,

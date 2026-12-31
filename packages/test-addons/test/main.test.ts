@@ -45,6 +45,61 @@ describe('main', () => {
     assert.ok((await line.catalog('main', 'movie/people/search=Marcus%20Obuya')).length === 2);
   });
 
+  it('lists similar titles for a film and for a series, without the title itself', async () => {
+    const { catalogs } = await line.manifest('main');
+    const similar = catalogs.filter((one) => one.extra?.some((extra) => extra.name === 'similar'));
+    assert.deepEqual(
+      similar.map((one) => [one.type, one.idPrefixes]),
+      [
+        ['movie', ['dodo:']],
+        ['series', ['dodo:']],
+      ]
+    );
+    for (const [type, id] of [
+      ['movie', 'dodo:neon-monsoon'],
+      ['series', 'dodo:moth-season'],
+    ]) {
+      const found = await line.catalog('main', `${type}/similar/similar=${encodeURIComponent(id)}`);
+      assert.equal(found.length, 3);
+      assert.ok(found.every((one) => one.type === type && one.id !== id));
+    }
+    assert.deepEqual(await line.catalog('main', 'movie/similar'), []);
+  });
+
+  it('sends moving posters: two that play, a missing one and one that is too large', async () => {
+    const films = await line.catalog('main', 'movie/films');
+    const rest = await line.catalog('main', 'movie/films/skip=20');
+    const moving = new Map(
+      [...films, ...rest].flatMap((one) =>
+        one.animatedPoster ? [[one.id.split(':')[1], one.animatedPoster]] : []
+      )
+    );
+    assert.equal(moving.size, 4);
+    for (const [slug, type] of [
+      ['neon-monsoon', 'image/webp'],
+      ['the-last-cartographer', 'image/gif'],
+    ]) {
+      const answer = await fetch(moving.get(slug)!);
+      assert.equal(answer.headers.get('content-type'), type);
+      assert.ok((await answer.arrayBuffer()).byteLength < 2_000_000, slug);
+    }
+    assert.equal((await fetch(moving.get('a-quiet-orbit')!)).status, 404);
+    const large = await fetch(moving.get('the-glass-mountaineer')!);
+    assert.equal(large.headers.get('content-length'), null);
+    assert.ok((await large.arrayBuffer()).byteLength > 8_000_000);
+  });
+
+  it('sends posters of seasons, one series in each of the two places', async () => {
+    const salt = await line.meta('main', 'series', 'dodo:salt-and-static');
+    const moth = await line.meta('main', 'series', 'dodo:moth-season');
+    const posters = [
+      ...Object.values(salt.app_extras?.seasonPosters ?? {}),
+      ...(moth.seasons ?? []).flatMap((season) => season.poster ?? []),
+    ];
+    assert.equal(posters.length, 4);
+    for (const poster of posters) assert.equal((await fetch(poster)).status, 200, poster);
+  });
+
   it('sends every field of a film', async () => {
     const film = await line.meta('main', 'movie', 'dodo:the-last-cartographer');
     for (const key of [

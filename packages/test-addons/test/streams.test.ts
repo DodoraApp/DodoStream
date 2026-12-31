@@ -58,6 +58,18 @@ describe('streams', () => {
       if (one.behaviorHints?.proxyHeaders) assert.equal(one.behaviorHints.notWebReady, true);
   });
 
+  it('says of some streams what extended add-ons say', async () => {
+    const hints = (await episode(1)).flatMap((one) => one.behaviorHints ?? []);
+    const values = (key: 'service' | 'cached' | 'indexer') =>
+      new Set(hints.map((one) => one[key]).filter((value) => value !== undefined));
+    assert.deepEqual(values('service'), new Set(['Kelp', 'Harbour']));
+    assert.deepEqual(values('cached'), new Set([true, false]));
+    assert.equal(values('indexer').size, 2);
+    const dated = hints.filter((one) => one.publishDate);
+    assert.equal(dated.length, 3);
+    for (const one of dated) assert.ok((one.duration ?? 0) > 0);
+  });
+
   it('has dozens of subtitles, and files in bad shape', async () => {
     const { subtitles } = await line.json<SubtitleResponse>(
       'streams',

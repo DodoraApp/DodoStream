@@ -13,8 +13,37 @@ import sdk from 'stremio-addon-sdk';
 
 export type { AddonInterface, Cache, ManifestConfig, MetaLink } from 'stremio-addon-sdk';
 
-/** `anime` is no standard type; Anime Kitsu uses it for its catalogs. Titles stay `series` or `movie`. */
-export type CatalogType = Sdk.ContentType | 'anime';
+/** `anime` is no standard type; Anime Kitsu uses it for its catalogs. `collection` marks a collection. */
+export type CatalogType = Sdk.ContentType | 'anime' | 'collection';
+/** Titles keep their SDK type; a collection may also be the type of the title itself. */
+export type MetaType = Sdk.ContentType | 'collection';
+
+/** docs/architecture/extended-addon-sdk.md: provider IDs may be text or numbers. */
+export type MetaIds = Partial<
+  Record<
+    'imdb' | 'tmdb' | 'tvdb' | 'mal' | 'anilist' | 'kitsu' | 'anidb' | 'simkl' | 'trakt',
+    string | number
+  >
+>;
+
+export interface CollectionSource {
+  type: CatalogType;
+  catalogId: string;
+  genre?: string;
+  /** Manifest ID or manifest address. Without it, the add-on that answered is meant. */
+  addonId?: string;
+  name?: string;
+}
+
+export interface CollectionBlock {
+  /** Direct entries; an entry may be a collection itself. */
+  items?: MetaPreview[];
+  sources?: CollectionSource[];
+  layout?: 'tabs' | 'rows';
+  showAll?: boolean;
+  merge?: 'sequential' | 'interleaved';
+  shuffle?: boolean;
+}
 
 /** SDK docs, requests/defineCatalogHandler.md; `date` comes from docs/epg.md. */
 export interface CatalogExtra {
@@ -23,11 +52,12 @@ export interface CatalogExtra {
   /** Typed as a number in the SDK types, but it always arrives as text from the URL. */
   skip?: string | number;
   date?: string;
+  similar?: string;
 }
 
 /** `config` is passed on by the SDK (builder.js) and is missing in its types. */
 export interface CatalogArgs {
-  type: Sdk.ContentType;
+  type: CatalogType;
   id: string;
   extra: CatalogExtra;
   config?: Record<string, string>;
@@ -49,7 +79,14 @@ export interface MetaBehaviorHints {
 }
 
 /** SDK docs, responses/meta.md (preview): these fields are allowed in catalogs and fill the hero. */
-export interface MetaPreview extends Sdk.MetaPreview {
+export interface MetaPreview extends Omit<Sdk.MetaPreview, 'type'> {
+  type: MetaType;
+  /** Extended SDK contract, titles and catalog entries. */
+  ids?: MetaIds;
+  /** Extended SDK contract, collection block; an empty object still marks a collection. */
+  collection?: CollectionBlock;
+  /** Extended SDK contract, a moving version of the poster. */
+  animatedPoster?: string;
   genres?: string[];
   imdbRating?: string;
   releaseInfo?: string;
@@ -72,6 +109,8 @@ export interface ProgrammeRating {
 }
 
 export interface MetaVideo extends Sdk.MetaVideo {
+  /** Extended SDK contract, episodes. */
+  ids?: MetaIds;
   /** SDK docs, responses/meta.md (video object). */
   trailers?: Stream[];
   /** SDK docs, epg.md: a programme of a channel. */
@@ -88,7 +127,8 @@ export interface MetaVideo extends Sdk.MetaVideo {
   number?: number;
   firstAired?: string;
   description?: string;
-  rating?: string;
+  /** Extended SDK contract: episode rating as text or number; Cinemeta and Anime Kitsu send text. */
+  rating?: string | number;
   /** Anime Kitsu: where the same episode is found at IMDb. */
   imdb_id?: string;
   imdbSeason?: number;
@@ -96,8 +136,19 @@ export interface MetaVideo extends Sdk.MetaVideo {
   absoluteEpisode?: number;
 }
 
-export interface MetaDetail extends Omit<Sdk.MetaDetail, 'behaviourHints' | 'videos'> {
+export interface MetaDetail extends Omit<Sdk.MetaDetail, 'behaviourHints' | 'videos' | 'type'> {
+  type: MetaType;
+  /** Extended SDK contract, titles and catalog entries. */
+  ids?: MetaIds;
+  /** Extended SDK contract, collection block; an empty object still marks a collection. */
+  collection?: CollectionBlock;
+  /** Extended SDK contract, a moving version of the poster. */
+  animatedPoster?: string;
   videos?: MetaVideo[];
+  /** Extended SDK contract, seasons. */
+  seasons?: { season: number; poster?: string }[];
+  /** Not part of the protocol, many add-ons send it: poster addresses by season number. */
+  app_extras?: { seasonPosters?: Record<string, string> };
   trailers?: Trailer[];
   trailerStreams?: Stream[];
   behaviorHints?: MetaBehaviorHints;
@@ -120,6 +171,14 @@ export interface StreamBehaviorHints {
   videoHash?: string;
   videoSize?: number;
   filename?: string;
+  /** Extended SDK contract, streams. */
+  service?: string;
+  cached?: boolean;
+  indexer?: string;
+  publishDate?: string;
+  /** In seconds. */
+  duration?: number;
+  folderName?: string;
 }
 
 export interface Stream extends Omit<Sdk.Stream, 'behaviorHints' | 'subtitles'> {
@@ -133,7 +192,7 @@ export interface Stream extends Omit<Sdk.Stream, 'behaviorHints' | 'subtitles'> 
 export type Subtitle = Sdk.Subtitle;
 
 export interface StreamArgs {
-  type: Sdk.ContentType;
+  type: MetaType;
   id: string;
   config?: Record<string, string>;
 }
@@ -146,13 +205,15 @@ export interface SubtitleArgs {
 }
 
 export interface ManifestExtra extends Omit<Sdk.ManifestExtra, 'name'> {
-  /** `date`: SDK docs, epg.md. */
-  name: Sdk.Extra | 'date';
+  /** `date`: SDK docs, epg.md. `similar`: the ID of a title, extended SDK. */
+  name: Sdk.Extra | 'date' | 'similar';
 }
 
 export interface ManifestCatalog extends Omit<Sdk.ManifestCatalog, 'type' | 'extra'> {
   type: CatalogType;
   extra?: ManifestExtra[];
+  /** Extended SDK: the IDs a catalog of similar titles knows. */
+  idPrefixes?: string[];
 }
 
 export interface Manifest extends Omit<Sdk.Manifest, 'types' | 'catalogs' | 'behaviorHints'> {
@@ -204,8 +265,8 @@ declare module 'stremio-addon-sdk' {
 }
 
 /**
- * `anime` and `date` are values the SDK accepts at run time, but its types do not know. This guard
- * is the only bridge; the SDK's own linter then checks the manifest when the builder is created.
+ * `anime`, `collection` and `date` are values the SDK accepts at run time, but its types do not know.
+ * The guard and handler assertions are the only bridges; the SDK's own linter still checks the manifest.
  */
 const isSdkManifest = (manifest: Manifest): manifest is Manifest & Sdk.Manifest =>
   manifest.types.length > 0 && manifest.catalogs.every((catalog) => catalog.id.length > 0);
@@ -213,10 +274,22 @@ const isSdkManifest = (manifest: Manifest): manifest is Manifest & Sdk.Manifest 
 export const buildAddon = (manifest: Manifest, handlers: Handlers): Sdk.AddonInterface => {
   if (!isSdkManifest(manifest)) throw new Error(`Manifest of ${manifest.id} is not usable`);
   const builder = new sdk.addonBuilder(manifest);
-  if (handlers.catalog) builder.defineCatalogHandler(handlers.catalog);
-  if (handlers.meta) builder.defineMetaHandler(handlers.meta);
-  if (handlers.stream) builder.defineStreamHandler(handlers.stream);
-  if (handlers.subtitles) builder.defineSubtitlesHandler(handlers.subtitles);
+  if (handlers.catalog)
+    builder.defineCatalogHandler(
+      handlers.catalog as Parameters<Sdk.addonBuilder['defineCatalogHandler']>[0]
+    );
+  if (handlers.meta)
+    builder.defineMetaHandler(
+      handlers.meta as Parameters<Sdk.addonBuilder['defineMetaHandler']>[0]
+    );
+  if (handlers.stream)
+    builder.defineStreamHandler(
+      handlers.stream as Parameters<Sdk.addonBuilder['defineStreamHandler']>[0]
+    );
+  if (handlers.subtitles)
+    builder.defineSubtitlesHandler(
+      handlers.subtitles as Parameters<Sdk.addonBuilder['defineSubtitlesHandler']>[0]
+    );
   if (handlers.addonCatalog) builder.defineResourceHandler('addon_catalog', handlers.addonCatalog);
   return builder.getInterface();
 };

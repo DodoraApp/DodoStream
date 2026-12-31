@@ -59,7 +59,13 @@ class HomeCatalogTest : AppTest() {
             AddonReply.Json("""{"metas":[{"id":"calm","type":"movie","name":"Calm"}]}""")
         }
 
-    override val addons = ScriptedAddons(listOf(Cinema.addon(), moody, long, late, LineUps.main(), LineUps.streams()))
+    private val collectionWithNone = collectionAddon("with-none", "None")
+    private val collectionWithoutNone = collectionAddon("without-none", "Drama")
+
+    override val addons =
+        ScriptedAddons(
+            listOf(Cinema.addon(), moody, long, late, collectionWithNone, collectionWithoutNone, LineUps.main(), LineUps.streams()),
+        )
     private var installed = emptyList<String>()
     private var hasWatched = false
     private var hasWatchedUnnamed = false
@@ -139,6 +145,30 @@ class HomeCatalogTest : AppTest() {
             }
             assertEquals((1..8).map { "https://long.test/catalog/movie/c$it.json" }.toSet(), sent.toSet())
             assertEquals(8, sent.size)
+        }
+
+    @Test
+    fun `a collection row sends None when nothing is chosen and None is an option`() =
+        onTv("with-none") {
+            waitForText("Collection item")
+            waitForIdle()
+            assertEquals(
+                listOf("https://with-none.test/catalog/collection/rows/genre=None.json"),
+                sent.filter { "/catalog/" in it },
+            )
+            assertEquals(0, onAllNodes(hasText("None")).fetchSemanticsNodes().size)
+            assertEquals(0, onAllNodes(hasText("Show all")).fetchSemanticsNodes().size)
+        }
+
+    @Test
+    fun `a collection row sends no genre when None is not an option`() =
+        onTv("without-none") {
+            waitForText("Collection item")
+            waitForIdle()
+            assertEquals(
+                listOf("https://without-none.test/catalog/collection/rows.json"),
+                sent.filter { "/catalog/" in it },
+            )
         }
 
     @Test
@@ -277,6 +307,26 @@ class HomeCatalogTest : AppTest() {
         waitForIdle()
         onAllNodes(isRoot())[0].performKeyInput { keyUp(Key.Enter) }
         waitForIdle()
+    }
+
+    private fun collectionAddon(
+        name: String,
+        vararg genres: String,
+    ): ScriptedAddon {
+        val options = genres.joinToString(",") { "\"$it\"" }
+        val manifest =
+            Json
+                .parseToJsonElement(
+                    """{"id":"test.$name","name":"$name","version":"1.0.0","types":["collection"],"resources":["catalog"],"catalogs":[""" +
+                        """{"type":"collection","id":"rows","name":"Rows","extra":[{"name":"genre","isRequired":true,"options":[$options]}]}]}""",
+                ).jsonObject
+        return ScriptedAddon(name, manifest) { call ->
+            when (call.resource) {
+                "manifest" -> AddonReply.Json(manifest.toString())
+                "catalog" -> AddonReply.Json("""{"metas":[{"id":"item","type":"collection","name":"Collection item"}]}""")
+                else -> AddonReply.Status(404)
+            }
+        }
     }
 
     private fun manifest(

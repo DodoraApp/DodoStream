@@ -22,6 +22,7 @@ import app.dodora.dodostream.core.model.attempts.StreamLink
 import app.dodora.dodostream.core.model.attempts.StreamOption
 import app.dodora.dodostream.core.model.streams.ListedStream
 import app.dodora.dodostream.core.model.streams.StreamFilter
+import app.dodora.dodostream.core.model.streams.StreamSort
 import app.dodora.dodostream.core.model.supportsResource
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -171,7 +172,17 @@ class StreamStore(
             .observe { streamQueriesQueries.streamFilter(title.value) }
             .map { rows ->
                 val row = rows.firstOrNull() ?: return@map StreamFilter()
-                StreamFilter(row.filter_addon_id?.let(::AddonId), row.filter_resolution?.toInt(), row.filter_max_bytes)
+                StreamFilter(
+                    addon = row.filter_addon_id?.let(::AddonId),
+                    resolution = row.filter_resolution?.toInt(),
+                    maxBytes = row.filter_max_bytes,
+                    readyOnly = row.filter_ready == 1L,
+                    service = row.filter_service?.takeIf { it.isNotBlank() },
+                    source = row.filter_source?.takeIf { it.isNotBlank() },
+                    maxAgeDays = row.filter_max_age_days?.toInt()?.takeIf { it > 0 },
+                    maxBitsPerSecond = row.filter_max_bits?.takeIf { it > 0 },
+                    sort = SORTS.entries.find { it.value == row.stream_order }?.key ?: StreamSort.AsSent,
+                )
             }.distinctUntilChanged()
 
     suspend fun setFilter(
@@ -184,6 +195,12 @@ class StreamStore(
             addon = filter.addon?.value ?: 0,
             resolution = filter.resolution?.toLong(),
             maxBytes = filter.maxBytes,
+            ready = 1L.takeIf { filter.readyOnly },
+            service = filter.service,
+            source = filter.source,
+            maxAgeDays = filter.maxAgeDays?.toLong(),
+            maxBits = filter.maxBitsPerSecond,
+            sort = SORTS[filter.sort],
         )
     }
 
@@ -211,6 +228,9 @@ class StreamStore(
         video: VideoRequest,
     ) = StremioQueries.streams(url, video.type, video.videoId)
 }
+
+/** As they are stored. The order of the add-on is NULL. */
+private val SORTS = mapOf(StreamSort.Largest to "largest", StreamSort.Smallest to "smallest", StreamSort.Newest to "newest")
 
 private val HEADERS = MapSerializer(String.serializer(), String.serializer())
 

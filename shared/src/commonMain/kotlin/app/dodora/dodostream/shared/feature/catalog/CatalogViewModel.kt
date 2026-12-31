@@ -15,15 +15,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The catalog with this [key], page by page: the next one is asked for when the end comes near. */
+/** The titles of [source], page by page: the next one is asked for when the end comes near. */
 internal class CatalogViewModel(
     private val profile: ProfileId,
-    private val key: String,
+    private val source: CatalogSource,
     private val catalogs: CatalogStore,
     private val myList: MyListTitles,
 ) : ViewModel() {
@@ -65,20 +64,38 @@ internal class CatalogViewModel(
     }
 
     private fun load() {
+        when (source) {
+            is CatalogSource.Installed -> {
+                ask { catalogs.catalog(profile, source.key) }
+            }
+
+            is CatalogSource.Part -> {
+                ask { catalogs.catalog(profile, source.addonId, source.type, source.catalogId, source.genre) }
+            }
+
+            is CatalogSource.Fixed -> {
+                change { withPage(0, source.titles.distinctBy { it.key }).copy(isLoading = false) }
+            }
+        }
+    }
+
+    /** Asks for the next page of the catalog that [find] knows. */
+    private fun ask(find: suspend () -> Catalog?) {
         change { copy(isLoading = true, hasFailed = false) }
         loading =
             viewModelScope.launch {
-                val found = catalog ?: catalogs.catalogs(profile).first().find { it.key == key }
+                val found = catalog ?: find()
                 if (found == null) {
                     // The add-on was removed in the meantime.
-                    change { copy(isLoading = false) }
+                    change { copy(isLoading = false, hasFailed = true) }
                     return@launch
                 }
                 catalog = found
-                mutableState.update { it.copy(genres = found.genres) }
+                mutableState.update { it.copy(genres = found.genres, hasPages = found.hasPages) }
                 val shown = mutableState.value
                 val page = shown.content.pageCount
-                catalogs.page(found, shown.selected?.let { found.genres[it] }, shown.content.next ?: 0).collect { show(page, it) }
+                val selectedGenre = shown.selected?.let { found.genres[it] }
+                catalogs.page(found, selectedGenre, shown.content.next ?: 0).collect { show(page, it) }
             }
     }
 
@@ -87,10 +104,24 @@ internal class CatalogViewModel(
         answer: Cached<List<MetaPreview>>,
     ) = change {
         when (answer) {
-            Cached.Loading -> this
-            is Cached.Found -> withPage(page, answer.value.map { it.toShownTitle() }).copy(isLoading = answer.refreshing)
-            Cached.NothingFound -> withPage(page, emptyList()).copy(isLoading = false)
-            is Cached.Failed -> copy(isLoading = false, hasFailed = true)
+            Cached.Loading -> {
+                this
+            }
+
+            is Cached.Found -> {
+                withPage(
+                    page,
+                    answer.value.map { it.toShownTitle(catalog?.looksLikeCollection == true) },
+                ).copy(isLoading = answer.refreshing)
+            }
+
+            Cached.NothingFound -> {
+                withPage(page, emptyList()).copy(isLoading = false)
+            }
+
+            is Cached.Failed -> {
+                copy(isLoading = false, hasFailed = true)
+            }
         }
     }
 

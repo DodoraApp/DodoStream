@@ -281,4 +281,17 @@ export const addonArt: Record<string, ChannelArt> = {
     mark: (a) =>
       a.path('M0 -92L25 -32L90 -28L40 14L57 78L0 42L-57 78L-40 14L-90 -28L-25 -32Z', '#ffffff'),
   },
+  collections: {
+    name: ['PAPER', 'REEL'],
+    font: 'Cochin',
+    weight: 700,
+    back: ['#264653', '#132a33'],
+    ink: '#f4a261',
+    mark: (a) =>
+      a
+        .rect(-82, -60, 164, 120, 'none', { stroke: '#f4a261', 'stroke-width': 12, rx: 8 })
+        .path('M-82 -30H82M-82 30H82', 'none', { stroke: '#f4a261', 'stroke-width': 8 })
+        .circle(-52, 0, 12, '#e9c46a')
+        .circle(52, 0, 12, '#e9c46a'),
+  },
 };

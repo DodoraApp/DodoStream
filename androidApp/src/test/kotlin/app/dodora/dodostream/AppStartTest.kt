@@ -6,6 +6,7 @@ import android.os.LocaleList
 import android.view.View
 import app.dodora.dodostream.core.data.addons.AddonLinks
 import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.model.AppLink
 import app.dodora.dodostream.core.model.profile.Avatar
 import app.dodora.dodostream.core.model.settings.AppLanguage
 import kotlinx.coroutines.runBlocking
@@ -109,7 +110,7 @@ class AppStartTest {
             controller.setup()
             val links = GlobalContext.get().get<AddonLinks>()
             waitFor { app.startSettings.settings.value != null }
-            assertEquals(link, links.waiting.value)
+            assertEquals(AppLink.Install(link), links.waiting.value)
 
             links.close()
             controller.recreate()
@@ -119,13 +120,40 @@ class AppStartTest {
             val other = "stremio://other.test/manifest.json?key=1"
             controller.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse(other)).setClass(app, MainActivity::class.java))
             ShadowLooper.idleMainLooper()
-            assertEquals(other, links.waiting.value)
+            assertEquals(AppLink.Install(other), links.waiting.value)
 
             controller.newIntent(
                 Intent(Intent.ACTION_VIEW, Uri.parse("stremio://other.test/tt123")).setClass(app, MainActivity::class.java),
             )
             ShadowLooper.idleMainLooper()
-            assertEquals(other, links.waiting.value)
+            assertEquals(AppLink.Install(other), links.waiting.value)
+        }
+        assertEquals(emptyList<Throwable>(), crashes)
+    }
+
+    @Test
+    fun `a link to a title or a search waits once, at the start and as a new intent`() {
+        val app = RuntimeEnvironment.getApplication() as DodoApplication
+        val view = { link: String -> Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(app, MainActivity::class.java) }
+        Robolectric.buildActivity(MainActivity::class.java, view("stremio:///detail/series/salt/salt%3A2%3A4")).use { controller ->
+            controller.setup()
+            val links = GlobalContext.get().get<AddonLinks>()
+            waitFor { app.startSettings.settings.value != null }
+            assertEquals(AppLink.Detail("series", "salt", "salt:2:4"), links.waiting.value)
+
+            // Nobody is set up yet, so it waits, also while the window is made anew.
+            controller.recreate()
+            ShadowLooper.idleMainLooper()
+            assertEquals(AppLink.Detail("series", "salt", "salt:2:4"), links.waiting.value)
+
+            links.close()
+            controller.recreate()
+            ShadowLooper.idleMainLooper()
+            assertEquals(null, links.waiting.value)
+
+            controller.newIntent(view("stremio:///search?search=salt%20water"))
+            ShadowLooper.idleMainLooper()
+            assertEquals(AppLink.Search("salt water"), links.waiting.value)
         }
         assertEquals(emptyList<Throwable>(), crashes)
     }

@@ -9,6 +9,7 @@ import app.dodora.dodostream.core.data.log.BugLog
 import app.dodora.dodostream.core.data.network.createDodoHttpClient
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
+import app.dodora.dodostream.core.designsystem.component.AnimatedPictures
 import app.dodora.dodostream.shared.artwork.createImageLoader
 import app.dodora.dodostream.shared.di.appModule
 import co.touchlab.kermit.Logger
@@ -32,6 +33,8 @@ class DodoApplication :
     val platformUi = AndroidPlatformUi()
     lateinit var startSettings: StartSettingsRepository
         private set
+    private val animatedPictures = AnimatedPictures()
+    val posterAnimation by lazy { PosterAnimation(this, animatedPictures) }
     private val httpClient by lazy { createDodoHttpClient(OkHttp) }
 
     override fun onCreate() {
@@ -64,6 +67,7 @@ class DodoApplication :
             bugLog.note("crash on ${thread.name}\n" + error.stackTraceToString())
             earlier?.uncaughtException(thread, error)
         }
+        posterAnimation.refresh()
         val databaseDrivers = AndroidDatabaseDrivers(this)
         startKoin {
             modules(
@@ -85,9 +89,20 @@ class DodoApplication :
                     nowMillis = { maxOf(System.currentTimeMillis(), BuildConfig.CHANGED_AT) },
                     shownMillis = System::currentTimeMillis,
                     libraries = { resources.openRawResource(R.raw.aboutlibraries).use { it.readBytes().decodeToString() } },
+                    animatedPictures = animatedPictures,
                 ),
             )
         }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        posterAnimation.onLowMemory()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        posterAnimation.onTrimMemory(level)
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

@@ -62,7 +62,7 @@ fun DodoStreamRowSkeleton(modifier: Modifier = Modifier) {
     DodoSkeleton(modifier.fillMaxWidth().height(DodoDimens.components.rowHeight))
 }
 
-/** A chip that opens a menu to choose one of [options]. The first one is "All": then the chip shows its [name] only. */
+/** A chip that opens a menu to choose one of [options]. The first one is the default, such as "All": then the chip shows its [name] only. */
 @Composable
 fun DodoFilterChip(
     name: String,

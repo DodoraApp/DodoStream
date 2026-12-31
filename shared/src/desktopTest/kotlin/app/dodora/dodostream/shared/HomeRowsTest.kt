@@ -20,6 +20,7 @@ import app.dodora.dodostream.shared.title.ShownTitle
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Which rows Home has, what they are called, and which titles make it into the hero. */
@@ -132,6 +133,14 @@ class HomeRowsTest {
     }
 
     @Test
+    fun `landscape still needs a row majority and square titles do not count towards it`() {
+        val wide = title("wide").copy(posterShape = "LANDSCAPE")
+        val square = title("square").copy(posterShape = "square")
+        assertTrue(row(wide, wide, square).isLandscape)
+        assertFalse(row(wide, square, title("poster")).isLandscape)
+    }
+
+    @Test
     fun `the hero mixes the first five rows evenly, wide pictures first, no title twice`() {
         val rows = List(6) { index -> row(title("same"), title("plain $index", hasBackdrop = false), title("wide $index")) }
         repeat(20) { seed ->
@@ -154,5 +163,29 @@ class HomeRowsTest {
     fun `what the hero shows keeps its place, and leaves only with its row`() {
         val shown = listOf(title("c"), title("gone"), title("a"))
         assertEquals(listOf("c", "a", "b"), chooseHeroes(shown, listOf(row(title("a"), title("b"), title("c"))), Random(1)).ids())
+    }
+
+    @Test
+    fun `collection catalog provenance reaches home cards in type ID or name any case`() {
+        val catalogs =
+            listOf(
+                catalog(1, "plain", type = "COLLECTION"),
+                catalog(2, "collection-favorites"),
+                catalog(3, "plain", name = "Invented Collection"),
+                catalog(4, "plain"),
+            )
+        val answers = catalogs.mapIndexed { index, catalog -> catalog.key to found("film-$index") }.toMap()
+
+        val hints = homeRows(catalogs, answers).flatMap { it.titles.orEmpty() }.map { it.fromCollectionCatalog }
+        assertEquals(listOf(true, true, true, false), hints)
+    }
+
+    @Test
+    fun `a collection never takes a hero place`() {
+        val collection = title("collection").copy(isCollection = true)
+        val film = title("film")
+        val rows = listOf(row(collection), row(film))
+        assertEquals(listOf("film"), chooseHeroes(listOf(collection), rows, Random(1)).ids())
+        assertEquals(emptyList(), chooseHeroes(listOf(collection), listOf(row(collection)), Random(1)).ids())
     }
 }
