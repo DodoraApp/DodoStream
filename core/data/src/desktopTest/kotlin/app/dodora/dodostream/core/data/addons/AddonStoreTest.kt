@@ -192,20 +192,20 @@ class AddonStoreTest : LibraryTest() {
         }
 
     @Test
-    fun `a manifest is renewed after a day, and a failure keeps the old one`() =
+    fun `a manifest is renewed after an hour, and a failure keeps the old one`() =
         test {
             add("main.test")
             renewManifests()
             assertEquals(1, scripted.requests.size)
 
             db.sql("UPDATE addon SET manifest=replace(manifest,'main','old')")
-            now += 25 * 60 * 60_000L
+            now += 61 * 60_000L
             renewManifests()
             assertEquals(2, scripted.requests.size)
             assertEquals(listOf("main"), names())
 
             db.sql("UPDATE addon SET url='https://down.test/manifest.json'")
-            now += 25 * 60 * 60_000L
+            now += 61 * 60_000L
             renewManifests()
             assertEquals(listOf("main"), names())
         }

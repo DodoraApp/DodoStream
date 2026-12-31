@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -169,7 +169,7 @@ class AddonStore(
         }
     }
 
-    /** Loads the manifests that are older than a day, so that a new catalog of an add-on appears by itself. */
+    /** Loads the manifests that are older than an hour, so that a new catalog of an add-on appears by itself. */
     suspend fun renewManifests() {
         val old = store.read { addonQueriesQueries.oldManifests(now() - MANIFEST_AGE).executeAsList() }
         for (url in old) {
@@ -232,6 +232,6 @@ class AddonStore(
     }
 
     private companion object {
-        val MANIFEST_AGE = 1.days.inWholeMilliseconds
+        val MANIFEST_AGE = 1.hours.inWholeMilliseconds
     }
 }
