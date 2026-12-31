@@ -452,7 +452,6 @@
     <string name="player_label_streams">Striimit</string>
     <string name="player_label_next">Seuraava</string>
     <string name="player_open_external">Avaa ulkoisessa soittimessa</string>
-    <string name="player_label_external">Ulkoinen</string>
     <string name="player_external_none">Ulkoista soitinta ei löytynyt.</string>
     <string name="player_label_more">Lisää</string>
     <string name="player_label_play">Toista</string>

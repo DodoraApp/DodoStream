@@ -452,7 +452,6 @@
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Next</string>
     <string name="player_open_external">Open in external player</string>
-    <string name="player_label_external">External</string>
     <string name="player_external_none">No external player found.</string>
     <string name="player_label_more">More</string>
     <string name="player_label_play">Play</string>

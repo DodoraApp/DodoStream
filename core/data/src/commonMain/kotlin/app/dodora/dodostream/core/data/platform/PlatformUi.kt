@@ -22,11 +22,14 @@ interface PlatformUi {
         label: String,
     )
 
-    /** Hands a video stream over to another player app. False when no app can open it. */
+    /**
+     * Hands a video stream over to another player app for a result. Calls [onResult] with the watched position in
+     * milliseconds when the player returns one, or null when it returns nothing. Returns false when no app can open it.
+     */
     fun openExternalPlayer(
         url: String,
         title: String,
-        headers: Map<String, String>,
-        positionMs: Long,
+        positionMs: Long?,
+        onResult: (Long?) -> Unit,
     ): Boolean
 }

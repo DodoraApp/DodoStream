@@ -152,7 +152,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 
 ### Player
 
-- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, statistics) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice.
+- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, statistics, open in external player) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice.
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.
@@ -163,6 +163,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 - **Styled subtitles (ASS/SSA) in a file** keep the font, colors, size and position the file gives them. The subtitle settings do not apply to them, the delay does. They are drawn once for each frame of the video, for the time of that frame, and shown together with it, so signs that move with the picture stay in place. Of several tracks in the wanted language they come first. Those from add-ons are shown as plain text.
 - **A badge names the format** of each subtitle (SRT, ASS, PGS and others). Tracks of a file always have it, subtitles from add-ons if the address ends in the name of a file.
 - Subtitle add-ons receive `videoHash`, `videoSize` and `filename`. Results appear as they arrive.
+- **External player:** offered in "…" for HTTP(S) streams without custom request headers, not for downloaded files. Live streams are handed over without a position. A position returned by the player is saved by the playback recorder; otherwise the handoff position stays. Returning shows the stream list.
 - Position and History are written by the [playback recorder](data-architecture.md#how-it-is-written).
 
 #### Playing large files

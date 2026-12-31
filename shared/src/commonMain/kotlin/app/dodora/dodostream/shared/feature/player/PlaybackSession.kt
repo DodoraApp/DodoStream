@@ -83,7 +83,7 @@ internal data class SessionState(
     val hasEpisodes: Boolean = false,
     /** Another stream makes sense: not for the file on the device, and not without a connection. */
     val mayChooseStream: Boolean = true,
-    /** The active stream is an HTTP(S) address that can be handed to another player app. */
+    /** The active stream is an HTTP(S) address without custom headers that can be handed to another player app. */
     val canOpenExternal: Boolean = false,
     /** The end is near, and [next] starts at this position unless the user stays. */
     val nextStartsAtMs: Long? = null,
@@ -98,14 +98,16 @@ internal data class SessionState(
     val isFinished: Boolean = false,
 )
 
-/** What another player app needs to open the active stream. */
+/** What another player app needs to open the active stream, and what is needed to save the position it returns. */
 internal data class ExternalPlayback(
     val url: String,
     val title: String,
-    val headers: Map<String, String> = emptyMap(),
-    val positionMs: Long = 0L,
+    val positionMs: Long? = null,
+    val item: PlayedItem? = null,
+    val durationMs: Long? = null,
+    val creditsAtMs: Long? = null,
 ) {
-    /** Addresses and headers can contain personal keys, which must not reach a log. */
+    /** Addresses can contain personal keys, which must not reach a log. */
     override fun toString() = "ExternalPlayback"
 }
 
@@ -139,6 +141,8 @@ internal class PlaybackSession(
     private val scope: CoroutineScope,
     /** A video that is on the device was watched and left. */
     private val onDownloadWatched: (PlayTarget) -> Unit,
+    /** Saves a watched position returned by an external player after this session may already have closed. */
+    private val saveExternal: (ExternalPlayback, Long) -> Unit = { _, _ -> },
 ) {
     private val _state = MutableStateFlow(SessionState(first))
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -293,12 +297,29 @@ internal class PlaybackSession(
         if (attempts == null) _state.value = _state.value.copy(phase = AttemptPhase.ListOpen(null)) else tell(AttemptEvent.ChooseMyself)
     }
 
-    /** What another player app needs for the active stream, or null for a file on the device or before opening. */
+    /** What another player app needs for the active stream, or null for a local file, headers or before opening. */
     fun externalPlayback(title: String): ExternalPlayback? {
         val link = video.currentLink ?: return null
-        if (!link.url.isHttpUrl() || video.playsLocal) return null
-        val positionMs = if (seen.hasPicture) engine.clock.value.positionMs else attempts?.positionMs ?: 0L
-        return ExternalPlayback(link.url, title, link.headers, positionMs)
+        if (!link.canOpenExternal() || video.playsLocal) return null
+        val isLive = _state.value.isLive
+        val durationMs = if (isLive) null else engine.clock.value.durationMs
+        val positionMs =
+            when {
+                isLive -> null
+                seen.hasPicture -> engine.clock.value.positionMs
+                else -> attempts?.positionMs
+            }
+        val item = if (isLive) null else PlayedItem(video.target.library, video.target.episode, stream = null)
+        val creditsAtMs = if (isLive) null else _state.value.chapters.creditsAtMs ?: video.timed.creditsAtMs
+        return ExternalPlayback(link.url, title, positionMs, item, durationMs, creditsAtMs)
+    }
+
+    /** Saves a watched position returned by an external player after playback was handed over. */
+    fun saveExternalPosition(
+        external: ExternalPlayback,
+        positionMs: Long,
+    ) {
+        saveExternal(external, positionMs)
     }
 
     /** Leaves this episode where it is and starts the one that follows. */
@@ -535,7 +556,7 @@ internal class PlaybackSession(
                 streamNumber = attempts?.streamNumber ?: 0,
                 streamTotal = attempts?.streamTotal,
                 mayChooseStream = isOnline && !video.playsLocal,
-                canOpenExternal = video.currentLink?.url?.isHttpUrl() == true && !video.playsLocal,
+                canOpenExternal = video.currentLink?.canOpenExternal() == true && !video.playsLocal,
             )
     }
 
@@ -767,5 +788,7 @@ internal class PlaybackSession(
         const val LONGEST_WAIT_MILLIS = 3_000L
     }
 }
+
+private fun StreamLink.canOpenExternal(): Boolean = url.isHttpUrl() && headers.isEmpty()
 
 private fun String.isHttpUrl(): Boolean = startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true)

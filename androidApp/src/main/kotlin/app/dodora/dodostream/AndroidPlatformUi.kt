@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
@@ -78,18 +79,33 @@ class AndroidPlatformUi : PlatformUi {
         activity.startActivity(Intent.createChooser(send, label))
     }
 
+    private var externalLaunch = 0
+
     override fun openExternalPlayer(
         url: String,
         title: String,
-        headers: Map<String, String>,
-        positionMs: Long,
+        positionMs: Long?,
+        onResult: (Long?) -> Unit,
     ): Boolean {
         val activity = activityRef?.get() ?: return false
-        val intent = externalPlayerIntent(url, title, headers, positionMs) ?: return false
+        val intent = externalPlayerIntent(url, title, positionMs) ?: return false
+        var launcher: ActivityResultLauncher<Intent>? = null
+        launcher =
+            activity.activityResultRegistry.register(
+                "external-player-${++externalLaunch}",
+                ActivityResultContracts.StartActivityForResult(),
+            ) { result ->
+                launcher?.unregister()
+                onResult(externalPlayerPosition(result.data))
+            }
         return try {
-            activity.startActivity(intent)
+            launcher.launch(intent)
             true
         } catch (_: ActivityNotFoundException) {
+            launcher.unregister()
+            false
+        } catch (_: SecurityException) {
+            launcher.unregister()
             false
         }
     }
@@ -131,18 +147,38 @@ class AndroidPlatformUi : PlatformUi {
 internal fun externalPlayerIntent(
     url: String,
     title: String,
-    headers: Map<String, String>,
-    positionMs: Long,
+    positionMs: Long?,
 ): Intent? {
     val uri = url.toUri()
     if (uri.scheme?.lowercase() !in setOf("http", "https")) return null
     return Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(uri, "video/*")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        putExtra(Intent.EXTRA_TITLE, title)
-        putExtra("position", positionMs.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt())
-        if (headers.isNotEmpty()) {
-            putExtra("headers", headers.flatMap { (name, value) -> listOf(name, value) }.toTypedArray())
+        putExtra("title", title)
+        putExtra("return_result", true)
+        if (positionMs != null) {
+            putExtra("position", positionMs.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt())
         }
+    }
+}
+
+/** Reads the position a player returned: VLC uses `extra_position`; MX Player, Just Player, Next Player and mpv use `position`. */
+internal fun externalPlayerPosition(data: Intent?): Long? {
+    val extras = data?.extras ?: return null
+    return (extras.readPosition("position", longFirst = false) ?: extras.readPosition("extra_position", longFirst = true))
+        ?.takeIf { it > 0L }
+}
+
+private fun Bundle.readPosition(
+    key: String,
+    longFirst: Boolean,
+): Long? {
+    if (!containsKey(key)) return null
+    return if (longFirst) {
+        getLong(key, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }
+            ?: getInt(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }?.toLong()
+    } else {
+        getInt(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }?.toLong()
+            ?: getLong(key, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }
     }
 }

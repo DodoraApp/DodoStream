@@ -1,14 +1,20 @@
 package app.dodora.dodostream.shared
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import app.dodora.dodostream.core.data.testing.AddonReply
 import app.dodora.dodostream.core.data.testing.ScriptedAddon
@@ -26,12 +32,13 @@ import java.util.Date
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** From the page of a title to the picture and back. */
 @OptIn(ExperimentalTestApi::class)
 class PlayerTest : AppTest() {
-    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false }), restless()) + StreamAddons.all())
+    override val addons = ScriptedAddons(listOf(Cinema.addon(hasStreams = { false }), restless(), protectedAddon()) + StreamAddons.all())
 
     override suspend fun prepare() {
         val koin = GlobalContext.get()
@@ -534,22 +541,47 @@ class PlayerTest : AppTest() {
         }
 
     @Test
-    fun `opening in an external player hands off the stream, releases the player and returns to the stream list`() =
+    fun `opening in an external player returns to the stream list and saves the returned position`() =
         onDetails {
+            window.externalReturnedPositionMs = 284_000L
             press("details-action")
             choose("Lantern\n1080p")
             waitUntilPlaying()
             engines.last().seekTo(123_000)
             waitForIdle()
             pressKey(Key.DirectionUp)
-            waitForTag("player-external")
-            press("player-external")
+            chooseMore("Open in external player")
             waitForTag("streams-list")
             assertTrue(engines.last().isReleased)
             val call = window.externalCalls.single()
             assertEquals("https://files.test/1080", call.url)
             assertTrue(call.title.contains("S2 E4"))
-            assertTrue(call.positionMs >= 123_000L)
+            assertTrue(requireNotNull(call.positionMs) >= 123_000L)
+
+            pressBack()
+            waitUntilFocused("details-action")
+            press("details-action")
+            waitUntilPlaying()
+            assertEquals(284_000L, engines.last().opened.single().positionMs)
+        }
+
+    @Test
+    fun `when an external player returns no position, the handoff position stays`() =
+        onDetails {
+            window.externalReturnedPositionMs = null
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            engines.last().seekTo(123_000)
+            waitForIdle()
+            pressKey(Key.DirectionUp)
+            chooseMore("Open in external player")
+            waitForTag("streams-list")
+            pressBack()
+            waitUntilFocused("details-action")
+            press("details-action")
+            waitUntilPlaying()
+            assertTrue((engines.last().opened.single().positionMs ?: 0L) >= 123_000L)
         }
 
     @Test
@@ -560,11 +592,39 @@ class PlayerTest : AppTest() {
             choose("Lantern\n1080p")
             waitUntilPlaying()
             pressKey(Key.DirectionUp)
-            waitForTag("player-external")
-            press("player-external")
+            chooseMore("Open in external player")
             waitForText("No external player found.")
             assertFalse(engines.last().isReleased)
             waitForTag("player")
+        }
+
+    @Test
+    fun `a stream with custom request headers does not offer opening in an external player`() =
+        onDetails {
+            install(ProfileId(1), "protected")
+            press("details-action")
+            choose("Protected 1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            waitForTag("player-more")
+            onNode(hasClickAction() and hasAnyAncestor(hasTestTag("player-more"))).performSemanticsAction(SemanticsActions.OnClick)
+            waitForText("Statistics")
+            assertTrue(onAllNodesWithText("Open in external player").fetchSemanticsNodes().isEmpty())
+        }
+
+    @Test
+    fun `opening a live stream in an external player passes no position`() =
+        onDetails {
+            videos["https://files.test/1080"] = SimulatedStream.Plays(isLive = true, windowMs = 600_000L)
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitUntilPlaying()
+            pressKey(Key.DirectionUp)
+            chooseMore("Open in external player")
+            waitForTag("streams-list")
+            val call = window.externalCalls.single()
+            assertEquals("https://files.test/1080", call.url)
+            assertNull(call.positionMs)
         }
 
     /** Its answers are stale at once, and each one has an address of its own, like a link with a token. */
@@ -573,6 +633,16 @@ class PlayerTest : AppTest() {
         return ScriptedAddon("restless", DodoJson.encodeToJsonElement(Manifest.serializer(), manifest).jsonObject) { call ->
             val stream = """{"name":"Restless 1080p","url":"https://files.test/answer-${call.count}"}"""
             AddonReply.Json("""{"cacheMaxAge":0,"streams":[$stream]}""")
+        }
+    }
+
+    /** Offers a stream that requires custom request headers. */
+    private fun protectedAddon(): ScriptedAddon {
+        val manifest = StreamAddons.addon("protected") { emptyList() }.manifest
+        return ScriptedAddon("protected", DodoJson.encodeToJsonElement(Manifest.serializer(), manifest).jsonObject) {
+            val stream =
+                """{"name":"Protected 1080p","url":"https://files.test/protected","behaviorHints":{"proxyHeaders":{"request":{"Authorization":"Bearer test"}}}}"""
+            AddonReply.Json("""{"streams":[$stream]}""")
         }
     }
 

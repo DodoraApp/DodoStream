@@ -451,7 +451,6 @@
     <string name="player_label_streams">Stream</string>
     <string name="player_label_next">Berikutnya</string>
     <string name="player_open_external">Buka di pemutar eksternal</string>
-    <string name="player_label_external">Eksternal</string>
     <string name="player_external_none">Tidak ada pemutar eksternal yang ditemukan.</string>
     <string name="player_label_more">Lainnya</string>
     <string name="player_label_play">Putar</string>

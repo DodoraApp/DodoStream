@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /** Opens playback. There is one session at a time: two players at once are too much for a weak TV. */
@@ -52,6 +53,7 @@ internal class Playback(
 
     private val failed = FailedStreams()
     private val _watchedDownloads = MutableStateFlow(emptyList<PlayTarget>())
+    private val externalScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** What was watched from the device and for which nobody has decided yet whether it stays. */
     val watchedDownloads: StateFlow<List<PlayTarget>> = _watchedDownloads.asStateFlow()
@@ -77,6 +79,14 @@ internal class Playback(
         chosen: StreamKey?,
     ): PlaybackSession {
         _current.value?.let(::close)
+        val recorder =
+            PlaybackRecorder(
+                store = store,
+                reporter = reporter,
+                sessionId = Random.nextLong().toULong().toString(HEX),
+                nowMillis = times.nowMillis,
+                onSaveFailed = { messages.show(AppMessage(Res.string.player_not_saved, isError = true)) },
+            )
         val session =
             PlaybackSession(
                 profile = profile,
@@ -84,14 +94,7 @@ internal class Playback(
                 chosen = chosen,
                 failed = failed,
                 engine = engines.create(),
-                recorder =
-                    PlaybackRecorder(
-                        store = store,
-                        reporter = reporter,
-                        sessionId = Random.nextLong().toULong().toString(HEX),
-                        nowMillis = times.nowMillis,
-                        onSaveFailed = { messages.show(AppMessage(Res.string.player_not_saved, isError = true)) },
-                    ),
+                recorder = recorder,
                 streams = streams,
                 journal = journal,
                 sources = sources,
@@ -102,6 +105,12 @@ internal class Playback(
                 times = times,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 onDownloadWatched = { watched -> _watchedDownloads.update { (it - watched) + watched } },
+                saveExternal = { external, positionMs ->
+                    val item = external.item ?: return@PlaybackSession
+                    externalScope.launch {
+                        recorder.recordExternalPosition(item, external.durationMs, external.creditsAtMs, positionMs)
+                    }
+                },
             )
         _current.value = session
         connections.setPlaying(true)

@@ -52,7 +52,6 @@ import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
 import app.dodora.dodostream.core.designsystem.resources.player_external_none
-import app.dodora.dodostream.core.designsystem.resources.player_label_external
 import app.dodora.dodostream.core.designsystem.resources.player_label_next
 import app.dodora.dodostream.core.designsystem.resources.player_label_streams
 import app.dodora.dodostream.core.designsystem.resources.player_next_episode
@@ -169,10 +168,18 @@ internal fun PlayerScreen(
                 onChooseEpisode,
                 onOpenExternal = {
                     val external = session.externalPlayback(externalTitle)
-                    if (external != null &&
-                        platformUi.openExternalPlayer(external.url, external.title, external.headers, external.positionMs)
-                    ) {
+                    var finished = false
+                    var earlyPosition: Long? = null
+                    val opened =
+                        external != null &&
+                            platformUi.openExternalPlayer(external.url, external.title, external.positionMs) { position ->
+                                if (position == null) return@openExternalPlayer
+                                if (finished) session.saveExternalPosition(external, position) else earlyPosition = position
+                            }
+                    if (opened) {
+                        finished = true
                         viewModel.close()
+                        earlyPosition?.let { session.saveExternalPosition(external, it) }
                         currentOnListOpen(state.target)
                     } else {
                         messages.show(AppMessage(Res.string.player_external_none, isError = true))
@@ -282,8 +289,14 @@ private fun Playing(
             skip = state.skippable?.let { DodoPlayerSkip(stringResource(it.kind.skipText), session::skip) },
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
             leading = trackActions(session, onChooseTracks),
-            trailing = videoActions(session, state, onChooseEpisode, onOpenExternal, onChooseStream),
-            more = moreItems(session, onStatisticsToggle = { showsStatistics = !showsStatistics }),
+            trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
+            more =
+                moreItems(
+                    session,
+                    state,
+                    onStatisticsToggle = { showsStatistics = !showsStatistics },
+                    onOpenExternal = onOpenExternal,
+                ),
         )
         if (showsStatistics) {
             val edge = DodoDimens.player.edge
@@ -325,7 +338,6 @@ private fun videoActions(
     session: PlaybackSession,
     state: SessionState,
     onChooseEpisode: () -> Unit,
-    onOpenExternal: () -> Unit,
     onChooseStream: () -> Unit,
 ): List<DodoPlayerAction> =
     listOfNotNull(
@@ -339,13 +351,6 @@ private fun videoActions(
             description = stringResource(Res.string.player_next_episode),
         ).takeIf { state.next != null },
         DodoPlayerAction(
-            id = "external",
-            icon = Lucide.ExternalLink,
-            label = stringResource(Res.string.player_label_external),
-            onClick = onOpenExternal,
-            description = stringResource(Res.string.player_open_external),
-        ).takeIf { state.canOpenExternal },
-        DodoPlayerAction(
             id = "streams",
             icon = Lucide.ListVideo,
             label = stringResource(Res.string.player_label_streams),
@@ -357,7 +362,9 @@ private fun videoActions(
 @Composable
 private fun moreItems(
     session: PlaybackSession,
+    state: SessionState,
     onStatisticsToggle: () -> Unit,
+    onOpenExternal: () -> Unit,
 ): List<DodoMenuItem> {
     val tracks by session.tracks.collectAsStateWithLifecycle()
     val fit by tracks.picture.collectAsStateWithLifecycle()
@@ -367,7 +374,12 @@ private fun moreItems(
         } else {
             DodoMenuItem(stringResource(Res.string.player_picture_fill), { tracks.changePicture(PictureFit.Fill) }, Lucide.Expand)
         }
-    return listOf(picture, DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn))
+    return listOfNotNull(
+        picture,
+        DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn),
+        DodoMenuItem(stringResource(Res.string.player_open_external), onOpenExternal, Lucide.ExternalLink)
+            .takeIf { state.canOpenExternal },
+    )
 }
 
 @Composable
