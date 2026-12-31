@@ -34,8 +34,10 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
@@ -223,8 +225,18 @@ class Media3PlayerEngine(
             ) = publish()
         }
 
+    private val formatListener =
+        object : AnalyticsListener {
+            override fun onVideoInputFormatChanged(
+                eventTime: AnalyticsListener.EventTime,
+                format: Format,
+                decoderReuseEvaluation: DecoderReuseEvaluation?,
+            ) = publish()
+        }
+
     init {
         player.addListener(listener)
+        (player as? ExoPlayer)?.addAnalyticsListener(formatListener)
     }
 
     override fun open(request: PlaybackRequest) {
@@ -359,6 +371,7 @@ class Media3PlayerEngine(
 
     override fun release() {
         player.removeListener(listener)
+        (player as? ExoPlayer)?.removeAnalyticsListener(formatListener)
         request = null
         display.restore(owner = this)
         meter?.stop()
@@ -411,19 +424,14 @@ class Media3PlayerEngine(
         if (_state.value.isMoving || (_state.value.isLive && _state.value.hasPicture)) startTicker() else ticker?.cancel()
     }
 
-    /** Follows the quality of an adaptive stream. Null without a picture. */
+    /** What goes into the decoder, because not every decoder tells when the quality of an adaptive stream changes. */
     private fun pictureFormat(): PictureFormat? {
-        val size = player.videoSize
-        if (size.width <= 0 || size.height <= 0) return null
-        val selected = player.currentTracks.selectedVideo()
-        val format = selected.find { it.width == size.width && it.height == size.height } ?: selected.firstOrNull()
-        return PictureFormat(size.width, size.height, format?.dynamicRange())
+        val format = (player as? ExoPlayer)?.videoFormat
+        val decoded = player.videoSize
+        val width = format?.width?.takeIf { it > 0 } ?: decoded.width
+        val height = format?.height?.takeIf { it > 0 } ?: decoded.height
+        return if (width > 0 && height > 0) PictureFormat(width, height, format?.dynamicRange()) else null
     }
-
-    private fun Tracks.selectedVideo(): List<Format> =
-        groups.filter { it.type == C.TRACK_TYPE_VIDEO }.flatMap { group ->
-            (0 until group.length).filter(group::isTrackSelected).map(group::getTrackFormat)
-        }
 
     private fun publishClock() {
         _clock.value =

@@ -698,6 +698,20 @@ class PlayerTest : AppTest() {
             assertNull(window.volume)
         }
 
+    @Test
+    fun `a swipe to the side sets nothing and is no tap`() =
+        onPhonePlayer {
+            showControls()
+            val volume = window.volume
+            onNodeWithTag("player").performTouchInput {
+                swipe(Offset(width * 0.9f, height * 0.4f), Offset(width * 0.2f, height * 0.44f))
+            }
+            waitForIdle()
+            assertEquals(volume, window.volume)
+            assertNull(window.brightness)
+            onNodeWithTag("player-bar").assertExists()
+        }
+
     private fun onPhonePlayer(test: SkikoComposeUiTest.() -> Unit) =
         runApp(Phone) {
             waitForTag("hero-action")

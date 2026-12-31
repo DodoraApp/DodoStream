@@ -5,7 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +45,7 @@ import com.composables.icons.lucide.Sun
 import com.composables.icons.lucide.Volume2
 import com.composables.icons.lucide.VolumeX
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Something between 0 and 1 that a finger sets by moving up and down over the picture. */
@@ -124,10 +125,14 @@ internal fun Modifier.setsLevels(
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (down.position.y !in edge..size.height - edge) return@awaitEachGesture
                 val isRightHalf = down.position.x > size.width / 2
+                var isUpright = false
+                // Taken in every direction, because a swipe is no tap either.
                 val drag =
-                    awaitVerticalTouchSlopOrCancellation(down.id) { change, _ ->
-                        if (state.begin(isRightHalf)) change.consume()
+                    awaitTouchSlopOrCancellation(down.id) { change, over ->
+                        isUpright = abs(over.y) > abs(over.x)
+                        change.consume()
                     } ?: return@awaitEachGesture
+                if (!isUpright || !state.begin(isRightHalf)) return@awaitEachGesture
                 onBegin()
                 try {
                     verticalDrag(drag.id) { change ->
