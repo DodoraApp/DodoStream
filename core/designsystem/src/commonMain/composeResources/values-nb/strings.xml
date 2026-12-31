@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">La det være av</string>
     <string name="player_picture_fill">Fyll skjermen</string>
     <string name="player_picture_whole">Vis hele bildet</string>
+    <string name="player_picture_in_picture">Bilde-i-bilde</string>
     <string name="player_playing">Spilles av</string>
     <string name="player_ends_at">Slutter %1$s</string>
     <string name="player_label_streams">Strømmer</string>

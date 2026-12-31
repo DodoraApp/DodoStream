@@ -480,6 +480,7 @@
     <string name="aniskip_question_no">Nechat vypnuté</string>
     <string name="player_picture_fill">Vyplnit obrazovku</string>
     <string name="player_picture_whole">Zobrazit celý obraz</string>
+    <string name="player_picture_in_picture">Obraz v obraze</string>
     <string name="player_playing">Přehrávání</string>
     <string name="player_ends_at">Končí v %1$s</string>
     <string name="player_label_streams">Streamy</string>

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
@@ -65,6 +67,22 @@ class TitlePageKeepsStillTest {
             onNodeWithText("Ferry").assertDoesNotExist()
             mainClock.advanceTimeBy(1_500)
             onNodeWithText("Ferry").assertExists()
+        }
+
+    @Test
+    fun `a window lower than the text rises still has the main action`() =
+        runSkikoComposeUiTest(Size(250f, 140f)) {
+            setContent {
+                DodoTheme {
+                    DodoTitlePage(
+                        title = complete,
+                        onBack = {},
+                        mainAction = { DodoButton("Play", onClick = {}, modifier = it.testTag("play")) },
+                        moreActions = {},
+                    ) {}
+                }
+            }
+            onNodeWithTag("play").assertExists()
         }
 
     @Test

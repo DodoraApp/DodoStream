@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Lad det være slået fra</string>
     <string name="player_picture_fill">Udfyld skærmen</string>
     <string name="player_picture_whole">Vis hele billedet</string>
+    <string name="player_picture_in_picture">Billede i billede</string>
     <string name="player_playing">Afspiller</string>
     <string name="player_ends_at">Slutter kl. %1$s</string>
     <string name="player_label_streams">Streams</string>

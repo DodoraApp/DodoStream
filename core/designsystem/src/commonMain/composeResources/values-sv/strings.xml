@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Låt vara av</string>
     <string name="player_picture_fill">Fyll skärmen</string>
     <string name="player_picture_whole">Visa hela bilden</string>
+    <string name="player_picture_in_picture">Bild-i-bild</string>
     <string name="player_playing">Spelas</string>
     <string name="player_ends_at">Slutar %1$s</string>
     <string name="player_label_streams">Streamar</string>
