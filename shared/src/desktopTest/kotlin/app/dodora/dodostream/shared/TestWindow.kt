@@ -76,9 +76,12 @@ class TestSmallWindow : SmallWindow {
     var closed = 0
         private set
 
+    /** Android takes a moment to close it. */
+    var closesAtOnce = true
+
     override fun close() {
         if (!isActive.value) return
         closed++
-        isActive.value = false
+        if (closesAtOnce) isActive.value = false
     }
 }

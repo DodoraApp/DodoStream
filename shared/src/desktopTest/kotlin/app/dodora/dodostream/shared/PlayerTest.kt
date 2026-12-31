@@ -640,9 +640,16 @@ class PlayerTest : AppTest() {
             press("episodes-s2e6")
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().opened.size == 2 }
             waitUntilPlaying()
+            window.smallWindow.closesAtOnce = false
             window.smallWindow.enter()
             waitForIdle()
             engines.single().seekTo(7_199_000)
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { window.smallWindow.closed > 0 }
+            waitForIdle()
+            // No page of the app is laid out in the small window, however long it takes to close.
+            onAllNodesWithTag("details").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+
+            window.smallWindow.isActive.value = false
             waitUntil(timeoutMillis = PATIENCE_MILLIS) { engines.single().isReleased }
             waitUntilFocused("details-action")
             assertEquals(1, window.smallWindow.closed)

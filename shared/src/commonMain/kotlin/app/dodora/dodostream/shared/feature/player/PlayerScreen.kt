@@ -100,6 +100,7 @@ import com.composables.icons.lucide.PictureInPicture2
 import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.Shrink
 import com.composables.icons.lucide.SkipForward
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -129,10 +130,11 @@ internal fun PlayerScreen(
     val isSmall by smallWindow.isActive.collectAsStateWithLifecycle()
     LaunchedEffect(isOver, state.isFinished) {
         if (!isOver && !state.isFinished) return@LaunchedEffect
+        // No page of the app belongs in the small window, so the player stays until that is gone.
+        smallWindow.close()
+        val _ = smallWindow.isActive.first { !it }
         // First, so the list knows what did not play.
         viewModel.close()
-        // No page of the app belongs in the small window.
-        smallWindow.close()
         if (isOver) currentOnListOpen(state.target) else currentOnBack()
     }
     // Nobody watches a film in the background.

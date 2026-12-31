@@ -117,8 +117,8 @@ fun DodoTitlePage(
                                 mainAction,
                                 moreActions,
                                 Modifier.padding(
-                                    top =
-                                        headerHeight - DodoDimens.title.narrowTextRise,
+                                    // A very low window has less picture than the text rises.
+                                    top = (headerHeight - DodoDimens.title.narrowTextRise).coerceAtLeast(0.dp),
                                     start = gutter,
                                     end = gutter,
                                 ),
