@@ -97,6 +97,10 @@ data object RemoteRoute : NavKey
 @Serializable
 data object AboutRoute : NavKey
 
+/** What came with the last versions. */
+@Serializable
+data object NewsRoute : NavKey
+
 /** What to do about a problem: write it on GitHub, and hand over the log. */
 @Serializable
 data object ReportProblemRoute : NavKey
@@ -207,6 +211,7 @@ internal val RouteStateConfiguration =
                     subclass(ConnectionRoute::class)
                     subclass(RemoteRoute::class)
                     subclass(AboutRoute::class)
+                    subclass(NewsRoute::class)
                     subclass(ReportProblemRoute::class)
                     subclass(LicensesRoute::class)
                     subclass(DetailsRoute::class)

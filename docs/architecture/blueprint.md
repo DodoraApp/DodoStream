@@ -284,7 +284,7 @@ One page with two sections: what belongs to the active profile, under its name, 
 | Playback, device | Match frame rate (on by default on a TV), tunneling                                                                                                |
 | Online services  | What the device asks without an account: ratings, film series and similar titles from Trakt (only in a build with its client ID), IntroDB, AniSkip |
 | Advanced         | Audio passthrough, clear caches                                                                                                                    |
-| About            | Version, update, licences, attributions                                                                                                            |
+| About            | Version, update, What's New, licences, attributions                                                                                                |
 
 Theme and language each are a row with the current choice; a press opens a panel with all of them, at the chosen one. A press there applies it and closes the panel.
 
@@ -310,6 +310,7 @@ The panel for audio and subtitle languages lists the chosen languages with their
 
 - **Phone remote** ([how it works](remote-control.md)): the TV shows a QR code, and the browser of any phone opens a page to set it up: add-ons, profiles and Home. The app delivers the page and its API itself, only while a page with the code is open or a phone is connected, and the app is in front. A code lets one phone in, expires after five minutes, and five wrong ones end the invitation. Both devices show the connection. The phone opens on the profiles page. That page adds profiles, changes name and avatar, and shows for each profile which of titles, streams and subtitles are still missing. The add-ons page installs add-ons and switches them on for each profile, with the same short guide to add-ons, folded away; a new add-on starts for nobody until somebody is switched on. A profile with a PIN asks for it before its name and avatar change. A new profile starts without add-ons and does not change who is watching; the phone never changes who is watching. On the TV the add-ons page shows the places for whoever is watching. Theme, language, PIN settings and deleting stay on the TV.
 - An update asks once when the app opens: "Open settings" leads to it, "Later" asks again a day later. A dot on Settings stays until it is installed. It never appears over a film.
+- **What's New** is a page under About: what each minor or major version brought, back to 1.0, without what this device or build does not offer. After an update that brought something, the dot on Settings leads there until somebody opens the page. A waiting update and a connection that needs the user come first. A patch brings no dot, and neither does the first installation. There is no dialog. The texts are part of the app, so the page needs no request and is in every language.
 - About carries the attribution Trakt requires, and links to help, source code and [privacy](../../PRIVACY.md). With a remote, each link has a button beside it that shows its QR code; without a browser the link itself does that, too. A report about a problem starts with the version, the device and the Android version, never with the name of the device or an add-on.
 
 ## Automatic rules

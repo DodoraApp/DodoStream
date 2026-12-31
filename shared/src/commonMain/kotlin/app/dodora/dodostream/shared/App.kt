@@ -42,6 +42,7 @@ import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.data.sync.Connections
+import app.dodora.dodostream.core.data.update.SeenNews
 import app.dodora.dodostream.core.designsystem.component.LocalAnimatedPictures
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -60,6 +61,7 @@ import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.sync.TrackingService
 import app.dodora.dodostream.shared.feature.about.AboutPage
 import app.dodora.dodostream.shared.feature.about.LicensesPage
+import app.dodora.dodostream.shared.feature.about.NewsPage
 import app.dodora.dodostream.shared.feature.about.ReportProblemPage
 import app.dodora.dodostream.shared.feature.about.UpdateDialog
 import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
@@ -148,6 +150,7 @@ import app.dodora.dodostream.shared.navigation.GalleryPushedRoute
 import app.dodora.dodostream.shared.navigation.LicensesRoute
 import app.dodora.dodostream.shared.navigation.NewProfileAddonsRoute
 import app.dodora.dodostream.shared.navigation.NewProfileRoute
+import app.dodora.dodostream.shared.navigation.NewsRoute
 import app.dodora.dodostream.shared.navigation.OnlineServicesRoute
 import app.dodora.dodostream.shared.navigation.PanelSceneStrategy
 import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
@@ -209,6 +212,7 @@ fun App(modifier: Modifier = Modifier) {
     LaunchedEffect(userStore, messages) {
         if (userStore.startedAnew()) messages.show(AppMessage(Res.string.message_data_damaged, isError = true))
     }
+    val seenNews = koinInject<SeenNews>()
     LibraryUpkeep(active?.id)
     // The profile whose PIN is asked for.
     var asking by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -324,6 +328,8 @@ fun App(modifier: Modifier = Modifier) {
                 )
             }
             if (people.all.isEmpty()) {
+                // Who starts with this version has nothing to catch up on.
+                LaunchedEffect(seenNews) { seenNews.markSeen() }
                 SetupFlow()
                 return@AppMessageHost
             }
@@ -652,11 +658,15 @@ fun App(modifier: Modifier = Modifier) {
                             entry<AboutRoute> {
                                 DodoScreenFocus {
                                     AboutPage(
+                                        onNews = { navigator.open(NewsRoute) },
                                         onReport = { navigator.open(ReportProblemRoute) },
                                         onLicenses = { navigator.open(LicensesRoute) },
                                         onBack = navigator::back,
                                     )
                                 }
+                            }
+                            entry<NewsRoute> {
+                                DodoScreenFocus { NewsPage(onBack = navigator::back) }
                             }
                             entry<ReportProblemRoute> {
                                 DodoScreenFocus { ReportProblemPage(onBack = navigator::back) }

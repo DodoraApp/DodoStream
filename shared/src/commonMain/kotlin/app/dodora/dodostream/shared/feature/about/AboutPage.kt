@@ -29,6 +29,7 @@ import app.dodora.dodostream.core.designsystem.component.DodoIcon
 import app.dodora.dodostream.core.designsystem.component.DodoIconButton
 import app.dodora.dodostream.core.designsystem.component.DodoListItem
 import app.dodora.dodostream.core.designsystem.component.DodoLogo
+import app.dodora.dodostream.core.designsystem.component.DodoNewsDot
 import app.dodora.dodostream.core.designsystem.component.DodoQrPanel
 import app.dodora.dodostream.core.designsystem.component.DodoText
 import app.dodora.dodostream.core.designsystem.focus.screenFocus
@@ -47,7 +48,9 @@ import app.dodora.dodostream.core.designsystem.resources.about_source
 import app.dodora.dodostream.core.designsystem.resources.about_trakt
 import app.dodora.dodostream.core.designsystem.resources.about_version
 import app.dodora.dodostream.core.designsystem.resources.addons_no_browser
+import app.dodora.dodostream.core.designsystem.resources.news_title
 import app.dodora.dodostream.core.designsystem.resources.settings_about_title
+import app.dodora.dodostream.core.designsystem.resources.update_version
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.core.model.sync.TrackingService
@@ -63,6 +66,7 @@ import com.composables.icons.lucide.MessagesSquare
 import com.composables.icons.lucide.QrCode
 import com.composables.icons.lucide.Scale
 import com.composables.icons.lucide.ShieldCheck
+import com.composables.icons.lucide.Sparkles
 import io.ktor.http.encodeURLParameter
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -96,6 +100,7 @@ private data class Page(
 /** Which version this is, where to get help, and what the law wants to be said. */
 @Composable
 internal fun AboutPage(
+    onNews: () -> Unit,
     onReport: () -> Unit,
     onLicenses: () -> Unit,
     onBack: () -> Unit,
@@ -128,6 +133,16 @@ internal fun AboutPage(
         ) {
             Heading()
             if (updates.isSupported) UpdateRow(updates, onNoInstaller = { open(Page(about, it)) })
+            rememberNews().firstOrNull()?.let { newest ->
+                DodoListItem(
+                    title = stringResource(Res.string.news_title),
+                    description = stringResource(Res.string.update_version, newest.name),
+                    onClick = onNews,
+                    leading = { DodoIcon(Lucide.Sparkles, contentDescription = null) },
+                    trailing = if (hasUnseenNews()) ({ DodoNewsDot() }) else null,
+                    modifier = Modifier.screenFocus("news").testTag("about-news"),
+                )
+            }
             DodoListItem(
                 title = stringResource(Res.string.about_bug),
                 onClick = onReport,

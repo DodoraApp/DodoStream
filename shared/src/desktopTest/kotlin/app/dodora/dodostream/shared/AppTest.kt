@@ -199,6 +199,9 @@ abstract class AppTest {
         databaseThreads.awaitIdle()
     }
 
+    /** Older than everything the app has news about, so most tests see none. */
+    protected open val appVersion: String = "0.0.1"
+
     /** Where the app looks for updates. It does not in most tests. */
     protected open val releasesUrl: String? = null
 
@@ -376,7 +379,7 @@ abstract class AppTest {
                 appModule(
                     environment =
                         PlatformEnvironment(
-                            appVersion = "0.0.1",
+                            appVersion = appVersion,
                             deviceName = "Living room",
                             deviceModel = "Dodo Box & Co, Android 14",
                             commit = "0dd0c0de",

@@ -46,6 +46,7 @@ import app.dodora.dodostream.core.data.tracks.TrackChoiceStore
 import app.dodora.dodostream.core.data.trakt.TraktTitleStore
 import app.dodora.dodostream.core.data.update.AppInstaller
 import app.dodora.dodostream.core.data.update.AppUpdates
+import app.dodora.dodostream.core.data.update.SeenNews
 import app.dodora.dodostream.core.data.update.UpdateReminder
 import app.dodora.dodostream.core.designsystem.component.AnimatedPictures
 import app.dodora.dodostream.core.model.ProfileId
@@ -138,6 +139,7 @@ fun appModule(
     single { SettingsStore(get(), get(), get()) }
     single { AppUpdates(get(), environment, installer, elapsedMillis, io) }
     single { UpdateReminder(get(), get(), nowMillis) }
+    single { SeenNews(get(), environment) }
     single { AppMessages() }
     single {
         val vault = TokenVault(accounts, secrets, io)

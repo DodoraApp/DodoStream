@@ -6,8 +6,9 @@ One release has one file for every device: `DodoStream-<version>-universal.apk`,
 
 1. **Changes land on `main`** by pull requests. Their titles follow Conventional Commits: `fix` raises the patch version, `feat` the minor one, `feat!` before 1.0 the minor and later the major one. Other types raise nothing.
 2. **The release pull request** is kept up to date by [release-please](https://github.com/googleapis/release-please). It changes `version.properties` and lists what is new. For another version, a commit on `main` gets the footer `Release-As: 1.0.0`.
-3. **Merging it is the release.** The [workflow](../.github/workflows/release.yml) creates the tag and a **draft**, runs the full gate, builds with the release key, compares app ID, version and fingerprint of the signature, and adds the file.
-4. **A patch is then published by itself.** A minor or major version stays a draft until a maintainer has written its notes for users and presses "Publish release". Only then the installed apps offer it, and Discord hears about it.
+3. **Before a minor or major version, What's New in the app gets an entry**: `AllNews` in `shared/.../feature/about/News.kt`, with one to three things people notice and their texts in every language. An entry shows only from its version on, so it can come with the feature itself.
+4. **Merging it is the release.** The [workflow](../.github/workflows/release.yml) creates the tag and a **draft**, runs the full gate, builds with the release key, compares app ID, version and fingerprint of the signature, and adds the file.
+5. **A patch is then published by itself.** A minor or major version stays a draft until a maintainer has written its notes for users and presses "Publish release". Only then the installed apps offer it, and Discord hears about it.
 
 If the build fails, the draft stays without a file and nobody sees it. Run the failed jobs again.
 
