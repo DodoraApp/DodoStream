@@ -176,6 +176,10 @@ object DodoDimens {
         /** The logo at the top of About. */
         val aboutLogo: Dp = 72.dp
 
+        /** The shapes behind the logo and the icons of What's New. */
+        val newsLogoDisc: Dp = 112.dp
+        val newsIconDisc: Dp = 48.dp
+
         /** The bar of a download in its row. */
         val rowProgress: Dp = 96.dp
         val progressThickness: Dp = 4.dp

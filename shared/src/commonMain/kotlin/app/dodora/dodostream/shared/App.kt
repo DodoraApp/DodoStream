@@ -42,7 +42,6 @@ import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.core.data.start.StartSettingsRepository
 import app.dodora.dodostream.core.data.sync.Connections
-import app.dodora.dodostream.core.data.update.SeenNews
 import app.dodora.dodostream.core.designsystem.component.LocalAnimatedPictures
 import app.dodora.dodostream.core.designsystem.focus.DodoScreenFocus
 import app.dodora.dodostream.core.designsystem.resources.Res
@@ -212,7 +211,6 @@ fun App(modifier: Modifier = Modifier) {
     LaunchedEffect(userStore, messages) {
         if (userStore.startedAnew()) messages.show(AppMessage(Res.string.message_data_damaged, isError = true))
     }
-    val seenNews = koinInject<SeenNews>()
     LibraryUpkeep(active?.id)
     // The profile whose PIN is asked for.
     var asking by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -328,8 +326,6 @@ fun App(modifier: Modifier = Modifier) {
                 )
             }
             if (people.all.isEmpty()) {
-                // Who starts with this version has nothing to catch up on.
-                LaunchedEffect(seenNews) { seenNews.markSeen() }
                 SetupFlow()
                 return@AppMessageHost
             }

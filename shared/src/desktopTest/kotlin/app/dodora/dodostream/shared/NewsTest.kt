@@ -11,12 +11,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import app.dodora.dodostream.core.data.update.SeenNews
 import app.dodora.dodostream.shared.feature.about.AllNews
 import app.dodora.dodostream.shared.feature.about.Novelty
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
 import kotlin.test.Test
@@ -90,12 +89,15 @@ class NewsTest : AppTest() {
         }
 
     @Test
-    fun `whoever installs the app has nothing to catch up on`() =
+    fun `whoever installs the app is led to what it can do`() =
         runApp(Phone, people = emptyList()) {
             useTouch()
             waitForTag("profile-form")
-            val news = GlobalContext.get().get<SeenNews>()
-            waitUntil(timeoutMillis = PATIENCE_MILLIS) { runBlocking { news.upTo.first() } == news.current }
+            field("profile-form-name").performTextInput("Mia")
+            press("profile-form-confirm")
+            waitForTag("setup-addon")
+            press("setup-addon-skip")
+            waitUntil(timeoutMillis = PATIENCE_MILLIS) { isMarked() }
         }
 
     @Test
@@ -123,7 +125,7 @@ class NewsTest : AppTest() {
             press("about-news")
             waitForTag("news-list")
             onNodeWithText("Picture-in-picture").assertExists()
-            onNodeWithTag("news-list").performScrollToNode(hasTestTag("news-1.0"))
+            onNodeWithTag("news-list").performScrollToNode(hasText("Downloads"))
             onNodeWithText("Downloads").assertExists()
             assertFalse(shows("Remote setup"))
         }
@@ -135,7 +137,7 @@ class NewsTest : AppTest() {
             press("about-news")
             waitUntilFocused("news-list")
             assertFalse(shows("Picture-in-picture"))
-            onNodeWithTag("news-list").performScrollToNode(hasTestTag("news-1.0"))
+            onNodeWithTag("news-list").performScrollToNode(hasText("Remote setup"))
             onNodeWithText("Remote setup").assertExists()
             assertFalse(shows("Downloads"))
         }
@@ -157,6 +159,8 @@ class NewsTest : AppTest() {
                 press("about-news")
                 waitForTag("news-list")
                 assertScreenshot("$window/news")
+                onNodeWithTag("news-list").performScrollToNode(hasTestTag("news-1.0"))
+                assertScreenshot("$window/news-first-version")
             }
             forgetEverything()
         }

@@ -16,14 +16,14 @@ class SeenNews(
     /** The version that runs now. */
     val current: AppVersion = AppVersion.parse(environment.appVersion) ?: Nothing
 
-    /** Nobody has seen anything after an update from a version that did not keep this. */
+    /** Nobody has seen anything after the first installation, or an update from a version that did not keep this. */
     val upTo: Flow<AppVersion> =
         store
             .observe { settingQueriesQueries.deviceSetting(NAME) }
             .map { stored -> stored.firstOrNull()?.let(AppVersion::parse) ?: Nothing }
             .distinctUntilChanged()
 
-    /** Somebody saw the news, or has just installed the app, to whom everything is new. */
+    /** Somebody saw the news of this version. */
     suspend fun markSeen() =
         withContext(NonCancellable) {
             store.write {
