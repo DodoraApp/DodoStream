@@ -57,7 +57,7 @@ object DodoDimens {
         val squareCompact = posterCompact.squareFromPoster()
         val landscapeCompact = DpSize(224.dp, 126.dp)
 
-        /** The same artwork in the rows below the pinned stage, so the next row shows more than half of its cards. */
+        /** The same artwork in the rows below the pinned stage, so the next row shows a good part of its cards. */
         val posterDense = DpSize(120.dp, 180.dp)
         val squareDense = posterDense.squareFromPoster()
         val landscapeDense = DpSize(224.dp, 126.dp)
@@ -315,12 +315,12 @@ object DodoDimens {
         val rowMargin: Dp = 10.dp
         val rowGap: Dp = 4.dp
 
-        /** Title, focus room and artwork of the lowest dense row, so that the last one can rest at the top as well. */
-        val rowMinHeight: Dp = 230.dp
+        /** Title, focus room, artwork and name of the lowest dense row, so that the last one can rest at the top as well. */
+        val rowMinHeight: Dp = 259.dp
 
         // Hero for touch: what stays below it, and how far the picture reaches under the rows.
-        val touchRowsWide: Dp = 260.dp
-        val touchRowsNarrow: Dp = 271.dp
+        val touchRowsWide: Dp = 289.dp
+        val touchRowsNarrow: Dp = 300.dp
         val touchMinHeight: Dp = 292.dp
         val touchOverlapWide: Dp = 180.dp
         val touchOverlapNarrow: Dp = 44.dp

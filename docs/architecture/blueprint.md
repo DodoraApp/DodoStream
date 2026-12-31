@@ -82,11 +82,12 @@ There is no TV flag. Sizes come from the window, focus behaviour from the input.
   - A hidden row is not loaded. Its repetitions stay hidden with it, or one of them would take its place.
   - Focus stays on its card while the row moves, and goes to the row that takes its place when it is hidden.
 - **Hero:** a new mix each time the app starts, picked by chance from the front of the first five visible catalogs, which take turns. Left and Right change them. It turns by itself every nine seconds (_start value_); every key and touch starts the nine seconds anew, and it waits while the focus is in the rows, the hero is scrolled away or a menu is open. The main action resumes the right episode.
+- Every card has the name of its title in one line below the artwork; a long one is cut. Focus ring and growth are those of the artwork.
 - The focused card stays in the second place while its row has more cards. Up and Down bring every row to rest at the same height.
 - Staying on a card shows more about the title, see [below](#staying-on-a-card).
 - **Animated posters:** where an add-on sends one, the poster of the card under key focus moves after a short rest (600 ms, _start value_), on every page with cards from add-ons, never after a touch and never for library cards. Weak devices, power saving and switched-off system animations leave it still, without a setting; after a warning of low memory until the next start.
 - Rows below the visible area load when they come close.
-- Below the hero the stage gets lower and posters smaller, so that the next row shows with its title and more than half of its cards. Touch scrolls freely, without a pinned stage and without snapping.
+- Below the hero the stage gets lower and posters smaller, so that the next row shows with its title and part of its cards. Touch scrolls freely, without a pinned stage and without snapping.
 
 #### Staying on a card
 

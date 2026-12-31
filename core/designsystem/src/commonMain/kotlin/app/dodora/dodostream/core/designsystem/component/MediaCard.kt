@@ -2,13 +2,16 @@ package app.dodora.dodostream.core.designsystem.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -89,12 +93,13 @@ fun MediaCardSize.dpSize(): DpSize {
 }
 
 /**
- * Fixed-size art card with the Dodo focus ring and focus scale. It is art only: the owning rail adds captions.
+ * Fixed-size art card with the Dodo focus ring and focus scale, and its name in one line below. Ring, scale and
+ * [modifier] are those of the artwork alone.
  * Missing or failing art falls back to a flat tonal tile with the title initial; the card never fetches data itself.
  * Rails that hold these cards must leave room for the ring and the scale (horizontal content padding of at least
  * `spacing.s`), because lazy lists clip their content.
  *
- * @param title accessible name; also the source of the fallback initial.
+ * @param title the name below the artwork and the accessible name; also the source of the fallback initial.
  * @param animatedUrl a moving version of the picture, which plays over it while the card rests under key focus.
  * @param badge a short label in the top start corner ("New", an episode count).
  * @param progress watched fraction, drawn as a bar near the bottom edge.
@@ -103,6 +108,8 @@ fun MediaCardSize.dpSize(): DpSize {
  * @param onFocusChanged callback for the owning rail to display focused-card metadata.
  */
 @Composable
+// The card is its artwork: focus, ring and the callers' tags and requesters belong there, not to the name below.
+@Suppress("ktlint:compose:modifier-not-used-at-root")
 fun MediaCard(
     imageUrl: String?,
     title: String,
@@ -116,18 +123,39 @@ fun MediaCard(
     onLongClick: (() -> Unit)? = null,
     onFocusChanged: (Boolean) -> Unit = {},
 ) {
-    MediaArtSurface(
-        size = size.dpSize(),
-        imageUrl = imageUrl,
-        title = title,
-        accessibleName = title,
-        onClick = onClick,
-        modifier = modifier,
-        onLongClick = onLongClick,
-        onFocusChanged = onFocusChanged,
-        animatedUrl = animatedUrl,
-        overlay = { ArtworkMarks(badge = badge, progress = progress, watched = watched) },
-    )
+    val art = size.dpSize()
+    Column(Modifier.width(art.width), verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
+        MediaArtSurface(
+            size = art,
+            imageUrl = imageUrl,
+            title = title,
+            accessibleName = title,
+            onClick = onClick,
+            modifier = modifier,
+            onLongClick = onLongClick,
+            onFocusChanged = onFocusChanged,
+            animatedUrl = animatedUrl,
+            overlay = { ArtworkMarks(badge = badge, progress = progress, watched = watched) },
+        )
+        // The card says the name already.
+        CardCaption(title, Modifier.clearAndSetSemantics {})
+    }
+}
+
+/** The lines below the artwork of a card: its name and, where there is one, a second line. */
+@Composable
+internal fun CardCaption(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+) {
+    val colors = DodoTheme.colors
+    Column(modifier.padding(horizontal = DodoDimens.spacing.xs)) {
+        DodoText(text = title, style = DodoTheme.typography.bodySmall, color = colors.onSurface, maxLines = 1)
+        if (subtitle != null) {
+            DodoText(text = subtitle, style = DodoTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
+        }
+    }
 }
 
 /** The marks a card or thumbnail can carry on its artwork; each has its own corner, so they never collide. */

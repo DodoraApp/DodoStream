@@ -281,7 +281,7 @@ private fun CatalogRail(
     LaunchedEffect(row.key) { rail.actions.comeNear(row.key) }
     DodoLoadingFade(
         isLoading = row.titles == null,
-        placeholder = { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), hasMenu = rail.touch) },
+        placeholder = { DodoMediaRailSkeleton(Modifier.testTag("home-loading-${row.key}"), named = true, hasMenu = rail.touch) },
         waits = false,
     ) { TitleRail(row.key, row.titles.orEmpty(), row.isLandscape, rail, onShowAll.takeIf { row.hasMore }) }
 }
@@ -289,7 +289,7 @@ private fun CatalogRail(
 /** The place of the first rows, below the room for the hero. */
 @Composable
 private fun HomeSkeleton(contentPadding: PaddingValues) {
-    Column(Modifier.fillMaxSize().padding(contentPadding), verticalArrangement = Arrangement.Bottom) { DodoMediaRailSkeleton() }
+    Column(Modifier.fillMaxSize().padding(contentPadding), verticalArrangement = Arrangement.Bottom) { DodoMediaRailSkeleton(named = true) }
 }
 
 /** Where a title is in several places, the hero and the library know most about it and come last. */

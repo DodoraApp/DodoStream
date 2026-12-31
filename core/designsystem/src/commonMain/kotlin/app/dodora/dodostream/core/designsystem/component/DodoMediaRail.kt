@@ -337,7 +337,7 @@ internal fun DodoFocusRow(
 
 /**
  * A rail of skeleton cards with the exact geometry of a loaded [DodoMediaRail], so nothing jumps when it arrives.
- * [captioned] leaves the room of [DodoGridCard], [hasMenu] that of the "…" beside the title. A [title] that is known
+ * [captioned] leaves the room of [DodoGridCard], [named] that of the name below a [MediaCard], [hasMenu] that of the "…" beside the title. A [title] that is known
  * already stands in place of its skeleton.
  */
 @Composable
@@ -346,6 +346,7 @@ fun DodoMediaRailSkeleton(
     cardSize: MediaCardSize = MediaCardSize.Poster,
     contentPadding: PaddingValues = PaddingValues(horizontal = DodoTheme.windowSizeClass.pageGutter),
     captioned: Boolean = false,
+    named: Boolean = false,
     hasMenu: Boolean = false,
     title: String? = null,
 ) {
@@ -384,7 +385,11 @@ fun DodoMediaRailSkeleton(
         ) {
             items(SKELETON_CARDS) {
                 val caption = if (captioned) DodoDimens.spacing.s + DodoDimens.cardSizes.captionHeight else 0.dp
-                DodoSkeleton(modifier = Modifier.padding(bottom = caption).size(card), shape = CardShape)
+                Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
+                    DodoSkeleton(modifier = Modifier.padding(bottom = caption).size(card), shape = CardShape)
+                    // The empty name holds the height of the real one.
+                    if (named) DodoText(text = "", style = DodoTheme.typography.bodySmall)
+                }
             }
         }
     }

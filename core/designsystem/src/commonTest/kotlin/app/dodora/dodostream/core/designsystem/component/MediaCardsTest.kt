@@ -12,10 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -66,6 +69,37 @@ class MediaCardsTest {
             onNodeWithText("M").assertExists()
             onNodeWithText("S").assertExists()
             onNodeWithText("H").assertExists()
+        }
+
+    @Test
+    fun `a card has one line with its name below the artwork and says the name once`() =
+        runComposeUiTest {
+            setDodoContent {
+                Column {
+                    MediaCard(imageUrl = null, title = "Meridian ".repeat(9), onClick = {}, modifier = Modifier.testTag("card"))
+                    Box(Modifier.size(1.dp).testTag("after"))
+                }
+            }
+            // 216 dp of art + 8 dp gap + one line of 21 dp.
+            onNodeWithTag("after").assertTopPositionInRootIsEqualTo(245.dp)
+            onNodeWithTag("card").assertWidthIsEqualTo(144.dp).assertHeightIsEqualTo(216.dp)
+            onNodeWithText("Meridian", substring = true).assertDoesNotExist()
+            onAllNodesWithContentDescription("Meridian", substring = true, useUnmergedTree = true).assertCountEquals(1)
+        }
+
+    @Test
+    fun `the skeleton of a row of named cards is as high as the loaded one`() =
+        runComposeUiTest {
+            setDodoContent {
+                Row {
+                    DodoMediaRailSkeleton(Modifier.width(200.dp).testTag("loading"), named = true)
+                    DodoMediaRail("Shapes", listOf("a"), key = { it }, modifier = Modifier.width(200.dp).testTag("loaded")) {
+                        MediaCard(imageUrl = null, title = it, onClick = {})
+                    }
+                }
+            }
+            val loading = onNodeWithTag("loading").getBoundsInRoot()
+            assertEquals(onNodeWithTag("loaded").getBoundsInRoot().bottom, loading.bottom)
         }
 
     @Test

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -119,7 +118,6 @@ fun DodoGridCard(
     watched: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val colors = DodoTheme.colors
     Column(
         modifier = modifier.width(artwork.width).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s),
@@ -134,12 +132,7 @@ fun DodoGridCard(
             animatedUrl = animatedUrl,
             overlay = { ArtworkMarks(badge = badge, progress = progress, watched = watched) },
         )
-        Column(Modifier.heightIn(min = DodoDimens.cardSizes.captionHeight).padding(horizontal = DodoDimens.spacing.xs)) {
-            DodoText(text = title, style = DodoTheme.typography.bodySmall, color = colors.onSurface, maxLines = 1)
-            if (subtitle != null) {
-                DodoText(text = subtitle, style = DodoTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
-            }
-        }
+        CardCaption(title, Modifier.heightIn(min = DodoDimens.cardSizes.captionHeight), subtitle)
     }
 }
 
