@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,13 +20,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.dodora.dodostream.core.data.platform.PlatformUi
+import app.dodora.dodostream.core.data.platform.SmallVideo
+import app.dodora.dodostream.core.data.platform.SmallWindow
 import app.dodora.dodostream.core.data.settings.SettingsStore
 import app.dodora.dodostream.core.designsystem.component.BackdropImage
 import app.dodora.dodostream.core.designsystem.component.BackdropScaffold
@@ -51,10 +60,13 @@ import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
 import app.dodora.dodostream.core.designsystem.resources.player_label_next
+import app.dodora.dodostream.core.designsystem.resources.player_label_play
 import app.dodora.dodostream.core.designsystem.resources.player_label_streams
 import app.dodora.dodostream.core.designsystem.resources.player_next_episode
 import app.dodora.dodostream.core.designsystem.resources.player_offline
+import app.dodora.dodostream.core.designsystem.resources.player_pause
 import app.dodora.dodostream.core.designsystem.resources.player_picture_fill
+import app.dodora.dodostream.core.designsystem.resources.player_picture_in_picture
 import app.dodora.dodostream.core.designsystem.resources.player_picture_whole
 import app.dodora.dodostream.core.designsystem.resources.player_skip_credits
 import app.dodora.dodostream.core.designsystem.resources.player_skip_intro
@@ -84,6 +96,7 @@ import com.composables.icons.lucide.Expand
 import com.composables.icons.lucide.GalleryVerticalEnd
 import com.composables.icons.lucide.ListVideo
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.PictureInPicture2
 import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.Shrink
 import com.composables.icons.lucide.SkipForward
@@ -103,6 +116,8 @@ internal fun PlayerScreen(
     onListOpen: (PlayTarget) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** A panel lies over the player. */
+    isCovered: Boolean = false,
 ) {
     val session = viewModel.session
     val state by session.state.collectAsStateWithLifecycle()
@@ -110,10 +125,14 @@ internal fun PlayerScreen(
     val isOver = state.phase is AttemptPhase.ListOpen
     val currentOnListOpen by rememberUpdatedState(onListOpen)
     val currentOnBack by rememberUpdatedState(onBack)
+    val smallWindow = koinInject<PlatformUi>().smallWindow
+    val isSmall by smallWindow.isActive.collectAsStateWithLifecycle()
     LaunchedEffect(isOver, state.isFinished) {
         if (!isOver && !state.isFinished) return@LaunchedEffect
         // First, so the list knows what did not play.
         viewModel.close()
+        // No page of the app belongs in the small window.
+        smallWindow.close()
         if (isOver) currentOnListOpen(state.target) else currentOnBack()
     }
     // Nobody watches a film in the background.
@@ -133,19 +152,44 @@ internal fun PlayerScreen(
     Box(modifier.fillMaxSize().background(DodoTheme.colors.videoBackground).testTag("player")) {
         val controls = remember(state.target) { DodoPlayerControlsState() }
         val isPlaying = state.phase is AttemptPhase.Playing
+        // Kept here, so they are still there after the small window.
+        var showsStatistics by rememberSaveable { mutableStateOf(false) }
+        val pictureBounds = remember { mutableStateOf(IntRect.Zero) }
+        OfferSmallVideo(
+            session,
+            smallWindow,
+            isPlaying = isPlaying,
+            wantsToPlay = player.wantsToPlay,
+            mayEnter = !isCovered && !state.asksForAniSkip,
+            bounds = { pictureBounds.value },
+        )
+        // They would be open again at full size.
+        LaunchedEffect(isSmall, controls) {
+            if (!isSmall) return@LaunchedEffect
+            controls.hide()
+            controls.isHeld = false
+        }
         // Not while somebody uses the controls.
-        val next = state.next.takeIf { isPlaying && state.nextStartsAtMs != null && !controls.isVisible }
+        val next = state.next.takeIf { !isSmall && isPlaying && state.nextStartsAtMs != null && !controls.isVisible }
         DodoPlayerStage(
             picture = {
                 val stay = if (next == null) null else session::stayToTheEnd
                 val tracks by session.tracks.collectAsStateWithLifecycle()
                 val fit by tracks.picture.collectAsStateWithLifecycle()
                 session.engine.PlayerSurface(Modifier.fillMaxSize().returnsToFullSize(stay), fit) {
-                    Subtitles(session, isRaised = isPlaying && controls.isVisible)
+                    Box(Modifier.fillMaxSize().measuresPicture(pictureBounds)) {
+                        Subtitles(session, isRaised = !isSmall && isPlaying && controls.isVisible)
+                    }
                 }
             },
             beside = next?.let { { NextUp(session, it, state.nextStartsAtMs, clockNow) } },
         )
+        if (isSmall) {
+            if (!isPlaying || player.isBuffering) {
+                DodoCircularProgress(stringResource(Res.string.common_loading), Modifier.align(Alignment.Center))
+            }
+            return@Box
+        }
         if (next != null) return@Box
         if (isPlaying) {
             Playing(
@@ -154,6 +198,8 @@ internal fun PlayerScreen(
                 player,
                 time,
                 controls,
+                showsStatistics = showsStatistics,
+                onStatisticsToggle = { showsStatistics = !showsStatistics },
                 onChooseStream = { onChooseStream(state.target) },
                 onChooseTracks,
                 onChooseEpisode,
@@ -165,6 +211,47 @@ internal fun PlayerScreen(
         if (state.asksForAniSkip) AniSkipQuestion(onDecide = session::decideAniSkip)
     }
 }
+
+/** Tells the small window which video it would show. On its own, so a new layout recomposes nothing else. */
+@Composable
+private fun OfferSmallVideo(
+    session: PlaybackSession,
+    smallWindow: SmallWindow,
+    isPlaying: Boolean,
+    wantsToPlay: Boolean,
+    mayEnter: Boolean,
+    bounds: () -> IntRect,
+) {
+    val owner = remember { Any() }
+    val isSmall by smallWindow.isActive.collectAsStateWithLifecycle()
+    val label = stringResource(if (wantsToPlay) Res.string.player_pause else Res.string.player_label_play)
+    val toggle = remember(session) { session::togglePlay }
+    val area = bounds()
+    DisposableEffect(smallWindow) { onDispose { smallWindow.withdraw(owner) } }
+    SideEffect {
+        // In the small window the offer stays while the next episode opens. At full size, an opening page does not go small.
+        if (isPlaying || isSmall) {
+            smallWindow.offer(
+                SmallVideo(
+                    owner = owner,
+                    isPlaying = wantsToPlay,
+                    entersByItself = isPlaying && wantsToPlay && mayEnter,
+                    left = area.left,
+                    top = area.top,
+                    right = area.right,
+                    bottom = area.bottom,
+                    toggleLabel = label,
+                    onTogglePlay = toggle,
+                ),
+            )
+        } else {
+            smallWindow.withdraw(owner)
+        }
+    }
+}
+
+private fun Modifier.measuresPicture(bounds: MutableState<IntRect>): Modifier =
+    onGloballyPositioned { bounds.value = it.boundsInWindow().roundToIntRect() }
 
 @Composable
 private fun Subtitles(
@@ -233,6 +320,8 @@ private fun Playing(
     player: PlayerState,
     time: () -> DodoVideoTime,
     controls: DodoPlayerControlsState,
+    showsStatistics: Boolean,
+    onStatisticsToggle: () -> Unit,
     onChooseStream: () -> Unit,
     onChooseTracks: (TracksKind) -> Unit,
     onChooseEpisode: () -> Unit,
@@ -243,7 +332,6 @@ private fun Playing(
         isBackEnabled = controls.isVisible,
         onBackCompleted = controls::hide,
     )
-    var showsStatistics by rememberSaveable { mutableStateOf(false) }
     val timeFormat = rememberTimeFormat()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         DodoPlayerControls(
@@ -261,7 +349,7 @@ private fun Playing(
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
             leading = trackActions(session, onChooseTracks),
             trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
-            more = moreItems(session, onStatisticsToggle = { showsStatistics = !showsStatistics }),
+            more = moreItems(session, onStatisticsToggle),
         )
         if (showsStatistics) {
             val edge = DodoDimens.player.edge
@@ -337,7 +425,15 @@ private fun moreItems(
         } else {
             DodoMenuItem(stringResource(Res.string.player_picture_fill), { tracks.changePicture(PictureFit.Fill) }, Lucide.Expand)
         }
-    return listOf(picture, DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn))
+    val smallWindow = koinInject<PlatformUi>().smallWindow
+    val small =
+        DodoMenuItem(stringResource(Res.string.player_picture_in_picture), smallWindow::enter, Lucide.PictureInPicture2)
+            .takeIf { smallWindow.isAvailable() }
+    return listOfNotNull(
+        picture,
+        small,
+        DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn),
+    )
 }
 
 @Composable

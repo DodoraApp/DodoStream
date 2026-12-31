@@ -519,6 +519,7 @@ fun App(modifier: Modifier = Modifier) {
                                 DodoScreenFocus {
                                     PlayerScreen(
                                         viewModel = player,
+                                        isCovered = navigator.backStack.lastOrNull() !is PlayerRoute,
                                         onChooseStream = { navigator.open(StreamsRoute(it)) },
                                         onChooseTracks = { navigator.open(TracksRoute(it)) },
                                         onChooseEpisode = { navigator.open(EpisodesRoute) },

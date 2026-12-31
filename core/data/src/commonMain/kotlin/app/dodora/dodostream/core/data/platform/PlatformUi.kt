@@ -2,6 +2,9 @@ package app.dodora.dodostream.core.data.platform
 
 /** What only the window of the platform can do. */
 interface PlatformUi {
+    /** The small window over other apps, in which a video goes on. */
+    val smallWindow: SmallWindow
+
     fun setKeepScreenOn(enabled: Boolean)
 
     /** The whole screen for a film: no system bars, and turned to its wide side on a phone. */

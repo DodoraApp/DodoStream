@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Pidä pois päältä</string>
     <string name="player_picture_fill">Täytä näyttö</string>
     <string name="player_picture_whole">Näytä koko kuva</string>
+    <string name="player_picture_in_picture">Kuva kuvassa</string>
     <string name="player_playing">Toistetaan</string>
     <string name="player_ends_at">Päättyy %1$s</string>
     <string name="player_label_streams">Striimit</string>

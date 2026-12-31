@@ -478,6 +478,7 @@
     <string name="aniskip_question_no">Lasă dezactivat</string>
     <string name="player_picture_fill">Umple ecranul</string>
     <string name="player_picture_whole">Afișează imaginea întreagă</string>
+    <string name="player_picture_in_picture">Picture-in-picture</string>
     <string name="player_playing">Se redă</string>
     <string name="player_ends_at">Se termină la %1$s</string>
     <string name="player_label_streams">Stream-uri</string>

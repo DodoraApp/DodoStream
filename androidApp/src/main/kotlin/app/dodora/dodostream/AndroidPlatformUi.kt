@@ -21,15 +21,18 @@ import kotlin.coroutines.resume
 /** Window-level effects for the single activity: keep-awake, immersive playback, and exiting from the root. */
 class AndroidPlatformUi : PlatformUi {
     private var activityRef: WeakReference<ComponentActivity>? = null
+    override val smallWindow = PictureInPictureWindow()
 
     /** The activity while there is one. */
     val activity: ComponentActivity? get() = activityRef?.get()
 
     fun attach(activity: ComponentActivity) {
         activityRef = WeakReference(activity)
+        smallWindow.attach(activity)
     }
 
     fun detach(activity: ComponentActivity) {
+        smallWindow.detach(activity)
         if (activityRef?.get() === activity) activityRef = null
     }
 

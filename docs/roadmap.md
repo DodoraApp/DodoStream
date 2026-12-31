@@ -19,7 +19,6 @@ No order and no promise.
 - **Playback speed:** slower or faster. Sound passed on to a receiver usually cannot change its speed.
 - **Audio delay:** move the sound against the picture, for soundbars and receivers.
 - **Start from the beginning:** an entry in the menu of a Continue Watching card.
-- **Picture in picture:** the video goes on in a small window.
 - **Watch privately:** a playback that reaches neither History nor Trakt and Simkl.
 - **Watch together:** progress counts for two profiles.
 - **Where was I?** After a long break, a short reminder of the last episode, without spoilers.

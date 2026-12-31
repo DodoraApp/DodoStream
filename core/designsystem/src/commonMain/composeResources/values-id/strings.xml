@@ -474,6 +474,7 @@
     <string name="aniskip_question_no">Biarkan nonaktif</string>
     <string name="player_picture_fill">Isi layar</string>
     <string name="player_picture_whole">Tampilkan gambar penuh</string>
+    <string name="player_picture_in_picture">Gambar dalam gambar</string>
     <string name="player_playing">Sedang diputar</string>
     <string name="player_ends_at">Berakhir pada %1$s</string>
     <string name="player_label_streams">Stream</string>

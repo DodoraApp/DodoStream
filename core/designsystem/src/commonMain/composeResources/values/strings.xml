@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Leave it off</string>
     <string name="player_picture_fill">Fill screen</string>
     <string name="player_picture_whole">Show whole picture</string>
+    <string name="player_picture_in_picture">Picture-in-picture</string>
     <string name="player_playing">Playing</string>
     <string name="player_ends_at">Ends at %1$s</string>
     <string name="player_label_streams">Streams</string>

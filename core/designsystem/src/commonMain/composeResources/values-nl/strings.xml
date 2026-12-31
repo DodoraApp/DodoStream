@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Uit laten</string>
     <string name="player_picture_fill">Scherm vullen</string>
     <string name="player_picture_whole">Hele beeld tonen</string>
+    <string name="player_picture_in_picture">Beeld-in-beeld</string>
     <string name="player_playing">Aan het afspelen</string>
     <string name="player_ends_at">Eindigt om %1$s</string>
     <string name="player_label_streams">Streams</string>

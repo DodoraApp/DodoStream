@@ -476,6 +476,7 @@
     <string name="aniskip_question_no">Maradjon kikapcsolva</string>
     <string name="player_picture_fill">Képernyő kitöltése</string>
     <string name="player_picture_whole">Teljes kép megjelenítése</string>
+    <string name="player_picture_in_picture">Kép a képben</string>
     <string name="player_playing">Lejátszás</string>
     <string name="player_ends_at">Vége: %1$s</string>
     <string name="player_label_streams">Streamek</string>
