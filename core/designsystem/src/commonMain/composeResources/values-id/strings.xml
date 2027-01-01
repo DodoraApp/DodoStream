@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Judul sama dengan baris lain</string>
     <string name="home_row_empty">Belum ada judul</string>
     <string name="home_row_original_name">Gunakan nama asli</string>
+    <string name="home_launcher_add">Tampilkan di layar utama TV</string>
+    <string name="home_launcher_remove">Hapus dari layar utama TV</string>
+    <string name="home_launcher_on">Di layar utama TV</string>
     <string name="home_highlights">Sorotan</string>
     <string name="home_highlights_about">Judul besar di bagian atas</string>
     <string name="home_reset">Kembalikan ke otomatis</string>

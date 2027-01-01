@@ -55,14 +55,26 @@ class HomeLayoutStore(
             Undo { write { change(profile, rows) { row -> copy(isShown = before[row.key]?.isShown) } } }
         }
 
-    /** Everything is automatic again: order, names and what is hidden. */
+    /** Puts [row] on the home screen of the TV or takes it off, or leaves it to the automatic rules with null. */
+    suspend fun showOnLauncher(
+        profile: ProfileId,
+        row: HomeRowId,
+        isShown: Boolean?,
+    ): Undo =
+        write {
+            val before = layoutOf(profile).changes[row.key]?.isOnLauncher
+            change(profile, listOf(row)) { copy(isOnLauncher = isShown) }
+            Undo { write { change(profile, listOf(row)) { copy(isOnLauncher = before) } } }
+        }
+
+    /** Everything on Home is automatic again: order, names and what is hidden. The home screen of the TV stays as it is. */
     suspend fun reset(profile: ProfileId): Undo =
         write {
             val before = layoutOf(profile).changes
             val rows =
                 homeQueriesQueries.homeRows(profile.value).executeAsList().map { HomeRowId(it.row_key, it.addon_id?.let(::AddonId)) }
-            homeQueriesQueries.deleteHomeRows(profile.value)
-            Undo { write { change(profile, rows) { row -> before.getValue(row.key) } } }
+            change(profile, rows) { HomeRowChange(isOnLauncher = isOnLauncher) }
+            Undo { write { change(profile, rows) { row -> before.getValue(row.key).copy(isOnLauncher = isOnLauncher) } } }
         }
 
     /** Leaving the page right after a press must not undo it. */
@@ -85,6 +97,7 @@ class HomeLayoutStore(
                 place = after.place?.toLong(),
                 name = after.name,
                 visibility = after.isShown?.let { if (it) SHOWN else HIDDEN },
+                launcher = after.isOnLauncher?.let { if (it) 1 else 0 },
                 profile = profile.value,
                 key = row.key,
             )
@@ -99,7 +112,13 @@ class HomeLayoutStore(
         fun List<HomeRows>.toLayout() =
             HomeLayout(
                 associate { row ->
-                    row.row_key to HomeRowChange(row.sort_order?.toInt(), row.name, row.visibility?.let { it == SHOWN })
+                    row.row_key to
+                        HomeRowChange(
+                            place = row.sort_order?.toInt(),
+                            name = row.name,
+                            isShown = row.visibility?.let { it == SHOWN },
+                            isOnLauncher = row.launcher?.let { it == 1L },
+                        )
                 },
             )
     }

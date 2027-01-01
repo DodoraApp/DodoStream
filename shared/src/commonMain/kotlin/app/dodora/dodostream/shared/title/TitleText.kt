@@ -21,6 +21,7 @@ import app.dodora.dodostream.core.designsystem.resources.title_movie
 import app.dodora.dodostream.core.designsystem.resources.title_series
 import app.dodora.dodostream.core.model.CalendarDay
 import app.dodora.dodostream.core.model.library.TitleKind
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -52,14 +53,15 @@ internal fun ShownTitle.toStageTitle(): DodoStageTitle {
 
 /** "Movies", "Series" or "Live TV". */
 @Composable
-internal fun TitleKind.pluralText(): String =
-    stringResource(
+internal fun TitleKind.pluralText(): String = stringResource(pluralName)
+
+internal val TitleKind.pluralName: StringResource
+    get() =
         when (this) {
             TitleKind.Movie -> Res.string.addons_offer_movies
             TitleKind.Series -> Res.string.addons_offer_series
             TitleKind.Channel -> Res.string.addons_offer_live
-        },
-    )
+        }
 
 /** "Movie", "Series" or "Live TV". */
 @Composable

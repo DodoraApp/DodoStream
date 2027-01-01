@@ -44,6 +44,9 @@ import app.dodora.dodostream.core.designsystem.resources.addons_move
 import app.dodora.dodostream.core.designsystem.resources.home_continue_watching
 import app.dodora.dodostream.core.designsystem.resources.home_highlights
 import app.dodora.dodostream.core.designsystem.resources.home_highlights_about
+import app.dodora.dodostream.core.designsystem.resources.home_launcher_add
+import app.dodora.dodostream.core.designsystem.resources.home_launcher_on
+import app.dodora.dodostream.core.designsystem.resources.home_launcher_remove
 import app.dodora.dodostream.core.designsystem.resources.home_my_list
 import app.dodora.dodostream.core.designsystem.resources.home_removed_count
 import app.dodora.dodostream.core.designsystem.resources.home_removed_titles
@@ -68,8 +71,10 @@ import com.composables.icons.lucide.ArrowUpDown
 import com.composables.icons.lucide.Eye
 import com.composables.icons.lucide.EyeOff
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MonitorOff
 import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.RotateCcw
+import com.composables.icons.lucide.Tv
 import com.composables.icons.lucide.Undo2
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -197,7 +202,15 @@ private fun EditedRow.menu(
     val removed =
         DodoMenuItem(stringResource(Res.string.home_removed_titles), onClick = onRemovedTitles, icon = Lucide.Undo2)
             .takeIf { removedTitles > 0 }
-    return listOfNotNull(move, visibility, rename, removed)
+    val launcher =
+        isOnLauncher?.let { isOn ->
+            DodoMenuItem(
+                stringResource(if (isOn) Res.string.home_launcher_remove else Res.string.home_launcher_add),
+                onClick = { viewModel.showOnLauncher(this, !isOn) },
+                icon = if (isOn) Lucide.MonitorOff else Lucide.Tv,
+            )
+        }
+    return listOfNotNull(move, visibility, rename, launcher, removed)
 }
 
 @Composable
@@ -254,6 +267,7 @@ private fun EditedRow.about(): String? {
     val parts =
         listOf(
             state,
+            if (isOnLauncher == true) stringResource(Res.string.home_launcher_on) else null,
             removed,
             originalName().takeIf { givenName != null },
             catalog?.let { titleKindOf(it.type).pluralText() },

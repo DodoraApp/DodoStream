@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Samme titler som en anden række</string>
     <string name="home_row_empty">Ingen titler lige nu</string>
     <string name="home_row_original_name">Brug oprindeligt navn</string>
+    <string name="home_launcher_add">Vis på tv'ets startskærm</string>
+    <string name="home_launcher_remove">Fjern fra tv'ets startskærm</string>
+    <string name="home_launcher_on">På tv'ets startskærm</string>
     <string name="home_highlights">Højdepunkter</string>
     <string name="home_highlights_about">Store titler øverst</string>
     <string name="home_reset">Nulstil til automatisk</string>

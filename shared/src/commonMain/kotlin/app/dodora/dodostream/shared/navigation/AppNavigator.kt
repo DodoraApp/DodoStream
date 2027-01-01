@@ -94,6 +94,11 @@ internal class AppNavigator(
         while (backStack.last().let { it is StreamsRoute || it is PlayerRoute || it is TracksRoute || it is EpisodesRoute }) back()
     }
 
+    /** Leaves everything that is open, for something that was chosen outside the app. */
+    fun closeAll() {
+        while (backStack.size > 1) back()
+    }
+
     /** Closes the top page or panel; the tabs themselves always stay. */
     fun back() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)

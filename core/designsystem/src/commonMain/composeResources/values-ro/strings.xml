@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Aceleași titluri ca în alt rând</string>
     <string name="home_row_empty">Niciun titlu momentan</string>
     <string name="home_row_original_name">Folosește numele original</string>
+    <string name="home_launcher_add">Afișează pe ecranul principal al TV-ului</string>
+    <string name="home_launcher_remove">Elimină de pe ecranul principal al TV-ului</string>
+    <string name="home_launcher_on">Pe ecranul principal al TV-ului</string>
     <string name="home_highlights">Repere</string>
     <string name="home_highlights_about">Titluri mari în partea de sus</string>
     <string name="home_reset">Resetează la automat</string>

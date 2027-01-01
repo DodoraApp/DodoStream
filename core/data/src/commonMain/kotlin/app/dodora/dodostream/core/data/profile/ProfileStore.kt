@@ -72,6 +72,9 @@ class ProfileStore(
         order.withLock { publish(store.read { all() }) { it ?: resume } }
     }
 
+    /** The stored profiles, for work while the app is closed. The app itself follows [profiles]. */
+    suspend fun stored(): List<Profile> = store.read { all() }
+
     /** Creates a profile and makes it the active one, unless [makeActive] is false. */
     suspend fun create(
         name: String,

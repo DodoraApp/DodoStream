@@ -1,0 +1,2 @@
+-- Rows on the home screen of the TV.
+ALTER TABLE home_row ADD COLUMN launcher INTEGER;

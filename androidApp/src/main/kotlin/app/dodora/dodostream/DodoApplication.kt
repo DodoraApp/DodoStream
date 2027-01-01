@@ -84,6 +84,7 @@ class DodoApplication :
                     playerEngineFactory = Media3PlayerEngineFactory(this@DodoApplication, VideoDisplay { platformUi.activity }),
                     installer = AndroidAppInstaller(this@DodoApplication),
                     downloadHost = AndroidDownloadHost(this@DodoApplication),
+                    launcherHost = AndroidLauncherHost(this@DodoApplication, platformUi),
                     secrets = KeystoreBox(),
                     accounts = (filesDir.absolutePath + "/accounts").toPath(),
                     nowMillis = { maxOf(System.currentTimeMillis(), BuildConfig.CHANGED_AT) },

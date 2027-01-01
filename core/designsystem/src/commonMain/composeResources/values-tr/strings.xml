@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Başka bir satırla aynı içerikler</string>
     <string name="home_row_empty">Şu anda içerik yok</string>
     <string name="home_row_original_name">Özgün adı kullan</string>
+    <string name="home_launcher_add">TV ana ekranında göster</string>
+    <string name="home_launcher_remove">TV ana ekranından kaldır</string>
+    <string name="home_launcher_on">TV ana ekranında</string>
     <string name="home_highlights">Öne çıkanlar</string>
     <string name="home_highlights_about">Üstte büyük içerikler</string>
     <string name="home_reset">Otomatik düzene sıfırla</string>

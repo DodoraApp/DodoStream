@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Samat nimikkeet kuin toisella rivillä</string>
     <string name="home_row_empty">Ei nimikkeitä juuri nyt</string>
     <string name="home_row_original_name">Käytä alkuperäistä nimeä</string>
+    <string name="home_launcher_add">Näytä TV:n aloitusnäytössä</string>
+    <string name="home_launcher_remove">Poista TV:n aloitusnäytöstä</string>
+    <string name="home_launcher_on">TV:n aloitusnäytössä</string>
     <string name="home_highlights">Kohokohdat</string>
     <string name="home_highlights_about">Suuret nimikkeet yläreunassa</string>
     <string name="home_reset">Palauta automaattiseksi</string>

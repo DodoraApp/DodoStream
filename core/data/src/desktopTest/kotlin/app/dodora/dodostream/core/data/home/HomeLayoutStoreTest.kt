@@ -72,6 +72,19 @@ class HomeLayoutStoreTest : LibraryTest() {
         }
 
     @Test
+    fun `a reset of Home leaves the home screen of the TV alone`() =
+        withLayouts { _, layouts ->
+            val undo = layouts.showOnLauncher(ada, popular, isShown = true)
+            assertEquals(false, layouts.layout(ada).first().isArranged)
+            layouts.rename(ada, popular, "Films")
+            assertTrue(layouts.layout(ada).first().isArranged)
+            layouts.reset(ada)
+            assertEquals(mapOf(popular.key to HomeRowChange(isOnLauncher = true)), layouts.changes())
+            undo.undo()
+            assertEquals(emptyMap(), layouts.changes())
+        }
+
+    @Test
     fun `an add-on nobody uses keeps its changes, one that is gone for good takes them along`() =
         withLayouts { store, layouts ->
             layouts.rename(ada, popular, "Films")

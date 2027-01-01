@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Same titles as another row</string>
     <string name="home_row_empty">No titles right now</string>
     <string name="home_row_original_name">Use original name</string>
+    <string name="home_launcher_add">Show on TV home screen</string>
+    <string name="home_launcher_remove">Remove from TV home screen</string>
+    <string name="home_launcher_on">On TV home screen</string>
     <string name="home_highlights">Highlights</string>
     <string name="home_highlights_about">Large titles at the top</string>
     <string name="home_reset">Reset to automatic</string>

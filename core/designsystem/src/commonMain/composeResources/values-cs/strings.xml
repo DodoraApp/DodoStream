@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Stejné tituly jako v jiném řádku</string>
     <string name="home_row_empty">Momentálně žádné tituly</string>
     <string name="home_row_original_name">Použít původní název</string>
+    <string name="home_launcher_add">Zobrazit na úvodní obrazovce TV</string>
+    <string name="home_launcher_remove">Odebrat z úvodní obrazovky TV</string>
+    <string name="home_launcher_on">Na úvodní obrazovce TV</string>
     <string name="home_highlights">Výběr</string>
     <string name="home_highlights_about">Velké tituly nahoře</string>
     <string name="home_reset">Obnovit automatické</string>
