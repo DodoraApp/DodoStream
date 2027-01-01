@@ -482,6 +482,7 @@
     <string name="player_picture_in_picture">Kép a képben</string>
     <string name="player_playing">Lejátszás</string>
     <string name="player_ends_at">Vége: %1$s</string>
+    <string name="player_subtitles_in">Felirat: %1$s</string>
     <string name="player_label_streams">Streamek</string>
     <string name="player_label_next">Következő</string>
     <string name="player_label_more">Továbbiak</string>

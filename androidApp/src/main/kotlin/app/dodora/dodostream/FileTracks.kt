@@ -11,6 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.Chapter
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.DynamicRange
 import app.dodora.dodostream.core.model.tracks.SubtitleFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.PlayerTracks
@@ -31,6 +32,16 @@ private val AudioTrackExtras = C.ROLE_FLAG_COMMENTARY or C.ROLE_FLAG_DESCRIBES_V
 @OptIn(UnstableApi::class)
 private val Format.mayBeEmpty
     get() = language == null && (sampleMimeType == MimeTypes.APPLICATION_CEA608 || sampleMimeType == MimeTypes.APPLICATION_CEA708)
+
+/** Null for the standard range, and if the file does not say it. */
+@OptIn(UnstableApi::class)
+internal fun Format.dynamicRange(): DynamicRange? =
+    when {
+        sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> DynamicRange.DolbyVision
+        colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> DynamicRange.Hdr10
+        colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> DynamicRange.Hlg
+        else -> null
+    }
 
 /** Text that was already read names what it was before in the codecs. */
 @OptIn(UnstableApi::class)

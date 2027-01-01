@@ -482,6 +482,7 @@
     <string name="player_picture_in_picture">Image dans l'image</string>
     <string name="player_playing">Lecture en cours</string>
     <string name="player_ends_at">Se termine à %1$s</string>
+    <string name="player_subtitles_in">Sous-titres : %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Suivant</string>
     <string name="player_label_more">Plus</string>

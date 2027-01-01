@@ -26,6 +26,7 @@ import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.core.model.tracks.AudioTrack
 import app.dodora.dodostream.core.model.tracks.PictureFit
+import app.dodora.dodostream.core.model.tracks.PictureFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -51,6 +52,8 @@ sealed interface SimulatedStream {
         val chapters: List<ChapterMark> = emptyList(),
         /** What the film shows, instead of the hills. */
         val picture: ImageBitmap? = null,
+        /** Size and range of the picture, null as long as they are unknown. */
+        val format: PictureFormat? = null,
     ) : SimulatedStream
 
     data class Fails(
@@ -71,6 +74,8 @@ class SimulatedPlayerEngine(
     override val state = _state.asStateFlow()
     private val _clock = MutableStateFlow(PlayerClock())
     override val clock = _clock.asStateFlow()
+    private val _picture = MutableStateFlow<PictureFormat?>(null)
+    override val picture = _picture.asStateFlow()
     override var receivedBytes = 0L
         private set
     private val _tracks = MutableStateFlow<PlayerTracks?>(null)
@@ -121,6 +126,7 @@ class SimulatedPlayerEngine(
         receivedBytes += CHUNK
         _clock.update { it.copy(durationMs = stream.durationMs.takeUnless { stream.isLive }, liveEdgeMs = stream.windowMs) }
         if (stream.windowMs != null) seekToLive()
+        _picture.value = stream.format
         _state.update { it.copy(hasPicture = true, isBuffering = false, isLive = stream.isLive) }
         while (true) {
             delay(TICK_MILLIS)
@@ -156,6 +162,7 @@ class SimulatedPlayerEngine(
         _state.value = PlayerState()
         _clock.value = PlayerClock()
         _tracks.value = null
+        _picture.value = null
         subtitleLines.value = emptyList()
     }
 

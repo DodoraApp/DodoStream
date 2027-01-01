@@ -42,6 +42,8 @@ import app.dodora.dodostream.core.model.rules.HomeRowId
 import app.dodora.dodostream.core.model.settings.AppLanguage
 import app.dodora.dodostream.core.model.settings.PlaybackSettings
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.DynamicRange
+import app.dodora.dodostream.core.model.tracks.PictureFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.SimulatedStream
 import app.dodora.dodostream.shared.language.DeviceLocale
@@ -184,6 +186,8 @@ class PlayerScreenshotTest : WindowScreenshotTest() {
                         AudioTrack.of("fr", "fre", channels = 2),
                     ),
                 subtitles = listOf(SubtitleOption.inFile("de", "ger")),
+                // The television shows nothing of it.
+                format = PictureFormat(3840, 1600, DynamicRange.DolbyVision),
             )
         listOf("tv" to Tv, "phone-landscape" to PhoneLandscape, "phone" to Phone).forEach { (name, size) ->
             forgetEverything()
@@ -198,6 +202,11 @@ class PlayerScreenshotTest : WindowScreenshotTest() {
                 click("Lantern\n4K HDR")
                 waitForText("The sea was calm that night.")
                 engines.last().pause()
+                if (name == "phone-landscape") {
+                    waitForTag("player-start-info")
+                    rest()
+                    assertScreenshot("$name/player-start-info")
+                }
                 if (name == "tv") {
                     waitUntilFocused("player-picture")
                     pressKey(Key.DirectionUp)

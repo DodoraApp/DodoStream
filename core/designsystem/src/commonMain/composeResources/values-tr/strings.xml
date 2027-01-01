@@ -482,6 +482,7 @@
     <string name="player_picture_in_picture">Pencere içinde pencere</string>
     <string name="player_playing">Oynatılıyor</string>
     <string name="player_ends_at">Bitiş: %1$s</string>
+    <string name="player_subtitles_in">%1$s altyazı</string>
     <string name="player_label_streams">Akışlar</string>
     <string name="player_label_next">Sonraki</string>
     <string name="player_label_more">Daha fazla</string>

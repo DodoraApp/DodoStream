@@ -179,7 +179,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 
 ### Player
 
-- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, picture-in-picture, statistics) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice.
+- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, picture-in-picture, statistics) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice. With touch, the two buttons carry the language in use, the heading says resolution, range and channels (with a single sound also its language), and after the first picture of a stream the same is said once in the upper corner for a few seconds. The remote sees none of this.
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.

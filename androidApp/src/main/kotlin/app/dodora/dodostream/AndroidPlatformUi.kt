@@ -4,7 +4,9 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
@@ -17,6 +19,8 @@ import app.dodora.dodostream.core.data.platform.PlatformUi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Window-level effects for the single activity: keep-awake, immersive playback, and exiting from the root. */
 class AndroidPlatformUi : PlatformUi {
@@ -58,6 +62,41 @@ class AndroidPlatformUi : PlatformUi {
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
+    }
+
+    private val audio get() = activity?.getSystemService(AudioManager::class.java)
+
+    override fun volume(): Float? {
+        val audio = audio?.takeUnless { it.isVolumeFixed } ?: return null
+        return audio.getStreamVolume(AudioManager.STREAM_MUSIC) / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).toFloat()
+    }
+
+    override fun setVolume(level: Float) {
+        val audio = audio ?: return
+        val step = (level * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).roundToInt()
+        if (step == audio.getStreamVolume(AudioManager.STREAM_MUSIC)) return
+        // Without the bar of the system, because the player shows its own.
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, step, 0)
+    }
+
+    override fun brightness(): Float {
+        val activity = activity ?: return 1f
+        val ofWindow = activity.window.attributes.screenBrightness
+        val light =
+            if (ofWindow >= 0) {
+                ofWindow
+            } else {
+                Settings.System.getInt(activity.contentResolver, Settings.System.SCREEN_BRIGHTNESS, SYSTEM_BRIGHTEST) /
+                    SYSTEM_BRIGHTEST.toFloat()
+            }
+        return sqrt(light.coerceIn(0f, 1f))
+    }
+
+    override fun setBrightness(level: Float?) {
+        val window = activity?.window ?: return
+        // The eye tells dark tones apart far better than bright ones, so equal steps of light would jump at the dark end.
+        val light = level?.let { (it * it).coerceAtLeast(DARKEST) } ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        window.attributes = window.attributes.apply { screenBrightness = light }
     }
 
     override fun hasBrowser(): Boolean {
@@ -108,6 +147,10 @@ class AndroidPlatformUi : PlatformUi {
     }
 
     private companion object {
+        /** Some devices switch the light off at zero. */
+        const val DARKEST = 0.01f
+        const val SYSTEM_BRIGHTEST = 255
+
         /** Android TV answers for a missing browser with a package of this name, which only shows a message. */
         const val PLACEHOLDER = ".frameworkpackagestubs"
     }
