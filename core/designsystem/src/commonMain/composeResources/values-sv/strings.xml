@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Samma titlar som en annan rad</string>
     <string name="home_row_empty">Inga titlar just nu</string>
     <string name="home_row_original_name">Använd ursprungligt namn</string>
+    <string name="home_launcher_add">Visa på TV:ns startskärm</string>
+    <string name="home_launcher_remove">Ta bort från TV:ns startskärm</string>
+    <string name="home_launcher_on">På TV:ns startskärm</string>
     <string name="home_highlights">Höjdpunkter</string>
     <string name="home_highlights_about">Stora titlar högst upp</string>
     <string name="home_reset">Återställ till automatiskt</string>
@@ -479,6 +482,7 @@
     <string name="player_picture_in_picture">Bild-i-bild</string>
     <string name="player_playing">Spelas</string>
     <string name="player_ends_at">Slutar %1$s</string>
+    <string name="player_subtitles_in">Undertexter: %1$s</string>
     <string name="player_label_streams">Streamar</string>
     <string name="player_label_next">Nästa</string>
     <string name="player_open_external">Öppna i extern spelare</string>

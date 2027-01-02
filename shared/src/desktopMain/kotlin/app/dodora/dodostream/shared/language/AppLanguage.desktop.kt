@@ -9,5 +9,7 @@ internal val DeviceLocale: Locale = Locale.getDefault()
 
 @Composable
 internal actual fun UseLocale(code: String?) {
-    remember(code) { Locale.setDefault(code?.let(Locale::forLanguageTag) ?: DeviceLocale) }
+    remember(code) { setLocale(code) }
 }
+
+internal actual fun setLocale(code: String?) = Locale.setDefault(code?.let(Locale::forLanguageTag) ?: DeviceLocale)

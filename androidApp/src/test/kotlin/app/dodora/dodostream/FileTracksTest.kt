@@ -3,6 +3,7 @@ package app.dodora.dodostream
 import android.app.Application
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackGroup
@@ -15,6 +16,7 @@ import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.test.utils.FakeRenderer
 import app.dodora.dodostream.core.model.tracks.AudioTrack
+import app.dodora.dodostream.core.model.tracks.DynamicRange
 import app.dodora.dodostream.core.model.tracks.SubtitleFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import app.dodora.dodostream.shared.feature.player.PlayerTracks
@@ -59,6 +61,24 @@ class FileTracksTest {
                 group("7", MimeTypes.APPLICATION_CEA608, null),
             ),
         )
+
+    @Test
+    fun `the range of the picture is read from its format`() {
+        fun format(
+            type: String,
+            transfer: Int,
+        ) = Format
+            .Builder()
+            .setSampleMimeType(type)
+            .setColorInfo(ColorInfo.Builder().setColorTransfer(transfer).build())
+            .build()
+
+        assertEquals(DynamicRange.DolbyVision, format(MimeTypes.VIDEO_DOLBY_VISION, C.COLOR_TRANSFER_ST2084).dynamicRange())
+        assertEquals(DynamicRange.Hdr10, format(MimeTypes.VIDEO_H265, C.COLOR_TRANSFER_ST2084).dynamicRange())
+        assertEquals(DynamicRange.Hlg, format(MimeTypes.VIDEO_H265, C.COLOR_TRANSFER_HLG).dynamicRange())
+        assertNull(format(MimeTypes.VIDEO_H264, C.COLOR_TRANSFER_SDR).dynamicRange())
+        assertNull(Format.Builder().setSampleMimeType(MimeTypes.VIDEO_H264).build().dynamicRange())
+    }
 
     @Test
     fun `a file offers what this device can play, and no captions that may be empty`() {

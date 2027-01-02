@@ -23,6 +23,25 @@ class TestWindow : PlatformUi {
         staysOn = enabled
     }
 
+    /** Null as on a device with a fixed volume. */
+    var volume: Float? = 0.5f
+
+    /** Null while the system decides. */
+    var brightness: Float? = null
+        private set
+
+    override fun volume() = volume
+
+    override fun setVolume(level: Float) {
+        volume = level
+    }
+
+    override fun brightness() = brightness ?: 0.5f
+
+    override fun setBrightness(level: Float?) {
+        brightness = level
+    }
+
     var askedForNotifications = false
         private set
 

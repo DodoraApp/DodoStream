@@ -23,6 +23,7 @@ CREATE TABLE home_row(
   addon_id INTEGER REFERENCES addon(id) ON DELETE CASCADE,
   sort_order INTEGER, name TEXT,
   visibility TEXT CHECK(visibility IN('shown','hidden')),   -- NULL = automatic
+  launcher INTEGER,                                         -- on the home screen of the TV: 1 or 0; NULL = automatic
   PRIMARY KEY(profile_id,row_key)
 ) WITHOUT ROWID;
 

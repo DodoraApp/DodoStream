@@ -23,6 +23,8 @@ data class HomeRowChange(
     val name: String? = null,
     /** True also shows a row that repeats another one. */
     val isShown: Boolean? = null,
+    /** Whether it is also a row on the home screen of the TV. This does not change Home itself. */
+    val isOnLauncher: Boolean? = null,
 )
 
 /**
@@ -33,6 +35,9 @@ data class HomeRowChange(
 data class HomeLayout(
     val changes: Map<String, HomeRowChange> = emptyMap(),
 ) {
+    /** Whether Home itself is not automatic any more. */
+    val isArranged: Boolean get() = changes.values.any { it.copy(isOnLauncher = null) != HomeRowChange() }
+
     fun isHidden(key: String): Boolean = changes[key]?.isShown == false
 
     fun name(key: String): String? = changes[key]?.name

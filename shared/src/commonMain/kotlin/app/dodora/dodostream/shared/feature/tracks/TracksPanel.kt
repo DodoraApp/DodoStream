@@ -189,6 +189,22 @@ private suspend fun LazyListState.show(index: Int) {
     if (index > 0 && !isVisible) scrollToItem(index - 1)
 }
 
+/** How many speakers a sound is made for, as it is usually written. */
+@Composable
+internal fun channelsText(count: Int?): String? =
+    when (count) {
+        null -> null
+
+        1 -> stringResource(Res.string.tracks_mono)
+
+        2 -> stringResource(Res.string.tracks_stereo)
+
+        in 3..5 -> "$count.0"
+
+        // One of them is for the low sounds.
+        else -> "${count - 1}.1"
+    }
+
 @Composable
 private fun AudioRow(
     entry: TracksEntry.Audio,
@@ -196,19 +212,7 @@ private fun AudioRow(
     modifier: Modifier = Modifier,
 ) {
     val track = entry.track
-    val channels =
-        when (val count = track.channels) {
-            null -> null
-
-            1 -> stringResource(Res.string.tracks_mono)
-
-            2 -> stringResource(Res.string.tracks_stereo)
-
-            in 3..5 -> "$count.0"
-
-            // One of them is for the low sounds.
-            else -> "${count - 1}.1"
-        }
+    val channels = channelsText(track.channels)
     val name = track.language?.let { languageName(it.tag) }
     DodoListItem(
         title = name ?: track.label ?: stringResource(Res.string.tracks_unknown),

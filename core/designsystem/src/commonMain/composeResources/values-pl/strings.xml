@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Takie same tytuły jak w innym wierszu</string>
     <string name="home_row_empty">Brak teraz tytułów</string>
     <string name="home_row_original_name">Użyj oryginalnej nazwy</string>
+    <string name="home_launcher_add">Pokaż na ekranie głównym TV</string>
+    <string name="home_launcher_remove">Usuń z ekranu głównego TV</string>
+    <string name="home_launcher_on">Na ekranie głównym TV</string>
     <string name="home_highlights">Wyróżnienia</string>
     <string name="home_highlights_about">Duże tytuły u góry</string>
     <string name="home_reset">Przywróć automatyczne</string>
@@ -483,6 +486,7 @@
     <string name="player_picture_in_picture">Obraz w obrazie</string>
     <string name="player_playing">Odtwarzanie</string>
     <string name="player_ends_at">Koniec o %1$s</string>
+    <string name="player_subtitles_in">Napisy: %1$s</string>
     <string name="player_label_streams">Streamy</string>
     <string name="player_label_next">Dalej</string>
     <string name="player_open_external">Zewnętrzny odtwarzacz</string>

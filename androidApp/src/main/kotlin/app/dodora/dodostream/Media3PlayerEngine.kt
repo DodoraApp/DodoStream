@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -33,8 +34,10 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
@@ -44,6 +47,7 @@ import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberPresentationState
 import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.tracks.PictureFit
+import app.dodora.dodostream.core.model.tracks.PictureFormat
 import app.dodora.dodostream.shared.feature.player.PlaybackRequest
 import app.dodora.dodostream.shared.feature.player.PlaybackStatistics
 import app.dodora.dodostream.shared.feature.player.PlayerClock
@@ -130,6 +134,8 @@ class Media3PlayerEngine(
     override val state = _state.asStateFlow()
     private val _clock = MutableStateFlow(PlayerClock())
     override val clock = _clock.asStateFlow()
+    private val _picture = MutableStateFlow<PictureFormat?>(null)
+    override val picture = _picture.asStateFlow()
     override val receivedBytes: Long get() = connection.receivedBytes
     private val _tracks = MutableStateFlow<PlayerTracks?>(null)
     override val tracks = _tracks.asStateFlow()
@@ -219,8 +225,18 @@ class Media3PlayerEngine(
             ) = publish()
         }
 
+    private val formatListener =
+        object : AnalyticsListener {
+            override fun onVideoInputFormatChanged(
+                eventTime: AnalyticsListener.EventTime,
+                format: Format,
+                decoderReuseEvaluation: DecoderReuseEvaluation?,
+            ) = publish()
+        }
+
     init {
         player.addListener(listener)
+        (player as? ExoPlayer)?.addAnalyticsListener(formatListener)
     }
 
     override fun open(request: PlaybackRequest) {
@@ -348,12 +364,14 @@ class Media3PlayerEngine(
 
     private fun forgetTracks() {
         _tracks.value = null
+        _picture.value = null
         _subtitleLines.value = emptyList()
         subtitlePictures.value = emptyList()
     }
 
     override fun release() {
         player.removeListener(listener)
+        (player as? ExoPlayer)?.removeAnalyticsListener(formatListener)
         request = null
         display.restore(owner = this)
         meter?.stop()
@@ -390,6 +408,8 @@ class Media3PlayerEngine(
         val playsSoundOnly = player.playbackState == Player.STATE_READY && !player.currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)
         val hadPicture = _state.value.id == request.id && _state.value.hasPicture
         publishClock()
+        // Before the first picture, the size may still be that of the stream before.
+        if (hasRendered) pictureFormat()?.let { _picture.value = it }
         _state.value =
             PlayerState(
                 id = request.id,
@@ -402,6 +422,15 @@ class Media3PlayerEngine(
             )
         // A live stream goes on while it is paused.
         if (_state.value.isMoving || (_state.value.isLive && _state.value.hasPicture)) startTicker() else ticker?.cancel()
+    }
+
+    /** What goes into the decoder, because not every decoder tells when the quality of an adaptive stream changes. */
+    private fun pictureFormat(): PictureFormat? {
+        val format = (player as? ExoPlayer)?.videoFormat
+        val decoded = player.videoSize
+        val width = format?.width?.takeIf { it > 0 } ?: decoded.width
+        val height = format?.height?.takeIf { it > 0 } ?: decoded.height
+        return if (width > 0 && height > 0) PictureFormat(width, height, format?.dynamicRange()) else null
     }
 
     private fun publishClock() {

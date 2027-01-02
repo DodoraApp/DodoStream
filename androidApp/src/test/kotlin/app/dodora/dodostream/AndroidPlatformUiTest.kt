@@ -5,7 +5,10 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import app.dodora.dodostream.core.data.platform.ExternalPlayerResult
 import app.dodora.dodostream.core.data.platform.SmallVideo
@@ -28,6 +31,8 @@ import org.robolectric.shadows.ShadowLooper
 @Config(sdk = [26, 35], application = Application::class)
 class AndroidPlatformUiTest {
     private val app = RuntimeEnvironment.getApplication()
+    private val activity by lazy { Robolectric.buildActivity(ComponentActivity::class.java).setup().get() }
+    private val platform by lazy { AndroidPlatformUi().also { it.attach(activity) } }
 
     @Before
     fun setUp() {
@@ -176,6 +181,27 @@ class AndroidPlatformUiTest {
         assertFalse(controller.get().isInPictureInPictureMode)
         ui.detach(controller.get())
         controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `the volume is that of films and music`() {
+        val audio = activity.getSystemService(AudioManager::class.java)
+        platform.setVolume(1f)
+        assertEquals(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC), audio.getStreamVolume(AudioManager.STREAM_MUSIC))
+        platform.setVolume(0f)
+        assertEquals(0f, platform.volume())
+    }
+
+    @Test
+    fun `the brightness starts at that of the system, never gets black and goes back`() {
+        Settings.System.putInt(activity.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 255)
+        assertEquals(1f, platform.brightness(), 0.01f)
+        platform.setBrightness(0.5f)
+        assertEquals(0.5f, platform.brightness(), 0.01f)
+        platform.setBrightness(0f)
+        assertTrue(activity.window.attributes.screenBrightness > 0)
+        platform.setBrightness(null)
+        assertEquals(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE, activity.window.attributes.screenBrightness)
     }
 
     class UserLeaveActivity : ComponentActivity() {

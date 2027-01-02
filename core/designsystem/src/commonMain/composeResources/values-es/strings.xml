@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Los mismos títulos que otra fila</string>
     <string name="home_row_empty">No hay títulos ahora mismo</string>
     <string name="home_row_original_name">Usar nombre original</string>
+    <string name="home_launcher_add">Mostrar en el inicio de la TV</string>
+    <string name="home_launcher_remove">Quitar del inicio de la TV</string>
+    <string name="home_launcher_on">En el inicio de la TV</string>
     <string name="home_highlights">Destacados</string>
     <string name="home_highlights_about">Títulos grandes en la parte superior</string>
     <string name="home_reset">Restablecer modo automático</string>
@@ -479,6 +482,7 @@
     <string name="player_picture_in_picture">Imagen en imagen</string>
     <string name="player_playing">Reproduciendo</string>
     <string name="player_ends_at">Termina a las %1$s</string>
+    <string name="player_subtitles_in">Subtítulos: %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Siguiente</string>
     <string name="player_open_external">Abrir en reproductor externo</string>

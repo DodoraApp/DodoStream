@@ -6,6 +6,7 @@ import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.chapters.ChapterMark
 import app.dodora.dodostream.core.model.tracks.AudioTrack
 import app.dodora.dodostream.core.model.tracks.PictureFit
+import app.dodora.dodostream.core.model.tracks.PictureFormat
 import app.dodora.dodostream.core.model.tracks.SubtitleOption
 import kotlinx.coroutines.flow.StateFlow
 
@@ -73,6 +74,9 @@ data class PlayerClock(
 interface PlayerEngine {
     val state: StateFlow<PlayerState>
     val clock: StateFlow<PlayerClock>
+
+    /** Null until it is known, and for sound only. */
+    val picture: StateFlow<PictureFormat?>
 
     /** Grows with everything that arrives, whether or not it is enough for a picture. */
     val receivedBytes: Long

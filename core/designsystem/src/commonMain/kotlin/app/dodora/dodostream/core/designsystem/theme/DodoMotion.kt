@@ -48,6 +48,16 @@ object DodoMotion {
     /** How long "Skip intro" stays over the picture without the controls. */
     const val PLAYER_SKIP_MILLIS = 10_000L
 
+    /** How long volume or brightness stay on the picture after the finger is gone. */
+    const val PLAYER_LEVEL_MILLIS = 700L
+
+    /** How long the player says what somebody got, before it fades. */
+    const val PLAYER_START_MILLIS = 5_000L
+
+    /** One part of that rising into its place, and how much later the next one follows. */
+    const val RISE_MILLIS = 500
+    const val STAGGER_MILLIS = 100
+
     /** How long a page waits for the logo of a title. After that its name stays, also if a logo still comes. */
     const val LOGO_PATIENCE_MILLIS = 2_000L
 
@@ -62,6 +72,9 @@ object DodoMotion {
     fun <T> medium(): TweenSpec<T> = tween(MEDIUM_MILLIS, easing = easing)
 
     fun <T> long(): TweenSpec<T> = tween(LONG_MILLIS, easing = easing)
+
+    /** The part at [index] of a text that comes in piece by piece. */
+    fun <T> rise(index: Int): TweenSpec<T> = tween(RISE_MILLIS, delayMillis = index * STAGGER_MILLIS, easing = easing)
 
     /**
      * Forward navigation: the new screen fades in (with a short slide from the end when [slide]) while the old

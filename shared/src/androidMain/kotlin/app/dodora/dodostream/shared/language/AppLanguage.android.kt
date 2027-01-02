@@ -12,8 +12,12 @@ internal actual fun UseLocale(code: String?) {
     // Android sets its own languages again whenever the configuration changes, such as the orientation.
     val configuration = LocalConfiguration.current
     remember(code, configuration) {
-        val device = deviceLocales()
-        val chosen = code?.let { language -> device.firstOrNull { it.language == language } ?: Locale.forLanguageTag(language) }
-        LocaleList.setDefault(LocaleList(*(listOfNotNull(chosen) + device).distinct().toTypedArray()))
+        setLocale(code)
     }
+}
+
+internal actual fun setLocale(code: String?) {
+    val device = deviceLocales()
+    val chosen = code?.let { language -> device.firstOrNull { it.language == language } ?: Locale.forLanguageTag(language) }
+    LocaleList.setDefault(LocaleList(*(listOfNotNull(chosen) + device).distinct().toTypedArray()))
 }

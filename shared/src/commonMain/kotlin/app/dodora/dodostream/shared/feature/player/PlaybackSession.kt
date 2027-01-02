@@ -220,6 +220,9 @@ internal class PlaybackSession(
     /** Sound and subtitles of the video that plays. */
     val tracks: StateFlow<PlaybackTracks> = _tracks.asStateFlow()
     private val attempts get() = video.attempts
+
+    /** The video and stream that the text at the start was for. */
+    private var announced: Pair<String, StreamKey>? = null
     private var lastAttempt = AttemptId(0)
     private var isOnline = true
     private var isClosed = false
@@ -239,6 +242,15 @@ internal class PlaybackSession(
                 tick()
             }
         }
+    }
+
+    /** True the first time it is asked for the stream that plays, also after it was opened again. */
+    fun takeStartInfo(): Boolean {
+        val stream = (_state.value.phase as? AttemptPhase.Playing)?.stream ?: return false
+        val playing = video.target.videoId to stream
+        if (playing == announced) return false
+        announced = playing
+        return true
     }
 
     fun togglePlay() =

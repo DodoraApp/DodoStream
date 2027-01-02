@@ -83,6 +83,9 @@ import app.dodora.dodostream.core.model.streams.GIGABYTE
 import app.dodora.dodostream.shared.di.appModule
 import app.dodora.dodostream.shared.feature.player.SimulatedPlayerEngine
 import app.dodora.dodostream.shared.feature.player.SimulatedStream
+import app.dodora.dodostream.shared.launcher.LauncherHost
+import app.dodora.dodostream.shared.launcher.LauncherRow
+import app.dodora.dodostream.shared.launcher.LauncherRowId
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -273,6 +276,50 @@ abstract class AppTest {
         }
     }
 
+    /** The home screen of the TV. No test has one unless it says so. */
+    protected val launcher = TestLauncherHost()
+
+    /** Behaves like Android: the first row an app ever shows appears by itself, any other one after a yes. */
+    protected class TestLauncherHost : LauncherHost {
+        override var isSupported = false
+
+        @Volatile
+        var rows: List<LauncherRow> = emptyList()
+            private set
+
+        @Volatile
+        var visibleRows: Set<LauncherRowId> = emptySet()
+            private set
+
+        /** The rows the system asked about. */
+        @Volatile
+        var questions: List<LauncherRowId> = emptyList()
+            private set
+
+        /** What the person answers. */
+        var answer = true
+        private var hasShownRows = false
+
+        override suspend fun visible() = visibleRows
+
+        override suspend fun show(rows: List<LauncherRow>) {
+            this.rows = rows
+            val ids = rows.map { it.id }
+            visibleRows = visibleRows.filterTo(mutableSetOf()) { it in ids }
+            if (!hasShownRows && ids.isNotEmpty()) {
+                hasShownRows = true
+                visibleRows = setOf(ids.first())
+            }
+        }
+
+        override suspend fun ask(row: LauncherRowId): Boolean {
+            check(rows.any { it.id == row }) { "asked about a row that is not there" }
+            questions += row
+            if (answer) visibleRows += row
+            return answer
+        }
+    }
+
     /** The addresses the app opened in the browser. */
     protected val opened = mutableListOf<String>()
     private val browser =
@@ -359,6 +406,7 @@ abstract class AppTest {
                     },
                     installer = installer,
                     downloadHost = downloads,
+                    launcherHost = launcher,
                     secrets = NoSecrets,
                     accounts = directory / "accounts",
                     nowMillis = { stoppedAt ?: (NOW_MILLIS + io.scheduler.currentTime) },

@@ -339,6 +339,9 @@
     <string name="home_row_repeated">Başka bir satırla aynı içerikler</string>
     <string name="home_row_empty">Şu anda içerik yok</string>
     <string name="home_row_original_name">Özgün adı kullan</string>
+    <string name="home_launcher_add">TV ana ekranında göster</string>
+    <string name="home_launcher_remove">TV ana ekranından kaldır</string>
+    <string name="home_launcher_on">TV ana ekranında</string>
     <string name="home_highlights">Öne çıkanlar</string>
     <string name="home_highlights_about">Üstte büyük içerikler</string>
     <string name="home_reset">Otomatik düzene sıfırla</string>
@@ -479,6 +482,7 @@
     <string name="player_picture_in_picture">Pencere içinde pencere</string>
     <string name="player_playing">Oynatılıyor</string>
     <string name="player_ends_at">Bitiş: %1$s</string>
+    <string name="player_subtitles_in">%1$s altyazı</string>
     <string name="player_label_streams">Akışlar</string>
     <string name="player_label_next">Sonraki</string>
     <string name="player_open_external">Harici oynatıcıda aç</string>

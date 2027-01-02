@@ -129,6 +129,7 @@ One place for all sources.
 | Next episode              | One per stream add-on, at the credits                                 |
 | New episodes              | One per running series in the library and day                         |
 | Sync without changes      | One per service                                                       |
+| Home screen of the TV     | One per chosen catalog and day, also while the app is closed          |
 
 ### Library data is complete
 

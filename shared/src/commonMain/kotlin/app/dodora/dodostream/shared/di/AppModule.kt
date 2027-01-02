@@ -77,6 +77,9 @@ import app.dodora.dodostream.shared.feature.remote.RemotePageContent
 import app.dodora.dodostream.shared.feature.remote.RemoteProfiles
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
 import app.dodora.dodostream.shared.feature.streams.StreamsViewModel
+import app.dodora.dodostream.shared.launcher.LauncherHost
+import app.dodora.dodostream.shared.launcher.LauncherLinks
+import app.dodora.dodostream.shared.launcher.LauncherRows
 import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.title.MyListTitles
 import app.dodora.dodostream.shared.title.PlayTarget
@@ -105,6 +108,7 @@ fun appModule(
     playerEngineFactory: PlayerEngineFactory,
     installer: AppInstaller,
     downloadHost: DownloadHost,
+    launcherHost: LauncherHost,
     /** Keeps the sign-ins to Trakt and Simkl, in files in [accounts]. */
     secrets: SecretBox,
     accounts: Path,
@@ -172,7 +176,9 @@ fun appModule(
     single { StreamStore(get(), get(), get()) }
     factory { (profile: ProfileId) -> HomeViewModel(profile, get(), get(), get(), get(), get(), get(), random) }
     single { HomeLayoutStore(get()) }
-    factory { (profile: ProfileId) -> EditHomeViewModel(profile, get(), get(), get(), get()) }
+    single { LauncherRows(launcherHost, get(), get(), get(), get(), get()) }
+    single { LauncherLinks() }
+    factory { (profile: ProfileId) -> EditHomeViewModel(profile, get(), get(), get(), get(), get()) }
     factory { (profile: ProfileId) -> RemovedTitlesViewModel(profile, get()) }
     factory { (profile: ProfileId) -> MyListViewModel(profile, get(), get()) }
     factory { (profile: ProfileId) -> HistoryViewModel(profile, get(), nowMillis, io) }

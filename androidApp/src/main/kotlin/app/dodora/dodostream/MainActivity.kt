@@ -17,6 +17,7 @@ import app.dodora.dodostream.core.data.legacy.LegacyTakeover
 import app.dodora.dodostream.core.data.legacy.Takeover
 import app.dodora.dodostream.core.data.profile.ProfileStore
 import app.dodora.dodostream.shared.App
+import app.dodora.dodostream.shared.launcher.LauncherLinks
 import org.koin.core.context.GlobalContext
 
 /** Single activity for phone, tablet, and TV (`LAUNCHER` and `LEANBACK_LAUNCHER`). */
@@ -51,6 +52,12 @@ class MainActivity : ComponentActivity() {
         (application as DodoApplication).posterAnimation.refresh()
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Nobody sees the home screen while the app is open, so its rows are written now.
+        LauncherWorker.write(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -60,7 +67,12 @@ class MainActivity : ComponentActivity() {
     private fun openLink(intent: Intent) {
         // The list of recent apps starts the app with the last link once more.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.dataString?.let(GlobalContext.get().get<AddonLinks>()::open)
+        val card = cardLink(intent)
+        if (card != null) {
+            GlobalContext.get().get<LauncherLinks>().open(card)
+        } else {
+            intent.dataString?.let(GlobalContext.get().get<AddonLinks>()::open)
+        }
     }
 
     /** Keeps the system's start screen until [ready], so the app never draws the wrong theme or page first. */
