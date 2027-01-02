@@ -1,23 +1,3 @@
-[![Discord][discord-shield]][discord-url]
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![License][license-shield]][license-url]
-
-[discord-shield]: https://img.shields.io/discord/1454918816596496496?style=for-the-badge
-[discord-url]: https://discord.gg/fMSNVmxKfN
-[contributors-shield]: https://img.shields.io/github/contributors/DodoraApp/DodoStream.svg?style=for-the-badge
-[contributors-url]: https://github.com/DodoraApp/DodoStream/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/DodoraApp/DodoStream.svg?style=for-the-badge
-[forks-url]: https://github.com/DodoraApp/DodoStream/network/members
-[stars-shield]: https://img.shields.io/github/stars/DodoraApp/DodoStream.svg?style=for-the-badge
-[stars-url]: https://github.com/DodoraApp/DodoStream/stargazers
-[issues-shield]: https://img.shields.io/github/issues/DodoraApp/DodoStream.svg?style=for-the-badge
-[issues-url]: https://github.com/DodoraApp/DodoStream/issues
-[license-shield]: https://img.shields.io/github/license/DodoraApp/DodoStream.svg?style=for-the-badge
-[license-url]: http://www.gnu.org/licenses/gpl-3.0.en.html
-
 <h1 align="center">DodoStream</h1>
 
 <p align="center">
@@ -27,7 +7,21 @@
 <p align="center">An open-source media hub for Android TV, phones and tablets.<br />It works with the add-ons you install and comes without content of its own.</p>
 
 <p align="center">
-  <a href="https://github.com/DodoraApp/DodoStream/releases/latest">Download</a> ·
+  <a href="https://github.com/DodoraApp/DodoStream/releases/latest"><img src="https://img.shields.io/github/v/release/DodoraApp/DodoStream?label=release" alt="Latest release" /></a>
+  <a href="https://github.com/DodoraApp/DodoStream/releases"><img src="https://img.shields.io/github/release-date/DodoraApp/DodoStream?label=released" alt="Date of the latest release" /></a>
+  <a href="https://github.com/DodoraApp/DodoStream/commits/main"><img src="https://img.shields.io/github/commit-activity/m/DodoraApp/DodoStream?label=commits" alt="Commits per month" /></a>
+  <a href="https://github.com/DodoraApp/DodoStream/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DodoraApp/DodoStream/ci.yml?branch=main&label=CI" alt="State of the checks on main" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DodoraApp/DodoStream" alt="License GPL 3.0" /></a>
+  <a href="https://github.com/DodoraApp/DodoStream/stargazers"><img src="https://img.shields.io/github/stars/DodoraApp/DodoStream?style=flat&label=stars" alt="Stars" /></a>
+  <a href="https://discord.gg/fMSNVmxKfN"><img src="https://img.shields.io/discord/1454918816596496496?label=Discord" alt="Discord" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DodoraApp/DodoStream/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" height="80" alt="Get it on GitHub" /></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.dodora.dodostream%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FDodoraApp%2FDodoStream%22%2C%22author%22%3A%22DodoraApp%22%2C%22name%22%3A%22DodoStream%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22universal%5C%22%7D%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="80" alt="Get it on Obtainium" /></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=bug_report.yml">Report a bug</a> ·
   <a href="https://github.com/DodoraApp/DodoStream/issues/new?template=feature_request.yml">Request a feature</a> ·
   <a href="https://discord.gg/fMSNVmxKfN">Discord</a> ·
@@ -154,9 +148,21 @@ DodoStream runs on Android 8 and newer: Android TV and Google TV, phones and tab
 2. Open it, and allow your browser or file manager to install apps when Android asks.
 3. Enter a name for your profile and the address of an add-on.
 
-Later versions are offered inside the app.
+Later versions are offered inside the app. If you prefer [Obtainium](https://github.com/ImranR98/Obtainium) to install and update, [add DodoStream to it](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.dodora.dodostream%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FDodoraApp%2FDodoStream%22%2C%22author%22%3A%22DodoraApp%22%2C%22name%22%3A%22DodoStream%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22universal%5C%22%7D%22%7D).
 
 **Coming from version 0.12 or older?** Version 1.0 is a new app. Profiles and add-ons move along; history, lists, settings and the sign-ins to Trakt and Simkl do not. Connect Trakt or Simkl in the old version and sync once **before** you update, then connect again.
+
+## Questions
+
+**Does DodoStream come with films or series?** No. It shows and plays what the add-ons you install offer, and it comes without any.
+
+**Do I need an account?** No. A profile lives on your device. Trakt and Simkl are optional.
+
+**Which devices does it run on?** Android TV, Google TV, Android phones and tablets with Android 8 or newer. There is no version for iOS.
+
+**Do Stremio add-ons work?** Yes. Enter the address of the add-on. Torrent streams are the exception: the app refuses them and says why.
+
+**How do updates arrive?** The app tells you about a new version and installs it when you agree. [Releases](https://github.com/DodoraApp/DodoStream/releases) lists what changed.
 
 ## Languages
 
@@ -206,10 +212,15 @@ Issues and pull requests are welcome. See the [good first issues](https://github
 - [SUPPORT.md](SUPPORT.md): help and questions
 - [PRIVACY.md](PRIVACY.md): what stays on the device and what does not
 
+## Activity
+
+![Commits, pull requests, issues and contributors of the last month](https://repobeats.axiom.co/api/embed/4f0dff9ecdc2d0dfbca2722cffe28a90c2a5ee94.svg 'Repobeats analytics image')
+
 ## Thanks
 
 - [Stremio](https://www.stremio.com/) for the open add-on protocol
 - [Trakt](https://trakt.tv) and [Simkl](https://simkl.com) for their APIs, Trakt also for ratings, film series and similar titles, [IntroDB](https://introdb.app) and [AniSkip](https://github.com/aniskip) for the times of intros, and [ARM](https://arm.haglund.dev/docs) for matching anime
+- [Kunzisoft](https://github.com/Kunzisoft/Github-badge) for the GitHub badge ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/))
 - Everybody who reports, translates and contributes
 
 ## Star History
