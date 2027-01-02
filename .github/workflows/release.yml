@@ -1,7 +1,8 @@
 name: Release
 
 # Every push to main updates the pull request with the next version. Merging that pull request creates the tag and a
-# draft of the release; the job below adds the signed file. See docs/releases.md.
+# draft of the release; the jobs below write its notes and add the signed file. A person publishes it. See
+# docs/releases.md.
 on:
   push:
     branches: [main]
@@ -30,6 +31,32 @@ jobs:
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.RELEASE_PAT }}
+
+  # Only the draft: a failure here leaves the plain list of changes and holds nothing up.
+  notes:
+    name: Notes
+    needs: version
+    if: ${{ needs.version.outputs.created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.version.outputs.tag }}
+
+      - name: Write the notes into the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES_API_KEY: ${{ secrets.RELEASE_NOTES_API_KEY }}
+          RELEASE_NOTES_API_URL: ${{ vars.RELEASE_NOTES_API_URL }}
+          RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: node scripts/release-notes.mjs "$TAG"
 
   build:
     name: Signed file
@@ -98,8 +125,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  publish:
-    name: Publish
+  files:
+    name: Files of the draft
     needs: [version, build]
     if: ${{ !cancelled() && needs.version.outputs.created == 'true' && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
@@ -119,24 +146,3 @@ jobs:
 
       - name: Add them to the draft
         run: gh release upload "$TAG" dist/*.apk --clobber
-
-      # Versions up to 0.12 show the notes of the latest release before they update to it.
-      - name: Say what moves along from 0.12
-        run: |
-          # As long as the files also have the old names, see scripts/release-files.mjs.
-          case "$TAG" in *.0) exit 0 ;; v1.[0-2].*) ;; *) exit 0 ;; esac
-          gh release view "$TAG" --json body --jq .body > notes.md
-          grep -q '^> ⚠️' notes.md || {
-            echo '> ⚠️ **Updating from 0.12 or older?** Only profiles and add-ons move along. To keep your history, connect Trakt or Simkl and sync once **before** you update.'
-            echo
-            cat notes.md
-          } > with-warning.md
-          if [ -s with-warning.md ]; then gh release edit "$TAG" --notes-file with-warning.md; fi
-
-      # The notes of a minor or major version are written by a person, who then publishes the draft.
-      - name: Publish a patch
-        run: |
-          case "$TAG" in
-            *.0) echo "Draft of $TAG is ready: write its notes and publish it." >> "$GITHUB_STEP_SUMMARY" ;;
-            *) gh release edit "$TAG" --draft=false --latest ;;
-          esac

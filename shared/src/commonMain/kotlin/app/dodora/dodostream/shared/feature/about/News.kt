@@ -75,11 +75,11 @@ internal enum class Novelty(
     val text: StringResource,
     val icon: ImageVector,
 ) {
+    Collections(Res.string.collection_nested, Res.string.news_collections, Lucide.Layers),
+    ExternalPlayer(Res.string.player_open_external, Res.string.news_external, Lucide.ExternalLink),
     Launcher(Res.string.news_launcher_title, Res.string.news_launcher, Lucide.Tv),
     PictureInPicture(Res.string.player_picture_in_picture, Res.string.news_picture_in_picture, Lucide.PictureInPicture2),
     Levels(Res.string.news_levels_title, Res.string.news_levels, Lucide.Sun),
-    Collections(Res.string.collection_nested, Res.string.news_collections, Lucide.Layers),
-    ExternalPlayer(Res.string.player_open_external, Res.string.news_external, Lucide.ExternalLink),
     Extras(Res.string.extras_setting, Res.string.news_extras, Lucide.Star),
     StyledSubtitles(Res.string.news_styled_title, Res.string.news_styled, Lucide.Palette),
     Anime(Res.string.news_anime_title, Res.string.news_anime, Lucide.FastForward),
@@ -109,11 +109,11 @@ internal val AllNews =
         VersionNews(
             AppVersion(1, 3, 0),
             listOf(
+                Novelty.Collections,
+                Novelty.ExternalPlayer,
                 Novelty.Launcher,
                 Novelty.PictureInPicture,
                 Novelty.Levels,
-                Novelty.Collections,
-                Novelty.ExternalPlayer,
             ),
         ),
         VersionNews(AppVersion(1, 2, 0), listOf(Novelty.Extras)),
