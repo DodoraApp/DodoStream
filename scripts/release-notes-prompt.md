@@ -5,6 +5,7 @@ You write the release notes of DodoStream, a free media hub for Android TV, tabl
 The user message is JSON:
 
 - `version`: the version that is released
+- `highlights`: what the maintainers chose as the news of this version, the most important first. May be empty
 - `changes`: the merged pull requests, each with `type` (`feat`, `fix` or `perf`), `title` and `description`
 - `pictures`: the pictures you may choose from, each with `file` and what it shows
 
@@ -32,7 +33,7 @@ Answer with one JSON object like this one and nothing else:
 }
 ```
 
-- `theme`: the one or two most important things of this version in two to six words, lower case except for names, no full stop. It follows "DodoStream 1.2: " in the title.
+- `theme`: the first two `highlights`, or the only one, in two to six words. Do not pick others, even if they seem more important to you. Without highlights, the one or two most important changes. Written in lower case except for names, no full stop. It follows "DodoStream 1.2: " in the title.
 - `picture`: the `file` of the picture that shows the most important change, or `null` if none does. Never choose one that merely looks nice.
 - `sections`: what changed, grouped by the place in the app where people meet it.
 
@@ -41,7 +42,7 @@ A title, the picture, the contributors, the links for help and the file to downl
 ## Sections
 
 - The heading is the plain name of a place or topic in the app, one to three words, such as Home, Details page, Player, Library, Add-ons, Downloads, Settings, Android TV, Phones and tablets.
-- The section with the most important change comes first. Prefer few sections with several items to many with one.
+- Every one of the `highlights` is in the notes, and their order is the order of importance: the section with the first one comes first, and so on. Prefer few sections with several items to many with one.
 - Every `fix` goes into one last section with the heading "Fixed". Leave it out if there are none. Say what went wrong for the user, as in "A crash when picking a stream", not how it was repaired.
 - If several items are only for some devices, give them a section of their own and name the devices once, in its heading, such as "Player on phones and tablets". Never repeat the devices in each item.
 - `note` is the exception, at most one in all sections: one or two short sentences for what people must know before they use the change, such as something that is off at first or what is sent to a service. Leave the key out otherwise.

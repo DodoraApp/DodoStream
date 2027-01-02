@@ -8,6 +8,7 @@ import {
   parseAnswer,
   parseSubject,
   plainSections,
+  readHighlights,
   readPictures,
   renderNotes,
   writeSections,
@@ -69,6 +70,46 @@ test('finds the pictures in the README, and each of them exists', () => {
   const found = readPictures(readFileSync('README.md', 'utf8'));
   assert.ok(found.length > 0);
   for (const { file, shows } of found) assert.ok(existsSync(`media/features/${file}`) && shows);
+});
+
+test('reads what the app calls new, in its order', () => {
+  const news = `
+    Swipes(Res.string.swipes_title, Res.string.swipes, Lucide.Sun),
+    Rows(Res.string.rows_title, Res.string.rows, Lucide.Tv),
+    VersionNews(
+        AppVersion(1, 3, 0),
+        listOf(
+            Novelty.Rows,
+            Novelty.Swipes,
+        ),
+    ),
+    VersionNews(AppVersion(1, 2, 0), listOf(Novelty.Other)),`;
+  const strings = ['rows_title', 'rows', 'swipes_title', 'swipes']
+    .map((name) => `<string name="${name}">Text of ${name}</string>`)
+    .join('\n');
+  const highlights = [
+    { title: 'Text of rows_title', description: 'Text of rows' },
+    { title: 'Text of swipes_title', description: 'Text of swipes' },
+  ];
+  assert.deepEqual(readHighlights(news, strings, 'v1.3.0'), highlights);
+  assert.deepEqual(readHighlights(news, strings, 'v1.3.1'), highlights);
+  assert.deepEqual(readHighlights(news, strings, 'v1.4.0'), []);
+  assert.throws(() => readHighlights(news, strings, 'v1.2.0'), /Other/);
+});
+
+test('finds the news of 1.3 in the app', () => {
+  const highlights = readHighlights(
+    readFileSync(
+      'shared/src/commonMain/kotlin/app/dodora/dodostream/shared/feature/about/News.kt',
+      'utf8'
+    ),
+    readFileSync('core/designsystem/src/commonMain/composeResources/values/strings.xml', 'utf8'),
+    'v1.3.0'
+  );
+  assert.deepEqual(
+    highlights.slice(0, 2).map(({ title }) => title),
+    ['Collections', 'Open in external player']
+  );
 });
 
 test('reads an answer, also in a code fence', () => {
@@ -135,6 +176,7 @@ test('sends the prompt and only the changes for users', async () => {
   const written = await writeSections({
     changes,
     env,
+    highlights: [{ title: 'Swipes', description: 'In the player' }],
     pictures,
     prompt: 'Rules',
     request,
@@ -147,6 +189,7 @@ test('sends the prompt and only the changes for users', async () => {
   assert.equal(body.model, 'test-model');
   assert.deepEqual(body.messages[0], { role: 'system', content: 'Rules' });
   const material = JSON.parse(body.messages[1].content);
+  assert.equal(material.highlights[0].title, 'Swipes');
   assert.deepEqual(
     material.changes.map(({ type }) => type),
     ['feat', 'fix']

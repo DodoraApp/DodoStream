@@ -17,6 +17,8 @@ const REPOSITORY = 'DodoraApp/DodoStream';
 const GITHUB = `https://github.com/${REPOSITORY}`;
 /** Who is not thanked in each release, because the project is theirs. */
 const MAINTAINERS = ['Kombustor'];
+const NEWS = 'shared/src/commonMain/kotlin/app/dodora/dodostream/shared/feature/about/News.kt';
+const STRINGS = 'core/designsystem/src/commonMain/composeResources/values/strings.xml';
 const LISTED = { feat: 'New', fix: 'Fixed', perf: 'Faster' };
 const ATTEMPTS = 3;
 const MAX_DESCRIPTION = 6000;
@@ -37,6 +39,22 @@ export const readPictures = (readme) =>
   [...readme.matchAll(/<img src="media\/features\/([\w-]+\.jpg)" alt="([^"]+)"/g)].map(
     ([, file, shows]) => ({ file, shows })
   );
+
+/** What a version brought by the What's New of the app, whose order is the one of importance. */
+export const readHighlights = (news, strings, tag) => {
+  const [major, minor] = tag.slice(1).split('.');
+  const entry = new RegExp(`AppVersion\\(${major}, ${minor}, 0\\),\\s*listOf\\(([^)]*)\\)`).exec(
+    news
+  )?.[1];
+  const text = (name) => new RegExp(`<string name="${name}">([^<]*)</string>`).exec(strings)?.[1];
+  return [...(entry ?? '').matchAll(/Novelty\.(\w+)/g)].map(([, novelty]) => {
+    const [, title, description] =
+      new RegExp(`\\b${novelty}\\(Res\\.string\\.(\\w+), Res\\.string\\.(\\w+),`).exec(news) ?? [];
+    const highlight = { title: text(title), description: text(description) };
+    if (!highlight.title || !highlight.description) throw new Error(`${novelty} has no texts.`);
+    return highlight;
+  });
+};
 
 /** Reads the answer of the model and refuses what does not belong into the notes. */
 export const parseAnswer = (answer, pictures) => {
@@ -110,7 +128,15 @@ export const renderNotes = ({ changes, picture, pictures = [], sections, tag }) 
 };
 
 /** Asks the model, and again with the reason if the answer cannot be used. */
-export const writeSections = async ({ changes, env, pictures, prompt, request = fetch, tag }) => {
+export const writeSections = async ({
+  changes,
+  env,
+  highlights = [],
+  pictures,
+  prompt,
+  request = fetch,
+  tag,
+}) => {
   const {
     RELEASE_NOTES_API_KEY: key,
     RELEASE_NOTES_API_URL: url,
@@ -123,6 +149,7 @@ export const writeSections = async ({ changes, env, pictures, prompt, request = 
   }
   const material = {
     version: tag.slice(1),
+    highlights,
     changes: changes
       .filter(({ type }) => type in LISTED)
       .map(({ type, title, description }) => ({ type, title, description })),
@@ -219,7 +246,12 @@ const main = async ([tag, option]) => {
   const prompt = readFileSync(new URL('release-notes-prompt.md', import.meta.url), 'utf8');
   let written;
   try {
-    written = await writeSections({ changes, env: process.env, pictures, prompt, tag });
+    const highlights = readHighlights(
+      readFileSync(NEWS, 'utf8'),
+      readFileSync(STRINGS, 'utf8'),
+      tag
+    );
+    written = await writeSections({ changes, env: process.env, highlights, pictures, prompt, tag });
   } catch (error) {
     save(`DodoStream ${tag.slice(1)}`, plain);
     throw new Error(`The draft has the plain list of changes. ${error.message}`, { cause: error });
