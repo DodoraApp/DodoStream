@@ -10,5 +10,7 @@ internal actual fun languageName(code: String): String {
 
 internal actual fun platformLanguages(): List<String> = deviceLocales().map { it.language }
 
+internal actual fun isBrazilianDevice(): Boolean = deviceLocales().firstOrNull { it.language == "pt" }?.country == "BR"
+
 /** What is set on the device, whatever language the app has. */
 internal fun deviceLocales(): List<Locale> = Resources.getSystem().configuration.locales.let { list -> List(list.size()) { list[it] } }

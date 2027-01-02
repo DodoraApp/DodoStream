@@ -146,8 +146,8 @@ class ProfilesScreenshotTest : WindowScreenshotTest() {
             GlobalContext.get().get<ProfileStore>().setLanguage(ProfileId(1), AppLanguage.Romanian)
             openSettings(window, "profile")
             press("profile-language")
-            waitForTag("profile-language-10")
-            if (!window.touch) waitUntilFocused("profile-language-10")
+            waitForTag("profile-language-11")
+            if (!window.touch) waitUntilFocused("profile-language-11")
         }
 
     @Test

@@ -90,11 +90,11 @@ When a pull request changes what a screen looks like, the CI records the new ima
 
 ## Translating the app
 
-The texts are in `core/designsystem/src/commonMain/composeResources/`: English in `values/strings.xml`, every other language in its own `values-<code>` directory (German, Portuguese, Spanish, French, Italian, Dutch, Polish, Turkish, Romanian, Czech, Hungarian, Swedish, Danish, Norwegian, Finnish and Indonesian).
+The texts are in `core/designsystem/src/commonMain/composeResources/`: English in `values/strings.xml`, every other language in its own `values-<code>` directory (German, Portuguese of Portugal in `values-pt` and of Brazil in `values-pt-rBR`, Spanish, French, Italian, Dutch, Polish, Turkish, Romanian, Czech, Hungarian, Swedish, Danish, Norwegian, Finnish and Indonesian).
 
 To correct a text, change it there and open a pull request. To add a language, please open an issue first, so that nobody does it twice, and then:
 
-1. Copy `values/strings.xml` to `values-<code>/strings.xml`, for example `values-es`.
+1. Copy `values/strings.xml` to `values-<code>/strings.xml`, for example `values-es`. Where a region needs its own texts, it is written like `values-pt-rBR`.
 2. Translate the texts, not the names. Keep placeholders such as `%1$s`.
 3. Give every `<plurals>` the forms your language has, for example `one`, `few`, `many` and `other` in Polish.
 4. Leave product names as they are: DodoStream, Trakt, Simkl. "My List" and "Continue Watching" are translated.

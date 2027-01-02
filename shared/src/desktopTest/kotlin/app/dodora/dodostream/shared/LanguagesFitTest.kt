@@ -244,7 +244,7 @@ class LanguagesFitTest : WindowScreenshotTest() {
 
     private suspend fun SkikoComposeUiTest.inLanguage(language: AppLanguage): List<Pair<String, String>> {
         GlobalContext.get().get<ProfileStore>().setLanguage(ProfileId(1), language)
-        waitUntil(timeoutMillis = PATIENCE_MILLIS) { Locale.getDefault().language == language.code }
+        waitUntil(timeoutMillis = PATIENCE_MILLIS) { Locale.getDefault().toLanguageTag() == language.code }
         rest()
         return onAllNodes(hasTextLayout, useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { node ->
             val layouts = mutableListOf<TextLayoutResult>()

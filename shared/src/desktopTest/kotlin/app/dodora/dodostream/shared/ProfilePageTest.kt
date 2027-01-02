@@ -18,9 +18,14 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import app.dodora.dodostream.core.data.profile.ProfileStore
+import app.dodora.dodostream.core.designsystem.resources.Res
+import app.dodora.dodostream.core.designsystem.resources.navigation_settings
 import app.dodora.dodostream.core.model.ProfileId
 import app.dodora.dodostream.core.model.settings.AppLanguage
 import app.dodora.dodostream.shared.language.DeviceLocale
+import app.dodora.dodostream.shared.language.setLocale
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
 import java.util.Locale
@@ -161,11 +166,26 @@ class ProfilePageTest : AppTest() {
             choose("profile-theme", 0)
             waitFor { active?.theme == null }
             choose("profile-language", 3)
-            waitForText("Idioma")
+            waitForText("Excluir perfil")
+            choose("profile-language", 4)
+            waitForText("Eliminar perfil")
             choose("profile-language", 0)
             waitForText("Language")
             assertEquals(null, active?.language)
         }
+
+    @Test
+    fun `each Portuguese region gets its texts, from the device and from the choice in the profile`() {
+        fun settings() = runBlocking { getString(Res.string.navigation_settings) }
+        for ((region, expected) in listOf("pt-BR" to "Configurações", "pt-PT" to "Definições", "pt-AO" to "Definições")) {
+            Locale.setDefault(Locale.forLanguageTag(region))
+            assertEquals(expected, settings(), "device in $region")
+        }
+        for ((language, expected) in listOf(AppLanguage.BrazilianPortuguese to "Configurações", AppLanguage.Portuguese to "Definições")) {
+            setLocale(language.code)
+            assertEquals(expected, settings(), "chosen ${language.code}")
+        }
+    }
 
     @Test
     fun `theme and language belong to one person, and the picker has those of the last one`() {
