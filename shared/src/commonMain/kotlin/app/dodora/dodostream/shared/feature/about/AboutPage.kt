@@ -133,21 +133,22 @@ internal fun AboutPage(
         ) {
             Heading()
             if (updates.isSupported) UpdateRow(updates, onNoInstaller = { open(Page(about, it)) })
-            rememberNews().firstOrNull()?.let { newest ->
+            val newest = rememberNews().firstOrNull()
+            if (newest != null) {
                 DodoListItem(
                     title = stringResource(Res.string.news_title),
                     description = stringResource(Res.string.update_version, newest.name),
                     onClick = onNews,
                     leading = { DodoIcon(Lucide.Sparkles, contentDescription = null) },
                     trailing = if (hasUnseenNews()) ({ DodoNewsDot() }) else null,
-                    modifier = Modifier.screenFocus("news").testTag("about-news"),
+                    modifier = Modifier.screenFocus("news", initial = !updates.isSupported).testTag("about-news"),
                 )
             }
             DodoListItem(
                 title = stringResource(Res.string.about_bug),
                 onClick = onReport,
                 leading = { DodoIcon(Lucide.Bug, contentDescription = null) },
-                modifier = Modifier.screenFocus("report", initial = !updates.isSupported).testTag("about-report"),
+                modifier = Modifier.screenFocus("report", initial = !updates.isSupported && newest == null).testTag("about-report"),
             )
             AboutLink.entries.forEach { link ->
                 LinkRow(

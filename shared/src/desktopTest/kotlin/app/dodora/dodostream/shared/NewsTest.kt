@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.requestFocus
 import app.dodora.dodostream.core.data.update.SeenNews
 import app.dodora.dodostream.shared.feature.about.AllNews
 import app.dodora.dodostream.shared.feature.about.Novelty
@@ -55,9 +54,8 @@ class NewsTest : AppTest() {
             waitForTag("settings-about")
             onNodeWithTag("settings-about").assertTextContains("What’s new")
             press("settings-about")
-            waitForTag("about-news")
+            waitUntilFocused("about-news")
             onNodeWithTag("about-news").assertTextContains("DodoStream 1.3")
-            onNodeWithTag("about-news").requestFocus()
             pressKey(Key.Enter)
             waitUntilFocused("news-list")
             onNodeWithText("Collections").assertIsDisplayed()
