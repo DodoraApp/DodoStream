@@ -39,6 +39,7 @@ import app.dodora.dodostream.core.designsystem.resources.downloads_title
 import app.dodora.dodostream.core.designsystem.resources.navigation_home
 import app.dodora.dodostream.core.designsystem.resources.navigation_profile
 import app.dodora.dodostream.core.designsystem.resources.navigation_settings
+import app.dodora.dodostream.core.designsystem.resources.news_title
 import app.dodora.dodostream.core.designsystem.resources.remote_connected
 import app.dodora.dodostream.core.designsystem.resources.remote_title
 import app.dodora.dodostream.core.designsystem.resources.settings_about_title
@@ -49,6 +50,7 @@ import app.dodora.dodostream.core.designsystem.resources.settings_subtitles_titl
 import app.dodora.dodostream.core.designsystem.resources.settings_update_available
 import app.dodora.dodostream.core.designsystem.theme.DodoDimens
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.shared.feature.about.hasUnseenNews
 import app.dodora.dodostream.shared.feature.connections.rememberConnections
 import app.dodora.dodostream.shared.feature.downloads.offersDownloads
 import app.dodora.dodostream.shared.feature.downloads.sizeText
@@ -168,6 +170,7 @@ internal fun SettingsScreen(
 private fun DeviceSection(onOpen: (NavKey) -> Unit) {
     val update by koinInject<AppUpdates>().state.collectAsStateWithLifecycle()
     val hasUpdate = update !is UpdateState.None
+    val hasNews = hasUnseenNews()
     Column(verticalArrangement = Arrangement.spacedBy(DodoDimens.spacing.s)) {
         DodoSectionHeader(stringResource(Res.string.settings_device), Modifier.padding(top = DodoDimens.spacing.l))
         if (offersDownloads()) {
@@ -205,10 +208,14 @@ private fun DeviceSection(onOpen: (NavKey) -> Unit) {
         DodoListItem(
             title = stringResource(Res.string.settings_about_title),
             description =
-                if (hasUpdate) stringResource(Res.string.settings_update_available) else koinInject<PlatformEnvironment>().appVersion,
+                when {
+                    hasUpdate -> stringResource(Res.string.settings_update_available)
+                    hasNews -> stringResource(Res.string.news_title)
+                    else -> koinInject<PlatformEnvironment>().appVersion
+                },
             onClick = { onOpen(AboutRoute) },
             leading = { DodoIcon(Lucide.Info, contentDescription = null) },
-            trailing = if (hasUpdate) ({ DodoNewsDot() }) else null,
+            trailing = if (hasUpdate || hasNews) ({ DodoNewsDot() }) else null,
             modifier = Modifier.screenFocus("about").testTag("settings-about"),
         )
     }

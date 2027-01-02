@@ -23,8 +23,10 @@ import app.dodora.dodostream.core.designsystem.resources.navigation_home
 import app.dodora.dodostream.core.designsystem.resources.navigation_library
 import app.dodora.dodostream.core.designsystem.resources.navigation_search
 import app.dodora.dodostream.core.designsystem.resources.navigation_settings
+import app.dodora.dodostream.core.designsystem.resources.news_title
 import app.dodora.dodostream.core.designsystem.resources.settings_update_available
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
+import app.dodora.dodostream.shared.feature.about.hasUnseenNews
 import app.dodora.dodostream.shared.feature.connections.rememberConnections
 import app.dodora.dodostream.shared.feature.devgallery.DevGalleryScreen
 import app.dodora.dodostream.shared.feature.settings.SettingsScreen
@@ -66,10 +68,13 @@ internal fun TabsScaffold(
     val hasUpdate = koinInject<AppUpdates>().state.collectAsStateWithLifecycle().value !is UpdateState.None
     val active = koinInject<ProfileStore>().profiles.collectAsStateWithLifecycle().value?.active?.id
     val connectionLabel = stringResource(Res.string.connections_attention)
+    val newsLabel = stringResource(Res.string.news_title)
+    val hasNews = hasUnseenNews()
     val news =
         when {
             hasUpdate -> updateLabel
             rememberConnections(active).any { it.needsUser } -> connectionLabel
+            hasNews -> newsLabel
             else -> null
         }
     val items =

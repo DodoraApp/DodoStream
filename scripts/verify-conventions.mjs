@@ -204,6 +204,25 @@ export const checkLanguageTable = (readme, folders) =>
       message: `The table of languages lacks a link to ${folder}/strings.xml.`,
     }));
 
+const NEWS = 'shared/src/commonMain/kotlin/app/dodora/dodostream/shared/feature/about/News.kt';
+
+/**
+ * A minor or major version has its entry in What's New. The release pull request raises the version, so it stays red
+ * until somebody has written one.
+ */
+export const checkNews = (versionProperties, news) => {
+  const [, major, minor] = /^version=(\d+)\.(\d+)\./m.exec(versionProperties) ?? [];
+  if (major && new RegExp(`\\bAppVersion\\(${major}, ${minor}, 0\\)`).test(news)) return [];
+  return [
+    {
+      path: NEWS,
+      line: 1,
+      rule: 'news-entry',
+      message: `AllNews has no entry for ${major ? `${major}.${minor}` : 'the version'}, see docs/releases.md.`,
+    },
+  ];
+};
+
 /** Names that stand for piracy, in the path or the text of a file. The message leaves the name out: logs are public. */
 export const checkNames = (path, content, blocked) =>
   [
@@ -235,6 +254,7 @@ export const checkRepository = (root = ROOT) => {
       read('README.md'),
       readdirSync(join(root, 'core/designsystem/src/commonMain/composeResources'))
     ),
+    ...checkNews(read('version.properties'), read(NEWS)),
     ...sourceFiles(root).flatMap((file) =>
       checkFile(relative(root, file).split(sep).join('/'), readFileSync(file, 'utf8'))
     ),

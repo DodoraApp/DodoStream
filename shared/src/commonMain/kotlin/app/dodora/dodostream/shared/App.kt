@@ -60,6 +60,7 @@ import app.dodora.dodostream.core.model.profile.Profile
 import app.dodora.dodostream.core.model.sync.TrackingService
 import app.dodora.dodostream.shared.feature.about.AboutPage
 import app.dodora.dodostream.shared.feature.about.LicensesPage
+import app.dodora.dodostream.shared.feature.about.NewsPage
 import app.dodora.dodostream.shared.feature.about.ReportProblemPage
 import app.dodora.dodostream.shared.feature.about.UpdateDialog
 import app.dodora.dodostream.shared.feature.addons.AddonLinkPanel
@@ -148,6 +149,7 @@ import app.dodora.dodostream.shared.navigation.GalleryPushedRoute
 import app.dodora.dodostream.shared.navigation.LicensesRoute
 import app.dodora.dodostream.shared.navigation.NewProfileAddonsRoute
 import app.dodora.dodostream.shared.navigation.NewProfileRoute
+import app.dodora.dodostream.shared.navigation.NewsRoute
 import app.dodora.dodostream.shared.navigation.OnlineServicesRoute
 import app.dodora.dodostream.shared.navigation.PanelSceneStrategy
 import app.dodora.dodostream.shared.navigation.PlaybackSettingsRoute
@@ -652,11 +654,15 @@ fun App(modifier: Modifier = Modifier) {
                             entry<AboutRoute> {
                                 DodoScreenFocus {
                                     AboutPage(
+                                        onNews = { navigator.open(NewsRoute) },
                                         onReport = { navigator.open(ReportProblemRoute) },
                                         onLicenses = { navigator.open(LicensesRoute) },
                                         onBack = navigator::back,
                                     )
                                 }
+                            }
+                            entry<NewsRoute> {
+                                DodoScreenFocus { NewsPage(onBack = navigator::back) }
                             }
                             entry<ReportProblemRoute> {
                                 DodoScreenFocus { ReportProblemPage(onBack = navigator::back) }

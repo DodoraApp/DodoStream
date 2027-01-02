@@ -7,7 +7,6 @@ What comes next for DodoStream, and ideas for later. An idea has to meet the [pr
 **1.0.0** is the first release of the new app. Right after it:
 
 - **Corrections** from the first weeks, also of the translations by native speakers.
-- **What's New:** a mark for news after an update, not a dialog.
 
 ## Later
 
