@@ -186,7 +186,6 @@ class PlayerScreenshotTest : WindowScreenshotTest() {
                         AudioTrack.of("fr", "fre", channels = 2),
                     ),
                 subtitles = listOf(SubtitleOption.inFile("de", "ger")),
-                // The television shows nothing of it.
                 format = PictureFormat(3840, 1600, DynamicRange.DolbyVision),
             )
         listOf("tv" to Tv, "phone-landscape" to PhoneLandscape, "phone" to Phone).forEach { (name, size) ->
@@ -202,7 +201,7 @@ class PlayerScreenshotTest : WindowScreenshotTest() {
                 click("Lantern\n4K HDR")
                 waitForText("The sea was calm that night.")
                 engines.last().pause()
-                if (name == "phone-landscape") {
+                if (name != "phone") {
                     waitForTag("player-start-info")
                     rest()
                     assertScreenshot("$name/player-start-info")

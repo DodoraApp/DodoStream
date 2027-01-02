@@ -544,6 +544,34 @@ class PlayerTest : AppTest() {
         }
 
     @Test
+    fun `the remote reaches the arrow above the bar, which never has the focus by itself`() {
+        videos["https://files.test/1080"] = SimulatedStream.Plays(pictureAfterMs = 3_000)
+        onDetails {
+            press("details-action")
+            choose("Lantern\n1080p")
+            waitForTag("player-close")
+            waitUntilFocused("player-choose-stream")
+            waitUntilPlaying()
+            waitUntilFocused("player-picture")
+            // Nothing leaves while somebody looks for the arrow.
+            engines.single().pause()
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-play")
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-bar")
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-close")
+            pressKey(Key.DirectionDown)
+            waitUntilFocused("player-bar")
+            pressKey(Key.DirectionUp)
+            waitUntilFocused("player-close")
+            pressKey(Key.Enter)
+            waitUntilFocused("details-action")
+            assertTrue(engines.single().isReleased)
+        }
+    }
+
+    @Test
     fun `opening in an external player returns to the stream list and saves the returned position`() =
         onDetails {
             window.externalResult = ExternalPlayerResult.Position(284_000L)

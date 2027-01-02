@@ -21,9 +21,6 @@ import app.dodora.dodostream.core.designsystem.resources.download_resume
 import app.dodora.dodostream.core.designsystem.resources.download_running
 import app.dodora.dodostream.core.designsystem.resources.download_waiting
 import app.dodora.dodostream.core.designsystem.resources.streams_choose
-import app.dodora.dodostream.core.designsystem.theme.DodoHeightSizeClass
-import app.dodora.dodostream.core.designsystem.theme.DodoTheme
-import app.dodora.dodostream.core.designsystem.theme.DodoWidthSizeClass
 import app.dodora.dodostream.core.model.download.Download
 import app.dodora.dodostream.core.model.download.DownloadFailure
 import app.dodora.dodostream.core.model.download.DownloadId
@@ -44,16 +41,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/**
- * Whether this window offers downloads: only one that travels with somebody. A tablet stays one when it is turned to its
- * wide side, so its shorter side decides.
- */
+/** Whether this device offers downloads: every one that travels with somebody, so not a TV. */
 @Composable
-internal fun offersDownloads(): Boolean {
-    val window = DodoTheme.windowSizeClass
-    val isSmall = window.width != DodoWidthSizeClass.Expanded || window.height != DodoHeightSizeClass.Expanded
-    return koinInject<Downloads>().isSupported && isSmall
-}
+internal fun offersDownloads(): Boolean = koinInject<Downloads>().isSupported
 
 /** What can be done with downloads that exist already. */
 internal class DownloadActions(

@@ -87,7 +87,7 @@ class PlayerTracksTest : AppTest() {
     )
 
     @Test
-    fun `a finger sees once what it got, until the text goes by itself`() {
+    fun `the start text says once what plays, until it goes by itself`() {
         videos[STREAM] = uhdFilm()
         onPhoneFilm {
             waitForTag("player-start-info")
@@ -177,17 +177,17 @@ class PlayerTracksTest : AppTest() {
     }
 
     @Test
-    fun `the television shows none of it`() {
+    fun `the television says the same, and a key ends the start text`() {
         videos[STREAM] = uhdFilm()
         onFilm {
-            waitForText("Line in de")
-            waitForIdle()
-            assertFalse(shows("player-start-info"))
+            waitForTag("player-start-info")
+            listOf("4K", "Dolby Vision", "German Stereo", "German subtitles").forEach { assertStartInfo(it) }
             pressKey(Key.DirectionUp)
             waitForTag("player-captions")
-            listOf("player-quality", "player-captions-badge", "player-audio-badge", "player-start-info").forEach {
-                assertFalse(shows(it), it)
-            }
+            assertFalse(shows("player-start-info"))
+            assertText("player-quality", "4K · Dolby Vision · Stereo")
+            assertText("player-captions-badge", "DE")
+            assertText("player-audio-badge", "DE")
         }
     }
 

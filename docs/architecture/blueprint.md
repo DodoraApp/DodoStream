@@ -179,7 +179,7 @@ Continuing with a remembered stream may use all four steps. The next episode use
 
 ### Player
 
-- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, picture-in-picture, statistics, open in external player) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice. With touch, the two buttons carry the language in use, the heading says resolution, range and channels (with a single sound also its language), and after the first picture of a stream the same is said once in the upper corner for a few seconds. The remote sees none of this.
+- The control bar has play in the middle with ten seconds back and forward beside it. Subtitles and audio, each with a panel of its own, are at the left edge; episodes, next episode, streams and "…" (picture fit, picture-in-picture, statistics, open in external player) at the right one. The focused button shows its name below it: "Play" or "Pause", and "-10s" and "+10s" with the seconds the next press jumps; with touch the names at the edges always show. Audio is there only if there is a choice. The two buttons carry the language in use, the heading says resolution, range and channels (with a single sound also its language), and after the first picture of a stream the same is said once in the upper corner for a few seconds. An arrow at the top left leaves the player. It never takes the focus by itself, so that a second OK does not end the film.
 - With hidden controls, OK only shows them, with the focus on play; the next press pauses. The media keys of a remote act at once.
 - The controls show the time of day and when the film ends at the top right.
 - **Chapters** divide the bar into segments; while seeking, the title of the segment is shown.
@@ -230,7 +230,7 @@ Live is its own kind of playback, not a film with odd times. What is playing is 
 
 ### Library
 
-Three tabs: **My List**, **History**, **Downloads** (compact and medium windows only). Continue Watching lives on Home.
+Three tabs: **My List**, **History**, **Downloads** (not on TV). Continue Watching lives on Home.
 
 **My List**
 
@@ -280,7 +280,7 @@ One page with two sections: what belongs to the active profile, under its name, 
 | Add-ons          | Order, state, configure (only if the manifest says `configurable`; opens `/configure` in the browser; the add-on is asked anew on return), remove  |
 | Connections      | Trakt and Simkl                                                                                                                                    |
 | Remote setup     | The QR code of the [phone remote](#phone-remote-about-update) (TV and tablet in landscape only)                                                    |
-| Downloads        | Storage used, what happens after watching (compact and medium windows only)                                                                        |
+| Downloads        | Storage used, what happens after watching (not on TV)                                                                                              |
 | Playback, device | Match frame rate (on by default on a TV), tunneling                                                                                                |
 | Online services  | What the device asks without an account: ratings, film series and similar titles from Trakt (only in a build with its client ID), IntroDB, AniSkip |
 | Advanced         | Audio passthrough, clear caches                                                                                                                    |
@@ -300,7 +300,7 @@ The panel for audio and subtitle languages lists the chosen languages with their
 
 ### Downloads
 
-- On compact and medium touch windows. TV has no download entry; this is the one feature that depends on the device's form.
+- On every device with a touchscreen that is no TV, whatever its size. TV has no download entry; this is the one feature that depends on the device's form.
 - Pick a stream, done. A season follows the `bingeGroup` of the first choice; episodes without a match are collected and asked about once.
 - At most two at a time (_start value_), Wi-Fi only by default, resumable. When storage runs out the queue stops and says how much is missing.
 - Without a connection the Library opens on Downloads. A downloaded title always plays the local file.

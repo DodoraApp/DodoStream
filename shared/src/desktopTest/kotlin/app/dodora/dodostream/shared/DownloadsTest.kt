@@ -322,6 +322,17 @@ class DownloadsTest : AppTest() {
         }
 
     @Test
+    fun `a very large tablet offers downloads too`() =
+        onMovie(Size(1366f, 1024f)) {
+            waitForTag("details-download")
+            pressBack()
+            press("nav-library")
+            waitForText("Downloads")
+            press("nav-settings")
+            waitForTag("settings-downloads")
+        }
+
+    @Test
     fun `a TV offers no download anywhere`() {
         onMovie(Tv) {
             useRemote()
