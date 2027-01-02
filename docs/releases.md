@@ -8,7 +8,10 @@ One release has one file for every device: `DodoStream-<version>-universal.apk`,
 2. **The release pull request** is kept up to date by [release-please](https://github.com/googleapis/release-please). It changes `version.properties` and lists what is new. For another version, a commit on `main` gets the footer `Release-As: 1.0.0`.
 3. **What's New in the app** is written with each feature: a pull request that brings something people notice adds it to the entry of the next minor version in `AllNews` (`shared/.../feature/about/News.kt`), with its texts in every language. An entry shows only from its version on. The release pull request stays red until its minor or major version has an entry. Before merging it, compare the entry with the list under "New": what is missing there, and does everything in the entry really ship?
 4. **Merging it is the release.** The [workflow](../.github/workflows/release.yml) creates the tag and a **draft**, runs the full gate, builds with the release key, compares app ID, version and fingerprint of the signature, and adds the file.
-5. **A patch is then published by itself.** A minor or major version stays a draft until a maintainer has written its notes for users and presses "Publish release". Only then the installed apps offer it, and Discord hears about it.
+5. **The notes are drafted** by [`release-notes.mjs`](../scripts/release-notes.mjs) at the same time. For a minor or major version a language model writes them from the pull requests since the last published version, after the rules in [`release-notes-prompt.md`](../scripts/release-notes-prompt.md); contributors, help and the file are added by the script. A patch gets the plain list of its changes.
+6. **A person publishes it, also a patch.** Read the notes, compare them with the pull requests, correct them and press "Publish release". Only then the installed apps offer it, and Discord hears about a minor or major version.
+
+If the notes cannot be written, the job "Notes" is red and the draft has the plain list. Run that job again, or write them by hand; running it again replaces what the draft says. `node scripts/release-notes.mjs v1.3.0 --preview` shows the notes of the next version before its release and changes nothing.
 
 If the build fails, the draft stays without a file and nobody sees it. Run the failed jobs again.
 
@@ -28,7 +31,7 @@ It is signed with a test key of its own, never with the release key, so the file
 
 ## Old names
 
-Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a TV `…-production_tv-<abi>.apk`. So every version up to 1.2 carries the same file under these eight names too, and its notes begin with what moves along: the workflow adds that to a patch, a person to the notes of 1.1.0 and 1.2.0. Whoever updates later gets the page of the release and installs it by hand once.
+Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a TV `…-production_tv-<abi>.apk`. So every version up to 1.2 carries the same file under these eight names too, and its notes begin with what moves along. Whoever updates later gets the page of the release and installs it by hand once.
 
 ## What the repository needs
 
@@ -39,6 +42,8 @@ Versions up to 0.12 look for `DodoStream-<version>-production-<abi>.apk`, on a T
 | Secret `RELEASE_PAT`                                                                                                              | A fine-grained token for this repository only: contents, issues and pull requests, read and write                                     |
 | Secret `PICTURES_PAT`                                                                                                             | A fine-grained token for this repository only: contents and pull requests, read and write, for new screenshots                        |
 | Secret `DISCORD_WEBHOOK_URL`                                                                                                      | The channel for releases                                                                                                              |
+| Secret `RELEASE_NOTES_API_KEY`                                                                                                    | The key for the language model that drafts the notes                                                                                  |
+| Variables `RELEASE_NOTES_API_URL`, `RELEASE_NOTES_MODEL`                                                                          | An endpoint that speaks the chat completions of OpenAI, such as `https://openrouter.ai/api/v1`, and the name of the model there       |
 | Ruleset for `main`                                                                                                                | Requires the check `CI`, allows auto-merge                                                                                            |
 
 ## Dependencies
