@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.dodora.dodostream.core.data.download.Downloads
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.sync.Connections
@@ -160,13 +159,12 @@ private fun missingHere(): Set<Novelty> {
     val hasTrakt = koinInject<PlatformEnvironment>().traktClientId != null
     val hasServices = koinInject<Connections>().services.isNotEmpty()
     // Downloads are for a device with a touchscreen that is no TV, and so are swipes.
-    val hasSwipes = koinInject<Downloads>().isSupported
     val hasDownloads = offersDownloads()
     val hasRemote = DodoTheme.windowSizeClass.usesNavRail
     return buildSet {
         if (!hasLauncher) add(Novelty.Launcher)
         if (!hasSmallWindow) add(Novelty.PictureInPicture)
-        if (!hasSwipes) add(Novelty.Levels)
+        if (!hasDownloads) add(Novelty.Levels)
         if (!hasTrakt) add(Novelty.Extras)
         if (!hasServices) add(Novelty.Services)
         if (!hasDownloads) add(Novelty.Downloads)

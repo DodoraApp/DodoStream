@@ -63,7 +63,7 @@ class DodoPlayerAction(
     val description: String = label,
     /** Gets the focus when nothing else has it. */
     val isFirst: Boolean = false,
-    /** For fingers: what is chosen behind this button. */
+    /** What is chosen behind this button. */
     val badge: DodoPlayerBadge? = null,
 )
 
@@ -169,7 +169,7 @@ internal fun ActionButton(
     action: DodoPlayerAction,
     alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
 ) {
-    val badge = action.badge?.takeIf { LocalInputModeManager.current.inputMode == InputMode.Touch }
+    val badge = action.badge
     Labelled(action.label, alignment = alignment) {
         // The badge is smaller than the button, so it moves and resizes nothing.
         Box {

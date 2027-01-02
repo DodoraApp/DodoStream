@@ -6,12 +6,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dodora.dodostream.core.data.subtitles.allSubtitles
 import app.dodora.dodostream.core.designsystem.component.DodoPlayerBadge
@@ -95,13 +92,12 @@ internal fun StartInfo(
     val stream = (state.phase as? AttemptPhase.Playing)?.stream ?: return
     val video = state.target.videoId
     var isShown by remember(session, video, stream) { mutableStateOf(false) }
-    val inputModes = rememberUpdatedState(LocalInputModeManager.current)
     LaunchedEffect(session, video, stream) {
         val before = controls.uses
         val used = snapshotFlow { controls.isVisible || controls.uses != before }
         val ready = combine(session.engine.state, session.engine.tracks) { player, tracks -> player.hasPicture && tracks?.id == player.id }
         val isUsed = combine(used, ready, ::Pair).first { (isUsed, isReady) -> isUsed || isReady }.first
-        if (!session.takeStartInfo() || isUsed || inputModes.value.inputMode != InputMode.Touch) return@LaunchedEffect
+        if (!session.takeStartInfo() || isUsed) return@LaunchedEffect
         isShown = true
         val _ = used.first { it }
         isShown = false

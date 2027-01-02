@@ -36,7 +36,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -44,7 +43,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.dodora.dodostream.core.designsystem.focus.isRepeat
@@ -113,7 +111,7 @@ fun DodoPlayerControls(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    /** What the picture and the sound are, for fingers. */
+    /** What the picture and the sound are. */
     quality: String? = null,
     chapters: List<DodoVideoChapter> = emptyList(),
     skip: DodoPlayerSkip? = null,
@@ -276,7 +274,7 @@ private fun Heading(
             if (subtitle != null) {
                 DodoText(subtitle, style = DodoTheme.typography.body, color = DodoTheme.colors.onSurfaceVariant, maxLines = 1)
             }
-            if (quality != null && LocalInputModeManager.current.inputMode == InputMode.Touch) {
+            if (quality != null) {
                 DodoText(
                     quality,
                     Modifier.testTag("player-quality"),
@@ -290,13 +288,12 @@ private fun Heading(
     }
 }
 
-/** The way out for fingers. A remote has a key for it. */
+/** The visible way out. It never takes the focus by itself, or a second OK would end the film. */
 @Composable
 internal fun PlayerBackButton(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalInputModeManager.current.inputMode != InputMode.Touch) return
     DodoBackButton(onBack, modifier.testTag("player-close"))
 }
 

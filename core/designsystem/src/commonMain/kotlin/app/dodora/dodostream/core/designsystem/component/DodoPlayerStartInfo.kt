@@ -19,9 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +31,7 @@ import kotlinx.coroutines.delay
 
 /**
  * Says once, over the picture, what somebody got: [headline] larger, [details] below it. It rises in part by part, stays
- * for a moment and calls [onFinish] after it has faded. Only for fingers. It takes no touch and no screen reader reads it.
+ * for a moment and calls [onFinish] after it has faded. It takes no touch and no screen reader reads it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -43,7 +41,6 @@ fun DodoPlayerStartInfo(
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalInputModeManager.current.inputMode != InputMode.Touch) return
     val whole = remember { Animatable(1f) }
     val currentOnFinish by rememberUpdatedState(onFinish)
     LaunchedEffect(Unit) {
