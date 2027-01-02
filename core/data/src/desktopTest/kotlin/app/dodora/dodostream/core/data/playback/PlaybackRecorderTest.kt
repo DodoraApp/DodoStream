@@ -3,6 +3,7 @@ package app.dodora.dodostream.core.data.playback
 import app.dodora.dodostream.core.data.db.UserStore
 import app.dodora.dodostream.core.data.library.JournalStore
 import app.dodora.dodostream.core.data.library.LibraryTest
+import app.dodora.dodostream.core.data.platform.ExternalPlayerResult
 import app.dodora.dodostream.core.model.AddonId
 import app.dodora.dodostream.core.model.EpisodeKey
 import app.dodora.dodostream.core.model.ProfileId
@@ -236,6 +237,33 @@ class PlaybackRecorderTest : LibraryTest() {
                     case,
                 )
                 assertEquals(1, store.streams().size, case)
+                assertEquals(emptyList(), store.next(), case)
+                assertEquals(emptyList(), reports, case)
+                assertEquals(0, failures, case)
+            }
+        }
+    }
+
+    @Test
+    fun `an external player result for unknown length saves only the stream choice`() {
+        val results = listOf(ExternalPlayerResult.Completed, ExternalPlayerResult.Position(15 * MINUTE), ExternalPlayerResult.None)
+        results.forEach { result ->
+            deleteFiles()
+            reports.clear()
+            withLibrary { store ->
+                store.connect("trakt")
+                val recorder = PlaybackRecorder(store, reporter, "session ${sessions++}", { now }, { failures++ })
+                recorder.onEvent(PlaybackEvent.FirstPicture(firstEpisode, PlaybackKind.UnknownLength, 0))
+                recorder.onEvent(PlaybackEvent.Left(0))
+                recorder.recordExternalResult(firstEpisode, durationMs = null, creditsAtMs = null, result = result)
+                val case = "result=$result"
+                listOf(
+                    "position",
+                    "play",
+                    "outbox",
+                    "channel_visit",
+                ).forEach { assertEquals(listOf("0"), store.rows("SELECT count(*) FROM $it"), "$it: $case") }
+                assertEquals(listOf("1:s1e1"), store.streams(), case)
                 assertEquals(emptyList(), store.next(), case)
                 assertEquals(emptyList(), reports, case)
                 assertEquals(0, failures, case)

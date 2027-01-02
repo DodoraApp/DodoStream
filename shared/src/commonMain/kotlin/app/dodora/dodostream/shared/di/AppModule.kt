@@ -196,8 +196,9 @@ fun appModule(
     single { AniSkipStore(get(), get(), get()) }
     single { TraktTitleStore(get(), get(), environment) }
     single { Downloads(get(), get(), get(), get(), connectivity, downloadHost, nowMillis, elapsedMillis, io) } onClose { it?.close() }
-    single {
+    single(createdAtStart = true) {
         Playback(
+            get(),
             get(),
             get(),
             get(),

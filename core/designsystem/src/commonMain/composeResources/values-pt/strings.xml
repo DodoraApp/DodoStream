@@ -485,6 +485,8 @@
     <string name="player_subtitles_in">Legendas: %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Próximo</string>
+    <string name="player_open_external">Abrir num leitor externo</string>
+    <string name="player_external_none">Nenhum leitor externo encontrado.</string>
     <string name="player_label_more">Mais</string>
     <string name="player_label_play">Reproduzir</string>
     <string name="player_label_back">-%1$ss</string>

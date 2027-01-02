@@ -89,6 +89,13 @@ class PictureInPictureWindow : SmallWindow {
         activity.setPictureInPictureParams(none.build())
     }
 
+    /** Clears the active video before launching another player so leaving does not enter picture-in-picture. */
+    internal fun clearForExternalLaunch(): SmallVideo? {
+        val current = video ?: return null
+        withdraw(current.owner)
+        return current
+    }
+
     override fun enter() {
         val activity = activity ?: return
         val video = video ?: return

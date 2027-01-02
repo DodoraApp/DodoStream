@@ -23,6 +23,7 @@ import app.dodora.dodostream.core.model.attempts.EngineChoice
 import app.dodora.dodostream.core.model.attempts.StreamAttempts
 import app.dodora.dodostream.core.model.attempts.StreamFailure
 import app.dodora.dodostream.core.model.attempts.StreamKey
+import app.dodora.dodostream.core.model.attempts.StreamLink
 import app.dodora.dodostream.core.model.attempts.StreamOption
 import app.dodora.dodostream.core.model.attempts.StreamSection
 import app.dodora.dodostream.core.model.attempts.StreamStart
@@ -82,6 +83,8 @@ internal data class SessionState(
     val hasEpisodes: Boolean = false,
     /** Another stream makes sense: not for the file on the device, and not without a connection. */
     val mayChooseStream: Boolean = true,
+    /** The active stream is an HTTP(S) address without custom headers that can be handed to another player app. */
+    val canOpenExternal: Boolean = false,
     /** The end is near, and [next] starts at this position unless the user stays. */
     val nextStartsAtMs: Long? = null,
     val chapters: List<Chapter> = emptyList(),
@@ -94,6 +97,19 @@ internal data class SessionState(
     /** The video ran to its end, and nothing follows. */
     val isFinished: Boolean = false,
 )
+
+/** What another player app needs to open the active stream, and what is needed to save the position it returns. */
+internal data class ExternalPlayback(
+    val url: String,
+    val title: String,
+    val positionMs: Long? = null,
+    val item: PlayedItem? = null,
+    val durationMs: Long? = null,
+    val creditsAtMs: Long? = null,
+) {
+    /** Addresses can contain personal keys, which must not reach a log. */
+    override fun toString() = "ExternalPlayback"
+}
 
 /** The time of a clock that never jumps and rests while the device sleeps, the time of day for what is stored, and the one the device shows. */
 internal class PlaybackTimes(
@@ -113,7 +129,7 @@ internal class PlaybackSession(
     chosen: StreamKey?,
     private val failed: FailedStreams,
     val engine: PlayerEngine,
-    private val recorder: PlaybackRecorder,
+    internal val recorder: PlaybackRecorder,
     private val streams: StreamStore,
     private val journal: JournalRepository,
     private val sources: TrackSources,
@@ -142,6 +158,7 @@ internal class PlaybackSession(
         val scope = CoroutineScope(this@PlaybackSession.scope.coroutineContext + Job(this@PlaybackSession.scope.coroutineContext.job))
         val tracks = PlaybackTracks(target.library, engine, sources, scope)
         var attempts: StreamAttempts? = null
+        var currentLink: StreamLink? = null
         var filter = StreamFilter()
 
         /** What the add-ons sent, to name a stream and to remember it. */
@@ -290,6 +307,23 @@ internal class PlaybackSession(
         if (attempts == null) _state.value = _state.value.copy(phase = AttemptPhase.ListOpen(null)) else tell(AttemptEvent.ChooseMyself)
     }
 
+    /** What another player app needs for the active stream, or null for a local file, headers or before opening. */
+    fun externalPlayback(title: String): ExternalPlayback? {
+        val link = video.currentLink ?: return null
+        if (!link.canOpenExternal() || video.playsLocal) return null
+        val isLive = _state.value.isLive
+        val durationMs = if (isLive) null else engine.clock.value.durationMs
+        val positionMs =
+            when {
+                isLive -> null
+                seen.hasPicture -> engine.clock.value.positionMs
+                else -> attempts?.positionMs
+            }
+        val item = if (isLive) null else PlayedItem(video.target.library, video.target.episode, stream = null)
+        val creditsAtMs = if (isLive) null else _state.value.chapters.creditsAtMs ?: video.timed.creditsAtMs
+        return ExternalPlayback(link.url, title, positionMs, item, durationMs, creditsAtMs)
+    }
+
     /** Leaves this episode where it is and starts the one that follows. */
     fun playNext() {
         _state.value.next?.let(::playEpisode)
@@ -420,12 +454,14 @@ internal class PlaybackSession(
         commands.forEach { command ->
             when (command) {
                 is AttemptCommand.Close -> {
+                    video.currentLink = null
                     video.tracks.close()
                     engine.close()
                 }
 
                 is AttemptCommand.Open -> {
                     lastAttempt = command.attempt
+                    video.currentLink = command.link
                     video.openedAtMs = command.positionMs ?: 0
                     log.i { "playback: opening attempt ${command.attempt.value}" }
                     engine.open(
@@ -535,6 +571,7 @@ internal class PlaybackSession(
                 streamNumber = attempts?.streamNumber ?: 0,
                 streamTotal = attempts?.streamTotal,
                 mayChooseStream = isOnline && !video.playsLocal,
+                canOpenExternal = video.currentLink?.canOpenExternal() == true && !video.playsLocal,
             )
     }
 
@@ -766,3 +803,7 @@ internal class PlaybackSession(
         const val LONGEST_WAIT_MILLIS = 3_000L
     }
 }
+
+private fun StreamLink.canOpenExternal(): Boolean = url.isHttpUrl() && headers.isEmpty()
+
+private fun String.isHttpUrl(): Boolean = startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true)

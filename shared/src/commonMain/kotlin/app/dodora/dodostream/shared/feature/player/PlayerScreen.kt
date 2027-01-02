@@ -59,11 +59,13 @@ import app.dodora.dodostream.core.designsystem.resources.Res
 import app.dodora.dodostream.core.designsystem.resources.common_loading
 import app.dodora.dodostream.core.designsystem.resources.common_try_again
 import app.dodora.dodostream.core.designsystem.resources.details_episodes
+import app.dodora.dodostream.core.designsystem.resources.player_external_none
 import app.dodora.dodostream.core.designsystem.resources.player_label_next
 import app.dodora.dodostream.core.designsystem.resources.player_label_play
 import app.dodora.dodostream.core.designsystem.resources.player_label_streams
 import app.dodora.dodostream.core.designsystem.resources.player_next_episode
 import app.dodora.dodostream.core.designsystem.resources.player_offline
+import app.dodora.dodostream.core.designsystem.resources.player_open_external
 import app.dodora.dodostream.core.designsystem.resources.player_pause
 import app.dodora.dodostream.core.designsystem.resources.player_picture_fill
 import app.dodora.dodostream.core.designsystem.resources.player_picture_in_picture
@@ -86,6 +88,8 @@ import app.dodora.dodostream.core.model.settings.SubtitleStyle
 import app.dodora.dodostream.core.model.tracks.PictureFit
 import app.dodora.dodostream.shared.feature.settings.look
 import app.dodora.dodostream.shared.feature.tracks.TracksKind
+import app.dodora.dodostream.shared.message.AppMessage
+import app.dodora.dodostream.shared.message.AppMessages
 import app.dodora.dodostream.shared.time.rememberTimeFormat
 import app.dodora.dodostream.shared.title.PlayTarget
 import app.dodora.dodostream.shared.title.episodeText
@@ -93,6 +97,7 @@ import com.composables.icons.lucide.AudioLines
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.ChartNoAxesColumn
 import com.composables.icons.lucide.Expand
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.GalleryVerticalEnd
 import com.composables.icons.lucide.ListVideo
 import com.composables.icons.lucide.Lucide
@@ -156,13 +161,14 @@ internal fun PlayerScreen(
         val isPlaying = state.phase is AttemptPhase.Playing
         // Kept here, so they are still there after the small window.
         var showsStatistics by rememberSaveable { mutableStateOf(false) }
+        var leavingForExternal by remember { mutableStateOf(false) }
         val pictureBounds = remember { mutableStateOf(IntRect.Zero) }
         OfferSmallVideo(
             session,
             smallWindow,
             isPlaying = isPlaying,
             wantsToPlay = player.wantsToPlay,
-            mayEnter = !isCovered && !state.asksForAniSkip,
+            mayEnter = !isCovered && !state.asksForAniSkip && !leavingForExternal,
             bounds = { pictureBounds.value },
         )
         // They would be open again at full size.
@@ -194,6 +200,9 @@ internal fun PlayerScreen(
         }
         if (next != null) return@Box
         if (isPlaying) {
+            val playback = koinInject<Playback>()
+            val messages = koinInject<AppMessages>()
+            val externalTitle = listOfNotNull(state.target.title.name, state.target.episodeText()).joinToString(" · ")
             Playing(
                 session,
                 state,
@@ -205,6 +214,19 @@ internal fun PlayerScreen(
                 onChooseStream = { onChooseStream(state.target) },
                 onChooseTracks,
                 onChooseEpisode,
+                onOpenExternal = {
+                    val external = session.externalPlayback(externalTitle)
+                    val opened =
+                        external != null &&
+                            playback.openExternal(session, external) {
+                                leavingForExternal = true
+                                viewModel.close()
+                                currentOnListOpen(state.target)
+                            }
+                    if (!opened) {
+                        messages.show(AppMessage(Res.string.player_external_none, isError = true))
+                    }
+                },
                 currentOnBack,
             )
         } else {
@@ -327,6 +349,7 @@ private fun Playing(
     onChooseStream: () -> Unit,
     onChooseTracks: (TracksKind) -> Unit,
     onChooseEpisode: () -> Unit,
+    onOpenExternal: () -> Unit,
     onBack: () -> Unit,
 ) {
     NavigationBackHandler(
@@ -353,7 +376,7 @@ private fun Playing(
             clock = remember(session, timeFormat) { DodoPlayerClock(session::now, timeFormat) },
             leading = trackActions(playing, onChooseTracks),
             trailing = videoActions(session, state, onChooseEpisode, onChooseStream),
-            more = moreItems(session, onStatisticsToggle),
+            more = moreItems(session, state, onStatisticsToggle, onOpenExternal),
             levels = koinInject<VideoWindow>().levels,
         )
         StartInfo(session, state, controls, playing, Modifier.align(Alignment.TopStart))
@@ -429,7 +452,9 @@ private fun videoActions(
 @Composable
 private fun moreItems(
     session: PlaybackSession,
+    state: SessionState,
     onStatisticsToggle: () -> Unit,
+    onOpenExternal: () -> Unit,
 ): List<DodoMenuItem> {
     val tracks by session.tracks.collectAsStateWithLifecycle()
     val fit by tracks.picture.collectAsStateWithLifecycle()
@@ -447,6 +472,8 @@ private fun moreItems(
         picture,
         small,
         DodoMenuItem(stringResource(Res.string.statistics_title), onStatisticsToggle, Lucide.ChartNoAxesColumn),
+        DodoMenuItem(stringResource(Res.string.player_open_external), onOpenExternal, Lucide.ExternalLink)
+            .takeIf { state.canOpenExternal },
     )
 }
 

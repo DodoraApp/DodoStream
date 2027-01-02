@@ -483,6 +483,8 @@
     <string name="player_subtitles_in">Subtitle: %1$s</string>
     <string name="player_label_streams">Stream</string>
     <string name="player_label_next">Berikutnya</string>
+    <string name="player_open_external">Buka di pemutar eksternal</string>
+    <string name="player_external_none">Tidak ada pemutar eksternal yang ditemukan.</string>
     <string name="player_label_more">Lainnya</string>
     <string name="player_label_play">Putar</string>
     <string name="player_label_back">-%1$s dtk</string>

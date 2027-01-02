@@ -485,6 +485,8 @@
     <string name="player_subtitles_in">Untertitel: %1$s</string>
     <string name="player_label_streams">Streams</string>
     <string name="player_label_next">Nächste</string>
+    <string name="player_open_external">In externem Player öffnen</string>
+    <string name="player_external_none">Kein externer Player gefunden.</string>
     <string name="player_label_more">Mehr</string>
     <string name="player_label_play">Abspielen</string>
     <string name="player_label_back">-%1$ss</string>

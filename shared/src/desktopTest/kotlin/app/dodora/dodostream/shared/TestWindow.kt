@@ -1,5 +1,6 @@
 package app.dodora.dodostream.shared
 
+import app.dodora.dodostream.core.data.platform.ExternalPlayerResult
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.platform.SmallVideo
 import app.dodora.dodostream.core.data.platform.SmallWindow
@@ -65,6 +66,40 @@ class TestWindow : PlatformUi {
         label: String,
     ) {
         shared = text
+    }
+
+    /** Calls that handed a stream over to another player app. */
+    data class ExternalCall(
+        val url: String,
+        val title: String,
+        val positionMs: Long?,
+        val pendingKey: String,
+    )
+
+    var hasExternalPlayer = true
+
+    /** Result reported back when the external player finishes. */
+    var externalResult: ExternalPlayerResult = ExternalPlayerResult.None
+
+    private var externalListener: ((String, ExternalPlayerResult) -> Unit)? = null
+
+    var externalCalls: List<ExternalCall> = emptyList()
+        private set
+
+    override fun setExternalPlayerResultListener(listener: (pendingKey: String, result: ExternalPlayerResult) -> Unit) {
+        externalListener = listener
+    }
+
+    override fun openExternalPlayer(
+        url: String,
+        title: String,
+        positionMs: Long?,
+        pendingKey: String,
+    ): Boolean {
+        externalCalls = externalCalls + ExternalCall(url, title, positionMs, pendingKey)
+        if (!hasExternalPlayer) return false
+        externalListener?.invoke(pendingKey, externalResult)
+        return true
     }
 }
 

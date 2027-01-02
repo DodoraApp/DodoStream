@@ -485,6 +485,8 @@
     <string name="player_subtitles_in">%1$s altyazı</string>
     <string name="player_label_streams">Akışlar</string>
     <string name="player_label_next">Sonraki</string>
+    <string name="player_open_external">Harici oynatıcıda aç</string>
+    <string name="player_external_none">Harici oynatıcı bulunamadı.</string>
     <string name="player_label_more">Daha fazla</string>
     <string name="player_label_play">Oynat</string>
     <string name="player_label_back">-%1$ssn</string>
