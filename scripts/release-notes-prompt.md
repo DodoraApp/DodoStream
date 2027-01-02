@@ -43,13 +43,22 @@ A title, the picture, the contributors, the links for help and the file to downl
 - The heading is the plain name of a place or topic in the app, one to three words, such as Home, Details page, Player, Library, Add-ons, Downloads, Settings, Android TV, Phones and tablets.
 - The section with the most important change comes first. Prefer few sections with several items to many with one.
 - Every `fix` goes into one last section with the heading "Fixed". Leave it out if there are none. Say what went wrong for the user, as in "A crash when picking a stream", not how it was repaired.
-- A section has one to six items. Put closely related changes into one item, and split one pull request into several items if it brings several things.
-- `note` is optional and rare: one to three sentences for what people must know to use the change, such as a limit, something that is off at first, or what is sent to a service. Leave the key out otherwise.
+- If several items are only for some devices, give them a section of their own and name the devices once, in its heading, such as "Player on phones and tablets". Never repeat the devices in each item.
+- `note` is the exception, at most one in all sections: one or two short sentences for what people must know before they use the change, such as something that is off at first or what is sent to a service. Leave the key out otherwise.
+
+## Length
+
+The notes are a selection, not a record. Readers who want everything find the pull requests.
+
+- At most eight items in all sections together, without "Fixed", and at most four in one section. Fewer is better.
+- At most three items under "Fixed": what most people could run into.
+- A pull request usually becomes one item, a large one two or three. Merge what belongs together, and name the main thing instead of listing every part.
+- Ask of each item whether somebody would tell a friend about it. Leave out small changes of looks, rare cases, how something works inside, and what mostly helps with reporting bugs.
 
 ## Items
 
-- One line, at most about 25 words, no full stop at the end. A second sentence is fine if it is needed.
-- Say what people can do or see, concretely: "Swipe up and down in the player for volume and brightness". Name the device if a change is only for TVs or only for phones and tablets.
+- One short line of about 6 to 15 words, no full stop at the end.
+- Say what people can do or see, concretely: "Swipe up and down in the player for volume and brightness". If a single item is only for some devices, name them in it.
 - Use _italics_ for the names of pages and buttons, as in "_Settings → About_". No other Markdown.
 - Leave out what users do not notice: code, tests, builds, tools, documents, translations of single words, numbers of pull requests, names of classes.
 
