@@ -264,6 +264,11 @@
     <string name="update_later">Più tardi</string>
     <string name="news_title">Novità</string>
     <string name="news_picture_in_picture">Il video continua in una piccola finestra quando esci dall'app.</string>
+    <string name="news_launcher_title">Righe nella schermata Home della TV</string>
+    <string name="news_launcher">Scegli in Modifica Home quali righe compaiono anche nella schermata Home di Android TV.</string>
+    <string name="news_levels_title">Volume e luminosità</string>
+    <string name="news_levels">Scorri in alto o in basso nel lettore: volume a destra, luminosità a sinistra.</string>
+    <string name="news_external">Un pulsante nel lettore passa lo stream a un'altra app di riproduzione.</string>
     <string name="news_collections">Apri dalla Home le raccolte dei tuoi add-on, con tutto il loro contenuto.</string>
     <string name="news_extras">Nella pagina di un titolo, da Trakt. Si attiva nelle impostazioni, in Servizi online.</string>
     <string name="news_styled_title">Sottotitoli con stile proprio</string>

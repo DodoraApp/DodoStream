@@ -264,6 +264,11 @@
     <string name="update_later">Senare</string>
     <string name="news_title">Nyheter</string>
     <string name="news_picture_in_picture">Videon fortsätter i ett litet fönster när du lämnar appen.</string>
+    <string name="news_launcher_title">Rader på TV:ns startskärm</string>
+    <string name="news_launcher">Välj under Redigera Hem vilka rader som också visas på startskärmen i Android TV.</string>
+    <string name="news_levels_title">Volym och ljusstyrka</string>
+    <string name="news_levels">Svep uppåt eller nedåt i spelaren: volym till höger, ljusstyrka till vänster.</string>
+    <string name="news_external">En knapp i spelaren skickar strömmen till en annan spelarapp.</string>
     <string name="news_collections">Öppna samlingarna från dina tillägg på Hem, med allt som finns i dem.</string>
     <string name="news_extras">På sidan för en titel, från Trakt. Du slår på det i inställningarna under Onlinetjänster.</string>
     <string name="news_styled_title">Undertexter med eget utseende</string>

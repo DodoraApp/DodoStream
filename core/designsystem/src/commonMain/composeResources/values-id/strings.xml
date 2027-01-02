@@ -264,6 +264,11 @@
     <string name="update_later">Nanti</string>
     <string name="news_title">Yang baru</string>
     <string name="news_picture_in_picture">Video tetap diputar di jendela kecil saat kamu keluar dari aplikasi.</string>
+    <string name="news_launcher_title">Baris di layar utama TV</string>
+    <string name="news_launcher">Pilih di Edit Beranda baris mana yang juga muncul di layar utama Android TV.</string>
+    <string name="news_levels_title">Volume dan kecerahan</string>
+    <string name="news_levels">Usap ke atas atau ke bawah di pemutar: volume di kanan, kecerahan di kiri.</string>
+    <string name="news_external">Tombol di pemutar meneruskan stream ke aplikasi pemutar lain.</string>
     <string name="news_collections">Buka koleksi dari add-on kamu di Beranda, lengkap dengan semua isinya.</string>
     <string name="news_extras">Di halaman judul, dari Trakt. Aktifkan di pengaturan pada bagian Layanan online.</string>
     <string name="news_styled_title">Subtitle bergaya</string>

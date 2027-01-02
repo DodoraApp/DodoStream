@@ -264,6 +264,11 @@
     <string name="update_later">Später</string>
     <string name="news_title">Neuigkeiten</string>
     <string name="news_picture_in_picture">Das Video läuft in einem kleinen Fenster weiter, wenn du die App verlässt.</string>
+    <string name="news_launcher_title">Reihen auf dem TV-Startbildschirm</string>
+    <string name="news_launcher">Wähle unter „Startseite anpassen“, welche Reihen auch auf dem Startbildschirm von Android TV stehen.</string>
+    <string name="news_levels_title">Lautstärke und Helligkeit</string>
+    <string name="news_levels">Wische im Player nach oben oder unten: rechts für die Lautstärke, links für die Helligkeit.</string>
+    <string name="news_external">Eine Taste im Player übergibt den Stream an eine andere Player-App.</string>
     <string name="news_collections">Öffne die Sammlungen deiner Add-ons auf der Startseite, mit allem, was darin ist.</string>
     <string name="news_extras">Auf der Seite eines Titels, von Trakt. Du schaltest es in den Einstellungen unter Onlinedienste ein.</string>
     <string name="news_styled_title">Gestaltete Untertitel</string>

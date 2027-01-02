@@ -264,6 +264,11 @@
     <string name="update_later">Later</string>
     <string name="news_title">What’s new</string>
     <string name="news_picture_in_picture">The video keeps playing in a small window when you leave the app.</string>
+    <string name="news_launcher_title">Rows on the TV home screen</string>
+    <string name="news_launcher">Choose in Edit Home which rows also appear on the home screen of Android TV.</string>
+    <string name="news_levels_title">Volume and brightness</string>
+    <string name="news_levels">Swipe up or down in the player: volume on the right, brightness on the left.</string>
+    <string name="news_external">A button in the player hands the stream to another player app.</string>
     <string name="news_collections">Open the collections of your add-ons on Home, with everything in them.</string>
     <string name="news_extras">On the page of a title, from Trakt. You turn it on in the settings under Online services.</string>
     <string name="news_styled_title">Styled subtitles</string>

@@ -264,6 +264,11 @@
     <string name="update_later">Later</string>
     <string name="news_title">Wat is er nieuw</string>
     <string name="news_picture_in_picture">De video speelt verder in een klein venster als je de app verlaat.</string>
+    <string name="news_launcher_title">Rijen op het startscherm van de tv</string>
+    <string name="news_launcher">Kies bij Home bewerken welke rijen ook op het startscherm van Android TV staan.</string>
+    <string name="news_levels_title">Volume en helderheid</string>
+    <string name="news_levels">Veeg in de speler omhoog of omlaag: rechts voor het volume, links voor de helderheid.</string>
+    <string name="news_external">Een knop in de speler geeft de stream door aan een andere speler-app.</string>
     <string name="news_collections">Open op Home de collecties van je add-ons, met alles wat erin zit.</string>
     <string name="news_extras">Op de pagina van een titel, van Trakt. Je zet het aan in de instellingen onder Onlinediensten.</string>
     <string name="news_styled_title">Ondertiteling met eigen stijl</string>

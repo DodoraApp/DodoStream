@@ -264,6 +264,11 @@
     <string name="update_later">Później</string>
     <string name="news_title">Co nowego</string>
     <string name="news_picture_in_picture">Po wyjściu z aplikacji wideo gra dalej w małym oknie.</string>
+    <string name="news_launcher_title">Wiersze na ekranie głównym TV</string>
+    <string name="news_launcher">W sekcji Edytuj ekran startowy wybierz, które wiersze pojawią się też na ekranie głównym Android TV.</string>
+    <string name="news_levels_title">Głośność i jasność</string>
+    <string name="news_levels">Przesuń palcem w górę lub w dół w odtwarzaczu: po prawej głośność, po lewej jasność.</string>
+    <string name="news_external">Przycisk w odtwarzaczu przekazuje stream do innej aplikacji odtwarzacza.</string>
     <string name="news_collections">Otwieraj na ekranie startowym kolekcje swoich dodatków, z całą zawartością.</string>
     <string name="news_extras">Na stronie tytułu, z serwisu Trakt. Włączysz to w ustawieniach, w sekcji Usługi internetowe.</string>
     <string name="news_styled_title">Stylizowane napisy</string>

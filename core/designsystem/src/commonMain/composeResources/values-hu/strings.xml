@@ -264,6 +264,11 @@
     <string name="update_later">Később</string>
     <string name="news_title">Újdonságok</string>
     <string name="news_picture_in_picture">A videó egy kis ablakban megy tovább, amikor kilépsz az alkalmazásból.</string>
+    <string name="news_launcher_title">Sorok a TV kezdőképernyőjén</string>
+    <string name="news_launcher">A Kezdőlap szerkesztése alatt kiválaszthatod, mely sorok jelenjenek meg az Android TV kezdőképernyőjén is.</string>
+    <string name="news_levels_title">Hangerő és fényerő</string>
+    <string name="news_levels">Húzd az ujjad felfelé vagy lefelé a lejátszóban: jobb oldalt a hangerő, bal oldalt a fényerő.</string>
+    <string name="news_external">A lejátszó egyik gombja átadja a streamet egy másik lejátszóalkalmazásnak.</string>
     <string name="news_collections">Nyisd meg a bővítményeid gyűjteményeit a Kezdőlapon, minden tartalmukkal.</string>
     <string name="news_extras">Egy cím oldalán, a Trakttól. A beállításokban, az Online szolgáltatások alatt kapcsolhatod be.</string>
     <string name="news_styled_title">Formázott feliratok</string>

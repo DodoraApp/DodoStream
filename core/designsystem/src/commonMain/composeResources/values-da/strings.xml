@@ -264,6 +264,11 @@
     <string name="update_later">Senere</string>
     <string name="news_title">Nyheder</string>
     <string name="news_picture_in_picture">Videoen fortsætter i et lille vindue, når du forlader appen.</string>
+    <string name="news_launcher_title">Rækker på tv'ets startskærm</string>
+    <string name="news_launcher">Vælg under Redigér Hjem, hvilke rækker der også vises på startskærmen i Android TV.</string>
+    <string name="news_levels_title">Lydstyrke og lysstyrke</string>
+    <string name="news_levels">Stryg op eller ned i afspilleren: lydstyrke til højre, lysstyrke til venstre.</string>
+    <string name="news_external">En knap i afspilleren sender streamen til en anden afspillerapp.</string>
     <string name="news_collections">Åbn samlingerne fra dine add-ons på Hjem med alt, hvad de indeholder.</string>
     <string name="news_extras">På siden for en titel, fra Trakt. Du slår det til i indstillingerne under Onlinetjenester.</string>
     <string name="news_styled_title">Undertekster med eget udseende</string>

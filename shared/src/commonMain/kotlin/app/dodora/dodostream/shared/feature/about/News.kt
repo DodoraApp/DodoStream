@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.dodora.dodostream.core.data.download.Downloads
 import app.dodora.dodostream.core.data.platform.PlatformEnvironment
 import app.dodora.dodostream.core.data.platform.PlatformUi
 import app.dodora.dodostream.core.data.sync.Connections
@@ -21,8 +22,13 @@ import app.dodora.dodostream.core.designsystem.resources.news_anime_title
 import app.dodora.dodostream.core.designsystem.resources.news_collections
 import app.dodora.dodostream.core.designsystem.resources.news_connections
 import app.dodora.dodostream.core.designsystem.resources.news_downloads
+import app.dodora.dodostream.core.designsystem.resources.news_external
 import app.dodora.dodostream.core.designsystem.resources.news_extras
 import app.dodora.dodostream.core.designsystem.resources.news_home
+import app.dodora.dodostream.core.designsystem.resources.news_launcher
+import app.dodora.dodostream.core.designsystem.resources.news_launcher_title
+import app.dodora.dodostream.core.designsystem.resources.news_levels
+import app.dodora.dodostream.core.designsystem.resources.news_levels_title
 import app.dodora.dodostream.core.designsystem.resources.news_library
 import app.dodora.dodostream.core.designsystem.resources.news_next
 import app.dodora.dodostream.core.designsystem.resources.news_next_title
@@ -34,15 +40,18 @@ import app.dodora.dodostream.core.designsystem.resources.news_stream_title
 import app.dodora.dodostream.core.designsystem.resources.news_styled
 import app.dodora.dodostream.core.designsystem.resources.news_styled_title
 import app.dodora.dodostream.core.designsystem.resources.news_subtitles
+import app.dodora.dodostream.core.designsystem.resources.player_open_external
 import app.dodora.dodostream.core.designsystem.resources.player_picture_in_picture
 import app.dodora.dodostream.core.designsystem.resources.profiles_title
 import app.dodora.dodostream.core.designsystem.resources.remote_title
 import app.dodora.dodostream.core.designsystem.resources.settings_subtitles_title
 import app.dodora.dodostream.core.designsystem.theme.DodoTheme
 import app.dodora.dodostream.shared.feature.downloads.offersDownloads
+import app.dodora.dodostream.shared.launcher.LauncherRows
 import com.composables.icons.lucide.Captions
 import com.composables.icons.lucide.CircleUserRound
 import com.composables.icons.lucide.Download
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.FastForward
 import com.composables.icons.lucide.House
 import com.composables.icons.lucide.Layers
@@ -55,6 +64,8 @@ import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.SkipForward
 import com.composables.icons.lucide.Smartphone
 import com.composables.icons.lucide.Star
+import com.composables.icons.lucide.Sun
+import com.composables.icons.lucide.Tv
 import org.jetbrains.compose.resources.StringResource
 import org.koin.compose.koinInject
 
@@ -64,8 +75,11 @@ internal enum class Novelty(
     val text: StringResource,
     val icon: ImageVector,
 ) {
+    Launcher(Res.string.news_launcher_title, Res.string.news_launcher, Lucide.Tv),
     PictureInPicture(Res.string.player_picture_in_picture, Res.string.news_picture_in_picture, Lucide.PictureInPicture2),
+    Levels(Res.string.news_levels_title, Res.string.news_levels, Lucide.Sun),
     Collections(Res.string.collection_nested, Res.string.news_collections, Lucide.Layers),
+    ExternalPlayer(Res.string.player_open_external, Res.string.news_external, Lucide.ExternalLink),
     Extras(Res.string.extras_setting, Res.string.news_extras, Lucide.Star),
     StyledSubtitles(Res.string.news_styled_title, Res.string.news_styled, Lucide.Palette),
     Anime(Res.string.news_anime_title, Res.string.news_anime, Lucide.FastForward),
@@ -92,7 +106,16 @@ internal data class VersionNews(
 /** The newest version first. */
 internal val AllNews =
     listOf(
-        VersionNews(AppVersion(1, 3, 0), listOf(Novelty.PictureInPicture, Novelty.Collections)),
+        VersionNews(
+            AppVersion(1, 3, 0),
+            listOf(
+                Novelty.Launcher,
+                Novelty.PictureInPicture,
+                Novelty.Levels,
+                Novelty.Collections,
+                Novelty.ExternalPlayer,
+            ),
+        ),
         VersionNews(AppVersion(1, 2, 0), listOf(Novelty.Extras)),
         VersionNews(AppVersion(1, 1, 0), listOf(Novelty.StyledSubtitles, Novelty.Anime)),
         VersionNews(
@@ -132,13 +155,18 @@ internal fun hasUnseenNews(): Boolean {
 
 @Composable
 private fun missingHere(): Set<Novelty> {
+    val hasLauncher = koinInject<LauncherRows>().isSupported
     val hasSmallWindow = koinInject<PlatformUi>().smallWindow.isAvailable()
     val hasTrakt = koinInject<PlatformEnvironment>().traktClientId != null
     val hasServices = koinInject<Connections>().services.isNotEmpty()
+    // Downloads are for a device with a touchscreen that is no TV, and so are swipes.
+    val hasSwipes = koinInject<Downloads>().isSupported
     val hasDownloads = offersDownloads()
     val hasRemote = DodoTheme.windowSizeClass.usesNavRail
     return buildSet {
+        if (!hasLauncher) add(Novelty.Launcher)
         if (!hasSmallWindow) add(Novelty.PictureInPicture)
+        if (!hasSwipes) add(Novelty.Levels)
         if (!hasTrakt) add(Novelty.Extras)
         if (!hasServices) add(Novelty.Services)
         if (!hasDownloads) add(Novelty.Downloads)

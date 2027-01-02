@@ -264,6 +264,11 @@
     <string name="update_later">Plus tard</string>
     <string name="news_title">Nouveautés</string>
     <string name="news_picture_in_picture">La vidéo continue dans une petite fenêtre quand tu quittes l'application.</string>
+    <string name="news_launcher_title">Rangées sur l'accueil de la TV</string>
+    <string name="news_launcher">Choisis dans Modifier l'accueil les rangées qui apparaissent aussi sur l'écran d'accueil d'Android TV.</string>
+    <string name="news_levels_title">Volume et luminosité</string>
+    <string name="news_levels">Glisse vers le haut ou le bas dans le lecteur : volume à droite, luminosité à gauche.</string>
+    <string name="news_external">Un bouton du lecteur envoie le stream vers une autre application de lecture.</string>
     <string name="news_collections">Ouvre depuis l'accueil les collections de tes add-ons, avec tout leur contenu.</string>
     <string name="news_extras">Sur la page d'un titre, depuis Trakt. À activer dans les paramètres, sous Services en ligne.</string>
     <string name="news_styled_title">Sous-titres stylisés</string>

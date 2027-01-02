@@ -264,6 +264,11 @@
     <string name="update_later">Později</string>
     <string name="news_title">Novinky</string>
     <string name="news_picture_in_picture">Když aplikaci opustíš, video hraje dál v malém okně.</string>
+    <string name="news_launcher_title">Řady na úvodní obrazovce TV</string>
+    <string name="news_launcher">V části Upravit Domů vyber, které řady se zobrazí i na úvodní obrazovce Android TV.</string>
+    <string name="news_levels_title">Hlasitost a jas</string>
+    <string name="news_levels">Přejeď v přehrávači nahoru nebo dolů: vpravo hlasitost, vlevo jas.</string>
+    <string name="news_external">Tlačítko v přehrávači předá stream jiné aplikaci pro přehrávání.</string>
     <string name="news_collections">Otevři na obrazovce Domů kolekce svých doplňků se vším, co obsahují.</string>
     <string name="news_extras">Na stránce titulu, ze služby Trakt. Zapneš to v nastavení v části Online služby.</string>
     <string name="news_styled_title">Stylované titulky</string>

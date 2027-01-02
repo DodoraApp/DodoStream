@@ -125,18 +125,24 @@ class NewsTest : AppTest() {
             press("about-news")
             waitForTag("news-list")
             onNodeWithText("Picture-in-picture").assertExists()
+            onNodeWithText("Volume and brightness").assertExists()
+            assertFalse(shows("Rows on the TV home screen"))
             onNodeWithTag("news-list").performScrollToNode(hasText("Downloads"))
             onNodeWithText("Downloads").assertExists()
             assertFalse(shows("Remote setup"))
         }
         window.smallWindow.available = false
+        launcher.isSupported = true
         forgetEverything()
         runApp(Tv) {
             useRemote()
             openAbout("nav")
             press("about-news")
             waitUntilFocused("news-list")
+            onNodeWithText("Rows on the TV home screen").assertExists()
+            onNodeWithText("Open in external player").assertExists()
             assertFalse(shows("Picture-in-picture"))
+            assertFalse(shows("Volume and brightness"))
             onNodeWithTag("news-list").performScrollToNode(hasText("Remote setup"))
             onNodeWithText("Remote setup").assertExists()
             assertFalse(shows("Downloads"))
@@ -152,6 +158,9 @@ class NewsTest : AppTest() {
     @Test
     fun `the page of the news`() {
         for ((window, size, chrome) in listOf(Triple("tv", Tv, "nav"), Triple("phone", Phone, "tab"))) {
+            // As on a real device of this kind.
+            launcher.isSupported = chrome == "nav"
+            this.window.smallWindow.available = chrome == "tab"
             runApp(size, density = 2f) {
                 if (chrome == "tab") useTouch() else useRemote()
                 openAbout(chrome)

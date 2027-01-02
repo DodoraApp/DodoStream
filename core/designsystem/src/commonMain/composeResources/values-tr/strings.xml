@@ -264,6 +264,11 @@
     <string name="update_later">Daha sonra</string>
     <string name="news_title">Yenilikler</string>
     <string name="news_picture_in_picture">Uygulamadan çıktığında video küçük bir pencerede oynamaya devam eder.</string>
+    <string name="news_launcher_title">TV ana ekranında satırlar</string>
+    <string name="news_launcher">Ana Sayfa'yı düzenle bölümünde hangi satırların Android TV ana ekranında da görüneceğini seç.</string>
+    <string name="news_levels_title">Ses ve parlaklık</string>
+    <string name="news_levels">Oynatıcıda yukarı veya aşağı kaydır: sağda ses, solda parlaklık.</string>
+    <string name="news_external">Oynatıcıdaki bir düğme akışı başka bir oynatıcı uygulamasına aktarır.</string>
     <string name="news_collections">Eklentilerinin koleksiyonlarını tüm içerikleriyle Ana Sayfa'da aç.</string>
     <string name="news_extras">Bir yapımın sayfasında, Trakt'tan. Ayarlarda Çevrimiçi hizmetler bölümünden açabilirsin.</string>
     <string name="news_styled_title">Kendi stiliyle altyazılar</string>

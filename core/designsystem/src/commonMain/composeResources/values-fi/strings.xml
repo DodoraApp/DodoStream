@@ -264,6 +264,11 @@
     <string name="update_later">Myöhemmin</string>
     <string name="news_title">Uutta</string>
     <string name="news_picture_in_picture">Video jatkuu pienessä ikkunassa, kun poistut sovelluksesta.</string>
+    <string name="news_launcher_title">Rivit TV:n aloitusnäytössä</string>
+    <string name="news_launcher">Valitse Muokkaa Koti-näkymää -kohdassa, mitkä rivit näkyvät myös Android TV:n aloitusnäytössä.</string>
+    <string name="news_levels_title">Äänenvoimakkuus ja kirkkaus</string>
+    <string name="news_levels">Pyyhkäise soittimessa ylös tai alas: oikealla äänenvoimakkuus, vasemmalla kirkkaus.</string>
+    <string name="news_external">Soittimen painike siirtää striimin toiseen soitinsovellukseen.</string>
     <string name="news_collections">Avaa lisäosiesi kokoelmat Koti-näkymässä kaikkine sisältöineen.</string>
     <string name="news_extras">Nimikkeen sivulla, Traktista. Otat tämän käyttöön asetusten kohdassa Verkkopalvelut.</string>
     <string name="news_styled_title">Muotoillut tekstitykset</string>

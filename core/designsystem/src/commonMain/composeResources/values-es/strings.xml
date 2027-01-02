@@ -264,6 +264,11 @@
     <string name="update_later">Más tarde</string>
     <string name="news_title">Novedades</string>
     <string name="news_picture_in_picture">El vídeo sigue en una ventana pequeña cuando sales de la aplicación.</string>
+    <string name="news_launcher_title">Filas en el inicio de la TV</string>
+    <string name="news_launcher">Elige en Editar Inicio qué filas aparecen también en la pantalla de inicio de Android TV.</string>
+    <string name="news_levels_title">Volumen y brillo</string>
+    <string name="news_levels">Desliza hacia arriba o abajo en el reproductor: volumen a la derecha, brillo a la izquierda.</string>
+    <string name="news_external">Un botón del reproductor pasa el stream a otra aplicación de vídeo.</string>
     <string name="news_collections">Abre en Inicio las colecciones de tus add-ons, con todo su contenido.</string>
     <string name="news_extras">En la página de un título, de Trakt. Se activa en los ajustes, en Servicios en línea.</string>
     <string name="news_styled_title">Subtítulos con estilo</string>

@@ -264,6 +264,11 @@
     <string name="update_later">Mai târziu</string>
     <string name="news_title">Noutăți</string>
     <string name="news_picture_in_picture">Videoclipul continuă într-o fereastră mică atunci când ieși din aplicație.</string>
+    <string name="news_launcher_title">Rânduri pe ecranul principal al TV-ului</string>
+    <string name="news_launcher">Alege în Editează Acasă ce rânduri apar și pe ecranul principal Android TV.</string>
+    <string name="news_levels_title">Volum și luminozitate</string>
+    <string name="news_levels">Glisează în sus sau în jos în player: volumul în dreapta, luminozitatea în stânga.</string>
+    <string name="news_external">Un buton din player trimite streamul către altă aplicație de redare.</string>
     <string name="news_collections">Deschide din Acasă colecțiile add-on-urilor tale, cu tot ce conțin.</string>
     <string name="news_extras">Pe pagina unui titlu, de la Trakt. Se activează în setări, la Servicii online.</string>
     <string name="news_styled_title">Subtitrări cu stil propriu</string>

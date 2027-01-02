@@ -56,8 +56,17 @@ internal fun NewsPage(
                         DodoSectionHeader(name, tag.padding(top = spacing.m))
                     }
                 }
+                val tilesInRow =
+                    when {
+                        !isWide -> 1
+
+                        // Two rows of two instead of one tile alone.
+                        version.novelties.size == TILES_IN_ROW + 1 -> 2
+
+                        else -> TILES_IN_ROW
+                    }
                 // A row that is not full shares its width, so there are no holes.
-                items(version.novelties.chunked(if (isWide) TILES_IN_ROW else 1), key = { it.first() }) { row ->
+                items(version.novelties.chunked(tilesInRow), key = { it.first() }) { row ->
                     Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
                         row.forEach { novelty ->
                             DodoNewsTile(
@@ -65,7 +74,7 @@ internal fun NewsPage(
                                 title = stringResource(novelty.title),
                                 text = stringResource(novelty.text),
                                 index = places.indexOf(novelty),
-                                upright = isWide && version.novelties.size >= TILES_IN_ROW,
+                                upright = tilesInRow == TILES_IN_ROW && version.novelties.size >= TILES_IN_ROW,
                                 arrival = arrival,
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
