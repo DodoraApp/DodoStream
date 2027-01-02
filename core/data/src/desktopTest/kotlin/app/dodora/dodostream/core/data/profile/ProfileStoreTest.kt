@@ -72,18 +72,20 @@ class ProfileStoreTest : DatabaseTest() {
     }
 
     /** One run of the app, from its start to its end. */
-    private fun session(block: suspend CoroutineScope.(Session) -> Unit) =
-        runBlocking {
-            val job = SupervisorJob()
-            val store = UserStore(watched)
-            val start = StartSettingsRepository(startFile, CoroutineScope(job + Dispatchers.IO))
-            try {
-                block(Session(ProfileStore(store, start) { now }, store, start))
-            } finally {
-                store.close()
-                job.cancelAndJoin()
-            }
+    private fun session(
+        brazilian: Boolean = false,
+        block: suspend CoroutineScope.(Session) -> Unit,
+    ) = runBlocking {
+        val job = SupervisorJob()
+        val store = UserStore(watched)
+        val start = StartSettingsRepository(startFile, CoroutineScope(job + Dispatchers.IO))
+        try {
+            block(Session(ProfileStore(store, start, { brazilian }) { now }, store, start))
+        } finally {
+            store.close()
+            job.cancelAndJoin()
         }
+    }
 
     @Test
     fun `a first start knows that there is nobody yet and writes nothing`() {
@@ -473,6 +475,45 @@ class ProfileStoreTest : DatabaseTest() {
             assertEquals(rocket, mia.avatar)
             assertEquals("ember" to AppLanguage.German, mia.theme to mia.language)
             assertEquals(listOf("ember", null), stored.all.map { profile -> profile.theme })
+        }
+    }
+
+    @Test
+    fun `the one Portuguese of older versions is Brazilian on a Brazilian device and European elsewhere`() {
+        session {
+            it.profiles.load()
+            val mia = it.profiles.create("Mia", cat)
+            // As an older version stored it: in the database and in the copy for the first frame.
+            it.store.write { settingQueriesQueries.setProfileSetting(mia.value, "language", "pt") }
+            val copy = checkNotNull(it.start.settings.filterNotNull().first().profiles)
+            it.start.setProfiles(copy.map { profile -> profile.copy(language = "pt") })
+        }
+        for ((brazilian, expected) in listOf(true to AppLanguage.BrazilianPortuguese, false to AppLanguage.Portuguese)) {
+            // The copy is read before the database opens, so it has to stay old for the second run as well.
+            session(brazilian) {
+                val copy = checkNotNull(it.start.settings.filterNotNull().first().profiles)
+                it.start.setProfiles(copy.map { profile -> profile.copy(language = "pt") })
+                val busy = CompletableDeferred<Unit>()
+                slow.busy = busy
+                val loading = async(Dispatchers.Default) { it.profiles.load() }
+                val first = it.profiles.profiles.filterNotNull().first()
+                busy.complete(Unit)
+                loading.await()
+                assertEquals(expected, first.face?.language, "first frame, Brazilian device: $brazilian")
+                assertEquals(expected, it.profiles.profiles.value?.face?.language, "database, Brazilian device: $brazilian")
+            }
+        }
+    }
+
+    @Test
+    fun `Portugal chosen on a Brazilian device stays Portugal`() {
+        session(brazilian = true) {
+            it.profiles.load()
+            it.profiles.setLanguage(it.profiles.create("Mia", cat), AppLanguage.Portuguese)
+        }
+        session(brazilian = true) {
+            it.profiles.load()
+            assertEquals(AppLanguage.Portuguese, it.profiles.profiles.value?.face?.language)
         }
     }
 

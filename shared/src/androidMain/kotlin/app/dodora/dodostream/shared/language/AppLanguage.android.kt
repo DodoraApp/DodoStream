@@ -18,6 +18,11 @@ internal actual fun UseLocale(code: String?) {
 
 internal actual fun setLocale(code: String?) {
     val device = deviceLocales()
-    val chosen = code?.let { language -> device.firstOrNull { it.language == language } ?: Locale.forLanguageTag(language) }
+    val chosen =
+        code?.let { tag ->
+            val wanted = Locale.forLanguageTag(tag)
+            // The device's own locale keeps its region, unless the code names another one.
+            device.firstOrNull { it.language == wanted.language && (wanted.country.isEmpty() || it.country == wanted.country) } ?: wanted
+        }
     LocaleList.setDefault(LocaleList(*(listOfNotNull(chosen) + device).distinct().toTypedArray()))
 }

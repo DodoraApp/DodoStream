@@ -78,6 +78,7 @@ import app.dodora.dodostream.shared.feature.remote.RemotePageContent
 import app.dodora.dodostream.shared.feature.remote.RemoteProfiles
 import app.dodora.dodostream.shared.feature.search.SearchViewModel
 import app.dodora.dodostream.shared.feature.streams.StreamsViewModel
+import app.dodora.dodostream.shared.language.isBrazilianDevice
 import app.dodora.dodostream.shared.launcher.LauncherHost
 import app.dodora.dodostream.shared.launcher.LauncherLinks
 import app.dodora.dodostream.shared.launcher.LauncherRows
@@ -135,7 +136,7 @@ fun appModule(
     single { startSettings }
     single { userStore }
     single { LegacyTakeover(legacyStorage, get(), get(), nowMillis, io) }
-    single { ProfileStore(get(), get(), nowMillis) }
+    single { ProfileStore(get(), get(), ::isBrazilianDevice, nowMillis) }
     single { SettingsStore(get(), get(), get()) }
     single { AppUpdates(get(), environment, installer, elapsedMillis, io) }
     single { UpdateReminder(get(), get(), nowMillis) }

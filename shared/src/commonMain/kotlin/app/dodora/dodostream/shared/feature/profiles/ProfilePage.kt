@@ -51,7 +51,8 @@ import app.dodora.dodostream.core.designsystem.resources.profile_language_indone
 import app.dodora.dodostream.core.designsystem.resources.profile_language_italian
 import app.dodora.dodostream.core.designsystem.resources.profile_language_norwegian
 import app.dodora.dodostream.core.designsystem.resources.profile_language_polish
-import app.dodora.dodostream.core.designsystem.resources.profile_language_portuguese
+import app.dodora.dodostream.core.designsystem.resources.profile_language_portuguese_brazil
+import app.dodora.dodostream.core.designsystem.resources.profile_language_portuguese_portugal
 import app.dodora.dodostream.core.designsystem.resources.profile_language_romanian
 import app.dodora.dodostream.core.designsystem.resources.profile_language_spanish
 import app.dodora.dodostream.core.designsystem.resources.profile_language_swedish
@@ -241,7 +242,8 @@ internal val AppLanguage?.label: StringResource
             null -> Res.string.settings_playback_device_language
             AppLanguage.English -> Res.string.profile_language_english
             AppLanguage.German -> Res.string.profile_language_german
-            AppLanguage.Portuguese -> Res.string.profile_language_portuguese
+            AppLanguage.BrazilianPortuguese -> Res.string.profile_language_portuguese_brazil
+            AppLanguage.Portuguese -> Res.string.profile_language_portuguese_portugal
             AppLanguage.Spanish -> Res.string.profile_language_spanish
             AppLanguage.French -> Res.string.profile_language_french
             AppLanguage.Italian -> Res.string.profile_language_italian

@@ -18,7 +18,10 @@ internal fun ProvideAppLanguage(
     CompositionLocalProvider(LocalAppLanguage provides language, content = content)
 }
 
-/** Makes the language with this ISO 639 [code] the one of the process while composing, so that what follows already has it. */
+/**
+ * Makes the language with this [code], as in [AppLanguage.code], the one of the process while composing, so that what
+ * follows already has it.
+ */
 @Composable
 internal expect fun UseLocale(code: String?)
 

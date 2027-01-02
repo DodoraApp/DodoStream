@@ -389,7 +389,7 @@ Reference is the Chromecast HD. First stored content within two seconds of a col
 
 ### Language, access and messages
 
-- All copy in 17 [languages](languages.md), in everyday words. Nothing is conveyed by colour alone; the font scale of the device is respected.
+- All copy in 18 [languages](languages.md), in everyday words. Nothing is conveyed by colour alone; the font scale of the device is respected.
 - A toast reports something that happened, with undo where possible. With a remote, "Undo" takes focus for as long as it is offered; any direction returns to the exact item on the page. Errors that need a decision stay on the screen.
 - Logs never contain tokens, manifest URLs or stream URLs.
 - The lines about streams also name no title, ID, file or add-on, because bug reports get posted in public. They say the kind of ID, the add-ons by their place on the Add-ons page, how many streams came and why one failed.

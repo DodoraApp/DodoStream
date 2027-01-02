@@ -99,7 +99,8 @@
     <string name="profile_language">Taal</string>
     <string name="profile_language_english">English</string>
     <string name="profile_language_german">Deutsch</string>
-    <string name="profile_language_portuguese">Português</string>
+    <string name="profile_language_portuguese_brazil">Português (Brasil)</string>
+    <string name="profile_language_portuguese_portugal">Português (Portugal)</string>
     <string name="profile_language_spanish">Español</string>
     <string name="profile_language_french">Français</string>
     <string name="profile_language_italian">Italiano</string>

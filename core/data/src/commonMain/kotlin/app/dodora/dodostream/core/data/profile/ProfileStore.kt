@@ -39,6 +39,8 @@ import app.dodora.dodostream.core.data.db.user.Profile as ProfileRow
 class ProfileStore(
     private val store: UserStore,
     private val start: StartSettingsRepository,
+    /** Decides which Portuguese a profile of an older version means. */
+    private val isBrazilianDevice: () -> Boolean = { false },
     private val nowMillis: () -> Long,
 ) {
     private val state = MutableStateFlow<Profiles?>(null)
@@ -66,7 +68,7 @@ class ProfileStore(
                 .filterNotNull()
                 .first()
                 .profiles
-                ?.map { it.toProfile() }
+                ?.map { it.toProfile(isBrazilianDevice()) }
         if (copy != null) state.compareAndSet(null, Profiles(copy, resume.openIn(copy)))
         // Someone may have switched already while the database was opening; that counts more than [resume].
         order.withLock { publish(store.read { all() }) { it ?: resume } }
@@ -282,7 +284,7 @@ class ProfileStore(
                 locked = row.pin_hash != null,
                 lastUsedAt = row.last_used_at,
                 theme = faces[row.id to THEME],
-                language = AppLanguage.stored(faces[row.id to LANGUAGE]),
+                language = AppLanguage.stored(faces[row.id to LANGUAGE], isBrazilianDevice()),
             )
         }
     }
@@ -304,5 +306,5 @@ internal fun String.hash(salt: ByteArray): ByteArray = encodeUtf8().hmacSha256(s
 
 private fun Profile.toStart() = StartProfile(id.value, name, avatar.key, locked, lastUsedAt, theme, language?.code)
 
-private fun StartProfile.toProfile() =
-    Profile(ProfileId(id), name, Avatar.stored(avatar), locked, lastUsedAt, theme, AppLanguage.stored(language))
+private fun StartProfile.toProfile(isBrazilianDevice: Boolean) =
+    Profile(ProfileId(id), name, Avatar.stored(avatar), locked, lastUsedAt, theme, AppLanguage.stored(language, isBrazilianDevice))

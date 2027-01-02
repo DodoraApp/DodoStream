@@ -102,6 +102,22 @@ class AppStartTest {
     }
 
     @Test
+    fun `a profile on Portugal does not take the Brazilian locale of the device`() {
+        RuntimeEnvironment.setQualifiers("+pt-rBR")
+        val app = RuntimeEnvironment.getApplication() as DodoApplication
+        runBlocking {
+            val before = ProfileStore(GlobalContext.get().get(), app.startSettings) { 1 }
+            before.setLanguage(before.create("Mia", Avatar.stored("cat:green")), AppLanguage.Portuguese)
+        }
+        Robolectric.buildActivity(MainActivity::class.java).use { controller ->
+            controller.setup()
+            waitFor { Locale.getDefault().toLanguageTag() == "pt-PT" }
+            assertEquals("pt-PT", Locale.getDefault().toLanguageTag())
+        }
+        assertEquals(emptyList<Throwable>(), crashes)
+    }
+
+    @Test
     fun `a manifest link waits on a start and a new intent, and is not asked again after a recreation`() {
         val app = RuntimeEnvironment.getApplication() as DodoApplication
         val link = "stremio://addon.test/manifest.json"

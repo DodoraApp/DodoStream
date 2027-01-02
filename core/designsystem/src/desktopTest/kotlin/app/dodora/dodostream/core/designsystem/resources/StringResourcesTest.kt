@@ -15,7 +15,8 @@ class StringResourcesTest {
         File(requireNotNull(System.getProperty("dodo.composeResourcesDir")) { "dodo.composeResourcesDir is not set" })
 
     /** The languages the app promises completely, by the qualifier of their directory. English is empty. */
-    private val shipped = listOf("", "de", "pt", "es", "fr", "it", "nl", "pl", "tr", "ro", "cs", "hu", "sv", "da", "nb", "fi", "id")
+    private val shipped =
+        listOf("", "de", "pt", "pt-rBR", "es", "fr", "it", "nl", "pl", "tr", "ro", "cs", "hu", "sv", "da", "nb", "fi", "id")
 
     /** The plural forms a language must spell out by hand; every missing form falls back to "other". */
     private val pluralQuantities =
