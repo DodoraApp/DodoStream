@@ -165,7 +165,7 @@ class AndroidPlatformUiTest {
     }
 
     @Test
-    fun `openExternalPlayer suppresses picture-in-picture when leaving on Android 11 and newer`() {
+    fun `openExternalPlayer suppresses picture-in-picture on user leave before Android 12`() {
         val controller = Robolectric.buildActivity(UserLeaveActivity::class.java).create()
         val ui = AndroidPlatformUi().apply { attach(controller.get()) }
         controller.start().resume()

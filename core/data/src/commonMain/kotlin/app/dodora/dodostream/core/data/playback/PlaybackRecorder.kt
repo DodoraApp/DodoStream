@@ -75,8 +75,7 @@ class PlaybackRecorder(
         creditsAtMs: Long?,
         result: ExternalPlayerResult,
     ) = withContext(NonCancellable) {
-        if (result == ExternalPlayerResult.None) return@withContext
-        if (result is ExternalPlayerResult.Position && durationMs == null) return@withContext
+        if (result == ExternalPlayerResult.None || durationMs == null) return@withContext
         events.withLock {
             if (item.key in watched) return@withContext
             val now = nowMillis()
@@ -86,10 +85,6 @@ class PlaybackRecorder(
                     isChannel = playbackQueriesQueries.playedTitleKind(item.title.value).executeAsOneOrNull() == TitleKind.Channel.key
                 }
             if (!ok || isChannel) return@withContext
-            if (durationMs == null) {
-                if (save { recordViewing(item, now) }) watched += item.key
-                return@withContext
-            }
             val positionMs = if (result is ExternalPlayerResult.Position) result.positionMs else durationMs
             val target =
                 Playing(item = item, durationMs = durationMs, positionMs = positionMs, savedAt = now).also {
